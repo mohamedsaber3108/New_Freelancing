@@ -1,0 +1,61 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+
+import { CTABanner, PageHero, Section, meta } from "@/components/marketing/page-kit";
+import { NotFoundState } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
+import { blogPosts } from "@/features/marketing/content";
+import { PublicShell } from "@/layouts/public-shell";
+
+export const Route = createFileRoute("/blog/$slug")({
+  loader: ({ params }) => {
+    const post = blogPosts.find((item) => item.slug === params.slug);
+    if (!post) throw notFound();
+    return { post };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return { meta: [{ title: "Article unavailable" }, { name: "robots", content: "noindex" }] };
+    }
+    return meta(`${loaderData.post.title} — Ovria blog`, loaderData.post.excerpt);
+  },
+  notFoundComponent: ArticleNotFound,
+  component: BlogPostPage,
+});
+
+function ArticleNotFound() {
+  return (
+    <PublicShell>
+      <Section>
+        <NotFoundState />
+      </Section>
+    </PublicShell>
+  );
+}
+
+function BlogPostPage() {
+  const { post } = Route.useLoaderData();
+  return (
+    <PublicShell>
+      <PageHero eyebrow={post.category} title={post.title} body={post.excerpt} />
+      <Section>
+        <article className="mx-auto max-w-2xl">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <Badge variant="secondary">{post.category}</Badge>
+            <span>
+              {post.date} · {post.readingTime}
+            </span>
+          </div>
+          <div className="mt-8 space-y-6 text-base leading-relaxed text-muted-foreground">
+            {post.body.map((paragraph) => (
+              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+            ))}
+          </div>
+          <Link to="/blog" className="focus-ring mt-10 inline-block rounded text-sm text-primary">
+            ← Back to all writing
+          </Link>
+        </article>
+      </Section>
+      <CTABanner />
+    </PublicShell>
+  );
+}
