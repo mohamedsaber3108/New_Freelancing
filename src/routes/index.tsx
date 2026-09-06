@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowRight, Quote, Sparkles } from "lucide-react";
 
@@ -17,6 +17,7 @@ import {
   meta,
 } from "@/components/marketing/page-kit";
 import { WorkGraph } from "@/components/marketing/work-graph";
+import { useEngagementStore } from "@/stores/engagement-store";
 import {
   ProofOfWorkCard,
   ServiceCard,
@@ -55,6 +56,12 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingPage() {
+  const navigate = useNavigate();
+  const setSeed = useEngagementStore((state) => state.setSeed);
+  const startDiscovery = (text: string) => {
+    setSeed(text);
+    void navigate({ to: "/discover" });
+  };
   const talent = useTalent();
   const services = useServices();
   const solutions = useSolutions();
@@ -95,7 +102,7 @@ function LandingPage() {
               </motion.p>
               <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg">
-                  <Link to="/explore">
+                  <Link to="/discover">
                     Tell us what you need
                     <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                   </Link>
@@ -105,7 +112,7 @@ function LandingPage() {
                 </Button>
               </motion.div>
               <motion.div variants={fadeUp} className="mt-10 max-w-xl">
-                <AIComposer onSubmit={() => undefined} placeholder="e.g. I need to launch an ecommerce store" />
+                <AIComposer onSubmit={startDiscovery} placeholder="e.g. I need to launch an ecommerce store" />
               </motion.div>
             </motion.div>
             <WorkGraph className="mx-auto" />
