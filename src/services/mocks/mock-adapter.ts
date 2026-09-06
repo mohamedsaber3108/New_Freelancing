@@ -23,7 +23,7 @@ import {
   mockTeams,
   mockUsers,
 } from "./mock-data";
-import { allDiscoveryItems, searchDiscovery } from "./mock-discovery";
+import { allDiscoveryItems, emptyDiscoveryResponse, searchDiscovery } from "./mock-discovery";
 import {
   mockChangePassword,
   mockCompleteness,
@@ -82,9 +82,8 @@ export async function mockAdapter<T>(
   if (scenario === "offline") fail("offline", "Network unavailable", 0);
   if (scenario === "empty") {
     if (path.startsWith("/discovery")) {
-      return envelope(
-        searchDiscovery({ mode: "talent", query: "zzzzzz-no-results", maxPrice: 1 } as never) as unknown as T,
-      );
+      const mode = (options.body as { mode?: string } | undefined)?.mode ?? "talent";
+      return envelope(emptyDiscoveryResponse(mode as never) as unknown as T);
     }
     return envelope(page([]) as unknown as T);
   }

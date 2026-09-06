@@ -623,3 +623,9 @@ export function searchDiscovery(filters: DiscoveryFilters): DiscoveryResponse {
     },
   };
 }
+
+/** Hard "no results at all" response for demoing the recovery surface. */
+export function emptyDiscoveryResponse(mode: DiscoveryFilters["mode"]): DiscoveryResponse {
+  const base = searchDiscovery({ mode });
+  return { ...base, items: [], total: 0, relaxedFilters: [], fallbacks: fallbackLibrary };
+}
