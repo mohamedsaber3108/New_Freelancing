@@ -84,7 +84,7 @@ function AgentPage() {
                             </Button>
                           }
                           title={action.title}
-                          description={action.detail}
+                          description={action.rationale}
                           details={[
                             { label: "Type", value: action.kind.replace(/_/g, " ") },
                             { label: "Impact", value: action.impact },
