@@ -17,6 +17,8 @@ import {
   meta,
 } from "@/components/marketing/page-kit";
 import { WorkGraph } from "@/components/marketing/work-graph";
+import { ScrollProgress } from "@/components/motion/motion-kit";
+import { Scene3D } from "@/components/three/scene-3d";
 import { useEngagementStore } from "@/stores/engagement-store";
 import {
   ProofOfWorkCard,
@@ -69,9 +71,13 @@ function LandingPage() {
   const proof = useProofOfWork();
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
+      <ScrollProgress />
       <MarketingNavbar />
-      <main className="flex-1">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-border/70">
           <div
@@ -115,7 +121,12 @@ function LandingPage() {
                 <AIComposer onSubmit={startDiscovery} placeholder="e.g. I need to launch an ecommerce store" />
               </motion.div>
             </motion.div>
-            <WorkGraph className="mx-auto" />
+            <Scene3D
+              variant="work-graph"
+              label="AI work graph connecting talent, services, solutions, teams and verified outcomes"
+              className="mx-auto aspect-square w-full max-w-xl"
+              fallback={<WorkGraph className="mx-auto" />}
+            />
           </Container>
         </section>
 
