@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Boxes, Sparkles, Store, Target, Users } from "lucide-react";
 
-import { useReducedMotionSafe } from "@/animations/use-reduced-motion";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const nodes = [
@@ -14,7 +14,7 @@ const nodes = [
 
 /** Decorative AI work graph: AI core connected to every delivery shape. */
 export function WorkGraph({ className }: { className?: string }) {
-  const reduced = useReducedMotionSafe();
+  const reduced = useReducedMotion();
 
   return (
     <div
@@ -87,7 +87,7 @@ export function WorkGraph({ className }: { className?: string }) {
             style={{ left: `${node.x}%`, top: `${node.y}%`, transform: "translate(-50%, -50%) translateZ(30px)" }}
           >
             <motion.div
-              animate={reduced ? undefined : { y: [0, -6, 0] }}
+              animate={reduced ? { y: 0 } : { y: [0, -6, 0] }}
               transition={{ duration: 5 + node.delay * 3, repeat: Infinity, ease: "easeInOut" }}
               className="flex items-center gap-2 rounded-full border border-border/70 bg-card px-3 py-2 shadow-sm"
             >
