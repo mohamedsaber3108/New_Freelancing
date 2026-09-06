@@ -43,7 +43,7 @@ function fail(code: ApiError["code"], message: string, status = 400): never {
 
 /** Scenario switches let any screen be demoed in a non-happy state. */
 function scenarioFor(path: string, query: RequestOptions["query"]): string | undefined {
-  const flag = query?.scenario;
+  const flag = query?.["scenario"];
   if (typeof flag === "string") return flag;
   if (typeof window !== "undefined") {
     const params = new URLSearchParams(window.location.search);
@@ -66,7 +66,7 @@ export async function mockAdapter<T>(
   if (scenario === "empty") return envelope(page([]) as unknown as T);
 
   const [resource, id] = path.replace(/^\//, "").split("/");
-  const q = String(options.query?.search ?? "").toLowerCase();
+  const q = String(options.query?.["search"] ?? "").toLowerCase();
 
   switch (resource) {
     case "session":
@@ -79,7 +79,7 @@ export async function mockAdapter<T>(
         if (!found) fail("not_found", "Provider not found", 404);
         return envelope(found as unknown as T);
       }
-      const type = options.query?.type;
+      const type = options.query?.["type"];
       const filtered = mockProviders.filter(
         (p) =>
           (!type || p.type === type) &&
