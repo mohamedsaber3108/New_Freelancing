@@ -1,0 +1,104 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { CheckCircle2, TriangleAlert } from "lucide-react";
+
+import { meta } from "@/components/marketing/page-kit";
+import { AsyncState, GridSkeleton } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
+import { Panel } from "@/design-system/primitives";
+import { FreelancerShell, KeyValue, MetricBar, Section } from "@/features/freelancer/kit";
+import { useReputation } from "@/hooks/use-freelancer";
+
+export const Route = createFileRoute("/freelancer/reputation")({
+  head: () =>
+    meta(
+      "Reputation — Ovria freelancer",
+      "Quality, reliability, communication, on-time delivery, outcomes and verification level.",
+    ),
+  component: ReputationPage,
+});
+
+function ReputationPage() {
+  const reputation = useReputation();
+
+  return (
+    <FreelancerShell title="Reputation" description="Earned from delivered outcomes, not from star-rating averages.">
+      <AsyncState query={reputation} skeleton={<GridSkeleton count={3} />}>
+        {(data) => {
+          const maxScore = Math.max(...data.history.map((h) => h.score), 100);
+          return (
+            <div className="space-y-8">
+              <div className="grid gap-4 md:grid-cols-3">
+                <Panel className="space-y-1">
+                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Overall</p>
+                  <p className="text-3xl font-semibold">{data.score}</p>
+                  <Badge variant="outline">{data.level}</Badge>
+                </Panel>
+                <Panel className="space-y-1">
+                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Complexity adjusted</p>
+                  <p className="text-3xl font-semibold">{data.complexityAdjusted}</p>
+                  <p className="text-sm text-muted-foreground">Weighted for how hard the work was.</p>
+                </Panel>
+                <Panel className="space-y-1">
+                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Client satisfaction</p>
+                  <p className="text-3xl font-semibold">{data.clientSatisfaction}%</p>
+                  <p className="text-sm text-muted-foreground">Verification: {data.verification}</p>
+                </Panel>
+              </div>
+
+              <Section title="Breakdown">
+                <Panel className="space-y-3">
+                  {data.breakdown.map((item) => (
+                    <MetricBar key={item.label} label={item.label} value={item.value} />
+                  ))}
+                </Panel>
+              </Section>
+
+              <Section title="Trend">
+                <Panel>
+                  <div className="flex h-40 items-end gap-3">
+                    {data.history.map((point) => (
+                      <div key={point.month} className="flex flex-1 flex-col items-center gap-2">
+                        <div
+                          className="w-full rounded-t bg-primary/70"
+                          style={{ height: `${(point.score / maxScore) * 100}%` }}
+                          role="img"
+                          aria-label={`${point.month}: ${point.score}`}
+                        />
+                        <span className="text-xs text-muted-foreground">{point.month}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Panel>
+              </Section>
+
+              <Section title="Signals">
+                <div className="grid gap-3 md:grid-cols-2">
+                  {data.signals.map((signal) => (
+                    <Panel key={signal.label} className="flex gap-3">
+                      {signal.tone === "positive" ? (
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+                      ) : (
+                        <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                      )}
+                      <div>
+                        <p className="text-sm font-medium">{signal.label}</p>
+                        <p className="text-sm text-muted-foreground">{signal.detail}</p>
+                      </div>
+                    </Panel>
+                  ))}
+                </div>
+              </Section>
+
+              <KeyValue
+                items={[
+                  { label: "Verification level", value: data.verification },
+                  { label: "Reputation level", value: data.level },
+                ]}
+              />
+            </div>
+          );
+        }}
+      </AsyncState>
+    </FreelancerShell>
+  );
+}

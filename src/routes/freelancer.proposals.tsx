@@ -1,0 +1,252 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Send, Sparkles } from "lucide-react";
+
+import { meta } from "@/components/marketing/page-kit";
+import { AsyncState, GridSkeleton } from "@/components/states/state-views";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Panel } from "@/design-system/primitives";
+import {
+  AIPanel,
+  Bullets,
+  ConfirmAction,
+  FreelancerShell,
+  KeyValue,
+  Section,
+  StatusPill,
+  money,
+} from "@/features/freelancer/kit";
+import { useGenerateProposal, useProposals } from "@/hooks/use-freelancer";
+import type { ProposalDoc } from "@/types/freelancer";
+
+export const Route = createFileRoute("/freelancer/proposals")({
+  head: () =>
+    meta(
+      "Proposals — Ovria freelancer",
+      "Build proposals with scope, approach, timeline, price, evidence and terms, with an AI assistant drafting the first version.",
+    ),
+  component: ProposalsPage,
+});
+
+function ProposalsPage() {
+  const proposals = useProposals();
+  const generate = useGenerateProposal();
+  const [brief, setBrief] = useState("");
+  const [tone, setTone] = useState("Direct and outcome-led");
+  const [selected, setSelected] = useState<ProposalDoc | null>(null);
+  const [sent, setSent] = useState<string[]>([]);
+
+  const draft = generate.data ?? selected;
+
+  return (
+    <FreelancerShell title="Proposals" description="Every proposal is scope, evidence and price — not a cover letter.">
+      <div className="grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <Section title="Your proposals">
+            <AsyncState
+              query={proposals}
+              skeleton={<GridSkeleton count={3} />}
+              isEmpty={(data) => data.results.length === 0}
+            >
+              {(data) => (
+                <div className="space-y-3">
+                  {data.results.map((proposal) => (
+                    <button
+                      key={proposal.id}
+                      type="button"
+                      onClick={() => {
+                        generate.reset();
+                        setSelected(proposal);
+                      }}
+                      className="w-full rounded-xl border border-border bg-card p-4 text-start transition hover:border-primary/50"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-medium">{proposal.opportunityTitle}</p>
+                        <StatusPill status={sent.includes(proposal.id) ? "sent" : proposal.status} />
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {proposal.client} · {money(proposal.value, proposal.currency)}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </AsyncState>
+          </Section>
+
+          <AIPanel title="AI proposal assistant">
+            <form
+              className="space-y-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setSelected(null);
+                generate.mutate({ opportunityId: brief.slice(0, 40), tone });
+              }}
+            >
+              <div className="space-y-1.5">
+                <Label htmlFor="brief">What is the client trying to achieve?</Label>
+                <Textarea
+                  id="brief"
+                  rows={4}
+                  value={brief}
+                  onChange={(event) => setBrief(event.target.value)}
+                  placeholder="They need a checkout redesign that lifts conversion before Q4."
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="tone">Tone</Label>
+                <Input id="tone" value={tone} onChange={(event) => setTone(event.target.value)} />
+              </div>
+              <Button type="submit" size="sm" disabled={generate.isPending || brief.trim().length < 8}>
+                <Sparkles className="size-4" aria-hidden />
+                {generate.isPending ? "Drafting…" : "Draft proposal"}
+              </Button>
+              {brief.trim().length > 0 && brief.trim().length < 8 ? (
+                <p className="text-sm text-error">Tell the assistant a little more — at least a sentence.</p>
+              ) : null}
+              {generate.isError ? (
+                <p className="text-sm text-error">
+                  Drafting failed.{" "}
+                  <button type="button" className="underline" onClick={() => generate.reset()}>
+                    Try again
+                  </button>
+                </p>
+              ) : null}
+            </form>
+          </AIPanel>
+        </div>
+
+        <div>
+          {draft ? (
+            <ProposalBuilder
+              proposal={draft}
+              sent={sent.includes(draft.id)}
+              onSend={() => setSent((current) => [...current, draft.id])}
+            />
+          ) : (
+            <Panel className="grid min-h-64 place-items-center text-center text-sm text-muted-foreground">
+              Choose a proposal on the left, or let the assistant draft a new one.
+            </Panel>
+          )}
+        </div>
+      </div>
+    </FreelancerShell>
+  );
+}
+
+function ProposalBuilder({
+  proposal,
+  onSend,
+  sent,
+}: {
+  proposal: ProposalDoc;
+  onSend: () => void;
+  sent: boolean;
+}) {
+  const total = proposal.price.reduce((sum, line) => sum + line.amount, 0);
+  return (
+    <div className="space-y-5">
+      <Panel className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{proposal.opportunityTitle}</h2>
+          <StatusPill status={sent ? "sent" : proposal.status} />
+        </div>
+        <KeyValue
+          items={[
+            { label: "Client", value: proposal.client },
+            { label: "Value", value: money(total || proposal.value, proposal.currency) },
+            { label: "Sent", value: sent ? "Just now" : (proposal.sentAt ?? "Not sent yet") },
+            { label: "Proposal", value: proposal.id },
+          ]}
+        />
+      </Panel>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel className="space-y-3">
+          <h3 className="text-sm font-semibold">Scope</h3>
+          <Bullets items={proposal.scope} />
+        </Panel>
+        <Panel className="space-y-3">
+          <h3 className="text-sm font-semibold">Approach</h3>
+          <Bullets items={proposal.approach} />
+        </Panel>
+      </div>
+
+      <Panel className="space-y-3">
+        <h3 className="text-sm font-semibold">Timeline</h3>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {proposal.timeline.map((phase) => (
+            <div key={phase.phase} className="rounded-lg border border-border p-3">
+              <p className="text-sm font-medium">{phase.phase}</p>
+              <p className="text-xs text-muted-foreground">{phase.duration}</p>
+              <p className="mt-1 text-sm">{phase.output}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel className="space-y-3">
+        <h3 className="text-sm font-semibold">Price</h3>
+        <ul className="divide-y divide-border text-sm">
+          {proposal.price.map((line) => (
+            <li key={line.line} className="flex justify-between py-2">
+              <span>{line.line}</span>
+              <span className="font-medium">{money(line.amount, proposal.currency)}</span>
+            </li>
+          ))}
+          <li className="flex justify-between py-2 text-base font-semibold">
+            <span>Total</span>
+            <span>{money(total, proposal.currency)}</span>
+          </li>
+        </ul>
+      </Panel>
+
+      <div className="grid gap-5 lg:grid-cols-3">
+        <Panel className="space-y-3">
+          <h3 className="text-sm font-semibold">Evidence</h3>
+          <Bullets items={proposal.evidence} />
+        </Panel>
+        <Panel className="space-y-3">
+          <h3 className="text-sm font-semibold">Case studies</h3>
+          <Bullets items={proposal.caseStudies} />
+        </Panel>
+        <Panel className="space-y-3">
+          <h3 className="text-sm font-semibold">Terms</h3>
+          <Bullets items={proposal.terms} />
+        </Panel>
+      </div>
+
+      {proposal.aiNotes.length ? (
+        <AIPanel title="Assistant notes">
+          <Bullets items={proposal.aiNotes} />
+        </AIPanel>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <ConfirmAction
+          trigger={
+            <Button disabled={sent}>
+              <Send className="size-4" aria-hidden />
+              {sent ? "Sent to client" : "Send to client"}
+            </Button>
+          }
+          title="Send this proposal"
+          description="The client sees this document exactly as written, including price and terms. It cannot be unsent."
+          details={[
+            { label: "Client", value: proposal.client },
+            { label: "Total", value: money(total, proposal.currency) },
+            { label: "Phases", value: `${proposal.timeline.length}` },
+          ]}
+          acknowledgement="I have reviewed the scope, price and terms and want the client to receive this proposal."
+          confirmLabel="Send proposal"
+          onConfirm={onSend}
+        />
+        <Button variant="outline">Save draft</Button>
+        {sent ? <p className="text-sm text-success">Proposal sent. You will see it in the pipeline.</p> : null}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,139 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { meta } from "@/components/marketing/page-kit";
+import { AsyncState, GridSkeleton } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Panel, StatCard } from "@/design-system/primitives";
+import {
+  Bullets,
+  ConfirmAction,
+  FreelancerShell,
+  KeyValue,
+  MetricBar,
+  Section,
+  StatusPill,
+  money,
+} from "@/features/freelancer/kit";
+import { useFreelancerProject } from "@/hooks/use-freelancer";
+
+export const Route = createFileRoute("/freelancer/projects/$id")({
+  head: () =>
+    meta("Project — Ovria freelancer", "Milestones, deliverables, risks, outcome targets and activity for this project."),
+  component: ProjectDetailPage,
+});
+
+function ProjectDetailPage() {
+  const { id } = Route.useParams();
+  const project = useFreelancerProject(id);
+
+  return (
+    <FreelancerShell title="Project" description="Everything the client sees, plus what only you should.">
+      <AsyncState query={project} skeleton={<GridSkeleton count={3} />}>
+        {(data) => (
+          <div className="space-y-8">
+            <Panel className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-semibold">{data.name}</h2>
+                <StatusPill status={data.state} />
+                <Badge variant="outline">{data.health.replace("_", " ")}</Badge>
+                <Badge variant="secondary">{data.engagementType}</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">{data.client}</p>
+              <MetricBar label="Progress" value={data.progress} />
+            </Panel>
+
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <StatCard label="Budget" value={money(data.budget)} />
+              <StatCard label="Paid" value={money(data.paid)} />
+              <StatCard label="Started" value={data.startedAt} />
+              <StatCard label="Due" value={data.dueAt} />
+            </div>
+
+            <Section title="Milestones">
+              <Panel>
+                <ul className="divide-y divide-border">
+                  {data.milestones.map((milestone) => (
+                    <li key={milestone.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                      <div>
+                        <p className="text-sm font-medium">{milestone.name}</p>
+                        <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-medium">{money(milestone.amount)}</span>
+                        <StatusPill status={milestone.status} />
+                        <ConfirmAction
+                          trigger={
+                            <Button size="sm" variant="outline">
+                              Submit for review
+                            </Button>
+                          }
+                          title="Submit this milestone"
+                          description="The client is notified and the review clock starts. Payment is released only after acceptance."
+                          details={[
+                            { label: "Milestone", value: milestone.name },
+                            { label: "Amount", value: money(milestone.amount) },
+                            { label: "Client", value: data.client },
+                          ]}
+                          acknowledgement="I confirm the work for this milestone is complete and ready for client review."
+                          confirmLabel="Submit milestone"
+                          onConfirm={() => undefined}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            </Section>
+
+            <div className="grid gap-6 lg:grid-cols-3">
+              <Section title="Deliverables">
+                <Panel>
+                  <ul className="space-y-2 text-sm">
+                    {data.deliverables.map((item) => (
+                      <li key={item.name} className="flex items-center justify-between gap-2">
+                        <span>{item.name}</span>
+                        <StatusPill status={item.status} />
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              </Section>
+              <Section title="Risks">
+                <Panel>
+                  <Bullets items={data.risks} />
+                </Panel>
+              </Section>
+              <Section title="Outcome targets">
+                <Panel className="space-y-3">
+                  {data.outcomeTargets.map((target) => (
+                    <KeyValue
+                      key={target.metric}
+                      items={[
+                        { label: target.metric, value: `Target ${target.target}` },
+                        { label: "Now", value: target.current },
+                      ]}
+                    />
+                  ))}
+                </Panel>
+              </Section>
+            </div>
+
+            <Section title="Activity">
+              <Panel>
+                <ol className="space-y-3">
+                  {data.activity.map((entry) => (
+                    <li key={`${entry.at}-${entry.text}`} className="flex gap-3 text-sm">
+                      <span className="w-24 shrink-0 text-xs text-muted-foreground">{entry.at}</span>
+                      <span>{entry.text}</span>
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            </Section>
+          </div>
+        )}
+      </AsyncState>
+    </FreelancerShell>
+  );
+}

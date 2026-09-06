@@ -1,0 +1,78 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { meta } from "@/components/marketing/page-kit";
+import { AsyncState, GridSkeleton } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
+import { Panel } from "@/design-system/primitives";
+import { FreelancerShell, MetricBar, Section, StatusPill } from "@/features/freelancer/kit";
+import { useLearningPlan } from "@/hooks/use-freelancer";
+
+export const Route = createFileRoute("/freelancer/learning")({
+  head: () => meta("Learning — Ovria freelancer", "Your roadmap, skill assessments, recommended resources and progress."),
+  component: LearningPage,
+});
+
+function LearningPage() {
+  const learning = useLearningPlan();
+
+  return (
+    <FreelancerShell title="Learning" description="A roadmap tied to the work you want next, not generic courses.">
+      <AsyncState query={learning} skeleton={<GridSkeleton count={3} />}>
+        {(data) => (
+          <div className="space-y-8">
+            <Panel>
+              <MetricBar label="Roadmap progress" value={data.progressPct} />
+            </Panel>
+
+            <Section title="Roadmap">
+              <ol className="space-y-3">
+                {data.roadmap.map((step) => (
+                  <li key={step.id}>
+                    <Panel className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-semibold">{step.title}</h3>
+                        <p className="text-sm text-muted-foreground">{step.outcome}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline">{step.weeks} weeks</Badge>
+                        <StatusPill status={step.status} />
+                      </div>
+                    </Panel>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+
+            <Section title="Skill assessments">
+              <Panel>
+                <ul className="divide-y divide-border">
+                  {data.assessments.map((assessment) => (
+                    <li key={assessment.skill} className="flex items-center justify-between gap-3 py-3 text-sm">
+                      <span className="font-medium">{assessment.skill}</span>
+                      <span className="text-muted-foreground">
+                        {assessment.takenAt ? `${assessment.score}% · ${assessment.takenAt}` : "Not taken yet"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            </Section>
+
+            <Section title="Recommended resources">
+              <div className="grid gap-3 md:grid-cols-2">
+                {data.resources.map((resource) => (
+                  <Panel key={resource.title} className="space-y-1">
+                    <h3 className="text-sm font-semibold">{resource.title}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {resource.type} · {resource.provider} · {resource.hours}h
+                    </p>
+                  </Panel>
+                ))}
+              </div>
+            </Section>
+          </div>
+        )}
+      </AsyncState>
+    </FreelancerShell>
+  );
+}
