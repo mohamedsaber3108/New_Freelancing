@@ -23,6 +23,22 @@ import {
   mockTeams,
   mockUsers,
 } from "./mock-data";
+import {
+  mockChangePassword,
+  mockCompleteness,
+  mockDeletion,
+  mockForgotPassword,
+  mockGoogle,
+  mockLogin,
+  mockOnboarding,
+  mockRegister,
+  mockResetPassword,
+  mockSecurity,
+  mockVerifications,
+  mockVerifyEmail,
+  mockVisibility,
+  setMockVisibility,
+} from "./mock-auth";
 
 const LATENCY_MS = 420;
 
@@ -130,23 +146,66 @@ export async function mockAdapter<T>(
       return envelope(page(mockAISuggestions) as unknown as T);
     }
     case "auth": {
-      const body = options.body as { email?: string; password?: string } | undefined;
-      if (!body?.email) {
-        const error: ApiError = {
-          status: 400,
-          code: "validation",
-          message: "Please fix the highlighted fields",
-          fieldErrors: { email: ["Email is required"] },
-        };
-        throw error;
+      const body = (options.body ?? {}) as Record<string, never>;
+      switch (id) {
+        case "login":
+          return envelope(mockLogin(body) as unknown as T);
+        case "register":
+          return envelope(mockRegister(body) as unknown as T);
+        case "google":
+          return envelope(mockGoogle(body) as unknown as T);
+        case "forgot-password":
+          return envelope(mockForgotPassword(body) as unknown as T);
+        case "reset-password":
+          return envelope(mockResetPassword(body) as unknown as T);
+        case "verify-email":
+          return envelope(mockVerifyEmail(body) as unknown as T);
+        case "resend-verification":
+          return envelope(mockForgotPassword(body) as unknown as T);
+        case "refresh":
+          return envelope(
+            { accessToken: "mock.access.token.2", refreshToken: "mock.refresh.token.2" } as unknown as T,
+          );
+        default:
+          return envelope(mockLogin(body) as unknown as T);
       }
-      return envelope(
-        {
-          user: { ...mockUsers[0], email: body.email },
-          accessToken: "mock.access.token",
-          refreshToken: "mock.refresh.token",
-        } as unknown as T,
-      );
+    }
+    case "onboarding":
+      return envelope(mockOnboarding((options.body ?? {}) as Record<string, never>) as unknown as T);
+    case "profile-completeness":
+      return envelope(mockCompleteness as unknown as T);
+    case "verifications": {
+      if (options.method === "POST") {
+        const target = (options.body as { id?: string } | undefined)?.id;
+        const found = mockVerifications.find((v) => v.id === target) ?? mockVerifications[0];
+        return envelope({ ...found, status: "pending", note: "Submitted for review." } as unknown as T);
+      }
+      return envelope(page(mockVerifications) as unknown as T);
+    }
+    case "security": {
+      if (id === "password")
+        return envelope(mockChangePassword((options.body ?? {}) as Record<string, never>) as unknown as T);
+      if (id === "revoke")
+        return envelope({ id: (options.body as { id?: string } | undefined)?.id ?? "" } as unknown as T);
+      if (id === "revoke-all") return envelope({ revoked: 2 } as unknown as T);
+      return envelope(mockSecurity as unknown as T);
+    }
+    case "account": {
+      if (id === "visibility") {
+        if (options.method === "POST") {
+          const next = (options.body as { visibility?: string } | undefined)?.visibility;
+          if (next) setMockVisibility(next as never);
+        }
+        return envelope({ visibility: mockVisibility } as unknown as T);
+      }
+      if (id === "deletion") {
+        if (options.method === "POST") {
+          return envelope({ ...mockDeletion, requestedAt: new Date().toISOString() } as unknown as T);
+        }
+        return envelope(mockDeletion as unknown as T);
+      }
+      fail("not_found", "No account handler", 404);
+      break;
     }
     default:
       fail("not_found", `No mock handler for /${resource}`, 404);

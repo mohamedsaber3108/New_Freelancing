@@ -18,6 +18,18 @@ import type {
   Team,
   User,
 } from "@/types";
+import type {
+  AccountDeletionState,
+  EmailVerificationState,
+  Intent,
+  OnboardingAnswers,
+  OnboardingResult,
+  ProfileCompleteness,
+  ProfileVisibility,
+  SecurityOverview,
+  Session,
+  VerificationItem,
+} from "@/types/auth";
 
 export type ProviderFilters = { search?: string; type?: string; scenario?: string };
 export type ListParams = { scenario?: string };
@@ -73,4 +85,77 @@ export const opportunityService = {
       matchScore: number;
       postedAt: string;
     }>("/opportunities", { query: params }),
+};
+
+/* ------------------------------------------------------------------ */
+/* Authentication, onboarding, identity, security                      */
+/* ------------------------------------------------------------------ */
+
+export const authService = {
+  login: (payload: { email: string; password: string; remember?: boolean }) =>
+    apiRequest<Session>("/auth/login", { method: "POST", body: payload }),
+  register: (payload: {
+    intent: Intent;
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    country: string;
+    language: "en" | "ar";
+    acceptTerms: boolean;
+  }) => apiRequest<Session>("/auth/register", { method: "POST", body: payload }),
+  google: (payload: { intent?: Intent } = {}) =>
+    apiRequest<Session>("/auth/google", { method: "POST", body: payload }),
+  forgotPassword: (payload: { email: string }) =>
+    apiRequest<{ email: string }>("/auth/forgot-password", { method: "POST", body: payload }),
+  resetPassword: (payload: { token: string; password: string }) =>
+    apiRequest<{ email: string }>("/auth/reset-password", { method: "POST", body: payload }),
+  verifyEmail: (payload: { token: string }) =>
+    apiRequest<{ state: EmailVerificationState }>("/auth/verify-email", {
+      method: "POST",
+      body: payload,
+    }),
+  resendVerification: (payload: { email: string }) =>
+    apiRequest<{ email: string }>("/auth/resend-verification", { method: "POST", body: payload }),
+  refresh: (payload: { refreshToken: string }) =>
+    apiRequest<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
+      method: "POST",
+      body: payload,
+    }),
+};
+
+export const onboardingService = {
+  submit: (payload: { intent: Intent; answers: OnboardingAnswers }) =>
+    apiRequest<OnboardingResult>("/onboarding", { method: "POST", body: payload }),
+  completeness: (params: ListParams = {}) =>
+    apiRequest<ProfileCompleteness>("/profile-completeness", { query: params }),
+};
+
+export const identityService = {
+  list: (params: ListParams = {}) => apiList<VerificationItem>("/verifications", { query: params }),
+  submit: (payload: { id: string }) =>
+    apiRequest<VerificationItem>("/verifications", { method: "POST", body: payload }),
+};
+
+export const securityService = {
+  overview: (params: ListParams = {}) =>
+    apiRequest<SecurityOverview>("/security", { query: params }),
+  changePassword: (payload: { currentPassword: string; password: string }) =>
+    apiRequest<{ updatedAt: string }>("/security/password", { method: "POST", body: payload }),
+  revokeSession: (payload: { id: string }) =>
+    apiRequest<{ id: string }>("/security/revoke", { method: "POST", body: payload }),
+  signOutAll: () => apiRequest<{ revoked: number }>("/security/revoke-all", { method: "POST" }),
+};
+
+export const accountService = {
+  visibility: (params: ListParams = {}) =>
+    apiRequest<{ visibility: ProfileVisibility }>("/account/visibility", { query: params }),
+  setVisibility: (payload: { visibility: ProfileVisibility }) =>
+    apiRequest<{ visibility: ProfileVisibility }>("/account/visibility", {
+      method: "POST",
+      body: payload,
+    }),
+  deletionState: () => apiRequest<AccountDeletionState>("/account/deletion"),
+  requestDeletion: (payload: { reason: string; confirmation: string }) =>
+    apiRequest<AccountDeletionState>("/account/deletion", { method: "POST", body: payload }),
 };

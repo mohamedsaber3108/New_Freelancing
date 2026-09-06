@@ -259,7 +259,15 @@ export type Contract = {
 
 export type ApiError = {
   status: number;
-  code: "unauthorized" | "forbidden" | "not_found" | "offline" | "server" | "validation";
+  code:
+    | "unauthorized"
+    | "forbidden"
+    | "not_found"
+    | "offline"
+    | "server"
+    | "validation"
+    | "rate_limit"
+    | "conflict";
   message: string;
   fieldErrors: Record<string, string[]> | null;
 };
