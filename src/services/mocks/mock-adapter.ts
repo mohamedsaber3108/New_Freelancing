@@ -26,6 +26,7 @@ import {
 import { engagementHandler } from "./mock-engagement";
 import { freelancerHandler } from "./mock-freelancer";
 import { orgHandler } from "./mock-org";
+import { platformHandler } from "./mock-platform";
 import { allDiscoveryItems, emptyDiscoveryResponse, searchDiscovery } from "./mock-discovery";
 import {
   consultationOutcome,
@@ -268,6 +269,15 @@ export async function mockAdapter<T>(
     case "org": {
       const body = (options.body ?? {}) as Record<string, unknown>;
       return envelope(orgHandler(id ?? "", parts[2], parts[3], body) as unknown as T);
+    }
+    case "platform": {
+      const body = (options.body ?? {}) as Record<string, unknown>;
+      try {
+        return envelope(platformHandler(id ?? "", parts[2], body) as unknown as T);
+      } catch {
+        fail("not_found", `No mock handler for /platform/${id ?? ""}`, 404);
+      }
+      break;
     }
     case "engagement": {
       const body = (options.body ?? {}) as Record<string, never>;
