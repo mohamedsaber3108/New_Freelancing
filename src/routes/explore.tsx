@@ -38,7 +38,7 @@ function ExplorePage() {
         body="No job post, no spec. Tell us the problem and the platform routes it to the delivery shape that fits — an expert, a service, a squad or a managed outcome."
       >
         <div className="mt-10 max-w-3xl">
-          <AIComposer value={problem} onChange={setProblem} onSubmit={() => undefined} />
+          <AIComposer key={problem} onSubmit={(value) => setProblem(value)} />
           <motion.ul
             initial="hidden"
             animate="visible"
