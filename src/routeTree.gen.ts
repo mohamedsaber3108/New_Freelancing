@@ -17,7 +17,6 @@ import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
-import { Route as ExpertsRouteImport } from './routes/experts'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as ForBusinessRouteImport } from './routes/for-business'
 import { Route as ForFreelancersRouteImport } from './routes/for-freelancers'
@@ -33,23 +32,24 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SecurityRouteImport } from './routes/security'
-import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SessionExpiredRouteImport } from './routes/session-expired'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as StatusRouteImport } from './routes/status'
-import { Route as TalentRouteImport } from './routes/talent'
-import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TrustRouteImport } from './routes/trust'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
 import { Route as LegalCommunityRouteImport } from './routes/legal.community'
 import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
 import { Route as LegalPaymentsRouteImport } from './routes/legal.payments'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
+import { Route as ServicesIndexRouteImport } from './routes/services.index'
+import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
+import { Route as TalentIndexRouteImport } from './routes/talent.index'
+import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email.index'
 import { Route as VerifyEmailSentRouteImport } from './routes/verify-email.sent'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
@@ -92,11 +92,6 @@ const ContactRoute = ContactRouteImport.update({
 const EnterpriseRoute = EnterpriseRouteImport.update({
   id: '/enterprise',
   path: '/enterprise',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExpertsRoute = ExpertsRouteImport.update({
-  id: '/experts',
-  path: '/experts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExploreRoute = ExploreRouteImport.update({
@@ -174,11 +169,6 @@ const SecurityRoute = SecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServicesRoute = ServicesRouteImport.update({
-  id: '/services',
-  path: '/services',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SessionExpiredRoute = SessionExpiredRouteImport.update({
   id: '/session-expired',
   path: '/session-expired',
@@ -189,24 +179,9 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SolutionsRoute = SolutionsRouteImport.update({
-  id: '/solutions',
-  path: '/solutions',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TalentRoute = TalentRouteImport.update({
-  id: '/talent',
-  path: '/talent',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TeamsRoute = TeamsRouteImport.update({
-  id: '/teams',
-  path: '/teams',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrustRoute = TrustRouteImport.update({
@@ -234,6 +209,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
+  id: '/experts/',
+  path: '/experts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalCommunityRoute = LegalCommunityRouteImport.update({
   id: '/legal/community',
   path: '/legal/community',
@@ -257,6 +237,26 @@ const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
 const LegalTermsRoute = LegalTermsRouteImport.update({
   id: '/legal/terms',
   path: '/legal/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+  id: '/solutions/',
+  path: '/solutions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TalentIndexRoute = TalentIndexRouteImport.update({
+  id: '/talent/',
+  path: '/talent/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamsIndexRoute = TeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyEmailIndexRoute = VerifyEmailIndexRouteImport.update({
@@ -284,7 +284,6 @@ export interface FileRoutesByFullPath {
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/enterprise': typeof EnterpriseRoute
-  '/experts': typeof ExpertsRoute
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
@@ -300,13 +299,9 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
-  '/services': typeof ServicesRoute
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRoute
-  '/solutions': typeof SolutionsRoute
   '/status': typeof StatusRoute
-  '/talent': typeof TalentRoute
-  '/teams': typeof TeamsRoute
   '/trust': typeof TrustRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
@@ -318,6 +313,11 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
+  '/experts/': typeof ExpertsIndexRoute
+  '/services/': typeof ServicesIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
+  '/talent/': typeof TalentIndexRoute
+  '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
 }
@@ -330,7 +330,6 @@ export interface FileRoutesByTo {
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/enterprise': typeof EnterpriseRoute
-  '/experts': typeof ExpertsRoute
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
@@ -346,13 +345,9 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
-  '/services': typeof ServicesRoute
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRoute
-  '/solutions': typeof SolutionsRoute
   '/status': typeof StatusRoute
-  '/talent': typeof TalentRoute
-  '/teams': typeof TeamsRoute
   '/trust': typeof TrustRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
@@ -364,6 +359,11 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog': typeof BlogIndexRoute
+  '/experts': typeof ExpertsIndexRoute
+  '/services': typeof ServicesIndexRoute
+  '/solutions': typeof SolutionsIndexRoute
+  '/talent': typeof TalentIndexRoute
+  '/teams': typeof TeamsIndexRoute
   '/verify-email': typeof VerifyEmailIndexRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
 }
@@ -377,7 +377,6 @@ export interface FileRoutesById {
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/enterprise': typeof EnterpriseRoute
-  '/experts': typeof ExpertsRoute
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
@@ -393,13 +392,9 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
-  '/services': typeof ServicesRoute
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRoute
-  '/solutions': typeof SolutionsRoute
   '/status': typeof StatusRoute
-  '/talent': typeof TalentRoute
-  '/teams': typeof TeamsRoute
   '/trust': typeof TrustRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
@@ -411,6 +406,11 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
+  '/experts/': typeof ExpertsIndexRoute
+  '/services/': typeof ServicesIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
+  '/talent/': typeof TalentIndexRoute
+  '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
 }
@@ -425,7 +425,6 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/contact'
     | '/enterprise'
-    | '/experts'
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
@@ -441,13 +440,9 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/security'
-    | '/services'
     | '/session-expired'
     | '/settings'
-    | '/solutions'
     | '/status'
-    | '/talent'
-    | '/teams'
     | '/trust'
     | '/verification'
     | '/workspace'
@@ -459,6 +454,11 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/verify-email/sent'
     | '/blog/'
+    | '/experts/'
+    | '/services/'
+    | '/solutions/'
+    | '/talent/'
+    | '/teams/'
     | '/verify-email/'
     | '/oauth/google/callback'
   fileRoutesByTo: FileRoutesByTo
@@ -471,7 +471,6 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/contact'
     | '/enterprise'
-    | '/experts'
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
@@ -487,13 +486,9 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/security'
-    | '/services'
     | '/session-expired'
     | '/settings'
-    | '/solutions'
     | '/status'
-    | '/talent'
-    | '/teams'
     | '/trust'
     | '/verification'
     | '/workspace'
@@ -505,6 +500,11 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/verify-email/sent'
     | '/blog'
+    | '/experts'
+    | '/services'
+    | '/solutions'
+    | '/talent'
+    | '/teams'
     | '/verify-email'
     | '/oauth/google/callback'
   id:
@@ -517,7 +517,6 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/contact'
     | '/enterprise'
-    | '/experts'
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
@@ -533,13 +532,9 @@ export interface FileRouteTypes {
     | '/saved'
     | '/search'
     | '/security'
-    | '/services'
     | '/session-expired'
     | '/settings'
-    | '/solutions'
     | '/status'
-    | '/talent'
-    | '/teams'
     | '/trust'
     | '/verification'
     | '/workspace'
@@ -551,6 +546,11 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/verify-email/sent'
     | '/blog/'
+    | '/experts/'
+    | '/services/'
+    | '/solutions/'
+    | '/talent/'
+    | '/teams/'
     | '/verify-email/'
     | '/oauth/google/callback'
   fileRoutesById: FileRoutesById
@@ -564,7 +564,6 @@ export interface RootRouteChildren {
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
   EnterpriseRoute: typeof EnterpriseRoute
-  ExpertsRoute: typeof ExpertsRoute
   ExploreRoute: typeof ExploreRoute
   ForBusinessRoute: typeof ForBusinessRoute
   ForFreelancersRoute: typeof ForFreelancersRoute
@@ -580,13 +579,9 @@ export interface RootRouteChildren {
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SecurityRoute: typeof SecurityRoute
-  ServicesRoute: typeof ServicesRoute
   SessionExpiredRoute: typeof SessionExpiredRoute
   SettingsRoute: typeof SettingsRoute
-  SolutionsRoute: typeof SolutionsRoute
   StatusRoute: typeof StatusRoute
-  TalentRoute: typeof TalentRoute
-  TeamsRoute: typeof TeamsRoute
   TrustRoute: typeof TrustRoute
   VerificationRoute: typeof VerificationRoute
   WorkspaceRoute: typeof WorkspaceRoute
@@ -598,6 +593,11 @@ export interface RootRouteChildren {
   LegalTermsRoute: typeof LegalTermsRoute
   VerifyEmailSentRoute: typeof VerifyEmailSentRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ExpertsIndexRoute: typeof ExpertsIndexRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
+  SolutionsIndexRoute: typeof SolutionsIndexRoute
+  TalentIndexRoute: typeof TalentIndexRoute
+  TeamsIndexRoute: typeof TeamsIndexRoute
   VerifyEmailIndexRoute: typeof VerifyEmailIndexRoute
   OauthGoogleCallbackRoute: typeof OauthGoogleCallbackRoute
 }
@@ -658,13 +658,6 @@ declare module '@tanstack/react-router' {
       path: '/enterprise'
       fullPath: '/enterprise'
       preLoaderRoute: typeof EnterpriseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/experts': {
-      id: '/experts'
-      path: '/experts'
-      fullPath: '/experts'
-      preLoaderRoute: typeof ExpertsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/explore': {
@@ -772,13 +765,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/services': {
-      id: '/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/session-expired': {
       id: '/session-expired'
       path: '/session-expired'
@@ -793,32 +779,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/solutions': {
-      id: '/solutions'
-      path: '/solutions'
-      fullPath: '/solutions'
-      preLoaderRoute: typeof SolutionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/status': {
       id: '/status'
       path: '/status'
       fullPath: '/status'
       preLoaderRoute: typeof StatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/talent': {
-      id: '/talent'
-      path: '/talent'
-      fullPath: '/talent'
-      preLoaderRoute: typeof TalentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/teams': {
-      id: '/teams'
-      path: '/teams'
-      fullPath: '/teams'
-      preLoaderRoute: typeof TeamsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trust': {
@@ -856,6 +821,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experts/': {
+      id: '/experts/'
+      path: '/experts'
+      fullPath: '/experts/'
+      preLoaderRoute: typeof ExpertsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/community': {
       id: '/legal/community'
       path: '/legal/community'
@@ -891,6 +863,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/': {
+      id: '/services/'
+      path: '/services'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/': {
+      id: '/solutions/'
+      path: '/solutions'
+      fullPath: '/solutions/'
+      preLoaderRoute: typeof SolutionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/talent/': {
+      id: '/talent/'
+      path: '/talent'
+      fullPath: '/talent/'
+      preLoaderRoute: typeof TalentIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teams/': {
+      id: '/teams/'
+      path: '/teams'
+      fullPath: '/teams/'
+      preLoaderRoute: typeof TeamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify-email/': {
       id: '/verify-email/'
       path: '/verify-email'
@@ -924,7 +924,6 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
   EnterpriseRoute: EnterpriseRoute,
-  ExpertsRoute: ExpertsRoute,
   ExploreRoute: ExploreRoute,
   ForBusinessRoute: ForBusinessRoute,
   ForFreelancersRoute: ForFreelancersRoute,
@@ -940,13 +939,9 @@ const rootRouteChildren: RootRouteChildren = {
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SecurityRoute: SecurityRoute,
-  ServicesRoute: ServicesRoute,
   SessionExpiredRoute: SessionExpiredRoute,
   SettingsRoute: SettingsRoute,
-  SolutionsRoute: SolutionsRoute,
   StatusRoute: StatusRoute,
-  TalentRoute: TalentRoute,
-  TeamsRoute: TeamsRoute,
   TrustRoute: TrustRoute,
   VerificationRoute: VerificationRoute,
   WorkspaceRoute: WorkspaceRoute,
@@ -958,6 +953,11 @@ const rootRouteChildren: RootRouteChildren = {
   LegalTermsRoute: LegalTermsRoute,
   VerifyEmailSentRoute: VerifyEmailSentRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ExpertsIndexRoute: ExpertsIndexRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
+  SolutionsIndexRoute: SolutionsIndexRoute,
+  TalentIndexRoute: TalentIndexRoute,
+  TeamsIndexRoute: TeamsIndexRoute,
   VerifyEmailIndexRoute: VerifyEmailIndexRoute,
   OauthGoogleCallbackRoute: OauthGoogleCallbackRoute,
 }
