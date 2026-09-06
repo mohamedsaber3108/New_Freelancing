@@ -87,6 +87,7 @@ import { Route as ClientTalentRouteImport } from './routes/client.talent'
 import { Route as ClientTeamsRouteImport } from './routes/client.teams'
 import { Route as ConsultationOutcomeReferenceRouteImport } from './routes/consultation-outcome.$reference'
 import { Route as ContractsIndexRouteImport } from './routes/contracts.index'
+import { Route as ContractsContractIdRouteImport } from './routes/contracts.$contractId'
 import { Route as DiscoverIndexRouteImport } from './routes/discover.index'
 import { Route as DiscoverContractRouteImport } from './routes/discover.contract'
 import { Route as DiscoverMatchesRouteImport } from './routes/discover.matches'
@@ -144,9 +145,12 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
+import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsAiMemoryRouteImport } from './routes/settings.ai-memory'
+import { Route as SettingsNotificationsRouteImport } from './routes/settings.notifications'
 import { Route as SettingsPrivacyRouteImport } from './routes/settings.privacy'
 import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
+import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
 import { Route as TalentIndexRouteImport } from './routes/talent.index'
@@ -565,6 +569,11 @@ const ContractsIndexRoute = ContractsIndexRouteImport.update({
   path: '/contracts/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContractsContractIdRoute = ContractsContractIdRouteImport.update({
+  id: '/contracts/$contractId',
+  path: '/contracts/$contractId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoverIndexRoute = DiscoverIndexRouteImport.update({
   id: '/discover/',
   path: '/discover/',
@@ -851,9 +860,19 @@ const ServicesSlugRoute = ServicesSlugRouteImport.update({
   path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const SettingsAiMemoryRoute = SettingsAiMemoryRouteImport.update({
   id: '/ai-memory',
   path: '/ai-memory',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => SettingsRoute,
 } as any)
 const SettingsPrivacyRoute = SettingsPrivacyRouteImport.update({
@@ -864,6 +883,11 @@ const SettingsPrivacyRoute = SettingsPrivacyRouteImport.update({
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => SettingsRoute,
 } as any)
 const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
@@ -1074,6 +1098,7 @@ export interface FileRoutesByFullPath {
   '/client/talent': typeof ClientTalentRoute
   '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
+  '/contracts/$contractId': typeof ContractsContractIdRoute
   '/discover/contract': typeof DiscoverContractRoute
   '/discover/matches': typeof DiscoverMatchesRoute
   '/discover/negotiation': typeof DiscoverNegotiationRoute
@@ -1126,8 +1151,10 @@ export interface FileRoutesByFullPath {
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
+  '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/privacy': typeof SettingsPrivacyRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -1143,6 +1170,7 @@ export interface FileRoutesByFullPath {
   '/finance/': typeof FinanceIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
@@ -1196,7 +1224,6 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/session-expired': typeof SessionExpiredRoute
-  '/settings': typeof SettingsRouteWithChildren
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1236,6 +1263,7 @@ export interface FileRoutesByTo {
   '/client/talent': typeof ClientTalentRoute
   '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
+  '/contracts/$contractId': typeof ContractsContractIdRoute
   '/discover/contract': typeof DiscoverContractRoute
   '/discover/matches': typeof DiscoverMatchesRoute
   '/discover/negotiation': typeof DiscoverNegotiationRoute
@@ -1288,8 +1316,10 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
+  '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/privacy': typeof SettingsPrivacyRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -1305,6 +1335,7 @@ export interface FileRoutesByTo {
   '/finance': typeof FinanceIndexRoute
   '/freelancer': typeof FreelancerIndexRoute
   '/services': typeof ServicesIndexRoute
+  '/settings': typeof SettingsIndexRoute
   '/solutions': typeof SolutionsIndexRoute
   '/talent': typeof TalentIndexRoute
   '/teams': typeof TeamsIndexRoute
@@ -1403,6 +1434,7 @@ export interface FileRoutesById {
   '/client/talent': typeof ClientTalentRoute
   '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
+  '/contracts/$contractId': typeof ContractsContractIdRoute
   '/discover/contract': typeof DiscoverContractRoute
   '/discover/matches': typeof DiscoverMatchesRoute
   '/discover/negotiation': typeof DiscoverNegotiationRoute
@@ -1455,8 +1487,10 @@ export interface FileRoutesById {
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
+  '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/privacy': typeof SettingsPrivacyRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -1472,6 +1506,7 @@ export interface FileRoutesById {
   '/finance/': typeof FinanceIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
@@ -1571,6 +1606,7 @@ export interface FileRouteTypes {
     | '/client/talent'
     | '/client/teams'
     | '/consultation-outcome/$reference'
+    | '/contracts/$contractId'
     | '/discover/contract'
     | '/discover/matches'
     | '/discover/negotiation'
@@ -1623,8 +1659,10 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/services/$slug'
     | '/settings/ai-memory'
+    | '/settings/notifications'
     | '/settings/privacy'
     | '/settings/profile'
+    | '/settings/security'
     | '/solutions/$slug'
     | '/talent/$username'
     | '/teams/$teamId'
@@ -1640,6 +1678,7 @@ export interface FileRouteTypes {
     | '/finance/'
     | '/freelancer/'
     | '/services/'
+    | '/settings/'
     | '/solutions/'
     | '/talent/'
     | '/teams/'
@@ -1693,7 +1732,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/security'
     | '/session-expired'
-    | '/settings'
     | '/status'
     | '/support'
     | '/trust'
@@ -1733,6 +1771,7 @@ export interface FileRouteTypes {
     | '/client/talent'
     | '/client/teams'
     | '/consultation-outcome/$reference'
+    | '/contracts/$contractId'
     | '/discover/contract'
     | '/discover/matches'
     | '/discover/negotiation'
@@ -1785,8 +1824,10 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/services/$slug'
     | '/settings/ai-memory'
+    | '/settings/notifications'
     | '/settings/privacy'
     | '/settings/profile'
+    | '/settings/security'
     | '/solutions/$slug'
     | '/talent/$username'
     | '/teams/$teamId'
@@ -1802,6 +1843,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/freelancer'
     | '/services'
+    | '/settings'
     | '/solutions'
     | '/talent'
     | '/teams'
@@ -1899,6 +1941,7 @@ export interface FileRouteTypes {
     | '/client/talent'
     | '/client/teams'
     | '/consultation-outcome/$reference'
+    | '/contracts/$contractId'
     | '/discover/contract'
     | '/discover/matches'
     | '/discover/negotiation'
@@ -1951,8 +1994,10 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/services/$slug'
     | '/settings/ai-memory'
+    | '/settings/notifications'
     | '/settings/privacy'
     | '/settings/profile'
+    | '/settings/security'
     | '/solutions/$slug'
     | '/talent/$username'
     | '/teams/$teamId'
@@ -1968,6 +2013,7 @@ export interface FileRouteTypes {
     | '/finance/'
     | '/freelancer/'
     | '/services/'
+    | '/settings/'
     | '/solutions/'
     | '/talent/'
     | '/teams/'
@@ -2036,6 +2082,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   ConsultationOutcomeReferenceRoute: typeof ConsultationOutcomeReferenceRoute
+  ContractsContractIdRoute: typeof ContractsContractIdRoute
   DiscoverContractRoute: typeof DiscoverContractRoute
   DiscoverMatchesRoute: typeof DiscoverMatchesRoute
   DiscoverNegotiationRoute: typeof DiscoverNegotiationRoute
@@ -2622,6 +2669,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContractsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contracts/$contractId': {
+      id: '/contracts/$contractId'
+      path: '/contracts/$contractId'
+      fullPath: '/contracts/$contractId'
+      preLoaderRoute: typeof ContractsContractIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/discover/': {
       id: '/discover/'
       path: '/discover'
@@ -3021,11 +3075,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/settings/ai-memory': {
       id: '/settings/ai-memory'
       path: '/ai-memory'
       fullPath: '/settings/ai-memory'
       preLoaderRoute: typeof SettingsAiMemoryRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/notifications': {
+      id: '/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof SettingsNotificationsRouteImport
       parentRoute: typeof SettingsRoute
     }
     '/settings/privacy': {
@@ -3040,6 +3108,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/settings/profile'
       preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/security': {
+      id: '/settings/security'
+      path: '/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof SettingsSecurityRouteImport
       parentRoute: typeof SettingsRoute
     }
     '/solutions/': {
@@ -3432,14 +3507,20 @@ const FreelancerRouteWithChildren = FreelancerRoute._addFileChildren(
 
 interface SettingsRouteChildren {
   SettingsAiMemoryRoute: typeof SettingsAiMemoryRoute
+  SettingsNotificationsRoute: typeof SettingsNotificationsRoute
   SettingsPrivacyRoute: typeof SettingsPrivacyRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
+  SettingsSecurityRoute: typeof SettingsSecurityRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
 const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsAiMemoryRoute: SettingsAiMemoryRoute,
+  SettingsNotificationsRoute: SettingsNotificationsRoute,
   SettingsPrivacyRoute: SettingsPrivacyRoute,
   SettingsProfileRoute: SettingsProfileRoute,
+  SettingsSecurityRoute: SettingsSecurityRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
 }
 
 const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
@@ -3490,6 +3571,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   ConsultationOutcomeReferenceRoute: ConsultationOutcomeReferenceRoute,
+  ContractsContractIdRoute: ContractsContractIdRoute,
   DiscoverContractRoute: DiscoverContractRoute,
   DiscoverMatchesRoute: DiscoverMatchesRoute,
   DiscoverNegotiationRoute: DiscoverNegotiationRoute,
