@@ -1,0 +1,421 @@
+/** Profile settings, privacy controls and AI memory controls. */
+import { Trash2, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { AsyncState, CardSkeleton } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Panel, Text } from "@/design-system/primitives";
+import { ConfirmAction, KeyValue, Section } from "@/features/org/kit";
+import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
+import {
+  useAIMemory,
+  useForgetMemory,
+  usePrivacySettings,
+  useProfileSettings,
+  useSaveAIMemory,
+  useSavePrivacySettings,
+  useSaveProfileSettings,
+} from "@/hooks/use-platform";
+
+export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
+  const profile = useProfileSettings();
+  const save = useSaveProfileSettings();
+  const [form, setForm] = useState({ fullName: "", headline: "", bio: "", location: "", timezone: "", pronouns: "" });
+  const [skills, setSkills] = useState<string[]>([]);
+  const [skillDraft, setSkillDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!profile.data) return;
+    setForm({
+      fullName: profile.data.fullName,
+      headline: profile.data.headline,
+      bio: profile.data.bio,
+      location: profile.data.location,
+      timezone: profile.data.timezone,
+      pronouns: profile.data.pronouns,
+    });
+    setSkills(profile.data.skills);
+  }, [profile.data]);
+
+  return (
+    <PlatformSurface
+      persona={persona}
+      title="Profile settings"
+      description="How you appear to clients, providers and the matching engine."
+    >
+      <AsyncState query={profile} skeleton={<CardSkeleton rows={5} />}>
+        {(data) => (
+          <div className="space-y-6">
+            <Panel className="flex flex-wrap items-center gap-4">
+              <span className="grid size-16 place-items-center overflow-hidden rounded-full bg-muted">
+                {data.avatarUrl ? (
+                  <img src={data.avatarUrl} alt="" className="size-16 object-cover" />
+                ) : (
+                  <UserRound className="size-7 text-muted-foreground" aria-hidden />
+                )}
+              </span>
+              <div className="space-y-1">
+                <Text token="label">Profile photo</Text>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline">
+                    Upload new
+                  </Button>
+                  <Button size="sm" variant="ghost">
+                    Remove
+                  </Button>
+                </div>
+              </div>
+            </Panel>
+
+            <Panel className="grid gap-4 sm:grid-cols-2">
+              {(
+                [
+                  { id: "fullName", label: "Full name" },
+                  { id: "headline", label: "Headline" },
+                  { id: "location", label: "Location" },
+                  { id: "timezone", label: "Timezone" },
+                  { id: "pronouns", label: "Pronouns" },
+                ] as const
+              ).map((field) => (
+                <div key={field.id} className="space-y-1">
+                  <Label htmlFor={field.id}>{field.label}</Label>
+                  <Input
+                    id={field.id}
+                    value={form[field.id]}
+                    onChange={(event) => setForm((prev) => ({ ...prev, [field.id]: event.target.value }))}
+                  />
+                </div>
+              ))}
+              <div className="space-y-1 sm:col-span-2">
+                <Label htmlFor="bio">Bio</Label>
+                <Textarea
+                  id="bio"
+                  rows={4}
+                  value={form.bio}
+                  onChange={(event) => setForm((prev) => ({ ...prev, bio: event.target.value }))}
+                />
+              </div>
+            </Panel>
+
+            <Section title="Skills">
+              <Panel className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  {skills.map((skill) => (
+                    <Badge key={skill} variant="secondary" className="gap-1">
+                      {skill}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${skill}`}
+                        onClick={() => setSkills((prev) => prev.filter((item) => item !== skill))}
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    value={skillDraft}
+                    onChange={(event) => setSkillDraft(event.target.value)}
+                    placeholder="Add a skill"
+                    aria-label="Add a skill"
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const value = skillDraft.trim();
+                      if (!value) return;
+                      setSkills((prev) => (prev.includes(value) ? prev : [...prev, value]));
+                      setSkillDraft("");
+                    }}
+                  >
+                    Add
+                  </Button>
+                </div>
+              </Panel>
+            </Section>
+
+            <Section title="Languages">
+              <Panel>
+                <KeyValue
+                  items={data.languages.map((language) => ({ label: language.name, value: language.level }))}
+                />
+              </Panel>
+            </Section>
+
+            {error ? <p className="text-sm text-destructive">{error}</p> : null}
+            {save.isSuccess ? <p className="text-sm font-medium text-success">Profile saved.</p> : null}
+            {save.isError ? (
+              <div className="space-y-2">
+                <p className="text-sm text-destructive">We could not save your profile.</p>
+                <Button size="sm" variant="outline" onClick={() => save.reset()}>
+                  Try again
+                </Button>
+              </div>
+            ) : null}
+            <Button
+              disabled={save.isPending}
+              onClick={() => {
+                if (form.fullName.trim().length < 2) {
+                  setError("Your name needs at least two characters.");
+                  return;
+                }
+                setError(null);
+                save.mutate({ ...form, skills });
+              }}
+            >
+              {save.isPending ? "Saving…" : "Save profile"}
+            </Button>
+          </div>
+        )}
+      </AsyncState>
+    </PlatformSurface>
+  );
+}
+
+export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
+  const privacy = usePrivacySettings();
+  const save = useSavePrivacySettings();
+  const [deleted, setDeleted] = useState(false);
+
+  return (
+    <PlatformSurface
+      persona={persona}
+      title="Privacy"
+      description="Who can see you, what data the platform may use, and how to leave."
+    >
+      <AsyncState query={privacy} skeleton={<CardSkeleton rows={5} />}>
+        {(data) => (
+          <div className="space-y-6">
+            <Section title="Profile visibility">
+              <Panel className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  {(["public", "clients_only", "private"] as const).map((option) => (
+                    <Button
+                      key={option}
+                      size="sm"
+                      variant={data.profileVisibility === option ? "default" : "outline"}
+                      onClick={() => save.mutate({ profileVisibility: option })}
+                      aria-pressed={data.profileVisibility === option}
+                      className="capitalize"
+                    >
+                      {option.replace("_", " ")}
+                    </Button>
+                  ))}
+                </div>
+                <label className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">Allow search engines to index my profile</span>
+                  <Switch
+                    checked={data.searchIndexing}
+                    aria-label="Search indexing"
+                    onCheckedChange={(checked) => save.mutate({ searchIndexing: checked })}
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">Show earnings on my public profile</span>
+                  <Switch
+                    checked={data.showEarnings}
+                    aria-label="Show earnings"
+                    onCheckedChange={(checked) => save.mutate({ showEarnings: checked })}
+                  />
+                </label>
+              </Panel>
+            </Section>
+
+            <Section title="Data permissions">
+              <TogglePanel
+                items={data.dataPermissions}
+                onToggle={(id, enabled) =>
+                  save.mutate({
+                    dataPermissions: data.dataPermissions.map((item) =>
+                      item.id === id ? { ...item, enabled } : item,
+                    ),
+                  })
+                }
+              />
+            </Section>
+
+            <Section title="Portfolio permissions">
+              <TogglePanel
+                items={data.portfolioPermissions}
+                onToggle={(id, enabled) =>
+                  save.mutate({
+                    portfolioPermissions: data.portfolioPermissions.map((item) =>
+                      item.id === id ? { ...item, enabled } : item,
+                    ),
+                  })
+                }
+              />
+            </Section>
+
+            <Section title="Delete account" description="This cannot be undone.">
+              <Panel variant="muted" className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  Deleting removes your profile, portfolio and memory. Contracts, invoices and proof of work
+                  are kept for legal and tax reasons.
+                </p>
+                {deleted ? (
+                  <p className="text-sm font-medium text-destructive">
+                    Deletion scheduled. You have 14 days to cancel by signing in again.
+                  </p>
+                ) : (
+                  <ConfirmAction
+                    trigger={
+                      <Button variant="destructive">
+                        <Trash2 className="size-4" aria-hidden />
+                        Delete my account
+                      </Button>
+                    }
+                    title="Delete your account"
+                    description="Your account enters a 14-day grace period, then everything eligible is erased."
+                    details={[
+                      { label: "Removed", value: "Profile, portfolio, AI memory" },
+                      { label: "Kept", value: "Contracts, invoices, proof of work" },
+                    ]}
+                    acknowledgement="I understand this permanently deletes my account after 14 days."
+                    confirmLabel="Schedule deletion"
+                    onConfirm={() => setDeleted(true)}
+                  />
+                )}
+              </Panel>
+            </Section>
+          </div>
+        )}
+      </AsyncState>
+    </PlatformSurface>
+  );
+}
+
+function TogglePanel({
+  items,
+  onToggle,
+}: {
+  items: { id: string; label: string; description: string; enabled: boolean }[];
+  onToggle: (id: string, enabled: boolean) => void;
+}) {
+  return (
+    <Panel className="space-y-4">
+      {items.map((item) => (
+        <label key={item.id} className="flex items-start justify-between gap-4 text-sm">
+          <span>
+            <span className="font-medium">{item.label}</span>
+            <span className="block text-muted-foreground">{item.description}</span>
+          </span>
+          <Switch
+            checked={item.enabled}
+            aria-label={item.label}
+            onCheckedChange={(checked) => onToggle(item.id, checked)}
+          />
+        </label>
+      ))}
+    </Panel>
+  );
+}
+
+export function AIMemoryView({ persona }: { persona?: SurfacePersona }) {
+  const memory = useAIMemory();
+  const save = useSaveAIMemory();
+  const forget = useForgetMemory();
+
+  return (
+    <PlatformSurface
+      persona={persona}
+      title="AI memory"
+      description="Decide what the AI is allowed to remember about you, your projects and your clients."
+    >
+      <AsyncState query={memory} skeleton={<CardSkeleton rows={5} />}>
+        {(data) => (
+          <div className="space-y-6">
+            <Panel className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <Text token="label">AI memory</Text>
+                <p className="text-sm text-muted-foreground">
+                  When off, every AI feature starts from scratch each time.
+                </p>
+              </div>
+              <Switch
+                checked={data.enabled}
+                aria-label="AI memory enabled"
+                onCheckedChange={(checked) => save.mutate({ enabled: checked })}
+              />
+            </Panel>
+
+            <Section title="What it may remember">
+              <div className="grid gap-3 md:grid-cols-2">
+                {data.scopes.map((scope) => (
+                  <Panel key={scope.id} className="space-y-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-medium">{scope.label}</p>
+                        <p className="text-sm text-muted-foreground">{scope.description}</p>
+                      </div>
+                      <Switch
+                        checked={scope.enabled}
+                        aria-label={scope.label}
+                        onCheckedChange={(checked) =>
+                          save.mutate({
+                            scopes: data.scopes.map((item) =>
+                              item.id === scope.id ? { ...item, enabled: checked } : item,
+                            ),
+                          })
+                        }
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {scope.items} items · kept for {scope.retention}
+                    </p>
+                  </Panel>
+                ))}
+              </div>
+            </Section>
+
+            <Section title="What it may access">
+              <TogglePanel
+                items={data.access}
+                onToggle={(id, enabled) =>
+                  save.mutate({
+                    access: data.access.map((item) => (item.id === id ? { ...item, enabled } : item)),
+                  })
+                }
+              />
+            </Section>
+
+            <Section title="Recent memories" description="Remove anything you would rather it forgot.">
+              <div className="space-y-3">
+                {data.recentMemories.map((item) => (
+                  <Panel key={item.id} className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <Badge variant="outline">{item.scope}</Badge>
+                      <p className="mt-1 text-sm">{item.summary}</p>
+                      <p className="text-xs text-muted-foreground">{item.at}</p>
+                    </div>
+                    <ConfirmAction
+                      trigger={
+                        <Button size="sm" variant="outline">
+                          Forget
+                        </Button>
+                      }
+                      title="Forget this memory"
+                      description="The AI will no longer use this when suggesting scopes, matches or replies."
+                      details={[{ label: "Memory", value: item.summary }]}
+                      acknowledgement="I want this permanently removed."
+                      confirmLabel="Forget it"
+                      pending={forget.isPending}
+                      onConfirm={() => forget.mutate({ id: item.id })}
+                    />
+                  </Panel>
+                ))}
+              </div>
+            </Section>
+          </div>
+        )}
+      </AsyncState>
+    </PlatformSurface>
+  );
+}
