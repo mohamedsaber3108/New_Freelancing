@@ -67,6 +67,7 @@ import { Route as FreelancerOpportunitiesRouteImport } from './routes/freelancer
 import { Route as FreelancerPortfolioRouteImport } from './routes/freelancer.portfolio'
 import { Route as FreelancerProposalsRouteImport } from './routes/freelancer.proposals'
 import { Route as FreelancerReputationRouteImport } from './routes/freelancer.reputation'
+import { Route as FreelancerRetainersRouteImport } from './routes/freelancer.retainers'
 import { Route as FreelancerSkillsRouteImport } from './routes/freelancer.skills'
 import { Route as LegalCommunityRouteImport } from './routes/legal.community'
 import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
@@ -385,6 +386,11 @@ const FreelancerReputationRoute = FreelancerReputationRouteImport.update({
   path: '/reputation',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const FreelancerRetainersRoute = FreelancerRetainersRouteImport.update({
+  id: '/retainers',
+  path: '/retainers',
+  getParentRoute: () => FreelancerRoute,
+} as any)
 const FreelancerSkillsRoute = FreelancerSkillsRouteImport.update({
   id: '/skills',
   path: '/skills',
@@ -573,6 +579,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/portfolio': typeof FreelancerPortfolioRoute
   '/freelancer/proposals': typeof FreelancerProposalsRoute
   '/freelancer/reputation': typeof FreelancerReputationRoute
+  '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
@@ -658,6 +665,7 @@ export interface FileRoutesByTo {
   '/freelancer/portfolio': typeof FreelancerPortfolioRoute
   '/freelancer/proposals': typeof FreelancerProposalsRoute
   '/freelancer/reputation': typeof FreelancerReputationRoute
+  '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
@@ -745,6 +753,7 @@ export interface FileRoutesById {
   '/freelancer/portfolio': typeof FreelancerPortfolioRoute
   '/freelancer/proposals': typeof FreelancerProposalsRoute
   '/freelancer/reputation': typeof FreelancerReputationRoute
+  '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
@@ -833,6 +842,7 @@ export interface FileRouteTypes {
     | '/freelancer/portfolio'
     | '/freelancer/proposals'
     | '/freelancer/reputation'
+    | '/freelancer/retainers'
     | '/freelancer/skills'
     | '/legal/community'
     | '/legal/cookies'
@@ -918,6 +928,7 @@ export interface FileRouteTypes {
     | '/freelancer/portfolio'
     | '/freelancer/proposals'
     | '/freelancer/reputation'
+    | '/freelancer/retainers'
     | '/freelancer/skills'
     | '/legal/community'
     | '/legal/cookies'
@@ -1004,6 +1015,7 @@ export interface FileRouteTypes {
     | '/freelancer/portfolio'
     | '/freelancer/proposals'
     | '/freelancer/reputation'
+    | '/freelancer/retainers'
     | '/freelancer/skills'
     | '/legal/community'
     | '/legal/cookies'
@@ -1509,6 +1521,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerReputationRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/freelancer/retainers': {
+      id: '/freelancer/retainers'
+      path: '/retainers'
+      fullPath: '/freelancer/retainers'
+      preLoaderRoute: typeof FreelancerRetainersRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
     '/freelancer/skills': {
       id: '/freelancer/skills'
       path: '/skills'
@@ -1710,6 +1729,7 @@ interface FreelancerRouteChildren {
   FreelancerPortfolioRoute: typeof FreelancerPortfolioRoute
   FreelancerProposalsRoute: typeof FreelancerProposalsRoute
   FreelancerReputationRoute: typeof FreelancerReputationRoute
+  FreelancerRetainersRoute: typeof FreelancerRetainersRoute
   FreelancerSkillsRoute: typeof FreelancerSkillsRoute
   FreelancerIndexRoute: typeof FreelancerIndexRoute
   FreelancerProjectsIdRoute: typeof FreelancerProjectsIdRoute
@@ -1736,6 +1756,7 @@ const FreelancerRouteChildren: FreelancerRouteChildren = {
   FreelancerPortfolioRoute: FreelancerPortfolioRoute,
   FreelancerProposalsRoute: FreelancerProposalsRoute,
   FreelancerReputationRoute: FreelancerReputationRoute,
+  FreelancerRetainersRoute: FreelancerRetainersRoute,
   FreelancerSkillsRoute: FreelancerSkillsRoute,
   FreelancerIndexRoute: FreelancerIndexRoute,
   FreelancerProjectsIdRoute: FreelancerProjectsIdRoute,
