@@ -30,6 +30,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ProfileSetupRouteImport } from './routes/profile-setup'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as ServicesRouteImport } from './routes/services'
@@ -156,6 +157,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -291,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/profile-setup': typeof ProfileSetupRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/services': typeof ServicesRoute
@@ -336,6 +343,7 @@ export interface FileRoutesByTo {
   '/profile-setup': typeof ProfileSetupRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/services': typeof ServicesRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/profile-setup': typeof ProfileSetupRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/services': typeof ServicesRoute
@@ -429,6 +438,7 @@ export interface FileRouteTypes {
     | '/profile-setup'
     | '/register'
     | '/reset-password'
+    | '/saved'
     | '/search'
     | '/security'
     | '/services'
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/profile-setup'
     | '/register'
     | '/reset-password'
+    | '/saved'
     | '/search'
     | '/security'
     | '/services'
@@ -519,6 +530,7 @@ export interface FileRouteTypes {
     | '/profile-setup'
     | '/register'
     | '/reset-password'
+    | '/saved'
     | '/search'
     | '/security'
     | '/services'
@@ -565,6 +577,7 @@ export interface RootRouteChildren {
   ProfileSetupRoute: typeof ProfileSetupRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SecurityRoute: typeof SecurityRoute
   ServicesRoute: typeof ServicesRoute
@@ -736,6 +749,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -917,6 +937,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileSetupRoute: ProfileSetupRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SecurityRoute: SecurityRoute,
   ServicesRoute: ServicesRoute,
