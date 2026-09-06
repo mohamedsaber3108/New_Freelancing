@@ -238,7 +238,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <PriceDisplay price={item.price} suffix={item.priceSuffix} />
         </div>
         <MatchExplanation reasons={item.matchReasons.slice(0, 3).map((r) => r.label)} />
-        <Button className="w-full">{ctaFor[item.kind]}</Button>
+        <DetailLink item={item} label={ctaFor[item.kind]} />
       </div>
     </motion.article>
   );
