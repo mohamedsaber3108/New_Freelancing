@@ -83,7 +83,7 @@ export function DiscoveryExperience({
               AI-ranked discovery
             </Badge>
             <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{title}</h1>
-            <Text tone="muted">{description}</Text>
+            <Text className="text-muted-foreground">{description}</Text>
           </div>
 
           <DiscoverySearchBar
@@ -155,7 +155,7 @@ export function DiscoveryExperience({
                       <Panel className="space-y-4 p-5">
                         <div>
                           <p className="text-sm font-semibold">No exact match — here is the way forward</p>
-                          <Text tone="muted" className="text-sm">
+                          <Text className="text-sm text-muted-foreground">
                             Discovery never ends in a dead end. Pick a path and we re-run the match.
                           </Text>
                         </div>
