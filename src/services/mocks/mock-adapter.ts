@@ -23,6 +23,7 @@ import {
   mockTeams,
   mockUsers,
 } from "./mock-data";
+import { allDiscoveryItems, searchDiscovery } from "./mock-discovery";
 import {
   mockChangePassword,
   mockCompleteness,
@@ -144,6 +145,16 @@ export async function mockAdapter<T>(
         } as unknown as T);
       }
       return envelope(page(mockAISuggestions) as unknown as T);
+    }
+    case "discovery": {
+      if (id === "search") {
+        return envelope(
+          searchDiscovery((options.body ?? { mode: "talent" }) as never) as unknown as T,
+        );
+      }
+      const found = allDiscoveryItems.find((item) => item.id === id);
+      if (!found) fail("not_found", "Listing not found", 404);
+      return envelope(found as unknown as T);
     }
     case "auth": {
       const body = (options.body ?? {}) as Record<string, never>;

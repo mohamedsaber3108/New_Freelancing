@@ -3,6 +3,7 @@
  * Each function maps 1:1 to a future Django REST endpoint.
  */
 import { apiList, apiRequest } from "./api-client";
+import type { DiscoveryFilters, DiscoveryItem, DiscoveryResponse } from "@/types/discovery";
 import type {
   ActivityItem,
   AIMessage,
