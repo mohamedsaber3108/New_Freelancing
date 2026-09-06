@@ -40,7 +40,15 @@ import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
+import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as ConsultationOutcomeReferenceRouteImport } from './routes/consultation-outcome.$reference'
+import { Route as DiscoverIndexRouteImport } from './routes/discover.index'
+import { Route as DiscoverContractRouteImport } from './routes/discover.contract'
+import { Route as DiscoverMatchesRouteImport } from './routes/discover.matches'
+import { Route as DiscoverNegotiationRouteImport } from './routes/discover.negotiation'
+import { Route as DiscoverProposalRouteImport } from './routes/discover.proposal'
+import { Route as DiscoverShortlistRouteImport } from './routes/discover.shortlist'
 import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
 import { Route as LegalCommunityRouteImport } from './routes/legal.community'
 import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
@@ -57,6 +65,7 @@ import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as TeamsTeamIdRouteImport } from './routes/teams.$teamId'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email.index'
 import { Route as VerifyEmailSentRouteImport } from './routes/verify-email.sent'
+import { Route as DiscoverInterviewCandidateIdRouteImport } from './routes/discover.interview.$candidateId'
 import { Route as ExpertsExpertIdIndexRouteImport } from './routes/experts.$expertId.index'
 import { Route as ExpertsExpertIdBookRouteImport } from './routes/experts.$expertId.book'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
@@ -216,12 +225,52 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
+  id: '/checkout/',
+  path: '/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
+  id: '/checkout/success',
+  path: '/checkout/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConsultationOutcomeReferenceRoute =
   ConsultationOutcomeReferenceRouteImport.update({
     id: '/consultation-outcome/$reference',
     path: '/consultation-outcome/$reference',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DiscoverIndexRoute = DiscoverIndexRouteImport.update({
+  id: '/discover/',
+  path: '/discover/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverContractRoute = DiscoverContractRouteImport.update({
+  id: '/discover/contract',
+  path: '/discover/contract',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverMatchesRoute = DiscoverMatchesRouteImport.update({
+  id: '/discover/matches',
+  path: '/discover/matches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverNegotiationRoute = DiscoverNegotiationRouteImport.update({
+  id: '/discover/negotiation',
+  path: '/discover/negotiation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverProposalRoute = DiscoverProposalRouteImport.update({
+  id: '/discover/proposal',
+  path: '/discover/proposal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverShortlistRoute = DiscoverShortlistRouteImport.update({
+  id: '/discover/shortlist',
+  path: '/discover/shortlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
   id: '/experts/',
   path: '/experts/',
@@ -302,6 +351,12 @@ const VerifyEmailSentRoute = VerifyEmailSentRouteImport.update({
   path: '/verify-email/sent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiscoverInterviewCandidateIdRoute =
+  DiscoverInterviewCandidateIdRouteImport.update({
+    id: '/discover/interview/$candidateId',
+    path: '/discover/interview/$candidateId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ExpertsExpertIdIndexRoute = ExpertsExpertIdIndexRouteImport.update({
   id: '/experts/$expertId/',
   path: '/experts/$expertId/',
@@ -349,7 +404,13 @@ export interface FileRoutesByFullPath {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
+  '/discover/contract': typeof DiscoverContractRoute
+  '/discover/matches': typeof DiscoverMatchesRoute
+  '/discover/negotiation': typeof DiscoverNegotiationRoute
+  '/discover/proposal': typeof DiscoverProposalRoute
+  '/discover/shortlist': typeof DiscoverShortlistRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -361,12 +422,15 @@ export interface FileRoutesByFullPath {
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
+  '/checkout/': typeof CheckoutIndexRoute
+  '/discover/': typeof DiscoverIndexRoute
   '/experts/': typeof ExpertsIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
+  '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
@@ -402,7 +466,13 @@ export interface FileRoutesByTo {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
+  '/discover/contract': typeof DiscoverContractRoute
+  '/discover/matches': typeof DiscoverMatchesRoute
+  '/discover/negotiation': typeof DiscoverNegotiationRoute
+  '/discover/proposal': typeof DiscoverProposalRoute
+  '/discover/shortlist': typeof DiscoverShortlistRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -414,12 +484,15 @@ export interface FileRoutesByTo {
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog': typeof BlogIndexRoute
+  '/checkout': typeof CheckoutIndexRoute
+  '/discover': typeof DiscoverIndexRoute
   '/experts': typeof ExpertsIndexRoute
   '/services': typeof ServicesIndexRoute
   '/solutions': typeof SolutionsIndexRoute
   '/talent': typeof TalentIndexRoute
   '/teams': typeof TeamsIndexRoute
   '/verify-email': typeof VerifyEmailIndexRoute
+  '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId': typeof ExpertsExpertIdIndexRoute
@@ -456,7 +529,13 @@ export interface FileRoutesById {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
+  '/discover/contract': typeof DiscoverContractRoute
+  '/discover/matches': typeof DiscoverMatchesRoute
+  '/discover/negotiation': typeof DiscoverNegotiationRoute
+  '/discover/proposal': typeof DiscoverProposalRoute
+  '/discover/shortlist': typeof DiscoverShortlistRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -468,12 +547,15 @@ export interface FileRoutesById {
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
+  '/checkout/': typeof CheckoutIndexRoute
+  '/discover/': typeof DiscoverIndexRoute
   '/experts/': typeof ExpertsIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
+  '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
@@ -511,7 +593,13 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/checkout/success'
     | '/consultation-outcome/$reference'
+    | '/discover/contract'
+    | '/discover/matches'
+    | '/discover/negotiation'
+    | '/discover/proposal'
+    | '/discover/shortlist'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -523,12 +611,15 @@ export interface FileRouteTypes {
     | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog/'
+    | '/checkout/'
+    | '/discover/'
     | '/experts/'
     | '/services/'
     | '/solutions/'
     | '/talent/'
     | '/teams/'
     | '/verify-email/'
+    | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
     | '/oauth/google/callback'
     | '/experts/$expertId/'
@@ -564,7 +655,13 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/checkout/success'
     | '/consultation-outcome/$reference'
+    | '/discover/contract'
+    | '/discover/matches'
+    | '/discover/negotiation'
+    | '/discover/proposal'
+    | '/discover/shortlist'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -576,12 +673,15 @@ export interface FileRouteTypes {
     | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog'
+    | '/checkout'
+    | '/discover'
     | '/experts'
     | '/services'
     | '/solutions'
     | '/talent'
     | '/teams'
     | '/verify-email'
+    | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
     | '/oauth/google/callback'
     | '/experts/$expertId'
@@ -617,7 +717,13 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/checkout/success'
     | '/consultation-outcome/$reference'
+    | '/discover/contract'
+    | '/discover/matches'
+    | '/discover/negotiation'
+    | '/discover/proposal'
+    | '/discover/shortlist'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -629,12 +735,15 @@ export interface FileRouteTypes {
     | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog/'
+    | '/checkout/'
+    | '/discover/'
     | '/experts/'
     | '/services/'
     | '/solutions/'
     | '/talent/'
     | '/teams/'
     | '/verify-email/'
+    | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
     | '/oauth/google/callback'
     | '/experts/$expertId/'
@@ -671,7 +780,13 @@ export interface RootRouteChildren {
   VerificationRoute: typeof VerificationRoute
   WorkspaceRoute: typeof WorkspaceRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   ConsultationOutcomeReferenceRoute: typeof ConsultationOutcomeReferenceRoute
+  DiscoverContractRoute: typeof DiscoverContractRoute
+  DiscoverMatchesRoute: typeof DiscoverMatchesRoute
+  DiscoverNegotiationRoute: typeof DiscoverNegotiationRoute
+  DiscoverProposalRoute: typeof DiscoverProposalRoute
+  DiscoverShortlistRoute: typeof DiscoverShortlistRoute
   LegalCommunityRoute: typeof LegalCommunityRoute
   LegalCookiesRoute: typeof LegalCookiesRoute
   LegalPaymentsRoute: typeof LegalPaymentsRoute
@@ -683,12 +798,15 @@ export interface RootRouteChildren {
   TeamsTeamIdRoute: typeof TeamsTeamIdRoute
   VerifyEmailSentRoute: typeof VerifyEmailSentRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  CheckoutIndexRoute: typeof CheckoutIndexRoute
+  DiscoverIndexRoute: typeof DiscoverIndexRoute
   ExpertsIndexRoute: typeof ExpertsIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
   TalentIndexRoute: typeof TalentIndexRoute
   TeamsIndexRoute: typeof TeamsIndexRoute
   VerifyEmailIndexRoute: typeof VerifyEmailIndexRoute
+  DiscoverInterviewCandidateIdRoute: typeof DiscoverInterviewCandidateIdRoute
   ExpertsExpertIdBookRoute: typeof ExpertsExpertIdBookRoute
   OauthGoogleCallbackRoute: typeof OauthGoogleCallbackRoute
   ExpertsExpertIdIndexRoute: typeof ExpertsExpertIdIndexRoute
@@ -913,11 +1031,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/': {
+      id: '/checkout/'
+      path: '/checkout'
+      fullPath: '/checkout/'
+      preLoaderRoute: typeof CheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/success': {
+      id: '/checkout/success'
+      path: '/checkout/success'
+      fullPath: '/checkout/success'
+      preLoaderRoute: typeof CheckoutSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/consultation-outcome/$reference': {
       id: '/consultation-outcome/$reference'
       path: '/consultation-outcome/$reference'
       fullPath: '/consultation-outcome/$reference'
       preLoaderRoute: typeof ConsultationOutcomeReferenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/': {
+      id: '/discover/'
+      path: '/discover'
+      fullPath: '/discover/'
+      preLoaderRoute: typeof DiscoverIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/contract': {
+      id: '/discover/contract'
+      path: '/discover/contract'
+      fullPath: '/discover/contract'
+      preLoaderRoute: typeof DiscoverContractRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/matches': {
+      id: '/discover/matches'
+      path: '/discover/matches'
+      fullPath: '/discover/matches'
+      preLoaderRoute: typeof DiscoverMatchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/negotiation': {
+      id: '/discover/negotiation'
+      path: '/discover/negotiation'
+      fullPath: '/discover/negotiation'
+      preLoaderRoute: typeof DiscoverNegotiationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/proposal': {
+      id: '/discover/proposal'
+      path: '/discover/proposal'
+      fullPath: '/discover/proposal'
+      preLoaderRoute: typeof DiscoverProposalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/shortlist': {
+      id: '/discover/shortlist'
+      path: '/discover/shortlist'
+      fullPath: '/discover/shortlist'
+      preLoaderRoute: typeof DiscoverShortlistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/experts/': {
@@ -1032,6 +1206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailSentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/discover/interview/$candidateId': {
+      id: '/discover/interview/$candidateId'
+      path: '/discover/interview/$candidateId'
+      fullPath: '/discover/interview/$candidateId'
+      preLoaderRoute: typeof DiscoverInterviewCandidateIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/experts/$expertId/': {
       id: '/experts/$expertId/'
       path: '/experts/$expertId'
@@ -1087,7 +1268,13 @@ const rootRouteChildren: RootRouteChildren = {
   VerificationRoute: VerificationRoute,
   WorkspaceRoute: WorkspaceRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CheckoutSuccessRoute: CheckoutSuccessRoute,
   ConsultationOutcomeReferenceRoute: ConsultationOutcomeReferenceRoute,
+  DiscoverContractRoute: DiscoverContractRoute,
+  DiscoverMatchesRoute: DiscoverMatchesRoute,
+  DiscoverNegotiationRoute: DiscoverNegotiationRoute,
+  DiscoverProposalRoute: DiscoverProposalRoute,
+  DiscoverShortlistRoute: DiscoverShortlistRoute,
   LegalCommunityRoute: LegalCommunityRoute,
   LegalCookiesRoute: LegalCookiesRoute,
   LegalPaymentsRoute: LegalPaymentsRoute,
@@ -1099,12 +1286,15 @@ const rootRouteChildren: RootRouteChildren = {
   TeamsTeamIdRoute: TeamsTeamIdRoute,
   VerifyEmailSentRoute: VerifyEmailSentRoute,
   BlogIndexRoute: BlogIndexRoute,
+  CheckoutIndexRoute: CheckoutIndexRoute,
+  DiscoverIndexRoute: DiscoverIndexRoute,
   ExpertsIndexRoute: ExpertsIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,
   TalentIndexRoute: TalentIndexRoute,
   TeamsIndexRoute: TeamsIndexRoute,
   VerifyEmailIndexRoute: VerifyEmailIndexRoute,
+  DiscoverInterviewCandidateIdRoute: DiscoverInterviewCandidateIdRoute,
   ExpertsExpertIdBookRoute: ExpertsExpertIdBookRoute,
   OauthGoogleCallbackRoute: OauthGoogleCallbackRoute,
   ExpertsExpertIdIndexRoute: ExpertsExpertIdIndexRoute,
