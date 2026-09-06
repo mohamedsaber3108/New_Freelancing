@@ -3,6 +3,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
 import {
   Banknote,
+  Bell,
   Bot,
   Boxes,
   Brain,
@@ -19,6 +20,8 @@ import {
   Gavel,
   LayoutDashboard,
   Layers,
+  LifeBuoy,
+  Lock,
   type LucideIcon,
   Menu,
   MessagesSquare,
@@ -30,6 +33,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Sparkles,
+  Star,
   Target,
   TrendingUp,
   UserCog,
