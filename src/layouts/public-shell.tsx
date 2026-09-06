@@ -64,7 +64,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
                   <Menu className="size-5" aria-hidden />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="end" className="w-72 p-6">
+              <SheetContent side="right" className="w-72 p-6">
                 <SheetTitle className="mb-6">{t("brand.name")}</SheetTitle>
                 <nav aria-label="Mobile" className="flex flex-col gap-4">
                   {publicNav.map((item) => (
