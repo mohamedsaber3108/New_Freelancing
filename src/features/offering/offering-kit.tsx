@@ -17,7 +17,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { offeringParams, offeringRoute } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 import type { CaseStudy, ReviewEntry, SimilarRef } from "@/types/offering";
 
@@ -273,15 +272,31 @@ export function SimilarRail({ title, items }: { title: string; items: SimilarRef
             <Rating value={item.rating} />
             <PriceDisplay price={item.price} suffix={item.priceSuffix} size="sm" />
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to={offeringRoute[item.kind]} params={offeringParams(item.kind, item.slug)}>
-              View {title.toLowerCase()}
-            </Link>
-          </Button>
+          <SimilarLink item={item} label={`View ${title.toLowerCase()}`} />
         </Panel>
       ))}
     </div>
   );
+}
+
+function SimilarLink({ item, label }: { item: SimilarRef; label: string }) {
+  const button = (to: ReactNode) => (
+    <Button asChild variant="outline" size="sm">
+      {to}
+    </Button>
+  );
+  switch (item.kind) {
+    case "talent":
+      return button(<Link to="/talent/$username" params={{ username: item.slug }}>{label}</Link>);
+    case "service":
+      return button(<Link to="/services/$slug" params={{ slug: item.slug }}>{label}</Link>);
+    case "solution":
+      return button(<Link to="/solutions/$slug" params={{ slug: item.slug }}>{label}</Link>);
+    case "team":
+      return button(<Link to="/teams/$teamId" params={{ teamId: item.slug }}>{label}</Link>);
+    default:
+      return button(<Link to="/experts/$expertId" params={{ expertId: item.slug }}>{label}</Link>);
+  }
 }
 
 export function ContactActions({ label = "Message" }: { label?: string }) {
