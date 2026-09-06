@@ -94,6 +94,27 @@ import type {
   Retainer,
   SkillRecord,
 } from "@/types/freelancer";
+import type {
+  AIMemorySettings,
+  CalendarData,
+  Conversation,
+  ConversationThread,
+  DataRoom,
+  DocumentsData,
+  FinanceOverview,
+  FinanceRow,
+  NotificationPreferences,
+  PlatformContract,
+  PlatformNotification,
+  PrivacySettings,
+  ProfileSettings,
+  ReviewSubject,
+  SupportData,
+  SupportTicket,
+  SystemStatus,
+  TrustProfile,
+} from "@/types/platform";
+
 
 export type ProviderFilters = { search?: string; type?: string; scenario?: string };
 export type ListParams = { scenario?: string };
@@ -363,4 +384,49 @@ export const orgService = {
     apiRequest<OrgMember>("/org/members/invite", { method: "POST", body: payload }),
   org: () => apiRequest<{ departments: string[]; teams: string[]; workspaces: Workspace[] }>("/org/org"),
   procurement: () => apiRequest<Procurement>("/org/procurement"),
+};
+
+/* --------------------------- shared platform layer ------------------------- */
+
+export const platformService = {
+  conversations: () => apiList<Conversation>("/platform/conversations"),
+  thread: (id: string) => apiRequest<ConversationThread>(`/platform/thread/${id}`),
+  notifications: () => apiList<PlatformNotification>("/platform/notifications"),
+  updateNotification: (payload: { id: string; read?: boolean; archived?: boolean }) =>
+    apiRequest<PlatformNotification>("/platform/notification-update", { method: "POST", body: payload }),
+  readAllNotifications: () =>
+    apiRequest<{ results: PlatformNotification[] }>("/platform/notification-read-all", { method: "POST", body: {} }),
+  notificationPreferences: () => apiRequest<NotificationPreferences>("/platform/notification-preferences"),
+  saveNotificationPreferences: (payload: Partial<NotificationPreferences>) =>
+    apiRequest<NotificationPreferences>("/platform/notification-preferences", { method: "POST", body: payload }),
+  calendar: () => apiRequest<CalendarData>("/platform/calendar"),
+  documents: () => apiRequest<DocumentsData>("/platform/documents"),
+  dataRoom: () => apiRequest<DataRoom>("/platform/data-room"),
+  finance: () => apiRequest<FinanceOverview>("/platform/finance"),
+  financeRows: (kind: "invoices" | "payments" | "payouts" | "refunds" | "credits" | "history") =>
+    apiList<FinanceRow>(`/platform/${kind}`),
+  contracts: () => apiList<PlatformContract>("/platform/contracts"),
+  contract: (id: string) => apiRequest<PlatformContract>(`/platform/contract/${id}`),
+  trust: () => apiRequest<TrustProfile>("/platform/trust"),
+  reviewSubjects: () => apiList<ReviewSubject>("/platform/reviews"),
+  submitReview: (payload: Record<string, unknown>) =>
+    apiRequest<{ id: string; submittedAt: string; status: string }>("/platform/review-submit", {
+      method: "POST",
+      body: payload,
+    }),
+  support: () => apiRequest<SupportData>("/platform/support"),
+  openTicket: (payload: { subject: string; category: string; priority: string; body: string }) =>
+    apiRequest<SupportTicket>("/platform/ticket-open", { method: "POST", body: payload }),
+  profileSettings: () => apiRequest<ProfileSettings>("/platform/profile-settings"),
+  saveProfileSettings: (payload: Partial<ProfileSettings>) =>
+    apiRequest<ProfileSettings>("/platform/profile-settings", { method: "POST", body: payload }),
+  privacy: () => apiRequest<PrivacySettings>("/platform/privacy"),
+  savePrivacy: (payload: Partial<PrivacySettings>) =>
+    apiRequest<PrivacySettings>("/platform/privacy", { method: "POST", body: payload }),
+  aiMemory: () => apiRequest<AIMemorySettings>("/platform/ai-memory"),
+  saveAIMemory: (payload: Partial<AIMemorySettings>) =>
+    apiRequest<AIMemorySettings>("/platform/ai-memory", { method: "POST", body: payload }),
+  forgetMemory: (payload: { id: string }) =>
+    apiRequest<AIMemorySettings>("/platform/memory-forget", { method: "POST", body: payload }),
+  systemStatus: () => apiRequest<SystemStatus>("/platform/system-status"),
 };
