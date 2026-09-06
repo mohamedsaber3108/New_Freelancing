@@ -1,0 +1,140 @@
+import { Link } from "@tanstack/react-router";
+import { Github, Linkedin, Twitter } from "lucide-react";
+
+import { BrandMark } from "@/components/marketing/navbar";
+import { LocaleToggle } from "@/components/navigation/controls";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { PublicPath } from "@/navigation/nav-config";
+
+const columns: { heading: string; links: { label: string; to: PublicPath }[] }[] = [
+  {
+    heading: "Marketplace",
+    links: [
+      { label: "Talent", to: "/talent" },
+      { label: "Services", to: "/services" },
+      { label: "Solutions", to: "/solutions" },
+      { label: "Teams", to: "/teams" },
+      { label: "Experts", to: "/experts" },
+      { label: "Categories", to: "/categories" },
+    ],
+  },
+  {
+    heading: "Who it's for",
+    links: [
+      { label: "For clients", to: "/how-it-works" },
+      { label: "For freelancers", to: "/for-freelancers" },
+      { label: "For business", to: "/for-business" },
+      { label: "Enterprise", to: "/enterprise" },
+      { label: "Pricing", to: "/pricing" },
+    ],
+  },
+  {
+    heading: "Resources",
+    links: [
+      { label: "Blog", to: "/blog" },
+      { label: "Case studies", to: "/case-studies" },
+      { label: "Help centre", to: "/help" },
+      { label: "Trust", to: "/trust" },
+      { label: "Status", to: "/status" },
+    ],
+  },
+  {
+    heading: "Company",
+    links: [
+      { label: "About", to: "/about" },
+      { label: "Contact", to: "/contact" },
+      { label: "Consultation", to: "/consultation" },
+    ],
+  },
+  {
+    heading: "Legal",
+    links: [
+      { label: "Terms", to: "/legal/terms" },
+      { label: "Privacy", to: "/legal/privacy" },
+      { label: "Cookies", to: "/legal/cookies" },
+      { label: "Community", to: "/legal/community" },
+      { label: "Payments", to: "/legal/payments" },
+    ],
+  },
+];
+
+export function MarketingFooter() {
+  return (
+    <footer className="border-t border-border/70 bg-surface-2">
+      <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_repeat(5,minmax(0,1fr))]">
+          <div>
+            <BrandMark />
+            <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+              Problem-first work. Describe the outcome you need — we route it to the right way to
+              solve it, and prove it was delivered.
+            </p>
+            <div className="mt-4 flex items-center gap-2">
+              {[
+                { Icon: Twitter, label: "Twitter" },
+                { Icon: Linkedin, label: "LinkedIn" },
+                { Icon: Github, label: "GitHub" },
+              ].map(({ Icon, label }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="focus-ring grid size-9 place-items-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Icon className="size-4" aria-hidden />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {columns.map((column) => (
+            <nav key={column.heading} aria-label={column.heading}>
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                {column.heading}
+              </p>
+              <ul className="space-y-2">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      to={link.to}
+                      className="focus-ring rounded text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Ovria. All rights reserved.
+          </p>
+          <div className="flex items-center gap-2">
+            <LocaleToggle />
+            <Select defaultValue="USD">
+              <SelectTrigger className="h-9 w-[6.5rem]" aria-label="Currency">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {["USD", "EGP", "SAR", "AED"].map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

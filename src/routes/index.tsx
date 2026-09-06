@@ -1,234 +1,359 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Quote, Sparkles } from "lucide-react";
 
 import { fadeUp, stagger } from "@/animations/presets";
-import { useMotionVariants } from "@/animations/use-reduced-motion";
-import { AIChatBubble, AIComposer, AISuggestionList, AIThinkingState } from "@/components/ai/ai-components";
+import { AIComposer } from "@/components/ai/ai-components";
+import { CatalogSection } from "@/components/marketing/catalog-section";
+import { MarketingFooter } from "@/components/marketing/footer";
+import { MarketingNavbar } from "@/components/marketing/navbar";
 import {
-  AnimatedGrid,
+  CTABanner,
+  Container,
+  FeatureGrid,
+  NumberedTimeline,
+  Section,
+  SectionIntro,
+  meta,
+} from "@/components/marketing/page-kit";
+import { WorkGraph } from "@/components/marketing/work-graph";
+import {
+  ProofOfWorkCard,
   ServiceCard,
   SolutionCard,
   TalentCard,
   TeamCard,
 } from "@/components/marketplace/cards";
-import { AsyncState, GridSkeleton, InlineLoading } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Panel, SectionHeading, Stepper } from "@/design-system/primitives";
 import {
-  useAIMessages,
-  useAIReply,
-  useAISuggestions,
+  businessFlow,
+  caseStudies,
+  discoverySteps,
+  enterprisePillars,
+  freelancerBenefits,
+  journeySteps,
+  solveWays,
+  testimonials,
+  trustPillars,
+} from "@/features/marketing/content";
+import {
+  useProofOfWork,
   useServices,
   useSolutions,
   useTalent,
   useTeams,
 } from "@/hooks/use-platform-data";
-import { useI18n } from "@/i18n/provider";
-import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Ovria — AI talent, services and verified outcomes" },
-      {
-        name: "description",
-        content:
-          "Describe a problem and Ovria scopes it, prices it, routes it to the right freelancer, expert, team or agency, then monitors delivery until the outcome is verified.",
-      },
-      { property: "og:title", content: "Ovria — AI talent, services and verified outcomes" },
-      {
-        property: "og:description",
-        content:
-          "Problem-first hiring: AI discovery, scoping, pricing, delivery monitoring and verified outcomes.",
-      },
-    ],
-  }),
-  component: Home,
+  head: () =>
+    meta(
+      "Ovria — tell us what you need to get done",
+      "Describe the problem in plain language. AI discovery routes it to the right expert, service, team or managed outcome — and proves it was delivered.",
+    ),
+  component: LandingPage,
 });
 
-const journey = [
-  "Problem",
-  "AI discovery",
-  "Solution router",
-  "Scope & price",
-  "Provider",
-  "Contract",
-  "Execution",
-  "QA",
-  "Acceptance",
-  "Proof of work",
-];
-
-function Home() {
-  const { t } = useI18n();
+function LandingPage() {
   const talent = useTalent();
   const services = useServices();
   const solutions = useSolutions();
   const teams = useTeams();
-  const suggestions = useAISuggestions();
-  const messages = useAIMessages();
-  const reply = useAIReply();
-  const container = useMotionVariants(stagger(0.08));
-  const item = useMotionVariants(fadeUp);
+  const proof = useProofOfWork();
 
   return (
-    <PublicShell>
-      <section className="relative overflow-hidden border-b border-border/70 bg-grid-noise">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-28">
-          <motion.div initial="hidden" animate="visible" variants={container} className="space-y-6">
-            <motion.p
-              variants={item}
-              className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/8 px-3 py-1 text-xs font-medium text-primary"
-            >
-              <Sparkles className="size-3.5" aria-hidden />
-              {t("hero.eyebrow")}
-            </motion.p>
-            <motion.h1
-              variants={item}
-              className="max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-6xl"
-            >
-              {t("hero.title")}
-            </motion.h1>
-            <motion.p variants={item} className="max-w-xl text-base text-muted-foreground sm:text-lg">
-              {t("hero.subtitle")}
-            </motion.p>
-            <motion.div variants={item} className="flex flex-wrap gap-3">
-              <Button size="lg">
-                {t("hero.cta")}
-                <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-              </Button>
-              <Button size="lg" variant="outline">
-                {t("hero.secondary")}
-              </Button>
+    <div className="flex min-h-screen flex-col bg-background">
+      <MarketingNavbar />
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="relative overflow-hidden border-b border-border/70">
+          <div
+            className="pointer-events-none absolute -top-56 start-1/4 size-[42rem] rounded-full opacity-20 blur-3xl bg-gradient-brand"
+            aria-hidden
+          />
+          <Container className="relative grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+            <motion.div initial="hidden" animate="visible" variants={stagger(0.08)}>
+              <motion.div variants={fadeUp}>
+                <Badge variant="secondary" className="mb-5 rounded-full px-3 py-1">
+                  <Sparkles className="size-3.5" aria-hidden />
+                  Problem-first, outcome-verified
+                </Badge>
+              </motion.div>
+              <motion.h1
+                variants={fadeUp}
+                className="text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-6xl"
+              >
+                Tell us what you need to get done.
+              </motion.h1>
+              <motion.p
+                variants={fadeUp}
+                className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground"
+              >
+                You describe the problem. AI understands it. The platform finds the right way to
+                solve it — an expert, a packaged service, an assembled team or a fully managed
+                outcome — and proves the result at the end.
+              </motion.p>
+              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <Link to="/explore">
+                    Tell us what you need
+                    <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <Link to="/talent">Explore talent</Link>
+                </Button>
+              </motion.div>
+              <motion.div variants={fadeUp} className="mt-10 max-w-xl">
+                <AIComposer onSubmit={() => undefined} placeholder="e.g. I need to launch an ecommerce store" />
+              </motion.div>
             </motion.div>
-            <motion.p
-              variants={item}
-              className="inline-flex items-center gap-2 text-xs text-muted-foreground"
-            >
-              <ShieldCheck className="size-4 text-success" aria-hidden />
-              Escrow-funded milestones, AI monitoring and verified proof of work.
-            </motion.p>
-          </motion.div>
+            <WorkGraph className="mx-auto" />
+          </Container>
+        </section>
 
-          <motion.div initial="hidden" animate="visible" variants={item}>
-            <Panel variant="glass" padding="lg" className="space-y-4">
-              <SectionHeading eyebrow="AI discovery" title="Describe the problem" />
-              <div className="space-y-3">
-                <AsyncState query={messages} skeleton={<InlineLoading />}>
-                  {(data) => (
-                    <div className="space-y-3">
-                      {data.results.slice(-3).map((message) => (
-                        <AIChatBubble key={message.id} message={message} />
-                      ))}
-                    </div>
-                  )}
-                </AsyncState>
-                {reply.isPending ? <AIThinkingState /> : null}
-              </div>
-              <AIComposer onSubmit={(value) => reply.mutate(value)} isPending={reply.isPending} />
-            </Panel>
-          </motion.div>
-        </div>
-      </section>
+        {/* 2 — ways to solve */}
+        <Section muted>
+          <SectionIntro
+            eyebrow="Routing"
+            title="One problem. Multiple ways to solve it."
+            body="The right shape depends on urgency, budget and how much you want to own. Discovery makes the trade-off explicit instead of assuming it."
+          />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {solveWays.map((way) => (
+              <Link
+                key={way.id}
+                to={way.to}
+                className="focus-ring group rounded-2xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/40"
+              >
+                <way.icon className="size-5 text-primary" aria-hidden />
+                <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
+              </Link>
+            ))}
+          </div>
+        </Section>
 
-      <section className="mx-auto w-full max-w-7xl space-y-6 px-4 py-16 sm:px-6">
-        <SectionHeading
-          eyebrow="Journey"
-          title={t("journey.title")}
-          description="Every engagement follows the same verified path, whatever the provider type."
-        />
-        <Panel padding="lg">
-          <Stepper steps={journey} current={3} />
-        </Panel>
-      </section>
+        {/* 3 — AI discovery */}
+        <Section>
+          <SectionIntro
+            eyebrow="AI discovery"
+            title="“I need to launch an ecommerce store.”"
+            body="Watch a sentence become a funded plan."
+          />
+          <motion.ol
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={stagger(0.08)}
+            className="mt-10 grid gap-3 lg:grid-cols-6"
+          >
+            {discoverySteps.map((step, index) => (
+              <motion.li
+                key={step.id}
+                variants={fadeUp}
+                className="relative rounded-2xl border border-border/70 bg-card p-5"
+              >
+                <span className="text-xs uppercase tracking-[0.16em] text-primary">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <p className="mt-2 text-sm font-semibold">{step.label}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+              </motion.li>
+            ))}
+          </motion.ol>
+        </Section>
 
-      <section id="talent" className="mx-auto w-full max-w-7xl space-y-6 px-4 pb-16 sm:px-6">
-        <SectionHeading
-          eyebrow="Talent"
-          title="Matched providers, explained"
-          description="Freelancers, specialists, experts, consultants, squads, agencies and vendors."
-        />
-        <AsyncState
-          query={talent}
-          skeleton={<GridSkeleton count={3} />}
-          isEmpty={(d) => d.results.length === 0}
-        >
-          {(d) => (
-            <AnimatedGrid columns={3}>
-              {d.results.slice(0, 3).map((provider) => (
-                <TalentCard key={provider.id} provider={provider} />
-              ))}
-            </AnimatedGrid>
-          )}
-        </AsyncState>
-      </section>
+        {/* 4 — talent */}
+        <Section muted id="talent">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro eyebrow="Talent" title="People with proof behind them." />
+            <Button asChild variant="ghost">
+              <Link to="/talent">
+                See all talent
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-8">
+            <CatalogSection query={talent} limit={3} keyOf={(p) => p.id} render={(p) => <TalentCard provider={p} />} />
+          </div>
+        </Section>
 
-      <section id="services" className="mx-auto w-full max-w-7xl space-y-6 px-4 pb-16 sm:px-6">
-        <SectionHeading eyebrow="Services" title="Productised, scoped and priced" />
-        <AsyncState
-          query={services}
-          skeleton={<GridSkeleton count={3} />}
-          isEmpty={(d) => d.results.length === 0}
-        >
-          {(d) => (
-            <AnimatedGrid columns={3}>
-              {d.results.slice(0, 3).map((service) => (
-                <ServiceCard key={service.id} service={service} />
-              ))}
-            </AnimatedGrid>
-          )}
-        </AsyncState>
-      </section>
+        {/* 5 — services */}
+        <Section id="services">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro
+              eyebrow="Services"
+              title="Packaged work, priced before you commit."
+              body="Basic, standard and premium tiers — each with scope, delivery window and acceptance criteria."
+            />
+            <Button asChild variant="ghost">
+              <Link to="/services">
+                Browse services
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-8">
+            <CatalogSection query={services} limit={3} keyOf={(s) => s.id} render={(s) => <ServiceCard service={s} />} />
+          </div>
+        </Section>
 
-      <section id="solutions" className="mx-auto w-full max-w-7xl space-y-6 px-4 pb-16 sm:px-6">
-        <SectionHeading eyebrow="Solutions" title="Managed outcomes, end to end" />
-        <AsyncState
-          query={solutions}
-          skeleton={<GridSkeleton count={2} />}
-          isEmpty={(d) => d.results.length === 0}
-        >
-          {(d) => (
-            <AnimatedGrid columns={2}>
-              {d.results.slice(0, 2).map((solution) => (
-                <SolutionCard key={solution.id} solution={solution} />
-              ))}
-            </AnimatedGrid>
-          )}
-        </AsyncState>
-      </section>
+        {/* 6 — solutions */}
+        <Section muted id="solutions">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro
+              eyebrow="Solutions"
+              title="Outcome-based programs."
+              body="MVP launch, e-commerce launch, AI customer support, marketing growth, data analytics, automation."
+            />
+            <Button asChild variant="ghost">
+              <Link to="/solutions">
+                See solutions
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-8">
+            <CatalogSection query={solutions} limit={3} keyOf={(s) => s.id} render={(s) => <SolutionCard solution={s} />} />
+          </div>
+        </Section>
 
-      <section className="mx-auto w-full max-w-7xl space-y-6 px-4 pb-16 sm:px-6">
-        <SectionHeading eyebrow="Teams" title="Assembled squads with real capacity" />
-        <AsyncState
-          query={teams}
-          skeleton={<GridSkeleton count={2} />}
-          isEmpty={(d) => d.results.length === 0}
-        >
-          {(d) => (
-            <AnimatedGrid columns={2}>
-              {d.results.slice(0, 2).map((team) => (
-                <TeamCard key={team.id} team={team} />
-              ))}
-            </AnimatedGrid>
-          )}
-        </AsyncState>
-      </section>
+        {/* 7 — teams */}
+        <Section>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro eyebrow="Teams" title="Squads composed around one outcome." />
+            <Button asChild variant="ghost">
+              <Link to="/teams">
+                See teams
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-8">
+            <CatalogSection query={teams} limit={3} keyOf={(t) => t.id} render={(t) => <TeamCard team={t} />} />
+          </div>
+        </Section>
 
-      <section id="outcomes" className="mx-auto w-full max-w-7xl space-y-6 px-4 pb-24 sm:px-6">
-        <SectionHeading
-          eyebrow="AI monitoring"
-          title="The system intervenes before delivery slips"
-          description="Recommendations, actions and automations — with human approval where it matters."
-        />
-        <AsyncState
-          query={suggestions}
-          skeleton={<AIThinkingState />}
-          isEmpty={(d) => d.results.length === 0}
-        >
-          {(d) => <AISuggestionList suggestions={d.results.slice(0, 4)} />}
-        </AsyncState>
-      </section>
-    </PublicShell>
+        {/* 8 — proof of work */}
+        <Section muted id="outcomes">
+          <SectionIntro
+            eyebrow="Proof of work"
+            title="Problem. Work. Evidence. Result."
+            body="Every accepted milestone files a record you can show anyone — including finance."
+          />
+          <div className="mt-8">
+            <CatalogSection query={proof} limit={3} keyOf={(p) => p.id} render={(p) => <ProofOfWorkCard proof={p} />} />
+          </div>
+        </Section>
+
+        {/* 9 — how it works */}
+        <Section>
+          <SectionIntro eyebrow="How it works" title="Seven steps, nothing left to memory." />
+          <NumberedTimeline steps={journeySteps} />
+        </Section>
+
+        {/* 10 — freelancers */}
+        <Section muted>
+          <SectionIntro
+            eyebrow="For freelancers"
+            title="An operating system for independent work."
+            body="Find work, package services, run the business, get paid, grow reputation from verified outcomes."
+          />
+          <FeatureGrid items={freelancerBenefits} />
+          <Button asChild variant="ghost" className="mt-8">
+            <Link to="/for-freelancers">
+              Explore Freelancer OS
+              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+            </Link>
+          </Button>
+        </Section>
+
+        {/* 11 — business */}
+        <Section>
+          <SectionIntro eyebrow="For business" title="Problem in, verified outcome out." />
+          <NumberedTimeline steps={businessFlow.map((step) => ({ label: step.title, body: step.body }))} />
+          <Button asChild variant="ghost" className="mt-8">
+            <Link to="/for-business">
+              See how business teams use it
+              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+            </Link>
+          </Button>
+        </Section>
+
+        {/* 12 — enterprise */}
+        <Section muted>
+          <SectionIntro
+            eyebrow="Enterprise"
+            title="Workforce, vendors and procurement in one standard."
+          />
+          <FeatureGrid items={enterprisePillars} />
+          <Button asChild variant="ghost" className="mt-8">
+            <Link to="/enterprise">
+              Enterprise overview
+              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+            </Link>
+          </Button>
+        </Section>
+
+        {/* 13 — trust */}
+        <Section>
+          <SectionIntro eyebrow="Trust" title="Protection that runs quietly in the background." />
+          <FeatureGrid items={trustPillars} />
+        </Section>
+
+        {/* 14 — testimonials */}
+        <Section muted>
+          <SectionIntro eyebrow="Testimonials" title="What people say once the work is done." />
+          <motion.ul
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={stagger(0.07)}
+            className="mt-10 grid gap-4 lg:grid-cols-3"
+          >
+            {testimonials.map((item) => (
+              <motion.li
+                key={item.name}
+                variants={fadeUp}
+                className="rounded-2xl border border-border/70 bg-card p-6"
+              >
+                <Quote className="size-5 text-primary" aria-hidden />
+                <p className="mt-4 text-sm leading-relaxed">{item.quote}</p>
+                <p className="mt-6 text-sm font-semibold">{item.name}</p>
+                <p className="text-sm text-muted-foreground">{item.role}</p>
+              </motion.li>
+            ))}
+          </motion.ul>
+        </Section>
+
+        {/* 15 — case studies */}
+        <Section>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro eyebrow="Case studies" title="Evidence, not adjectives." />
+            <Button asChild variant="ghost">
+              <Link to="/case-studies">
+                All case studies
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-10 grid gap-4 lg:grid-cols-3">
+            {caseStudies.map((study) => (
+              <article key={study.slug} className="rounded-2xl border border-border/70 bg-card p-6">
+                <Badge variant="secondary">{study.sector}</Badge>
+                <h3 className="mt-4 text-base font-semibold tracking-[-0.02em]">{study.title}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{study.problem}</p>
+                <p className="mt-4 text-sm font-medium text-primary">{study.metric}</p>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        <CTABanner />
+      </main>
+      <MarketingFooter />
+    </div>
   );
 }

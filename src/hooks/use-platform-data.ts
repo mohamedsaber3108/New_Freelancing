@@ -14,6 +14,8 @@ import {
 export const queryKeys = {
   talent: (filters: ProviderFilters) => ["talent", filters] as const,
   talentDetail: (id: string) => ["talent", "detail", id] as const,
+  reviews: (p: ListParams) => ["reviews", p] as const,
+  proofOfWork: (p: ListParams) => ["proof-of-work", p] as const,
   services: (p: ListParams) => ["services", p] as const,
   solutions: (p: ListParams) => ["solutions", p] as const,
   teams: (p: ListParams) => ["teams", p] as const,
@@ -34,6 +36,12 @@ export const useTalent = (filters: ProviderFilters = {}) =>
 
 export const useTalentDetail = (id: string) =>
   useQuery({ queryKey: queryKeys.talentDetail(id), queryFn: () => talentService.detail(id), ...noRetry });
+
+export const useReviews = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.reviews(p), queryFn: () => talentService.reviews(p), ...noRetry });
+
+export const useProofOfWork = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.proofOfWork(p), queryFn: () => talentService.proofOfWork(p), ...noRetry });
 
 export const useServices = (p: ListParams = {}) =>
   useQuery({ queryKey: queryKeys.services(p), queryFn: () => catalogService.services(p), ...noRetry });

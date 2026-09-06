@@ -1,0 +1,41 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { CTABanner, FeatureGrid, NumberedTimeline, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
+import { journeySteps, solveWays, trustPillars } from "@/features/marketing/content";
+import { PublicShell } from "@/layouts/public-shell";
+
+export const Route = createFileRoute("/how-it-works")({
+  head: () =>
+    meta(
+      "How it works — from problem to verified outcome",
+      "Discovery, scope, funding, execution, QA, acceptance and proof of work. See exactly what happens at each step.",
+    ),
+  component: HowItWorksPage,
+});
+
+function HowItWorksPage() {
+  return (
+    <PublicShell>
+      <PageHero
+        eyebrow="How it works"
+        title="Problem in. Verified outcome out."
+        body="Seven steps, each with something written down: scope, price, criteria, evidence. Nothing important is left to memory."
+        primary={{ label: "Start AI discovery", to: "/explore" }}
+        secondary={{ label: "See case studies", to: "/case-studies" }}
+      />
+      <Section>
+        <SectionIntro title="The journey" body="Every engagement follows the same spine, whatever its size." />
+        <NumberedTimeline steps={journeySteps} />
+      </Section>
+      <Section muted>
+        <SectionIntro title="Choose the delivery shape" body="Discovery recommends one, you decide." />
+        <FeatureGrid items={solveWays.map((w) => ({ title: w.title, body: w.body, icon: w.icon }))} />
+      </Section>
+      <Section>
+        <SectionIntro title="What protects you throughout" />
+        <FeatureGrid items={trustPillars} />
+      </Section>
+      <CTABanner />
+    </PublicShell>
+  );
+}

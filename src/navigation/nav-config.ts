@@ -15,7 +15,35 @@ import {
 import type { MessageKey } from "@/i18n/messages";
 import type { Permission, Role } from "@/types";
 
-export type AppPath = "/" | "/workspace" | "/settings";
+export type PublicPath =
+  | "/"
+  | "/explore"
+  | "/talent"
+  | "/services"
+  | "/solutions"
+  | "/teams"
+  | "/experts"
+  | "/consultation"
+  | "/categories"
+  | "/how-it-works"
+  | "/for-freelancers"
+  | "/for-business"
+  | "/enterprise"
+  | "/pricing"
+  | "/case-studies"
+  | "/trust"
+  | "/about"
+  | "/contact"
+  | "/help"
+  | "/blog"
+  | "/legal/terms"
+  | "/legal/privacy"
+  | "/legal/cookies"
+  | "/legal/community"
+  | "/legal/payments"
+  | "/status";
+
+export type AppPath = PublicPath | "/workspace" | "/settings";
 
 export interface NavItem {
   id: string;

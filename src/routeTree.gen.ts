@@ -10,12 +10,108 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as CaseStudiesRouteImport } from './routes/case-studies'
+import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as ConsultationRouteImport } from './routes/consultation'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as EnterpriseRouteImport } from './routes/enterprise'
+import { Route as ExpertsRouteImport } from './routes/experts'
+import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as ForBusinessRouteImport } from './routes/for-business'
+import { Route as ForFreelancersRouteImport } from './routes/for-freelancers'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SolutionsRouteImport } from './routes/solutions'
+import { Route as StatusRouteImport } from './routes/status'
+import { Route as TalentRouteImport } from './routes/talent'
+import { Route as TeamsRouteImport } from './routes/teams'
+import { Route as TrustRouteImport } from './routes/trust'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as LegalCommunityRouteImport } from './routes/legal.community'
+import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
+import { Route as LegalPaymentsRouteImport } from './routes/legal.payments'
+import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseStudiesRoute = CaseStudiesRouteImport.update({
+  id: '/case-studies',
+  path: '/case-studies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriesRoute = CategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultationRoute = ConsultationRouteImport.update({
+  id: '/consultation',
+  path: '/consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnterpriseRoute = EnterpriseRouteImport.update({
+  id: '/enterprise',
+  path: '/enterprise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpertsRoute = ExpertsRouteImport.update({
+  id: '/experts',
+  path: '/experts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForBusinessRoute = ForBusinessRouteImport.update({
+  id: '/for-business',
+  path: '/for-business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForFreelancersRoute = ForFreelancersRouteImport.update({
+  id: '/for-freelancers',
+  path: '/for-freelancers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -23,40 +119,292 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SolutionsRoute = SolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TalentRoute = TalentRouteImport.update({
+  id: '/talent',
+  path: '/talent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamsRoute = TeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrustRoute = TrustRouteImport.update({
+  id: '/trust',
+  path: '/trust',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalCommunityRoute = LegalCommunityRouteImport.update({
+  id: '/legal/community',
+  path: '/legal/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalCookiesRoute = LegalCookiesRouteImport.update({
+  id: '/legal/cookies',
+  path: '/legal/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPaymentsRoute = LegalPaymentsRouteImport.update({
+  id: '/legal/payments',
+  path: '/legal/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/legal/privacy',
+  path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermsRoute = LegalTermsRouteImport.update({
+  id: '/legal/terms',
+  path: '/legal/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/case-studies': typeof CaseStudiesRoute
+  '/categories': typeof CategoriesRoute
+  '/consultation': typeof ConsultationRoute
+  '/contact': typeof ContactRoute
+  '/enterprise': typeof EnterpriseRoute
+  '/experts': typeof ExpertsRoute
+  '/explore': typeof ExploreRoute
+  '/for-business': typeof ForBusinessRoute
+  '/for-freelancers': typeof ForFreelancersRoute
+  '/help': typeof HelpRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/pricing': typeof PricingRoute
+  '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/solutions': typeof SolutionsRoute
+  '/status': typeof StatusRoute
+  '/talent': typeof TalentRoute
+  '/teams': typeof TeamsRoute
+  '/trust': typeof TrustRoute
   '/workspace': typeof WorkspaceRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/legal/community': typeof LegalCommunityRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/payments': typeof LegalPaymentsRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/case-studies': typeof CaseStudiesRoute
+  '/categories': typeof CategoriesRoute
+  '/consultation': typeof ConsultationRoute
+  '/contact': typeof ContactRoute
+  '/enterprise': typeof EnterpriseRoute
+  '/experts': typeof ExpertsRoute
+  '/explore': typeof ExploreRoute
+  '/for-business': typeof ForBusinessRoute
+  '/for-freelancers': typeof ForFreelancersRoute
+  '/help': typeof HelpRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/pricing': typeof PricingRoute
+  '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/solutions': typeof SolutionsRoute
+  '/status': typeof StatusRoute
+  '/talent': typeof TalentRoute
+  '/teams': typeof TeamsRoute
+  '/trust': typeof TrustRoute
   '/workspace': typeof WorkspaceRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/legal/community': typeof LegalCommunityRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/payments': typeof LegalPaymentsRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
+  '/blog': typeof BlogIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/case-studies': typeof CaseStudiesRoute
+  '/categories': typeof CategoriesRoute
+  '/consultation': typeof ConsultationRoute
+  '/contact': typeof ContactRoute
+  '/enterprise': typeof EnterpriseRoute
+  '/experts': typeof ExpertsRoute
+  '/explore': typeof ExploreRoute
+  '/for-business': typeof ForBusinessRoute
+  '/for-freelancers': typeof ForFreelancersRoute
+  '/help': typeof HelpRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/pricing': typeof PricingRoute
+  '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
+  '/solutions': typeof SolutionsRoute
+  '/status': typeof StatusRoute
+  '/talent': typeof TalentRoute
+  '/teams': typeof TeamsRoute
+  '/trust': typeof TrustRoute
   '/workspace': typeof WorkspaceRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/legal/community': typeof LegalCommunityRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/payments': typeof LegalPaymentsRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/settings' | '/workspace'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/case-studies'
+    | '/categories'
+    | '/consultation'
+    | '/contact'
+    | '/enterprise'
+    | '/experts'
+    | '/explore'
+    | '/for-business'
+    | '/for-freelancers'
+    | '/help'
+    | '/how-it-works'
+    | '/pricing'
+    | '/services'
+    | '/settings'
+    | '/solutions'
+    | '/status'
+    | '/talent'
+    | '/teams'
+    | '/trust'
+    | '/workspace'
+    | '/blog/$slug'
+    | '/legal/community'
+    | '/legal/cookies'
+    | '/legal/payments'
+    | '/legal/privacy'
+    | '/legal/terms'
+    | '/blog/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/settings' | '/workspace'
-  id: '__root__' | '/' | '/settings' | '/workspace'
+  to:
+    | '/'
+    | '/about'
+    | '/case-studies'
+    | '/categories'
+    | '/consultation'
+    | '/contact'
+    | '/enterprise'
+    | '/experts'
+    | '/explore'
+    | '/for-business'
+    | '/for-freelancers'
+    | '/help'
+    | '/how-it-works'
+    | '/pricing'
+    | '/services'
+    | '/settings'
+    | '/solutions'
+    | '/status'
+    | '/talent'
+    | '/teams'
+    | '/trust'
+    | '/workspace'
+    | '/blog/$slug'
+    | '/legal/community'
+    | '/legal/cookies'
+    | '/legal/payments'
+    | '/legal/privacy'
+    | '/legal/terms'
+    | '/blog'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/case-studies'
+    | '/categories'
+    | '/consultation'
+    | '/contact'
+    | '/enterprise'
+    | '/experts'
+    | '/explore'
+    | '/for-business'
+    | '/for-freelancers'
+    | '/help'
+    | '/how-it-works'
+    | '/pricing'
+    | '/services'
+    | '/settings'
+    | '/solutions'
+    | '/status'
+    | '/talent'
+    | '/teams'
+    | '/trust'
+    | '/workspace'
+    | '/blog/$slug'
+    | '/legal/community'
+    | '/legal/cookies'
+    | '/legal/payments'
+    | '/legal/privacy'
+    | '/legal/terms'
+    | '/blog/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  CaseStudiesRoute: typeof CaseStudiesRoute
+  CategoriesRoute: typeof CategoriesRoute
+  ConsultationRoute: typeof ConsultationRoute
+  ContactRoute: typeof ContactRoute
+  EnterpriseRoute: typeof EnterpriseRoute
+  ExpertsRoute: typeof ExpertsRoute
+  ExploreRoute: typeof ExploreRoute
+  ForBusinessRoute: typeof ForBusinessRoute
+  ForFreelancersRoute: typeof ForFreelancersRoute
+  HelpRoute: typeof HelpRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  PricingRoute: typeof PricingRoute
+  ServicesRoute: typeof ServicesRoute
   SettingsRoute: typeof SettingsRoute
+  SolutionsRoute: typeof SolutionsRoute
+  StatusRoute: typeof StatusRoute
+  TalentRoute: typeof TalentRoute
+  TeamsRoute: typeof TeamsRoute
+  TrustRoute: typeof TrustRoute
   WorkspaceRoute: typeof WorkspaceRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  LegalCommunityRoute: typeof LegalCommunityRoute
+  LegalCookiesRoute: typeof LegalCookiesRoute
+  LegalPaymentsRoute: typeof LegalPaymentsRoute
+  LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalTermsRoute: typeof LegalTermsRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,11 +416,144 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case-studies': {
+      id: '/case-studies'
+      path: '/case-studies'
+      fullPath: '/case-studies'
+      preLoaderRoute: typeof CaseStudiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categories': {
+      id: '/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultation': {
+      id: '/consultation'
+      path: '/consultation'
+      fullPath: '/consultation'
+      preLoaderRoute: typeof ConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enterprise': {
+      id: '/enterprise'
+      path: '/enterprise'
+      fullPath: '/enterprise'
+      preLoaderRoute: typeof EnterpriseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experts': {
+      id: '/experts'
+      path: '/experts'
+      fullPath: '/experts'
+      preLoaderRoute: typeof ExpertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-business': {
+      id: '/for-business'
+      path: '/for-business'
+      fullPath: '/for-business'
+      preLoaderRoute: typeof ForBusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-freelancers': {
+      id: '/for-freelancers'
+      path: '/for-freelancers'
+      fullPath: '/for-freelancers'
+      preLoaderRoute: typeof ForFreelancersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions': {
+      id: '/solutions'
+      path: '/solutions'
+      fullPath: '/solutions'
+      preLoaderRoute: typeof SolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/talent': {
+      id: '/talent'
+      path: '/talent'
+      fullPath: '/talent'
+      preLoaderRoute: typeof TalentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/teams': {
+      id: '/teams'
+      path: '/teams'
+      fullPath: '/teams'
+      preLoaderRoute: typeof TeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trust': {
+      id: '/trust'
+      path: '/trust'
+      fullPath: '/trust'
+      preLoaderRoute: typeof TrustRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workspace': {
@@ -82,13 +563,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/community': {
+      id: '/legal/community'
+      path: '/legal/community'
+      fullPath: '/legal/community'
+      preLoaderRoute: typeof LegalCommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/cookies': {
+      id: '/legal/cookies'
+      path: '/legal/cookies'
+      fullPath: '/legal/cookies'
+      preLoaderRoute: typeof LegalCookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/payments': {
+      id: '/legal/payments'
+      path: '/legal/payments'
+      fullPath: '/legal/payments'
+      preLoaderRoute: typeof LegalPaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/terms': {
+      id: '/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof LegalTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  CaseStudiesRoute: CaseStudiesRoute,
+  CategoriesRoute: CategoriesRoute,
+  ConsultationRoute: ConsultationRoute,
+  ContactRoute: ContactRoute,
+  EnterpriseRoute: EnterpriseRoute,
+  ExpertsRoute: ExpertsRoute,
+  ExploreRoute: ExploreRoute,
+  ForBusinessRoute: ForBusinessRoute,
+  ForFreelancersRoute: ForFreelancersRoute,
+  HelpRoute: HelpRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  PricingRoute: PricingRoute,
+  ServicesRoute: ServicesRoute,
   SettingsRoute: SettingsRoute,
+  SolutionsRoute: SolutionsRoute,
+  StatusRoute: StatusRoute,
+  TalentRoute: TalentRoute,
+  TeamsRoute: TeamsRoute,
+  TrustRoute: TrustRoute,
   WorkspaceRoute: WorkspaceRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  LegalCommunityRoute: LegalCommunityRoute,
+  LegalCookiesRoute: LegalCookiesRoute,
+  LegalPaymentsRoute: LegalPaymentsRoute,
+  LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalTermsRoute: LegalTermsRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
