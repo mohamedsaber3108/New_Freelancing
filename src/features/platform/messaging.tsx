@@ -145,7 +145,7 @@ export function MessagingView({ persona }: { persona?: SurfacePersona }) {
               ) : (
                 <EmptyState
                   title="No conversations here"
-                  description="Try a different filter or search term."
+                  body="Try a different filter or search term."
                 />
               )
             }
