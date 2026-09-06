@@ -516,6 +516,8 @@ export function fundProject(payload: { checkoutId: string; method: string; provi
   };
 }
 
+const pageOf = <T,>(results: T[]) => ({ count: results.length, next: null, previous: null, results });
+
 /** Single entry point used by the mock adapter for /engagement/:action. */
 export function engagementHandler(action: string, body: Record<string, never>): unknown {
   const payload = body as unknown as Record<string, unknown>;
@@ -528,11 +530,11 @@ export function engagementHandler(action: string, body: Record<string, never>): 
     case "reply":
       return discoveryReply(String(payload["text"] ?? ""), Number(payload["turnIndex"] ?? 0));
     case "route":
-      return { results: routeBrief(payload["brief"] as ExtractedBrief) };
+      return pageOf(routeBrief(payload["brief"] as ExtractedBrief));
     case "blueprint":
       return buildBlueprint(payload["brief"] as ExtractedBrief, payload["path"] as RoutePathId);
     case "matches":
-      return { results: matchCandidates(payload["brief"] as ExtractedBrief, payload["path"] as RoutePathId) };
+      return pageOf(matchCandidates(payload["brief"] as ExtractedBrief, payload["path"] as RoutePathId));
     case "interview":
       return interviewKit(payload["candidate"] as MatchCandidate, payload["brief"] as ExtractedBrief);
     case "proposal":
