@@ -47,6 +47,7 @@ import { Route as LegalPaymentsRouteImport } from './routes/legal.payments'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
+import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as TalentIndexRouteImport } from './routes/talent.index'
 import { Route as TalentUsernameRouteImport } from './routes/talent.$username'
@@ -245,6 +246,11 @@ const ServicesIndexRoute = ServicesIndexRouteImport.update({
   path: '/services/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesSlugRoute = ServicesSlugRouteImport.update({
+  id: '/services/$slug',
+  path: '/services/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
@@ -317,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/legal/payments': typeof LegalPaymentsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
@@ -364,6 +371,7 @@ export interface FileRoutesByTo {
   '/legal/payments': typeof LegalPaymentsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog': typeof BlogIndexRoute
@@ -412,6 +420,7 @@ export interface FileRoutesById {
   '/legal/payments': typeof LegalPaymentsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
@@ -461,6 +470,7 @@ export interface FileRouteTypes {
     | '/legal/payments'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/services/$slug'
     | '/talent/$username'
     | '/verify-email/sent'
     | '/blog/'
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/legal/payments'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/services/$slug'
     | '/talent/$username'
     | '/verify-email/sent'
     | '/blog'
@@ -555,6 +566,7 @@ export interface FileRouteTypes {
     | '/legal/payments'
     | '/legal/privacy'
     | '/legal/terms'
+    | '/services/$slug'
     | '/talent/$username'
     | '/verify-email/sent'
     | '/blog/'
@@ -603,6 +615,7 @@ export interface RootRouteChildren {
   LegalPaymentsRoute: typeof LegalPaymentsRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  ServicesSlugRoute: typeof ServicesSlugRoute
   TalentUsernameRoute: typeof TalentUsernameRoute
   VerifyEmailSentRoute: typeof VerifyEmailSentRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -883,6 +896,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/$slug': {
+      id: '/services/$slug'
+      path: '/services/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solutions/': {
       id: '/solutions/'
       path: '/solutions'
@@ -971,6 +991,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPaymentsRoute: LegalPaymentsRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
+  ServicesSlugRoute: ServicesSlugRoute,
   TalentUsernameRoute: TalentUsernameRoute,
   VerifyEmailSentRoute: VerifyEmailSentRoute,
   BlogIndexRoute: BlogIndexRoute,
