@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { slugForItem } from "@/lib/slug";
 import { motion } from "motion/react";
 import { Bookmark, BookmarkCheck, Clock, GitCompareArrows, MapPin, Users } from "lucide-react";
 
@@ -238,8 +241,29 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <PriceDisplay price={item.price} suffix={item.priceSuffix} />
         </div>
         <MatchExplanation reasons={item.matchReasons.slice(0, 3).map((r) => r.label)} />
-        <Button className="w-full">{ctaFor[item.kind]}</Button>
+        <DetailLink item={item} label={ctaFor[item.kind]} />
       </div>
     </motion.article>
   );
+}
+
+function DetailLink({ item, label }: { item: DiscoveryItem; label: string }) {
+  const slug = slugForItem(item);
+  const button = (child: ReactNode) => (
+    <Button asChild className="w-full">
+      {child}
+    </Button>
+  );
+  switch (item.kind) {
+    case "talent":
+      return button(<Link to="/talent/$username" params={{ username: slug }}>{label}</Link>);
+    case "service":
+      return button(<Link to="/services/$slug" params={{ slug }}>{label}</Link>);
+    case "solution":
+      return button(<Link to="/solutions/$slug" params={{ slug }}>{label}</Link>);
+    case "team":
+      return button(<Link to="/teams/$teamId" params={{ teamId: slug }}>{label}</Link>);
+    case "expert":
+      return button(<Link to="/experts/$expertId" params={{ expertId: slug }}>{label}</Link>);
+  }
 }
