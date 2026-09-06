@@ -36,7 +36,7 @@ export function CommandPalette() {
   );
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} title="Command menu">
+    <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput placeholder={`${t("common.search")}…`} />
       <CommandList>
         <CommandEmpty>{t("state.empty.title")}</CommandEmpty>
