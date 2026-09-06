@@ -40,6 +40,7 @@ import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ConsultationOutcomeReferenceRouteImport } from './routes/consultation-outcome.$reference'
 import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
 import { Route as LegalCommunityRouteImport } from './routes/legal.community'
 import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
@@ -215,6 +216,12 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsultationOutcomeReferenceRoute =
+  ConsultationOutcomeReferenceRouteImport.update({
+    id: '/consultation-outcome/$reference',
+    path: '/consultation-outcome/$reference',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
   id: '/experts/',
   path: '/experts/',
@@ -342,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -394,6 +402,7 @@ export interface FileRoutesByTo {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -447,6 +456,7 @@ export interface FileRoutesById {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/consultation-outcome/$reference'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -553,6 +564,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/consultation-outcome/$reference'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -605,6 +617,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/consultation-outcome/$reference'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -658,6 +671,7 @@ export interface RootRouteChildren {
   VerificationRoute: typeof VerificationRoute
   WorkspaceRoute: typeof WorkspaceRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  ConsultationOutcomeReferenceRoute: typeof ConsultationOutcomeReferenceRoute
   LegalCommunityRoute: typeof LegalCommunityRoute
   LegalCookiesRoute: typeof LegalCookiesRoute
   LegalPaymentsRoute: typeof LegalPaymentsRoute
@@ -899,6 +913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/consultation-outcome/$reference': {
+      id: '/consultation-outcome/$reference'
+      path: '/consultation-outcome/$reference'
+      fullPath: '/consultation-outcome/$reference'
+      preLoaderRoute: typeof ConsultationOutcomeReferenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/experts/': {
       id: '/experts/'
       path: '/experts'
@@ -1066,6 +1087,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificationRoute: VerificationRoute,
   WorkspaceRoute: WorkspaceRoute,
   BlogSlugRoute: BlogSlugRoute,
+  ConsultationOutcomeReferenceRoute: ConsultationOutcomeReferenceRoute,
   LegalCommunityRoute: LegalCommunityRoute,
   LegalCookiesRoute: LegalCookiesRoute,
   LegalPaymentsRoute: LegalPaymentsRoute,
