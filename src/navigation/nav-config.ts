@@ -18,6 +18,8 @@ import type { Permission, Role } from "@/types";
 export type PublicPath =
   | "/"
   | "/explore"
+  | "/search"
+  | "/saved"
   | "/talent"
   | "/services"
   | "/solutions"
