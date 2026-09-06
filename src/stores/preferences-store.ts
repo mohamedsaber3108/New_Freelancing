@@ -32,6 +32,9 @@ export const usePreferencesStore = create<PreferencesState>()(
       setCommandOpen: (commandOpen) => set({ commandOpen }),
       setAssistantOpen: (assistantOpen) => set({ assistantOpen }),
     }),
-    { name: "platform-preferences", partialize: (s) => ({ locale: s.locale, theme: s.theme }) },
+    {
+      name: "platform-preferences",
+      partialize: (s) => ({ locale: s.locale, theme: s.theme }) as unknown as PreferencesState,
+    },
   ),
 );
