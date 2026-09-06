@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   aiService,
+  consultationService,
+  offeringService,
   discoveryService,
   catalogService,
   notificationService,
@@ -14,6 +16,12 @@ import {
 import type { DiscoveryFilters } from "@/types/discovery";
 
 export const queryKeys = {
+  talentProfile: (slug: string) => ["offering", "talent", slug] as const,
+  serviceOffering: (slug: string) => ["offering", "service", slug] as const,
+  solutionOffering: (slug: string) => ["offering", "solution", slug] as const,
+  teamProfile: (slug: string) => ["offering", "team", slug] as const,
+  expertProfile: (slug: string) => ["offering", "expert", slug] as const,
+  consultationOutcome: (ref: string) => ["consultation", ref] as const,
   discovery: (f: DiscoveryFilters) => ["discovery", f] as const,
   talent: (filters: ProviderFilters) => ["talent", filters] as const,
   talentDetail: (id: string) => ["talent", "detail", id] as const,
@@ -41,6 +49,31 @@ export const useDiscoverySearch = (filters: DiscoveryFilters) =>
     placeholderData: (prev) => prev,
     ...noRetry,
   });
+
+export const useTalentProfile = (slug: string) =>
+  useQuery({ queryKey: queryKeys.talentProfile(slug), queryFn: () => offeringService.talent(slug), ...noRetry });
+
+export const useServiceOffering = (slug: string) =>
+  useQuery({ queryKey: queryKeys.serviceOffering(slug), queryFn: () => offeringService.service(slug), ...noRetry });
+
+export const useSolutionOffering = (slug: string) =>
+  useQuery({ queryKey: queryKeys.solutionOffering(slug), queryFn: () => offeringService.solution(slug), ...noRetry });
+
+export const useTeamProfile = (slug: string) =>
+  useQuery({ queryKey: queryKeys.teamProfile(slug), queryFn: () => offeringService.team(slug), ...noRetry });
+
+export const useExpertProfile = (slug: string) =>
+  useQuery({ queryKey: queryKeys.expertProfile(slug), queryFn: () => offeringService.expert(slug), ...noRetry });
+
+export const useConsultationOutcome = (reference: string) =>
+  useQuery({
+    queryKey: queryKeys.consultationOutcome(reference),
+    queryFn: () => consultationService.outcome(reference),
+    ...noRetry,
+  });
+
+export const useCreateBooking = () =>
+  useMutation({ mutationFn: consultationService.book });
 
 export const useTalent = (filters: ProviderFilters = {}) =>
   useQuery({ queryKey: queryKeys.talent(filters), queryFn: () => talentService.list(filters), ...noRetry });
