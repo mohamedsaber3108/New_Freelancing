@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Panel, Text } from "@/design-system/primitives";
-import { Bullets, ConfirmAction, MetricBar, Section, StatusPill } from "@/features/org/kit";
+import { ConfirmAction, MetricBar, Section, StatusPill } from "@/features/org/kit";
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
 import { useReviewSubjects, useSubmitReview, useTrustProfile } from "@/hooks/use-platform";
 import type { ReviewCriteria } from "@/types/platform";
@@ -247,8 +247,4 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
       </AsyncState>
     </PlatformSurface>
   );
-}
-
-export function SystemStatusPanel({ items }: { items: string[] }) {
-  return <Bullets items={items} />;
 }
