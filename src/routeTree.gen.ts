@@ -52,6 +52,7 @@ import { Route as DiscoverProposalRouteImport } from './routes/discover.proposal
 import { Route as DiscoverShortlistRouteImport } from './routes/discover.shortlist'
 import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
 import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
+import { Route as FreelancerAiAgentRouteImport } from './routes/freelancer.ai-agent'
 import { Route as FreelancerAnalyticsRouteImport } from './routes/freelancer.analytics'
 import { Route as FreelancerAvailabilityRouteImport } from './routes/freelancer.availability'
 import { Route as FreelancerCapacityRouteImport } from './routes/freelancer.capacity'
@@ -310,6 +311,11 @@ const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
 const FreelancerIndexRoute = FreelancerIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerAiAgentRoute = FreelancerAiAgentRouteImport.update({
+  id: '/ai-agent',
+  path: '/ai-agent',
   getParentRoute: () => FreelancerRoute,
 } as any)
 const FreelancerAnalyticsRoute = FreelancerAnalyticsRouteImport.update({
@@ -571,6 +577,7 @@ export interface FileRoutesByFullPath {
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
   '/freelancer/capacity': typeof FreelancerCapacityRoute
@@ -658,6 +665,7 @@ export interface FileRoutesByTo {
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
   '/freelancer/capacity': typeof FreelancerCapacityRoute
@@ -747,6 +755,7 @@ export interface FileRoutesById {
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
   '/freelancer/capacity': typeof FreelancerCapacityRoute
@@ -837,6 +846,7 @@ export interface FileRouteTypes {
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
     | '/freelancer/capacity'
@@ -924,6 +934,7 @@ export interface FileRouteTypes {
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
     | '/freelancer/capacity'
@@ -1012,6 +1023,7 @@ export interface FileRouteTypes {
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
     | '/freelancer/capacity'
@@ -1429,6 +1441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerIndexRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/freelancer/ai-agent': {
+      id: '/freelancer/ai-agent'
+      path: '/ai-agent'
+      fullPath: '/freelancer/ai-agent'
+      preLoaderRoute: typeof FreelancerAiAgentRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
     '/freelancer/analytics': {
       id: '/freelancer/analytics'
       path: '/analytics'
@@ -1734,6 +1753,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface FreelancerRouteChildren {
+  FreelancerAiAgentRoute: typeof FreelancerAiAgentRoute
   FreelancerAnalyticsRoute: typeof FreelancerAnalyticsRoute
   FreelancerAvailabilityRoute: typeof FreelancerAvailabilityRoute
   FreelancerCapacityRoute: typeof FreelancerCapacityRoute
@@ -1762,6 +1782,7 @@ interface FreelancerRouteChildren {
 }
 
 const FreelancerRouteChildren: FreelancerRouteChildren = {
+  FreelancerAiAgentRoute: FreelancerAiAgentRoute,
   FreelancerAnalyticsRoute: FreelancerAnalyticsRoute,
   FreelancerAvailabilityRoute: FreelancerAvailabilityRoute,
   FreelancerCapacityRoute: FreelancerCapacityRoute,
