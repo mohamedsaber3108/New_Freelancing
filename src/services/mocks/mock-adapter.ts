@@ -23,6 +23,7 @@ import {
   mockTeams,
   mockUsers,
 } from "./mock-data";
+import { allDiscoveryItems, emptyDiscoveryResponse, searchDiscovery } from "./mock-discovery";
 import {
   mockChangePassword,
   mockCompleteness,
@@ -79,7 +80,13 @@ export async function mockAdapter<T>(
   if (scenario === "forbidden") fail("forbidden", "You do not have access", 403);
   if (scenario === "notfound") fail("not_found", "Resource not found", 404);
   if (scenario === "offline") fail("offline", "Network unavailable", 0);
-  if (scenario === "empty") return envelope(page([]) as unknown as T);
+  if (scenario === "empty") {
+    if (path.startsWith("/discovery")) {
+      const mode = (options.body as { mode?: string } | undefined)?.mode ?? "talent";
+      return envelope(emptyDiscoveryResponse(mode as never) as unknown as T);
+    }
+    return envelope(page([]) as unknown as T);
+  }
 
   const [resource, id] = path.replace(/^\//, "").split("/");
   const q = String(options.query?.["search"] ?? "").toLowerCase();
@@ -144,6 +151,16 @@ export async function mockAdapter<T>(
         } as unknown as T);
       }
       return envelope(page(mockAISuggestions) as unknown as T);
+    }
+    case "discovery": {
+      if (id === "search") {
+        return envelope(
+          searchDiscovery((options.body ?? { mode: "talent" }) as never) as unknown as T,
+        );
+      }
+      const found = allDiscoveryItems.find((item) => item.id === id);
+      if (!found) fail("not_found", "Listing not found", 404);
+      return envelope(found as unknown as T);
     }
     case "auth": {
       const body = (options.body ?? {}) as Record<string, never>;

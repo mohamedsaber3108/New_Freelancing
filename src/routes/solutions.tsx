@@ -1,33 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { CatalogSection } from "@/components/marketing/catalog-section";
-import { CTABanner, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
-import { SolutionCard } from "@/components/marketplace/cards";
-import { useSolutions } from "@/hooks/use-platform-data";
+import { CTABanner, meta } from "@/components/marketing/page-kit";
+import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/solutions")({
-  head: () => meta("Solutions — outcome-based delivery programs", "Outcome-based solutions with defined scope, assembled squads and verified delivery."),
-  component: SolutionsPage,
+  head: () => meta("Solutions — outcome programmes for a named problem", "Browse end-to-end solutions that start from a problem statement and end at a verified outcome, with team, timeline, budget and risk shown up front."),
+  component: Page,
 });
 
-function SolutionsPage() {
-  const query = useSolutions();
+function Page() {
   return (
     <PublicShell>
-      <PageHero
-        eyebrow="Outcome solutions"
-        title="Buy the outcome, not the hours."
-        body="MVP launch, e-commerce launch, AI customer support, marketing growth, data analytics and automation — each with a defined outcome and verification step."
-        primary={{ label: "Describe your problem", to: "/explore" }}
-        secondary={{ label: "How it works", to: "/how-it-works" }}
+      <DiscoveryExperience
+        mode="solutions"
+        lockMode
+        title="Start from the problem. End at a verified outcome."
+        description="Each solution names the problem it removes, the capabilities involved, the timeline, the budget band and the delivery risk."
       />
-      <Section>
-        <SectionIntro title="Outcome solutions" body="Scope, squad, milestones and verification bundled into one program." />
-        <div className="mt-8">
-          <CatalogSection query={query} keyOf={(item) => item.id} render={(item) => <SolutionCard solution={item} />} />
-        </div>
-      </Section>
       <CTABanner />
     </PublicShell>
   );

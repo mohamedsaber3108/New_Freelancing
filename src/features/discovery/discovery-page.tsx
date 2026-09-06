@@ -1,0 +1,207 @@
+import { useMemo, useState } from "react";
+import { motion } from "motion/react";
+import { Sparkles, Wand2 } from "lucide-react";
+
+import { stagger } from "@/animations/presets";
+import { useMotionVariants } from "@/animations/use-reduced-motion";
+import { Container, Section } from "@/components/marketing/page-kit";
+import { AsyncState, GridSkeleton, PartialDataBanner } from "@/components/states/state-views";
+import { Panel, Text } from "@/design-system/primitives";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useDiscoverySearch } from "@/hooks/use-platform-data";
+import { cn } from "@/lib/utils";
+import type { DiscoveryFilters, ResultView, SearchMode } from "@/types/discovery";
+
+import { CompareTray } from "./compare-tray";
+import { countActiveFilters, type MultiFilterKey } from "./filter-config";
+import { DiscoveryFilterDrawer, DiscoveryFilterSidebar } from "./filter-panel";
+import { DiscoveryResultCard } from "./result-card";
+import { DiscoverySearchBar } from "./search-bar";
+
+export function DiscoveryExperience({
+  mode,
+  title,
+  description,
+  lockMode = false,
+  initialQuery = "",
+}: {
+  mode: SearchMode;
+  title: string;
+  description: string;
+  lockMode?: boolean;
+  initialQuery?: string;
+}) {
+  const [filters, setFilters] = useState<DiscoveryFilters>({
+    mode,
+    query: initialQuery,
+    intelligence: "semantic",
+    sort: "match",
+  });
+  const [view, setView] = useState<ResultView>("grid");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const query = useDiscoverySearch(filters);
+  const activeCount = useMemo(() => countActiveFilters(filters), [filters]);
+  const gridVariants = useMotionVariants(stagger());
+
+  const toggleMulti = (key: MultiFilterKey, value: string) =>
+    setFilters((prev) => {
+      const current = (prev[key] as string[] | undefined) ?? [];
+      const next = current.includes(value)
+        ? current.filter((entry) => entry !== value)
+        : [...current, value];
+      return { ...prev, [key]: next };
+    });
+
+  const setNumber = (key: "minRating" | "maxPrice" | "maxTeamSize", value: number | undefined) =>
+    setFilters((prev) => ({ ...prev, [key]: value }));
+
+  const resetFilters = () =>
+    setFilters((prev) => ({
+      mode: prev.mode,
+      query: prev.query ?? "",
+      intelligence: prev.intelligence ?? "semantic",
+      sort: prev.sort ?? "match",
+    }));
+
+  const filterProps = {
+    filters,
+    activeCount,
+    onToggle: toggleMulti,
+    onNumber: setNumber,
+    onReset: resetFilters,
+  };
+
+  return (
+    <>
+      <Section className="pb-24">
+        <Container>
+          <div className="mb-6 max-w-2xl space-y-2">
+            <Badge variant="secondary" className="gap-1">
+              <Sparkles className="size-3" aria-hidden />
+              AI-ranked discovery
+            </Badge>
+            <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{title}</h1>
+            <Text className="text-muted-foreground">{description}</Text>
+          </div>
+
+          <DiscoverySearchBar
+            filters={filters}
+            view={view}
+            activeFilterCount={activeCount}
+            onQueryChange={(value) => setFilters((prev) => ({ ...prev, query: value }))}
+            onModeChange={(next) =>
+              lockMode ? undefined : setFilters((prev) => ({ ...prev, mode: next }))
+            }
+            onIntelligenceChange={(value) =>
+              setFilters((prev) => ({ ...prev, intelligence: value }))
+            }
+            onSortChange={(value) => setFilters((prev) => ({ ...prev, sort: value }))}
+            onViewChange={setView}
+            onOpenFilters={() => setDrawerOpen(true)}
+          />
+
+          <div className="mt-6 flex gap-8">
+            <DiscoveryFilterSidebar {...filterProps} />
+            <DiscoveryFilterDrawer {...filterProps} open={drawerOpen} onOpenChange={setDrawerOpen} />
+
+            <div className="min-w-0 flex-1 space-y-4">
+              {query.isFetching && !query.isPending ? (
+                <PartialDataBanner onRetry={() => query.refetch()} />
+              ) : null}
+
+              <AsyncState query={query} skeleton={<GridSkeleton count={6} />}>
+                {(data) => (
+                  <div className="space-y-5">
+                    {data.interpretation ? (
+                      <Panel className="flex gap-3 p-4">
+                        <Wand2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                        <p className="text-sm text-muted-foreground">{data.interpretation}</p>
+                      </Panel>
+                    ) : null}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm text-muted-foreground">
+                        {data.total} of {data.totalInMode} results
+                      </p>
+                      {data.relaxedFilters.length > 0 ? (
+                        <p className="text-xs text-warning">
+                          No exact match — relaxed {data.relaxedFilters.join(", ")} to keep you
+                          moving.
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {data.items.length > 0 ? (
+                      <motion.div
+                        initial="hidden"
+                        animate="visible"
+                        variants={gridVariants}
+                        className={cn(
+                          "grid gap-4",
+                          view === "grid" && "sm:grid-cols-2 2xl:grid-cols-3",
+                          view === "list" && "grid-cols-1",
+                          view === "compact" && "grid-cols-1 gap-2",
+                        )}
+                      >
+                        {data.items.map((item) => (
+                          <DiscoveryResultCard key={item.id} item={item} view={view} />
+                        ))}
+                      </motion.div>
+                    ) : null}
+
+                    {data.fallbacks.length > 0 ? (
+                      <Panel className="space-y-4 p-5">
+                        <div>
+                          <p className="text-sm font-semibold">No exact match — here is the way forward</p>
+                          <Text className="text-sm text-muted-foreground">
+                            Discovery never ends in a dead end. Pick a path and we re-run the match.
+                          </Text>
+                        </div>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {data.fallbacks.map((fallback) => (
+                            <div
+                              key={fallback.id}
+                              className="rounded-xl border border-border bg-card p-4"
+                            >
+                              <p className="text-sm font-medium">{fallback.label}</p>
+                              <p className="mt-1 text-xs text-muted-foreground">{fallback.body}</p>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="mt-3"
+                                onClick={() => {
+                                  if (fallback.kind === "budget")
+                                    setNumber("maxPrice", undefined);
+                                  else if (fallback.kind === "location")
+                                    setFilters((prev) => ({ ...prev, country: [], timezone: [] }));
+                                  else if (fallback.kind === "timeline")
+                                    setFilters((prev) => ({ ...prev, deliverySpeed: [] }));
+                                  else if (fallback.kind === "team")
+                                    setFilters((prev) => ({ ...prev, mode: "teams" }));
+                                  else if (fallback.kind === "managed")
+                                    setFilters((prev) => ({ ...prev, mode: "solutions" }));
+                                  else if (fallback.kind === "expert")
+                                    setFilters((prev) => ({ ...prev, mode: "experts" }));
+                                  else resetFilters();
+                                }}
+                              >
+                                {fallback.kind === "sourcing" ? "Request sourcing" : "Apply"}
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      </Panel>
+                    ) : null}
+                  </div>
+                )}
+              </AsyncState>
+            </div>
+          </div>
+        </Container>
+      </Section>
+      <CompareTray />
+    </>
+  );
+}

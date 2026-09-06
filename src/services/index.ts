@@ -3,6 +3,7 @@
  * Each function maps 1:1 to a future Django REST endpoint.
  */
 import { apiList, apiRequest } from "./api-client";
+import type { DiscoveryFilters, DiscoveryItem, DiscoveryResponse } from "@/types/discovery";
 import type {
   ActivityItem,
   AIMessage,
@@ -158,4 +159,14 @@ export const accountService = {
   deletionState: () => apiRequest<AccountDeletionState>("/account/deletion"),
   requestDeletion: (payload: { reason: string; confirmation: string }) =>
     apiRequest<AccountDeletionState>("/account/deletion", { method: "POST", body: payload }),
+};
+
+export const discoveryService = {
+  search: (filters: DiscoveryFilters) =>
+    apiRequest<DiscoveryResponse>("/discovery/search", {
+      method: "POST",
+      body: filters,
+      ...(filters.scenario ? { query: { scenario: filters.scenario } } : {}),
+    }),
+  item: (id: string) => apiRequest<DiscoveryItem>(`/discovery/${id}`),
 };

@@ -48,6 +48,12 @@ export const megaMenus: MegaMenu[] = [
         heading: "Ways to solve a problem",
         links: [
           {
+            label: "Search everything",
+            description: "One search across every way of working",
+            to: "/search",
+            icon: Search,
+          },
+          {
             label: "Talent",
             description: "Freelancers, specialists and experts",
             to: "/talent",
@@ -187,6 +193,8 @@ export const megaMenus: MegaMenu[] = [
 ];
 
 export const primaryNav: { label: string; to: PublicPath }[] = [
+  { label: "Search", to: "/search" },
+  { label: "Saved", to: "/saved" },
   { label: "How It Works", to: "/how-it-works" },
   { label: "Pricing", to: "/pricing" },
   { label: "Trust", to: "/trust" },
