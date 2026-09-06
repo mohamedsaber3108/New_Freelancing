@@ -80,7 +80,14 @@ export async function mockAdapter<T>(
   if (scenario === "forbidden") fail("forbidden", "You do not have access", 403);
   if (scenario === "notfound") fail("not_found", "Resource not found", 404);
   if (scenario === "offline") fail("offline", "Network unavailable", 0);
-  if (scenario === "empty") return envelope(page([]) as unknown as T);
+  if (scenario === "empty") {
+    if (path.startsWith("/discovery")) {
+      return envelope(
+        searchDiscovery({ mode: "talent", query: "zzzzzz-no-results", maxPrice: 1 } as never) as unknown as T,
+      );
+    }
+    return envelope(page([]) as unknown as T);
+  }
 
   const [resource, id] = path.replace(/^\//, "").split("/");
   const q = String(options.query?.["search"] ?? "").toLowerCase();
