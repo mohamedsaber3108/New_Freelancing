@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   aiService,
+  discoveryService,
   catalogService,
   notificationService,
   opportunityService,
@@ -10,8 +11,10 @@ import {
   type ListParams,
   type ProviderFilters,
 } from "@/services";
+import type { DiscoveryFilters } from "@/types/discovery";
 
 export const queryKeys = {
+  discovery: (f: DiscoveryFilters) => ["discovery", f] as const,
   talent: (filters: ProviderFilters) => ["talent", filters] as const,
   talentDetail: (id: string) => ["talent", "detail", id] as const,
   reviews: (p: ListParams) => ["reviews", p] as const,
@@ -30,6 +33,14 @@ export const queryKeys = {
 };
 
 const noRetry = { retry: false } as const;
+
+export const useDiscoverySearch = (filters: DiscoveryFilters) =>
+  useQuery({
+    queryKey: queryKeys.discovery(filters),
+    queryFn: () => discoveryService.search(filters),
+    placeholderData: (prev) => prev,
+    ...noRetry,
+  });
 
 export const useTalent = (filters: ProviderFilters = {}) =>
   useQuery({ queryKey: queryKeys.talent(filters), queryFn: () => talentService.list(filters), ...noRetry });
