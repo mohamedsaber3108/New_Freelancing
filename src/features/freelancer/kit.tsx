@@ -50,7 +50,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { Panel, Text } from "@/design-system/primitives";
 import { cn } from "@/lib/utils";
 
-type NavTo = LinkProps["to"];
+type NavTo = NonNullable<LinkProps["to"]>;
 
 export const freelancerNav: { group: string; items: { to: NavTo; label: string; icon: LucideIcon }[] }[] = [
   {
