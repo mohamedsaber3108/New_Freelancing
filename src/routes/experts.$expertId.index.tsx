@@ -19,7 +19,7 @@ import {
 import { useExpertProfile } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
 
-export const Route = createFileRoute("/experts/$expertId")({
+export const Route = createFileRoute("/experts/$expertId/")({
   head: () =>
     meta(
       "Expert — consultations, credentials and availability",
