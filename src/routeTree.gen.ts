@@ -41,6 +41,7 @@ import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
+import { Route as ExpertsExpertIdRouteImport } from './routes/experts.$expertId'
 import { Route as LegalCommunityRouteImport } from './routes/legal.community'
 import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
 import { Route as LegalPaymentsRouteImport } from './routes/legal.payments'
@@ -218,6 +219,11 @@ const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
   path: '/experts/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExpertsExpertIdRoute = ExpertsExpertIdRouteImport.update({
+  id: '/experts/$expertId',
+  path: '/experts/$expertId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalCommunityRoute = LegalCommunityRouteImport.update({
   id: '/legal/community',
   path: '/legal/community',
@@ -330,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/experts/$expertId': typeof ExpertsExpertIdRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -380,6 +387,7 @@ export interface FileRoutesByTo {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/experts/$expertId': typeof ExpertsExpertIdRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -431,6 +439,7 @@ export interface FileRoutesById {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/experts/$expertId': typeof ExpertsExpertIdRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -483,6 +492,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/experts/$expertId'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -533,6 +543,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/experts/$expertId'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -583,6 +594,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/experts/$expertId'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -634,6 +646,7 @@ export interface RootRouteChildren {
   VerificationRoute: typeof VerificationRoute
   WorkspaceRoute: typeof WorkspaceRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  ExpertsExpertIdRoute: typeof ExpertsExpertIdRoute
   LegalCommunityRoute: typeof LegalCommunityRoute
   LegalCookiesRoute: typeof LegalCookiesRoute
   LegalPaymentsRoute: typeof LegalPaymentsRoute
@@ -880,6 +893,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExpertsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experts/$expertId': {
+      id: '/experts/$expertId'
+      path: '/experts/$expertId'
+      fullPath: '/experts/$expertId'
+      preLoaderRoute: typeof ExpertsExpertIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/community': {
       id: '/legal/community'
       path: '/legal/community'
@@ -1026,6 +1046,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificationRoute: VerificationRoute,
   WorkspaceRoute: WorkspaceRoute,
   BlogSlugRoute: BlogSlugRoute,
+  ExpertsExpertIdRoute: ExpertsExpertIdRoute,
   LegalCommunityRoute: LegalCommunityRoute,
   LegalCookiesRoute: LegalCookiesRoute,
   LegalPaymentsRoute: LegalPaymentsRoute,
