@@ -6,9 +6,14 @@ import { MarketingNavbar } from "@/components/marketing/navbar";
 /** Marketing / unauthenticated shell. */
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <MarketingNavbar />
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1">
+        {children}
+      </main>
       <MarketingFooter />
     </div>
   );

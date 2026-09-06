@@ -14,6 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { MobileTabBar } from "@/components/navigation/mobile-tab-bar";
+import { PageTransition } from "@/components/motion/motion-kit";
 import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -88,9 +90,13 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { t } = useI18n();
+  const pathname = useLocation({ select: (l) => l.pathname });
 
   return (
-    <div className="flex min-h-screen bg-muted/30">
+    <div className="flex min-h-dvh bg-muted/30">
+      <a href="#workspace-content" className="skip-link">
+        Skip to content
+      </a>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-e border-border bg-background lg:block">
         <div className="flex h-16 items-center gap-2 border-b border-border px-5 font-semibold">
           <span className="grid size-8 place-items-center rounded-lg bg-gradient-brand text-primary-foreground">
@@ -136,19 +142,24 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-semibold tracking-[-0.02em]">{title}</h1>
+        <main
+          id="workspace-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pb-mobile-nav sm:p-6"
+        >
+          <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <h1 className="text-balance text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{title}</h1>
               {description ? (
                 <p className="text-sm text-muted-foreground">{description}</p>
               ) : null}
             </div>
             {actions}
           </div>
-          {children}
+          <PageTransition routeKey={pathname}>{children}</PageTransition>
         </main>
       </div>
+      <MobileTabBar />
     </div>
   );
 }
