@@ -241,7 +241,7 @@ export function UserMenu() {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={signOut} variant="destructive">
+        <DropdownMenuItem onSelect={signOut} className="text-destructive focus:text-destructive">
           <LogOut className="size-4 rtl:-scale-x-100" aria-hidden />
           Sign out
         </DropdownMenuItem>
