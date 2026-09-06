@@ -30,7 +30,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
-  const { locale, setLocale, isRTL } = useI18n();
+  const { locale, setLocale, isRtl } = useI18n();
   const theme = usePreferencesStore((s) => s.theme);
   const setTheme = usePreferencesStore((s) => s.setTheme);
 
@@ -40,7 +40,7 @@ function SettingsPage() {
         <Panel className="space-y-4">
           <SectionHeading
             title="Language & direction"
-            description={`Current direction: ${isRTL ? "RTL" : "LTR"}`}
+            description={`Current direction: ${isRtl ? "RTL" : "LTR"}`}
           />
           <div className="flex items-center justify-between">
             <Label htmlFor="arabic" className="inline-flex items-center gap-2">
