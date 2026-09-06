@@ -1,0 +1,85 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import {
+  aiService,
+  catalogService,
+  notificationService,
+  opportunityService,
+  projectService,
+  talentService,
+  type ListParams,
+  type ProviderFilters,
+} from "@/services";
+
+export const queryKeys = {
+  talent: (filters: ProviderFilters) => ["talent", filters] as const,
+  talentDetail: (id: string) => ["talent", "detail", id] as const,
+  services: (p: ListParams) => ["services", p] as const,
+  solutions: (p: ListParams) => ["solutions", p] as const,
+  teams: (p: ListParams) => ["teams", p] as const,
+  projects: (p: ListParams) => ["projects", p] as const,
+  projectDetail: (id: string) => ["projects", "detail", id] as const,
+  activity: (p: ListParams) => ["activity", p] as const,
+  contracts: (p: ListParams) => ["contracts", p] as const,
+  notifications: (p: ListParams) => ["notifications", p] as const,
+  aiSuggestions: (p: ListParams) => ["ai", "suggestions", p] as const,
+  aiMessages: () => ["ai", "messages"] as const,
+  opportunities: (p: ListParams) => ["opportunities", p] as const,
+};
+
+const noRetry = { retry: false } as const;
+
+export const useTalent = (filters: ProviderFilters = {}) =>
+  useQuery({ queryKey: queryKeys.talent(filters), queryFn: () => talentService.list(filters), ...noRetry });
+
+export const useTalentDetail = (id: string) =>
+  useQuery({ queryKey: queryKeys.talentDetail(id), queryFn: () => talentService.detail(id), ...noRetry });
+
+export const useServices = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.services(p), queryFn: () => catalogService.services(p), ...noRetry });
+
+export const useSolutions = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.solutions(p), queryFn: () => catalogService.solutions(p), ...noRetry });
+
+export const useTeams = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.teams(p), queryFn: () => catalogService.teams(p), ...noRetry });
+
+export const useProjects = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.projects(p), queryFn: () => projectService.list(p), ...noRetry });
+
+export const useProjectDetail = (id: string) =>
+  useQuery({ queryKey: queryKeys.projectDetail(id), queryFn: () => projectService.detail(id), ...noRetry });
+
+export const useActivity = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.activity(p), queryFn: () => projectService.activity(p), ...noRetry });
+
+export const useContracts = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.contracts(p), queryFn: () => projectService.contracts(p), ...noRetry });
+
+export const useNotifications = (p: ListParams = {}) =>
+  useQuery({
+    queryKey: queryKeys.notifications(p),
+    queryFn: () => notificationService.list(p),
+    ...noRetry,
+  });
+
+export const useAISuggestions = (p: ListParams = {}) =>
+  useQuery({ queryKey: queryKeys.aiSuggestions(p), queryFn: () => aiService.suggestions(p), ...noRetry });
+
+export const useAIMessages = () =>
+  useQuery({ queryKey: queryKeys.aiMessages(), queryFn: () => aiService.messages(), ...noRetry });
+
+export const useOpportunities = (p: ListParams = {}) =>
+  useQuery({
+    queryKey: queryKeys.opportunities(p),
+    queryFn: () => opportunityService.list(p),
+    ...noRetry,
+  });
+
+export function useAIReply() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (prompt: string) => aiService.reply(prompt),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.aiMessages() }),
+  });
+}
