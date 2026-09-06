@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   aiService,
   consultationService,
+  engagementService,
   offeringService,
   discoveryService,
   catalogService,
@@ -14,6 +15,12 @@ import {
   type ProviderFilters,
 } from "@/services";
 import type { DiscoveryFilters } from "@/types/discovery";
+import type {
+  ExtractedBrief,
+  MatchCandidate,
+  RoutePathId,
+  SolutionBlueprint,
+} from "@/types/engagement";
 
 export const queryKeys = {
   talentProfile: (slug: string) => ["offering", "talent", slug] as const,
@@ -135,3 +142,67 @@ export function useAIReply() {
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.aiMessages() }),
   });
 }
+
+/* ------------------------------------------------------------------ */
+/* Problem → engagement journey                                        */
+/* ------------------------------------------------------------------ */
+
+export const useAnalyzeBrief = () =>
+  useMutation({ mutationFn: engagementService.analyze });
+
+export const useDiscoveryReply = () => useMutation({ mutationFn: engagementService.reply });
+
+export const useRoutingOptions = (brief: ExtractedBrief | null) =>
+  useQuery({
+    queryKey: ["engagement", "route", brief?.goal ?? "none", brief?.priority ?? ""],
+    queryFn: () => engagementService.route({ brief: brief as ExtractedBrief }),
+    enabled: Boolean(brief),
+    ...noRetry,
+  });
+
+export const useBlueprint = (brief: ExtractedBrief | null, path: RoutePathId | null) =>
+  useQuery({
+    queryKey: ["engagement", "blueprint", brief?.goal ?? "none", path ?? "none"],
+    queryFn: () => engagementService.blueprint({ brief: brief as ExtractedBrief, path: path as RoutePathId }),
+    enabled: Boolean(brief && path),
+    ...noRetry,
+  });
+
+export const useMatches = (brief: ExtractedBrief | null, path: RoutePathId | null) =>
+  useQuery({
+    queryKey: ["engagement", "matches", brief?.goal ?? "none", path ?? "none"],
+    queryFn: () => engagementService.matches({ brief: brief as ExtractedBrief, path: path as RoutePathId }),
+    enabled: Boolean(brief && path),
+    ...noRetry,
+  });
+
+export const useInterviewKit = (candidate: MatchCandidate | null, brief: ExtractedBrief | null) =>
+  useQuery({
+    queryKey: ["engagement", "interview", candidate?.id ?? "none"],
+    queryFn: () =>
+      engagementService.interview({ candidate: candidate as MatchCandidate, brief: brief as ExtractedBrief }),
+    enabled: Boolean(candidate && brief),
+    ...noRetry,
+  });
+
+export const useProposalDraft = (
+  candidate: MatchCandidate | null,
+  brief: ExtractedBrief | null,
+  blueprint: SolutionBlueprint | null,
+) =>
+  useQuery({
+    queryKey: ["engagement", "proposal", candidate?.id ?? "none", blueprint?.id ?? "none"],
+    queryFn: () =>
+      engagementService.proposal({
+        candidate: candidate as MatchCandidate,
+        brief: brief as ExtractedBrief,
+        blueprint: blueprint as SolutionBlueprint,
+      }),
+    enabled: Boolean(candidate && brief && blueprint),
+    ...noRetry,
+  });
+
+export const useCreateQuote = () => useMutation({ mutationFn: engagementService.quote });
+export const useCreateContract = () => useMutation({ mutationFn: engagementService.contract });
+export const useCreateCheckout = () => useMutation({ mutationFn: engagementService.checkout });
+export const useFundProject = () => useMutation({ mutationFn: engagementService.fund });

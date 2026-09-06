@@ -42,6 +42,21 @@ import type {
   VerificationItem,
 } from "@/types/auth";
 
+import type {
+  CheckoutSummary,
+  ContractSummary,
+  DiscoveryTurn,
+  DynamicQuote,
+  ExtractedBrief,
+  FundingResult,
+  InterviewKit,
+  MatchCandidate,
+  ProposalDraft,
+  RoutePathId,
+  RoutingOption,
+  SolutionBlueprint,
+} from "@/types/engagement";
+
 export type ProviderFilters = { search?: string; type?: string; scenario?: string };
 export type ListParams = { scenario?: string };
 
@@ -193,4 +208,54 @@ export const discoveryService = {
       ...(filters.scenario ? { query: { scenario: filters.scenario } } : {}),
     }),
   item: (id: string) => apiRequest<DiscoveryItem>(`/discovery/${id}`),
+};
+
+/* ------------------------------------------------------------------ */
+/* Problem → engagement journey                                        */
+/* ------------------------------------------------------------------ */
+
+export const engagementService = {
+  analyze: (payload: { text: string; attachments: number }) =>
+    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn }>("/engagement/analyze", {
+      method: "POST",
+      body: payload,
+    }),
+  reply: (payload: { text: string; turnIndex: number }) =>
+    apiRequest<DiscoveryTurn>("/engagement/reply", { method: "POST", body: payload }),
+  route: (payload: { brief: ExtractedBrief }) =>
+    apiList<RoutingOption>("/engagement/route", { method: "POST", body: payload }),
+  blueprint: (payload: { brief: ExtractedBrief; path: RoutePathId }) =>
+    apiRequest<SolutionBlueprint>("/engagement/blueprint", { method: "POST", body: payload }),
+  matches: (payload: { brief: ExtractedBrief; path: RoutePathId }) =>
+    apiList<MatchCandidate>("/engagement/matches", { method: "POST", body: payload }),
+  interview: (payload: { candidate: MatchCandidate; brief: ExtractedBrief }) =>
+    apiRequest<InterviewKit>("/engagement/interview", { method: "POST", body: payload }),
+  proposal: (payload: { candidate: MatchCandidate; brief: ExtractedBrief; blueprint: SolutionBlueprint }) =>
+    apiRequest<ProposalDraft>("/engagement/proposal", { method: "POST", body: payload }),
+  quote: (payload: {
+    base: number;
+    currency: string;
+    addons: { id: string; label: string; detail: string; amount: number }[];
+    complexity: number;
+    rush: boolean;
+    teamSize: number;
+    weeks: number;
+    taxable: boolean;
+  }) => apiRequest<DynamicQuote>("/engagement/quote", { method: "POST", body: payload }),
+  contract: (payload: {
+    quote: DynamicQuote;
+    providerName: string;
+    engagement: string;
+    blueprint: SolutionBlueprint;
+  }) => apiRequest<ContractSummary>("/engagement/contract", { method: "POST", body: payload }),
+  checkout: (payload: { contract: ContractSummary; quote: DynamicQuote }) =>
+    apiRequest<CheckoutSummary>("/engagement/checkout", { method: "POST", body: payload }),
+  fund: (payload: {
+    checkoutId: string;
+    method: string;
+    providerName: string;
+    engagement: string;
+    amount: number;
+    currency: string;
+  }) => apiRequest<FundingResult>("/engagement/fund", { method: "POST", body: payload }),
 };

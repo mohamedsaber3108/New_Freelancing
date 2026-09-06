@@ -23,6 +23,7 @@ import {
   mockTeams,
   mockUsers,
 } from "./mock-data";
+import { engagementHandler } from "./mock-engagement";
 import { allDiscoveryItems, emptyDiscoveryResponse, searchDiscovery } from "./mock-discovery";
 import {
   consultationOutcome,
@@ -257,6 +258,10 @@ export async function mockAdapter<T>(
       }
       fail("not_found", "No account handler", 404);
       break;
+    }
+    case "engagement": {
+      const body = (options.body ?? {}) as Record<string, never>;
+      return envelope(engagementHandler(id ?? "", body) as unknown as T);
     }
     default:
       fail("not_found", `No mock handler for /${resource}`, 404);
