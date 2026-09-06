@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { ContractsView } from "@/features/platform/contracts";
 
-export const Route = createFileRoute("/contracts")({
+export const Route = createFileRoute("/contracts/")({
   head: () => ({
     meta: [
       { title: "Contracts — Ovria" },

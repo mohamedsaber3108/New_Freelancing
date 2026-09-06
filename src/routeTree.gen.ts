@@ -13,11 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as BusinessRouteImport } from './routes/business'
+import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ClientRouteImport } from './routes/client'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DataRoomRouteImport } from './routes/data-room'
+import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as ForBusinessRouteImport } from './routes/for-business'
@@ -27,18 +30,23 @@ import { Route as FreelancerRouteImport } from './routes/freelancer'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ProfileSetupRouteImport } from './routes/profile-setup'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SessionExpiredRouteImport } from './routes/session-expired'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatusRouteImport } from './routes/status'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as TrustRouteImport } from './routes/trust'
+import { Route as TrustCenterRouteImport } from './routes/trust-center'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -78,6 +86,7 @@ import { Route as ClientSolutionsRouteImport } from './routes/client.solutions'
 import { Route as ClientTalentRouteImport } from './routes/client.talent'
 import { Route as ClientTeamsRouteImport } from './routes/client.teams'
 import { Route as ConsultationOutcomeReferenceRouteImport } from './routes/consultation-outcome.$reference'
+import { Route as ContractsIndexRouteImport } from './routes/contracts.index'
 import { Route as DiscoverIndexRouteImport } from './routes/discover.index'
 import { Route as DiscoverContractRouteImport } from './routes/discover.contract'
 import { Route as DiscoverMatchesRouteImport } from './routes/discover.matches'
@@ -100,6 +109,13 @@ import { Route as EnterpriseTalentPoolsRouteImport } from './routes/enterprise.t
 import { Route as EnterpriseVendorsRouteImport } from './routes/enterprise.vendors'
 import { Route as EnterpriseWorkforceRouteImport } from './routes/enterprise.workforce'
 import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
+import { Route as FinanceIndexRouteImport } from './routes/finance.index'
+import { Route as FinanceCreditsRouteImport } from './routes/finance.credits'
+import { Route as FinanceHistoryRouteImport } from './routes/finance.history'
+import { Route as FinanceInvoicesRouteImport } from './routes/finance.invoices'
+import { Route as FinancePaymentsRouteImport } from './routes/finance.payments'
+import { Route as FinancePayoutsRouteImport } from './routes/finance.payouts'
+import { Route as FinanceRefundsRouteImport } from './routes/finance.refunds'
 import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
 import { Route as FreelancerAiAgentRouteImport } from './routes/freelancer.ai-agent'
 import { Route as FreelancerAnalyticsRouteImport } from './routes/freelancer.analytics'
@@ -128,6 +144,9 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
+import { Route as SettingsAiMemoryRouteImport } from './routes/settings.ai-memory'
+import { Route as SettingsPrivacyRouteImport } from './routes/settings.privacy'
+import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
 import { Route as TalentIndexRouteImport } from './routes/talent.index'
@@ -175,6 +194,11 @@ const BusinessRoute = BusinessRouteImport.update({
   path: '/business',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CaseStudiesRoute = CaseStudiesRouteImport.update({
   id: '/case-studies',
   path: '/case-studies',
@@ -198,6 +222,16 @@ const ConsultationRoute = ConsultationRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataRoomRoute = DataRoomRouteImport.update({
+  id: '/data-room',
+  path: '/data-room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnterpriseRoute = EnterpriseRouteImport.update({
@@ -245,6 +279,16 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -268,6 +312,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewsRoute = ReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedRoute = SavedRouteImport.update({
@@ -300,9 +349,19 @@ const StatusRoute = StatusRouteImport.update({
   path: '/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrustRoute = TrustRouteImport.update({
   id: '/trust',
   path: '/trust',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrustCenterRoute = TrustCenterRouteImport.update({
+  id: '/trust-center',
+  path: '/trust-center',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerificationRoute = VerificationRouteImport.update({
@@ -501,6 +560,11 @@ const ConsultationOutcomeReferenceRoute =
     path: '/consultation-outcome/$reference',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ContractsIndexRoute = ContractsIndexRouteImport.update({
+  id: '/contracts/',
+  path: '/contracts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoverIndexRoute = DiscoverIndexRouteImport.update({
   id: '/discover/',
   path: '/discover/',
@@ -609,6 +673,41 @@ const EnterpriseWorkforceRoute = EnterpriseWorkforceRouteImport.update({
 const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
   id: '/experts/',
   path: '/experts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceIndexRoute = FinanceIndexRouteImport.update({
+  id: '/finance/',
+  path: '/finance/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceCreditsRoute = FinanceCreditsRouteImport.update({
+  id: '/finance/credits',
+  path: '/finance/credits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceHistoryRoute = FinanceHistoryRouteImport.update({
+  id: '/finance/history',
+  path: '/finance/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceInvoicesRoute = FinanceInvoicesRouteImport.update({
+  id: '/finance/invoices',
+  path: '/finance/invoices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancePaymentsRoute = FinancePaymentsRouteImport.update({
+  id: '/finance/payments',
+  path: '/finance/payments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancePayoutsRoute = FinancePayoutsRouteImport.update({
+  id: '/finance/payouts',
+  path: '/finance/payouts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceRefundsRoute = FinanceRefundsRouteImport.update({
+  id: '/finance/refunds',
+  path: '/finance/refunds',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FreelancerIndexRoute = FreelancerIndexRouteImport.update({
@@ -752,6 +851,21 @@ const ServicesSlugRoute = ServicesSlugRouteImport.update({
   path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsAiMemoryRoute = SettingsAiMemoryRouteImport.update({
+  id: '/ai-memory',
+  path: '/ai-memory',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsPrivacyRoute = SettingsPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsProfileRoute = SettingsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
@@ -891,11 +1005,14 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/business': typeof BusinessRouteWithChildren
+  '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
   '/categories': typeof CategoriesRoute
   '/client': typeof ClientRouteWithChildren
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
+  '/data-room': typeof DataRoomRoute
+  '/documents': typeof DocumentsRoute
   '/enterprise': typeof EnterpriseRouteWithChildren
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
@@ -905,18 +1022,23 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
+  '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
   '/profile-setup': typeof ProfileSetupRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/reviews': typeof ReviewsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/session-expired': typeof SessionExpiredRoute
-  '/settings': typeof SettingsRoute
+  '/settings': typeof SettingsRouteWithChildren
   '/status': typeof StatusRoute
+  '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
+  '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -971,6 +1093,12 @@ export interface FileRoutesByFullPath {
   '/enterprise/talent-pools': typeof EnterpriseTalentPoolsRoute
   '/enterprise/vendors': typeof EnterpriseVendorsRoute
   '/enterprise/workforce': typeof EnterpriseWorkforceRoute
+  '/finance/credits': typeof FinanceCreditsRoute
+  '/finance/history': typeof FinanceHistoryRoute
+  '/finance/invoices': typeof FinanceInvoicesRoute
+  '/finance/payments': typeof FinancePaymentsRoute
+  '/finance/payouts': typeof FinancePayoutsRoute
+  '/finance/refunds': typeof FinanceRefundsRoute
   '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
@@ -997,6 +1125,9 @@ export interface FileRoutesByFullPath {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/settings/ai-memory': typeof SettingsAiMemoryRoute
+  '/settings/privacy': typeof SettingsPrivacyRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -1005,9 +1136,11 @@ export interface FileRoutesByFullPath {
   '/business/': typeof BusinessIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/client/': typeof ClientIndexRoute
+  '/contracts/': typeof ContractsIndexRoute
   '/discover/': typeof DiscoverIndexRoute
   '/enterprise/': typeof EnterpriseIndexRoute
   '/experts/': typeof ExpertsIndexRoute
+  '/finance/': typeof FinanceIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
@@ -1037,10 +1170,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
   '/categories': typeof CategoriesRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
+  '/data-room': typeof DataRoomRoute
+  '/documents': typeof DocumentsRoute
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
@@ -1048,18 +1184,23 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
+  '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
   '/profile-setup': typeof ProfileSetupRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/reviews': typeof ReviewsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/session-expired': typeof SessionExpiredRoute
-  '/settings': typeof SettingsRoute
+  '/settings': typeof SettingsRouteWithChildren
   '/status': typeof StatusRoute
+  '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
+  '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1114,6 +1255,12 @@ export interface FileRoutesByTo {
   '/enterprise/talent-pools': typeof EnterpriseTalentPoolsRoute
   '/enterprise/vendors': typeof EnterpriseVendorsRoute
   '/enterprise/workforce': typeof EnterpriseWorkforceRoute
+  '/finance/credits': typeof FinanceCreditsRoute
+  '/finance/history': typeof FinanceHistoryRoute
+  '/finance/invoices': typeof FinanceInvoicesRoute
+  '/finance/payments': typeof FinancePaymentsRoute
+  '/finance/payouts': typeof FinancePayoutsRoute
+  '/finance/refunds': typeof FinanceRefundsRoute
   '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
@@ -1140,6 +1287,9 @@ export interface FileRoutesByTo {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/settings/ai-memory': typeof SettingsAiMemoryRoute
+  '/settings/privacy': typeof SettingsPrivacyRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -1148,9 +1298,11 @@ export interface FileRoutesByTo {
   '/business': typeof BusinessIndexRoute
   '/checkout': typeof CheckoutIndexRoute
   '/client': typeof ClientIndexRoute
+  '/contracts': typeof ContractsIndexRoute
   '/discover': typeof DiscoverIndexRoute
   '/enterprise': typeof EnterpriseIndexRoute
   '/experts': typeof ExpertsIndexRoute
+  '/finance': typeof FinanceIndexRoute
   '/freelancer': typeof FreelancerIndexRoute
   '/services': typeof ServicesIndexRoute
   '/solutions': typeof SolutionsIndexRoute
@@ -1182,11 +1334,14 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/business': typeof BusinessRouteWithChildren
+  '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
   '/categories': typeof CategoriesRoute
   '/client': typeof ClientRouteWithChildren
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
+  '/data-room': typeof DataRoomRoute
+  '/documents': typeof DocumentsRoute
   '/enterprise': typeof EnterpriseRouteWithChildren
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
@@ -1196,18 +1351,23 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/messages': typeof MessagesRoute
+  '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
   '/profile-setup': typeof ProfileSetupRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/reviews': typeof ReviewsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/session-expired': typeof SessionExpiredRoute
-  '/settings': typeof SettingsRoute
+  '/settings': typeof SettingsRouteWithChildren
   '/status': typeof StatusRoute
+  '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
+  '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1262,6 +1422,12 @@ export interface FileRoutesById {
   '/enterprise/talent-pools': typeof EnterpriseTalentPoolsRoute
   '/enterprise/vendors': typeof EnterpriseVendorsRoute
   '/enterprise/workforce': typeof EnterpriseWorkforceRoute
+  '/finance/credits': typeof FinanceCreditsRoute
+  '/finance/history': typeof FinanceHistoryRoute
+  '/finance/invoices': typeof FinanceInvoicesRoute
+  '/finance/payments': typeof FinancePaymentsRoute
+  '/finance/payouts': typeof FinancePayoutsRoute
+  '/finance/refunds': typeof FinanceRefundsRoute
   '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
@@ -1288,6 +1454,9 @@ export interface FileRoutesById {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/settings/ai-memory': typeof SettingsAiMemoryRoute
+  '/settings/privacy': typeof SettingsPrivacyRoute
+  '/settings/profile': typeof SettingsProfileRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
@@ -1296,9 +1465,11 @@ export interface FileRoutesById {
   '/business/': typeof BusinessIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/client/': typeof ClientIndexRoute
+  '/contracts/': typeof ContractsIndexRoute
   '/discover/': typeof DiscoverIndexRoute
   '/enterprise/': typeof EnterpriseIndexRoute
   '/experts/': typeof ExpertsIndexRoute
+  '/finance/': typeof FinanceIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
@@ -1331,11 +1502,14 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/business'
+    | '/calendar'
     | '/case-studies'
     | '/categories'
     | '/client'
     | '/consultation'
     | '/contact'
+    | '/data-room'
+    | '/documents'
     | '/enterprise'
     | '/explore'
     | '/for-business'
@@ -1345,18 +1519,23 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/messages'
+    | '/notifications'
     | '/onboarding'
     | '/pricing'
     | '/profile-setup'
     | '/register'
     | '/reset-password'
+    | '/reviews'
     | '/saved'
     | '/search'
     | '/security'
     | '/session-expired'
     | '/settings'
     | '/status'
+    | '/support'
     | '/trust'
+    | '/trust-center'
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
@@ -1411,6 +1590,12 @@ export interface FileRouteTypes {
     | '/enterprise/talent-pools'
     | '/enterprise/vendors'
     | '/enterprise/workforce'
+    | '/finance/credits'
+    | '/finance/history'
+    | '/finance/invoices'
+    | '/finance/payments'
+    | '/finance/payouts'
+    | '/finance/refunds'
     | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
@@ -1437,6 +1622,9 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/services/$slug'
+    | '/settings/ai-memory'
+    | '/settings/privacy'
+    | '/settings/profile'
     | '/solutions/$slug'
     | '/talent/$username'
     | '/teams/$teamId'
@@ -1445,9 +1633,11 @@ export interface FileRouteTypes {
     | '/business/'
     | '/checkout/'
     | '/client/'
+    | '/contracts/'
     | '/discover/'
     | '/enterprise/'
     | '/experts/'
+    | '/finance/'
     | '/freelancer/'
     | '/services/'
     | '/solutions/'
@@ -1477,10 +1667,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/calendar'
     | '/case-studies'
     | '/categories'
     | '/consultation'
     | '/contact'
+    | '/data-room'
+    | '/documents'
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
@@ -1488,18 +1681,23 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/messages'
+    | '/notifications'
     | '/onboarding'
     | '/pricing'
     | '/profile-setup'
     | '/register'
     | '/reset-password'
+    | '/reviews'
     | '/saved'
     | '/search'
     | '/security'
     | '/session-expired'
     | '/settings'
     | '/status'
+    | '/support'
     | '/trust'
+    | '/trust-center'
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
@@ -1554,6 +1752,12 @@ export interface FileRouteTypes {
     | '/enterprise/talent-pools'
     | '/enterprise/vendors'
     | '/enterprise/workforce'
+    | '/finance/credits'
+    | '/finance/history'
+    | '/finance/invoices'
+    | '/finance/payments'
+    | '/finance/payouts'
+    | '/finance/refunds'
     | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
@@ -1580,6 +1784,9 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/services/$slug'
+    | '/settings/ai-memory'
+    | '/settings/privacy'
+    | '/settings/profile'
     | '/solutions/$slug'
     | '/talent/$username'
     | '/teams/$teamId'
@@ -1588,9 +1795,11 @@ export interface FileRouteTypes {
     | '/business'
     | '/checkout'
     | '/client'
+    | '/contracts'
     | '/discover'
     | '/enterprise'
     | '/experts'
+    | '/finance'
     | '/freelancer'
     | '/services'
     | '/solutions'
@@ -1621,11 +1830,14 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/business'
+    | '/calendar'
     | '/case-studies'
     | '/categories'
     | '/client'
     | '/consultation'
     | '/contact'
+    | '/data-room'
+    | '/documents'
     | '/enterprise'
     | '/explore'
     | '/for-business'
@@ -1635,18 +1847,23 @@ export interface FileRouteTypes {
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/messages'
+    | '/notifications'
     | '/onboarding'
     | '/pricing'
     | '/profile-setup'
     | '/register'
     | '/reset-password'
+    | '/reviews'
     | '/saved'
     | '/search'
     | '/security'
     | '/session-expired'
     | '/settings'
     | '/status'
+    | '/support'
     | '/trust'
+    | '/trust-center'
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
@@ -1701,6 +1918,12 @@ export interface FileRouteTypes {
     | '/enterprise/talent-pools'
     | '/enterprise/vendors'
     | '/enterprise/workforce'
+    | '/finance/credits'
+    | '/finance/history'
+    | '/finance/invoices'
+    | '/finance/payments'
+    | '/finance/payouts'
+    | '/finance/refunds'
     | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
@@ -1727,6 +1950,9 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/legal/terms'
     | '/services/$slug'
+    | '/settings/ai-memory'
+    | '/settings/privacy'
+    | '/settings/profile'
     | '/solutions/$slug'
     | '/talent/$username'
     | '/teams/$teamId'
@@ -1735,9 +1961,11 @@ export interface FileRouteTypes {
     | '/business/'
     | '/checkout/'
     | '/client/'
+    | '/contracts/'
     | '/discover/'
     | '/enterprise/'
     | '/experts/'
+    | '/finance/'
     | '/freelancer/'
     | '/services/'
     | '/solutions/'
@@ -1769,11 +1997,14 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   BusinessRoute: typeof BusinessRouteWithChildren
+  CalendarRoute: typeof CalendarRoute
   CaseStudiesRoute: typeof CaseStudiesRoute
   CategoriesRoute: typeof CategoriesRoute
   ClientRoute: typeof ClientRouteWithChildren
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
+  DataRoomRoute: typeof DataRoomRoute
+  DocumentsRoute: typeof DocumentsRoute
   EnterpriseRoute: typeof EnterpriseRouteWithChildren
   ExploreRoute: typeof ExploreRoute
   ForBusinessRoute: typeof ForBusinessRoute
@@ -1783,18 +2014,23 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
+  MessagesRoute: typeof MessagesRoute
+  NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
   PricingRoute: typeof PricingRoute
   ProfileSetupRoute: typeof ProfileSetupRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ReviewsRoute: typeof ReviewsRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SecurityRoute: typeof SecurityRoute
   SessionExpiredRoute: typeof SessionExpiredRoute
-  SettingsRoute: typeof SettingsRoute
+  SettingsRoute: typeof SettingsRouteWithChildren
   StatusRoute: typeof StatusRoute
+  SupportRoute: typeof SupportRoute
   TrustRoute: typeof TrustRoute
+  TrustCenterRoute: typeof TrustCenterRoute
   VerificationRoute: typeof VerificationRoute
   WorkspaceRoute: typeof WorkspaceRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -1805,6 +2041,12 @@ export interface RootRouteChildren {
   DiscoverNegotiationRoute: typeof DiscoverNegotiationRoute
   DiscoverProposalRoute: typeof DiscoverProposalRoute
   DiscoverShortlistRoute: typeof DiscoverShortlistRoute
+  FinanceCreditsRoute: typeof FinanceCreditsRoute
+  FinanceHistoryRoute: typeof FinanceHistoryRoute
+  FinanceInvoicesRoute: typeof FinanceInvoicesRoute
+  FinancePaymentsRoute: typeof FinancePaymentsRoute
+  FinancePayoutsRoute: typeof FinancePayoutsRoute
+  FinanceRefundsRoute: typeof FinanceRefundsRoute
   LegalCommunityRoute: typeof LegalCommunityRoute
   LegalCookiesRoute: typeof LegalCookiesRoute
   LegalPaymentsRoute: typeof LegalPaymentsRoute
@@ -1817,8 +2059,10 @@ export interface RootRouteChildren {
   VerifyEmailSentRoute: typeof VerifyEmailSentRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
+  ContractsIndexRoute: typeof ContractsIndexRoute
   DiscoverIndexRoute: typeof DiscoverIndexRoute
   ExpertsIndexRoute: typeof ExpertsIndexRoute
+  FinanceIndexRoute: typeof FinanceIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
   TalentIndexRoute: typeof TalentIndexRoute
@@ -1860,6 +2104,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BusinessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/case-studies': {
       id: '/case-studies'
       path: '/case-studies'
@@ -1893,6 +2144,20 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data-room': {
+      id: '/data-room'
+      path: '/data-room'
+      fullPath: '/data-room'
+      preLoaderRoute: typeof DataRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enterprise': {
@@ -1958,6 +2223,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
@@ -1991,6 +2270,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviews': {
+      id: '/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved': {
@@ -2035,11 +2321,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trust': {
       id: '/trust'
       path: '/trust'
       fullPath: '/trust'
       preLoaderRoute: typeof TrustRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trust-center': {
+      id: '/trust-center'
+      path: '/trust-center'
+      fullPath: '/trust-center'
+      preLoaderRoute: typeof TrustCenterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verification': {
@@ -2315,6 +2615,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsultationOutcomeReferenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contracts/': {
+      id: '/contracts/'
+      path: '/contracts'
+      fullPath: '/contracts/'
+      preLoaderRoute: typeof ContractsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/discover/': {
       id: '/discover/'
       path: '/discover'
@@ -2467,6 +2774,55 @@ declare module '@tanstack/react-router' {
       path: '/experts'
       fullPath: '/experts/'
       preLoaderRoute: typeof ExpertsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance/': {
+      id: '/finance/'
+      path: '/finance'
+      fullPath: '/finance/'
+      preLoaderRoute: typeof FinanceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance/credits': {
+      id: '/finance/credits'
+      path: '/finance/credits'
+      fullPath: '/finance/credits'
+      preLoaderRoute: typeof FinanceCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance/history': {
+      id: '/finance/history'
+      path: '/finance/history'
+      fullPath: '/finance/history'
+      preLoaderRoute: typeof FinanceHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance/invoices': {
+      id: '/finance/invoices'
+      path: '/finance/invoices'
+      fullPath: '/finance/invoices'
+      preLoaderRoute: typeof FinanceInvoicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance/payments': {
+      id: '/finance/payments'
+      path: '/finance/payments'
+      fullPath: '/finance/payments'
+      preLoaderRoute: typeof FinancePaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance/payouts': {
+      id: '/finance/payouts'
+      path: '/finance/payouts'
+      fullPath: '/finance/payouts'
+      preLoaderRoute: typeof FinancePayoutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finance/refunds': {
+      id: '/finance/refunds'
+      path: '/finance/refunds'
+      fullPath: '/finance/refunds'
+      preLoaderRoute: typeof FinanceRefundsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/freelancer/': {
@@ -2664,6 +3020,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/services/$slug'
       preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/settings/ai-memory': {
+      id: '/settings/ai-memory'
+      path: '/ai-memory'
+      fullPath: '/settings/ai-memory'
+      preLoaderRoute: typeof SettingsAiMemoryRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/privacy': {
+      id: '/settings/privacy'
+      path: '/privacy'
+      fullPath: '/settings/privacy'
+      preLoaderRoute: typeof SettingsPrivacyRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/profile': {
+      id: '/settings/profile'
+      path: '/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof SettingsRoute
     }
     '/solutions/': {
       id: '/solutions/'
@@ -3053,16 +3430,35 @@ const FreelancerRouteWithChildren = FreelancerRoute._addFileChildren(
   FreelancerRouteChildren,
 )
 
+interface SettingsRouteChildren {
+  SettingsAiMemoryRoute: typeof SettingsAiMemoryRoute
+  SettingsPrivacyRoute: typeof SettingsPrivacyRoute
+  SettingsProfileRoute: typeof SettingsProfileRoute
+}
+
+const SettingsRouteChildren: SettingsRouteChildren = {
+  SettingsAiMemoryRoute: SettingsAiMemoryRoute,
+  SettingsPrivacyRoute: SettingsPrivacyRoute,
+  SettingsProfileRoute: SettingsProfileRoute,
+}
+
+const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
+  SettingsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   BusinessRoute: BusinessRouteWithChildren,
+  CalendarRoute: CalendarRoute,
   CaseStudiesRoute: CaseStudiesRoute,
   CategoriesRoute: CategoriesRoute,
   ClientRoute: ClientRouteWithChildren,
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
+  DataRoomRoute: DataRoomRoute,
+  DocumentsRoute: DocumentsRoute,
   EnterpriseRoute: EnterpriseRouteWithChildren,
   ExploreRoute: ExploreRoute,
   ForBusinessRoute: ForBusinessRoute,
@@ -3072,18 +3468,23 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
+  MessagesRoute: MessagesRoute,
+  NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
   PricingRoute: PricingRoute,
   ProfileSetupRoute: ProfileSetupRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ReviewsRoute: ReviewsRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SecurityRoute: SecurityRoute,
   SessionExpiredRoute: SessionExpiredRoute,
-  SettingsRoute: SettingsRoute,
+  SettingsRoute: SettingsRouteWithChildren,
   StatusRoute: StatusRoute,
+  SupportRoute: SupportRoute,
   TrustRoute: TrustRoute,
+  TrustCenterRoute: TrustCenterRoute,
   VerificationRoute: VerificationRoute,
   WorkspaceRoute: WorkspaceRoute,
   BlogSlugRoute: BlogSlugRoute,
@@ -3094,6 +3495,12 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverNegotiationRoute: DiscoverNegotiationRoute,
   DiscoverProposalRoute: DiscoverProposalRoute,
   DiscoverShortlistRoute: DiscoverShortlistRoute,
+  FinanceCreditsRoute: FinanceCreditsRoute,
+  FinanceHistoryRoute: FinanceHistoryRoute,
+  FinanceInvoicesRoute: FinanceInvoicesRoute,
+  FinancePaymentsRoute: FinancePaymentsRoute,
+  FinancePayoutsRoute: FinancePayoutsRoute,
+  FinanceRefundsRoute: FinanceRefundsRoute,
   LegalCommunityRoute: LegalCommunityRoute,
   LegalCookiesRoute: LegalCookiesRoute,
   LegalPaymentsRoute: LegalPaymentsRoute,
@@ -3106,8 +3513,10 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailSentRoute: VerifyEmailSentRoute,
   BlogIndexRoute: BlogIndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
+  ContractsIndexRoute: ContractsIndexRoute,
   DiscoverIndexRoute: DiscoverIndexRoute,
   ExpertsIndexRoute: ExpertsIndexRoute,
+  FinanceIndexRoute: FinanceIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,
   TalentIndexRoute: TalentIndexRoute,

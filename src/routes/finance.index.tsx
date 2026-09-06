@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { FinanceOverviewView } from "@/features/platform/finance";
 
-export const Route = createFileRoute("/finance")({
+export const Route = createFileRoute("/finance/")({
   head: () => ({
     meta: [
       { title: "Finance — Ovria" },
