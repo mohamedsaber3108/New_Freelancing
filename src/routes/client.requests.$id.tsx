@@ -1,0 +1,12 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { meta } from "@/components/marketing/page-kit";
+import { RequestDetail } from "@/features/org/request-detail";
+
+export const Route = createFileRoute("/client/requests/$id")({
+  head: () => meta("Request — Ovria client workspace", "Problem, clarification, routing, quotes and matches for this request."),
+  component: function RequestRoute() {
+    const { id } = Route.useParams();
+    return <RequestDetail persona="client" id={id} />;
+  },
+});

@@ -25,6 +25,7 @@ import {
 } from "./mock-data";
 import { engagementHandler } from "./mock-engagement";
 import { freelancerHandler } from "./mock-freelancer";
+import { orgHandler } from "./mock-org";
 import { allDiscoveryItems, emptyDiscoveryResponse, searchDiscovery } from "./mock-discovery";
 import {
   consultationOutcome,
@@ -263,6 +264,10 @@ export async function mockAdapter<T>(
     case "freelancer": {
       const body = (options.body ?? {}) as Record<string, unknown>;
       return envelope(freelancerHandler(id ?? "", parts[2], body) as unknown as T);
+    }
+    case "org": {
+      const body = (options.body ?? {}) as Record<string, unknown>;
+      return envelope(orgHandler(id ?? "", parts[2], parts[3], body) as unknown as T);
     }
     case "engagement": {
       const body = (options.body ?? {}) as Record<string, never>;
