@@ -4,7 +4,7 @@ import { CTABanner, meta } from "@/components/marketing/page-kit";
 import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 
-export const Route = createFileRoute("/teams")({
+export const Route = createFileRoute("/teams/")({
   head: () => meta("Teams — assembled squads with one accountable lead", "Find delivery squads with roles, capacity, availability, skills and past work, matched to the outcome you need."),
   component: Page,
 });

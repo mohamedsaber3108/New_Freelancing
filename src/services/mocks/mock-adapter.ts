@@ -25,6 +25,15 @@ import {
 } from "./mock-data";
 import { allDiscoveryItems, emptyDiscoveryResponse, searchDiscovery } from "./mock-discovery";
 import {
+  consultationOutcome,
+  createBooking,
+  expertProfile,
+  serviceOffering,
+  solutionOffering,
+  talentProfile,
+  teamProfile,
+} from "./mock-offering";
+import {
   mockChangePassword,
   mockCompleteness,
   mockDeletion,
@@ -88,7 +97,8 @@ export async function mockAdapter<T>(
     return envelope(page([]) as unknown as T);
   }
 
-  const [resource, id] = path.replace(/^\//, "").split("/");
+  const parts = path.replace(/^\//, "").split("/");
+  const [resource, id] = parts;
   const q = String(options.query?.["search"] ?? "").toLowerCase();
 
   switch (resource) {
@@ -151,6 +161,30 @@ export async function mockAdapter<T>(
         } as unknown as T);
       }
       return envelope(page(mockAISuggestions) as unknown as T);
+    }
+    case "offerings": {
+      const kind = id;
+      const key = parts[2] ?? "";
+      const record =
+        kind === "talent"
+          ? talentProfile(key)
+          : kind === "service"
+            ? serviceOffering(key)
+            : kind === "solution"
+              ? solutionOffering(key)
+              : kind === "team"
+                ? teamProfile(key)
+                : kind === "expert"
+                  ? expertProfile(key)
+                  : undefined;
+      if (!record) fail("not_found", "We could not find that listing", 404);
+      return envelope(record as unknown as T);
+    }
+    case "consultations": {
+      if (id === "bookings") {
+        return envelope(createBooking((options.body ?? {}) as never) as unknown as T);
+      }
+      return envelope(consultationOutcome(id ?? "CNS-00000") as unknown as T);
     }
     case "discovery": {
       if (id === "search") {

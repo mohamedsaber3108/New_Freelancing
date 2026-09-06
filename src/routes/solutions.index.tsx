@@ -4,7 +4,7 @@ import { CTABanner, meta } from "@/components/marketing/page-kit";
 import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 
-export const Route = createFileRoute("/solutions")({
+export const Route = createFileRoute("/solutions/")({
   head: () => meta("Solutions — outcome programmes for a named problem", "Browse end-to-end solutions that start from a problem statement and end at a verified outcome, with team, timeline, budget and risk shown up front."),
   component: Page,
 });
