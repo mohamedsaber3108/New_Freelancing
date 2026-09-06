@@ -515,3 +515,41 @@ export function fundProject(payload: { checkoutId: string; method: string; provi
     nextStep: "Confirm kickoff time and grant access in the project workspace.",
   };
 }
+
+/** Single entry point used by the mock adapter for /engagement/:action. */
+export function engagementHandler(action: string, body: Record<string, never>): unknown {
+  const payload = body as unknown as Record<string, unknown>;
+  switch (action) {
+    case "analyze": {
+      const text = String(payload["text"] ?? "");
+      const attachments = Number(payload["attachments"] ?? 0);
+      return { brief: extractBrief(text, attachments), turn: discoveryReply(text, 0) };
+    }
+    case "reply":
+      return discoveryReply(String(payload["text"] ?? ""), Number(payload["turnIndex"] ?? 0));
+    case "route":
+      return { results: routeBrief(payload["brief"] as ExtractedBrief) };
+    case "blueprint":
+      return buildBlueprint(payload["brief"] as ExtractedBrief, payload["path"] as RoutePathId);
+    case "matches":
+      return { results: matchCandidates(payload["brief"] as ExtractedBrief, payload["path"] as RoutePathId) };
+    case "interview":
+      return interviewKit(payload["candidate"] as MatchCandidate, payload["brief"] as ExtractedBrief);
+    case "proposal":
+      return draftProposal(
+        payload["candidate"] as MatchCandidate,
+        payload["brief"] as ExtractedBrief,
+        payload["blueprint"] as SolutionBlueprint,
+      );
+    case "quote":
+      return buildQuote(payload as unknown as Parameters<typeof buildQuote>[0]);
+    case "contract":
+      return contractFromQuote(payload as unknown as Parameters<typeof contractFromQuote>[0]);
+    case "checkout":
+      return checkoutFromContract(payload["contract"] as ContractSummary, payload["quote"] as DynamicQuote);
+    case "fund":
+      return fundProject(payload as unknown as Parameters<typeof fundProject>[0]);
+    default:
+      throw { status: 404, code: "not_found", message: `Unknown engagement action ${action}`, fieldErrors: null };
+  }
+}
