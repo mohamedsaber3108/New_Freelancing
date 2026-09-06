@@ -46,7 +46,7 @@ function HelpPage() {
           <div className="mt-10">
             <EmptyState
               title="No articles match that search"
-              description="Try a different term, or contact support directly."
+              body="Try a different term, or contact support directly."
             />
           </div>
         ) : (

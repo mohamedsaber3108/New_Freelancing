@@ -17,7 +17,7 @@ export const Route = createFileRoute("/experts")({
 });
 
 function ExpertsPage() {
-  const query = useTalent({ providerType: "expert" });
+  const query = useTalent({ type: "expert" });
   return (
     <PublicShell>
       <PageHero
