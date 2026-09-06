@@ -53,6 +53,7 @@ import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
 import { Route as TalentIndexRouteImport } from './routes/talent.index'
 import { Route as TalentUsernameRouteImport } from './routes/talent.$username'
 import { Route as TeamsIndexRouteImport } from './routes/teams.index'
+import { Route as TeamsTeamIdRouteImport } from './routes/teams.$teamId'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email.index'
 import { Route as VerifyEmailSentRouteImport } from './routes/verify-email.sent'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
@@ -277,6 +278,11 @@ const TeamsIndexRoute = TeamsIndexRouteImport.update({
   path: '/teams/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamsTeamIdRoute = TeamsTeamIdRouteImport.update({
+  id: '/teams/$teamId',
+  path: '/teams/$teamId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerifyEmailIndexRoute = VerifyEmailIndexRouteImport.update({
   id: '/verify-email/',
   path: '/verify-email/',
@@ -332,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/services/$slug': typeof ServicesSlugRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
+  '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
   '/experts/': typeof ExpertsIndexRoute
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/services/$slug': typeof ServicesSlugRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
+  '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog': typeof BlogIndexRoute
   '/experts': typeof ExpertsIndexRoute
@@ -431,6 +439,7 @@ export interface FileRoutesById {
   '/services/$slug': typeof ServicesSlugRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
+  '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
   '/experts/': typeof ExpertsIndexRoute
@@ -482,6 +491,7 @@ export interface FileRouteTypes {
     | '/services/$slug'
     | '/solutions/$slug'
     | '/talent/$username'
+    | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog/'
     | '/experts/'
@@ -531,6 +541,7 @@ export interface FileRouteTypes {
     | '/services/$slug'
     | '/solutions/$slug'
     | '/talent/$username'
+    | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog'
     | '/experts'
@@ -580,6 +591,7 @@ export interface FileRouteTypes {
     | '/services/$slug'
     | '/solutions/$slug'
     | '/talent/$username'
+    | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog/'
     | '/experts/'
@@ -630,6 +642,7 @@ export interface RootRouteChildren {
   ServicesSlugRoute: typeof ServicesSlugRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   TalentUsernameRoute: typeof TalentUsernameRoute
+  TeamsTeamIdRoute: typeof TeamsTeamIdRoute
   VerifyEmailSentRoute: typeof VerifyEmailSentRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ExpertsIndexRoute: typeof ExpertsIndexRoute
@@ -951,6 +964,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/teams/$teamId': {
+      id: '/teams/$teamId'
+      path: '/teams/$teamId'
+      fullPath: '/teams/$teamId'
+      preLoaderRoute: typeof TeamsTeamIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verify-email/': {
       id: '/verify-email/'
       path: '/verify-email'
@@ -1014,6 +1034,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesSlugRoute: ServicesSlugRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   TalentUsernameRoute: TalentUsernameRoute,
+  TeamsTeamIdRoute: TeamsTeamIdRoute,
   VerifyEmailSentRoute: VerifyEmailSentRoute,
   BlogIndexRoute: BlogIndexRoute,
   ExpertsIndexRoute: ExpertsIndexRoute,
