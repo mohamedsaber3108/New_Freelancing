@@ -21,6 +21,7 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as ForBusinessRouteImport } from './routes/for-business'
 import { Route as ForFreelancersRouteImport } from './routes/for-freelancers'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as FreelancerRouteImport } from './routes/freelancer'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
@@ -50,6 +51,27 @@ import { Route as DiscoverNegotiationRouteImport } from './routes/discover.negot
 import { Route as DiscoverProposalRouteImport } from './routes/discover.proposal'
 import { Route as DiscoverShortlistRouteImport } from './routes/discover.shortlist'
 import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
+import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
+import { Route as FreelancerAiAgentRouteImport } from './routes/freelancer.ai-agent'
+import { Route as FreelancerAnalyticsRouteImport } from './routes/freelancer.analytics'
+import { Route as FreelancerAvailabilityRouteImport } from './routes/freelancer.availability'
+import { Route as FreelancerCapacityRouteImport } from './routes/freelancer.capacity'
+import { Route as FreelancerCaseStudiesRouteImport } from './routes/freelancer.case-studies'
+import { Route as FreelancerClientsRouteImport } from './routes/freelancer.clients'
+import { Route as FreelancerCrmRouteImport } from './routes/freelancer.crm'
+import { Route as FreelancerEarningsRouteImport } from './routes/freelancer.earnings'
+import { Route as FreelancerGrowthRouteImport } from './routes/freelancer.growth'
+import { Route as FreelancerInvoicesRouteImport } from './routes/freelancer.invoices'
+import { Route as FreelancerJuniorLaunchpadRouteImport } from './routes/freelancer.junior-launchpad'
+import { Route as FreelancerLearningRouteImport } from './routes/freelancer.learning'
+import { Route as FreelancerMatchesRouteImport } from './routes/freelancer.matches'
+import { Route as FreelancerOpportunitiesRouteImport } from './routes/freelancer.opportunities'
+import { Route as FreelancerPortfolioRouteImport } from './routes/freelancer.portfolio'
+import { Route as FreelancerProposalsRouteImport } from './routes/freelancer.proposals'
+import { Route as FreelancerReputationRouteImport } from './routes/freelancer.reputation'
+import { Route as FreelancerRetainersRouteImport } from './routes/freelancer.retainers'
+import { Route as FreelancerSettingsRouteImport } from './routes/freelancer.settings'
+import { Route as FreelancerSkillsRouteImport } from './routes/freelancer.skills'
 import { Route as LegalCommunityRouteImport } from './routes/legal.community'
 import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
 import { Route as LegalPaymentsRouteImport } from './routes/legal.payments'
@@ -68,7 +90,13 @@ import { Route as VerifyEmailSentRouteImport } from './routes/verify-email.sent'
 import { Route as DiscoverInterviewCandidateIdRouteImport } from './routes/discover.interview.$candidateId'
 import { Route as ExpertsExpertIdIndexRouteImport } from './routes/experts.$expertId.index'
 import { Route as ExpertsExpertIdBookRouteImport } from './routes/experts.$expertId.book'
+import { Route as FreelancerProjectsIndexRouteImport } from './routes/freelancer.projects.index'
+import { Route as FreelancerProjectsIdRouteImport } from './routes/freelancer.projects.$id'
+import { Route as FreelancerServicesIndexRouteImport } from './routes/freelancer.services.index'
+import { Route as FreelancerServicesNewRouteImport } from './routes/freelancer.services.new'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
+import { Route as FreelancerServicesIdIndexRouteImport } from './routes/freelancer.services.$id.index'
+import { Route as FreelancerServicesIdEditRouteImport } from './routes/freelancer.services.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -128,6 +156,11 @@ const ForFreelancersRoute = ForFreelancersRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancerRoute = FreelancerRouteImport.update({
+  id: '/freelancer',
+  path: '/freelancer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -276,6 +309,112 @@ const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
   path: '/experts/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreelancerIndexRoute = FreelancerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerAiAgentRoute = FreelancerAiAgentRouteImport.update({
+  id: '/ai-agent',
+  path: '/ai-agent',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerAnalyticsRoute = FreelancerAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerAvailabilityRoute = FreelancerAvailabilityRouteImport.update({
+  id: '/availability',
+  path: '/availability',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerCapacityRoute = FreelancerCapacityRouteImport.update({
+  id: '/capacity',
+  path: '/capacity',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerCaseStudiesRoute = FreelancerCaseStudiesRouteImport.update({
+  id: '/case-studies',
+  path: '/case-studies',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerClientsRoute = FreelancerClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerCrmRoute = FreelancerCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerEarningsRoute = FreelancerEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerGrowthRoute = FreelancerGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerInvoicesRoute = FreelancerInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerJuniorLaunchpadRoute =
+  FreelancerJuniorLaunchpadRouteImport.update({
+    id: '/junior-launchpad',
+    path: '/junior-launchpad',
+    getParentRoute: () => FreelancerRoute,
+  } as any)
+const FreelancerLearningRoute = FreelancerLearningRouteImport.update({
+  id: '/learning',
+  path: '/learning',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerMatchesRoute = FreelancerMatchesRouteImport.update({
+  id: '/matches',
+  path: '/matches',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerOpportunitiesRoute = FreelancerOpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerPortfolioRoute = FreelancerPortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerProposalsRoute = FreelancerProposalsRouteImport.update({
+  id: '/proposals',
+  path: '/proposals',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerReputationRoute = FreelancerReputationRouteImport.update({
+  id: '/reputation',
+  path: '/reputation',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerRetainersRoute = FreelancerRetainersRouteImport.update({
+  id: '/retainers',
+  path: '/retainers',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerSettingsRoute = FreelancerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerSkillsRoute = FreelancerSkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => FreelancerRoute,
+} as any)
 const LegalCommunityRoute = LegalCommunityRouteImport.update({
   id: '/legal/community',
   path: '/legal/community',
@@ -367,11 +506,43 @@ const ExpertsExpertIdBookRoute = ExpertsExpertIdBookRouteImport.update({
   path: '/experts/$expertId/book',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreelancerProjectsIndexRoute = FreelancerProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerProjectsIdRoute = FreelancerProjectsIdRouteImport.update({
+  id: '/projects/$id',
+  path: '/projects/$id',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerServicesIndexRoute = FreelancerServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerServicesNewRoute = FreelancerServicesNewRouteImport.update({
+  id: '/services/new',
+  path: '/services/new',
+  getParentRoute: () => FreelancerRoute,
+} as any)
 const OauthGoogleCallbackRoute = OauthGoogleCallbackRouteImport.update({
   id: '/oauth/google/callback',
   path: '/oauth/google/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreelancerServicesIdIndexRoute =
+  FreelancerServicesIdIndexRouteImport.update({
+    id: '/services/$id/',
+    path: '/services/$id/',
+    getParentRoute: () => FreelancerRoute,
+  } as any)
+const FreelancerServicesIdEditRoute =
+  FreelancerServicesIdEditRouteImport.update({
+    id: '/services/$id/edit',
+    path: '/services/$id/edit',
+    getParentRoute: () => FreelancerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -386,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/freelancer': typeof FreelancerRouteWithChildren
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
@@ -411,6 +583,26 @@ export interface FileRoutesByFullPath {
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
+  '/freelancer/analytics': typeof FreelancerAnalyticsRoute
+  '/freelancer/availability': typeof FreelancerAvailabilityRoute
+  '/freelancer/capacity': typeof FreelancerCapacityRoute
+  '/freelancer/case-studies': typeof FreelancerCaseStudiesRoute
+  '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/crm': typeof FreelancerCrmRoute
+  '/freelancer/earnings': typeof FreelancerEarningsRoute
+  '/freelancer/growth': typeof FreelancerGrowthRoute
+  '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
+  '/freelancer/learning': typeof FreelancerLearningRoute
+  '/freelancer/matches': typeof FreelancerMatchesRoute
+  '/freelancer/opportunities': typeof FreelancerOpportunitiesRoute
+  '/freelancer/portfolio': typeof FreelancerPortfolioRoute
+  '/freelancer/proposals': typeof FreelancerProposalsRoute
+  '/freelancer/reputation': typeof FreelancerReputationRoute
+  '/freelancer/retainers': typeof FreelancerRetainersRoute
+  '/freelancer/settings': typeof FreelancerSettingsRoute
+  '/freelancer/skills': typeof FreelancerSkillsRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -425,6 +617,7 @@ export interface FileRoutesByFullPath {
   '/checkout/': typeof CheckoutIndexRoute
   '/discover/': typeof DiscoverIndexRoute
   '/experts/': typeof ExpertsIndexRoute
+  '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/talent/': typeof TalentIndexRoute
@@ -432,8 +625,14 @@ export interface FileRoutesByFullPath {
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
+  '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
+  '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
+  '/freelancer/projects/': typeof FreelancerProjectsIndexRoute
+  '/freelancer/services/': typeof FreelancerServicesIndexRoute
+  '/freelancer/services/$id/edit': typeof FreelancerServicesIdEditRoute
+  '/freelancer/services/$id/': typeof FreelancerServicesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -473,6 +672,26 @@ export interface FileRoutesByTo {
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
+  '/freelancer/analytics': typeof FreelancerAnalyticsRoute
+  '/freelancer/availability': typeof FreelancerAvailabilityRoute
+  '/freelancer/capacity': typeof FreelancerCapacityRoute
+  '/freelancer/case-studies': typeof FreelancerCaseStudiesRoute
+  '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/crm': typeof FreelancerCrmRoute
+  '/freelancer/earnings': typeof FreelancerEarningsRoute
+  '/freelancer/growth': typeof FreelancerGrowthRoute
+  '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
+  '/freelancer/learning': typeof FreelancerLearningRoute
+  '/freelancer/matches': typeof FreelancerMatchesRoute
+  '/freelancer/opportunities': typeof FreelancerOpportunitiesRoute
+  '/freelancer/portfolio': typeof FreelancerPortfolioRoute
+  '/freelancer/proposals': typeof FreelancerProposalsRoute
+  '/freelancer/reputation': typeof FreelancerReputationRoute
+  '/freelancer/retainers': typeof FreelancerRetainersRoute
+  '/freelancer/settings': typeof FreelancerSettingsRoute
+  '/freelancer/skills': typeof FreelancerSkillsRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -487,6 +706,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutIndexRoute
   '/discover': typeof DiscoverIndexRoute
   '/experts': typeof ExpertsIndexRoute
+  '/freelancer': typeof FreelancerIndexRoute
   '/services': typeof ServicesIndexRoute
   '/solutions': typeof SolutionsIndexRoute
   '/talent': typeof TalentIndexRoute
@@ -494,8 +714,14 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailIndexRoute
   '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
+  '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
+  '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId': typeof ExpertsExpertIdIndexRoute
+  '/freelancer/projects': typeof FreelancerProjectsIndexRoute
+  '/freelancer/services': typeof FreelancerServicesIndexRoute
+  '/freelancer/services/$id/edit': typeof FreelancerServicesIdEditRoute
+  '/freelancer/services/$id': typeof FreelancerServicesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -511,6 +737,7 @@ export interface FileRoutesById {
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/freelancer': typeof FreelancerRouteWithChildren
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
@@ -536,6 +763,26 @@ export interface FileRoutesById {
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
+  '/freelancer/analytics': typeof FreelancerAnalyticsRoute
+  '/freelancer/availability': typeof FreelancerAvailabilityRoute
+  '/freelancer/capacity': typeof FreelancerCapacityRoute
+  '/freelancer/case-studies': typeof FreelancerCaseStudiesRoute
+  '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/crm': typeof FreelancerCrmRoute
+  '/freelancer/earnings': typeof FreelancerEarningsRoute
+  '/freelancer/growth': typeof FreelancerGrowthRoute
+  '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
+  '/freelancer/learning': typeof FreelancerLearningRoute
+  '/freelancer/matches': typeof FreelancerMatchesRoute
+  '/freelancer/opportunities': typeof FreelancerOpportunitiesRoute
+  '/freelancer/portfolio': typeof FreelancerPortfolioRoute
+  '/freelancer/proposals': typeof FreelancerProposalsRoute
+  '/freelancer/reputation': typeof FreelancerReputationRoute
+  '/freelancer/retainers': typeof FreelancerRetainersRoute
+  '/freelancer/settings': typeof FreelancerSettingsRoute
+  '/freelancer/skills': typeof FreelancerSkillsRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
   '/legal/payments': typeof LegalPaymentsRoute
@@ -550,6 +797,7 @@ export interface FileRoutesById {
   '/checkout/': typeof CheckoutIndexRoute
   '/discover/': typeof DiscoverIndexRoute
   '/experts/': typeof ExpertsIndexRoute
+  '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/talent/': typeof TalentIndexRoute
@@ -557,8 +805,14 @@ export interface FileRoutesById {
   '/verify-email/': typeof VerifyEmailIndexRoute
   '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
+  '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
+  '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
+  '/freelancer/projects/': typeof FreelancerProjectsIndexRoute
+  '/freelancer/services/': typeof FreelancerServicesIndexRoute
+  '/freelancer/services/$id/edit': typeof FreelancerServicesIdEditRoute
+  '/freelancer/services/$id/': typeof FreelancerServicesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -575,6 +829,7 @@ export interface FileRouteTypes {
     | '/for-business'
     | '/for-freelancers'
     | '/forgot-password'
+    | '/freelancer'
     | '/help'
     | '/how-it-works'
     | '/login'
@@ -600,6 +855,26 @@ export interface FileRouteTypes {
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/freelancer/ai-agent'
+    | '/freelancer/analytics'
+    | '/freelancer/availability'
+    | '/freelancer/capacity'
+    | '/freelancer/case-studies'
+    | '/freelancer/clients'
+    | '/freelancer/crm'
+    | '/freelancer/earnings'
+    | '/freelancer/growth'
+    | '/freelancer/invoices'
+    | '/freelancer/junior-launchpad'
+    | '/freelancer/learning'
+    | '/freelancer/matches'
+    | '/freelancer/opportunities'
+    | '/freelancer/portfolio'
+    | '/freelancer/proposals'
+    | '/freelancer/reputation'
+    | '/freelancer/retainers'
+    | '/freelancer/settings'
+    | '/freelancer/skills'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -614,6 +889,7 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/discover/'
     | '/experts/'
+    | '/freelancer/'
     | '/services/'
     | '/solutions/'
     | '/talent/'
@@ -621,8 +897,14 @@ export interface FileRouteTypes {
     | '/verify-email/'
     | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
+    | '/freelancer/projects/$id'
+    | '/freelancer/services/new'
     | '/oauth/google/callback'
     | '/experts/$expertId/'
+    | '/freelancer/projects/'
+    | '/freelancer/services/'
+    | '/freelancer/services/$id/edit'
+    | '/freelancer/services/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -662,6 +944,26 @@ export interface FileRouteTypes {
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/freelancer/ai-agent'
+    | '/freelancer/analytics'
+    | '/freelancer/availability'
+    | '/freelancer/capacity'
+    | '/freelancer/case-studies'
+    | '/freelancer/clients'
+    | '/freelancer/crm'
+    | '/freelancer/earnings'
+    | '/freelancer/growth'
+    | '/freelancer/invoices'
+    | '/freelancer/junior-launchpad'
+    | '/freelancer/learning'
+    | '/freelancer/matches'
+    | '/freelancer/opportunities'
+    | '/freelancer/portfolio'
+    | '/freelancer/proposals'
+    | '/freelancer/reputation'
+    | '/freelancer/retainers'
+    | '/freelancer/settings'
+    | '/freelancer/skills'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -676,6 +978,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/discover'
     | '/experts'
+    | '/freelancer'
     | '/services'
     | '/solutions'
     | '/talent'
@@ -683,8 +986,14 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
+    | '/freelancer/projects/$id'
+    | '/freelancer/services/new'
     | '/oauth/google/callback'
     | '/experts/$expertId'
+    | '/freelancer/projects'
+    | '/freelancer/services'
+    | '/freelancer/services/$id/edit'
+    | '/freelancer/services/$id'
   id:
     | '__root__'
     | '/'
@@ -699,6 +1008,7 @@ export interface FileRouteTypes {
     | '/for-business'
     | '/for-freelancers'
     | '/forgot-password'
+    | '/freelancer'
     | '/help'
     | '/how-it-works'
     | '/login'
@@ -724,6 +1034,26 @@ export interface FileRouteTypes {
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/freelancer/ai-agent'
+    | '/freelancer/analytics'
+    | '/freelancer/availability'
+    | '/freelancer/capacity'
+    | '/freelancer/case-studies'
+    | '/freelancer/clients'
+    | '/freelancer/crm'
+    | '/freelancer/earnings'
+    | '/freelancer/growth'
+    | '/freelancer/invoices'
+    | '/freelancer/junior-launchpad'
+    | '/freelancer/learning'
+    | '/freelancer/matches'
+    | '/freelancer/opportunities'
+    | '/freelancer/portfolio'
+    | '/freelancer/proposals'
+    | '/freelancer/reputation'
+    | '/freelancer/retainers'
+    | '/freelancer/settings'
+    | '/freelancer/skills'
     | '/legal/community'
     | '/legal/cookies'
     | '/legal/payments'
@@ -738,6 +1068,7 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/discover/'
     | '/experts/'
+    | '/freelancer/'
     | '/services/'
     | '/solutions/'
     | '/talent/'
@@ -745,8 +1076,14 @@ export interface FileRouteTypes {
     | '/verify-email/'
     | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
+    | '/freelancer/projects/$id'
+    | '/freelancer/services/new'
     | '/oauth/google/callback'
     | '/experts/$expertId/'
+    | '/freelancer/projects/'
+    | '/freelancer/services/'
+    | '/freelancer/services/$id/edit'
+    | '/freelancer/services/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -762,6 +1099,7 @@ export interface RootRouteChildren {
   ForBusinessRoute: typeof ForBusinessRoute
   ForFreelancersRoute: typeof ForFreelancersRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  FreelancerRoute: typeof FreelancerRouteWithChildren
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
@@ -896,6 +1234,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancer': {
+      id: '/freelancer'
+      path: '/freelancer'
+      fullPath: '/freelancer'
+      preLoaderRoute: typeof FreelancerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -1101,6 +1446,153 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExpertsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/freelancer/': {
+      id: '/freelancer/'
+      path: '/'
+      fullPath: '/freelancer/'
+      preLoaderRoute: typeof FreelancerIndexRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/ai-agent': {
+      id: '/freelancer/ai-agent'
+      path: '/ai-agent'
+      fullPath: '/freelancer/ai-agent'
+      preLoaderRoute: typeof FreelancerAiAgentRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/analytics': {
+      id: '/freelancer/analytics'
+      path: '/analytics'
+      fullPath: '/freelancer/analytics'
+      preLoaderRoute: typeof FreelancerAnalyticsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/availability': {
+      id: '/freelancer/availability'
+      path: '/availability'
+      fullPath: '/freelancer/availability'
+      preLoaderRoute: typeof FreelancerAvailabilityRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/capacity': {
+      id: '/freelancer/capacity'
+      path: '/capacity'
+      fullPath: '/freelancer/capacity'
+      preLoaderRoute: typeof FreelancerCapacityRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/case-studies': {
+      id: '/freelancer/case-studies'
+      path: '/case-studies'
+      fullPath: '/freelancer/case-studies'
+      preLoaderRoute: typeof FreelancerCaseStudiesRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/clients': {
+      id: '/freelancer/clients'
+      path: '/clients'
+      fullPath: '/freelancer/clients'
+      preLoaderRoute: typeof FreelancerClientsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/crm': {
+      id: '/freelancer/crm'
+      path: '/crm'
+      fullPath: '/freelancer/crm'
+      preLoaderRoute: typeof FreelancerCrmRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/earnings': {
+      id: '/freelancer/earnings'
+      path: '/earnings'
+      fullPath: '/freelancer/earnings'
+      preLoaderRoute: typeof FreelancerEarningsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/growth': {
+      id: '/freelancer/growth'
+      path: '/growth'
+      fullPath: '/freelancer/growth'
+      preLoaderRoute: typeof FreelancerGrowthRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/invoices': {
+      id: '/freelancer/invoices'
+      path: '/invoices'
+      fullPath: '/freelancer/invoices'
+      preLoaderRoute: typeof FreelancerInvoicesRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/junior-launchpad': {
+      id: '/freelancer/junior-launchpad'
+      path: '/junior-launchpad'
+      fullPath: '/freelancer/junior-launchpad'
+      preLoaderRoute: typeof FreelancerJuniorLaunchpadRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/learning': {
+      id: '/freelancer/learning'
+      path: '/learning'
+      fullPath: '/freelancer/learning'
+      preLoaderRoute: typeof FreelancerLearningRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/matches': {
+      id: '/freelancer/matches'
+      path: '/matches'
+      fullPath: '/freelancer/matches'
+      preLoaderRoute: typeof FreelancerMatchesRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/opportunities': {
+      id: '/freelancer/opportunities'
+      path: '/opportunities'
+      fullPath: '/freelancer/opportunities'
+      preLoaderRoute: typeof FreelancerOpportunitiesRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/portfolio': {
+      id: '/freelancer/portfolio'
+      path: '/portfolio'
+      fullPath: '/freelancer/portfolio'
+      preLoaderRoute: typeof FreelancerPortfolioRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/proposals': {
+      id: '/freelancer/proposals'
+      path: '/proposals'
+      fullPath: '/freelancer/proposals'
+      preLoaderRoute: typeof FreelancerProposalsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/reputation': {
+      id: '/freelancer/reputation'
+      path: '/reputation'
+      fullPath: '/freelancer/reputation'
+      preLoaderRoute: typeof FreelancerReputationRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/retainers': {
+      id: '/freelancer/retainers'
+      path: '/retainers'
+      fullPath: '/freelancer/retainers'
+      preLoaderRoute: typeof FreelancerRetainersRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/settings': {
+      id: '/freelancer/settings'
+      path: '/settings'
+      fullPath: '/freelancer/settings'
+      preLoaderRoute: typeof FreelancerSettingsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/skills': {
+      id: '/freelancer/skills'
+      path: '/skills'
+      fullPath: '/freelancer/skills'
+      preLoaderRoute: typeof FreelancerSkillsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
     '/legal/community': {
       id: '/legal/community'
       path: '/legal/community'
@@ -1227,6 +1719,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExpertsExpertIdBookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/freelancer/projects/': {
+      id: '/freelancer/projects/'
+      path: '/projects'
+      fullPath: '/freelancer/projects/'
+      preLoaderRoute: typeof FreelancerProjectsIndexRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/projects/$id': {
+      id: '/freelancer/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/freelancer/projects/$id'
+      preLoaderRoute: typeof FreelancerProjectsIdRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/services/': {
+      id: '/freelancer/services/'
+      path: '/services'
+      fullPath: '/freelancer/services/'
+      preLoaderRoute: typeof FreelancerServicesIndexRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/services/new': {
+      id: '/freelancer/services/new'
+      path: '/services/new'
+      fullPath: '/freelancer/services/new'
+      preLoaderRoute: typeof FreelancerServicesNewRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
     '/oauth/google/callback': {
       id: '/oauth/google/callback'
       path: '/oauth/google/callback'
@@ -1234,8 +1754,86 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthGoogleCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/freelancer/services/$id/': {
+      id: '/freelancer/services/$id/'
+      path: '/services/$id'
+      fullPath: '/freelancer/services/$id/'
+      preLoaderRoute: typeof FreelancerServicesIdIndexRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/services/$id/edit': {
+      id: '/freelancer/services/$id/edit'
+      path: '/services/$id/edit'
+      fullPath: '/freelancer/services/$id/edit'
+      preLoaderRoute: typeof FreelancerServicesIdEditRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
   }
 }
+
+interface FreelancerRouteChildren {
+  FreelancerAiAgentRoute: typeof FreelancerAiAgentRoute
+  FreelancerAnalyticsRoute: typeof FreelancerAnalyticsRoute
+  FreelancerAvailabilityRoute: typeof FreelancerAvailabilityRoute
+  FreelancerCapacityRoute: typeof FreelancerCapacityRoute
+  FreelancerCaseStudiesRoute: typeof FreelancerCaseStudiesRoute
+  FreelancerClientsRoute: typeof FreelancerClientsRoute
+  FreelancerCrmRoute: typeof FreelancerCrmRoute
+  FreelancerEarningsRoute: typeof FreelancerEarningsRoute
+  FreelancerGrowthRoute: typeof FreelancerGrowthRoute
+  FreelancerInvoicesRoute: typeof FreelancerInvoicesRoute
+  FreelancerJuniorLaunchpadRoute: typeof FreelancerJuniorLaunchpadRoute
+  FreelancerLearningRoute: typeof FreelancerLearningRoute
+  FreelancerMatchesRoute: typeof FreelancerMatchesRoute
+  FreelancerOpportunitiesRoute: typeof FreelancerOpportunitiesRoute
+  FreelancerPortfolioRoute: typeof FreelancerPortfolioRoute
+  FreelancerProposalsRoute: typeof FreelancerProposalsRoute
+  FreelancerReputationRoute: typeof FreelancerReputationRoute
+  FreelancerRetainersRoute: typeof FreelancerRetainersRoute
+  FreelancerSettingsRoute: typeof FreelancerSettingsRoute
+  FreelancerSkillsRoute: typeof FreelancerSkillsRoute
+  FreelancerIndexRoute: typeof FreelancerIndexRoute
+  FreelancerProjectsIdRoute: typeof FreelancerProjectsIdRoute
+  FreelancerServicesNewRoute: typeof FreelancerServicesNewRoute
+  FreelancerProjectsIndexRoute: typeof FreelancerProjectsIndexRoute
+  FreelancerServicesIndexRoute: typeof FreelancerServicesIndexRoute
+  FreelancerServicesIdEditRoute: typeof FreelancerServicesIdEditRoute
+  FreelancerServicesIdIndexRoute: typeof FreelancerServicesIdIndexRoute
+}
+
+const FreelancerRouteChildren: FreelancerRouteChildren = {
+  FreelancerAiAgentRoute: FreelancerAiAgentRoute,
+  FreelancerAnalyticsRoute: FreelancerAnalyticsRoute,
+  FreelancerAvailabilityRoute: FreelancerAvailabilityRoute,
+  FreelancerCapacityRoute: FreelancerCapacityRoute,
+  FreelancerCaseStudiesRoute: FreelancerCaseStudiesRoute,
+  FreelancerClientsRoute: FreelancerClientsRoute,
+  FreelancerCrmRoute: FreelancerCrmRoute,
+  FreelancerEarningsRoute: FreelancerEarningsRoute,
+  FreelancerGrowthRoute: FreelancerGrowthRoute,
+  FreelancerInvoicesRoute: FreelancerInvoicesRoute,
+  FreelancerJuniorLaunchpadRoute: FreelancerJuniorLaunchpadRoute,
+  FreelancerLearningRoute: FreelancerLearningRoute,
+  FreelancerMatchesRoute: FreelancerMatchesRoute,
+  FreelancerOpportunitiesRoute: FreelancerOpportunitiesRoute,
+  FreelancerPortfolioRoute: FreelancerPortfolioRoute,
+  FreelancerProposalsRoute: FreelancerProposalsRoute,
+  FreelancerReputationRoute: FreelancerReputationRoute,
+  FreelancerRetainersRoute: FreelancerRetainersRoute,
+  FreelancerSettingsRoute: FreelancerSettingsRoute,
+  FreelancerSkillsRoute: FreelancerSkillsRoute,
+  FreelancerIndexRoute: FreelancerIndexRoute,
+  FreelancerProjectsIdRoute: FreelancerProjectsIdRoute,
+  FreelancerServicesNewRoute: FreelancerServicesNewRoute,
+  FreelancerProjectsIndexRoute: FreelancerProjectsIndexRoute,
+  FreelancerServicesIndexRoute: FreelancerServicesIndexRoute,
+  FreelancerServicesIdEditRoute: FreelancerServicesIdEditRoute,
+  FreelancerServicesIdIndexRoute: FreelancerServicesIdIndexRoute,
+}
+
+const FreelancerRouteWithChildren = FreelancerRoute._addFileChildren(
+  FreelancerRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -1250,6 +1848,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForBusinessRoute: ForBusinessRoute,
   ForFreelancersRoute: ForFreelancersRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  FreelancerRoute: FreelancerRouteWithChildren,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,

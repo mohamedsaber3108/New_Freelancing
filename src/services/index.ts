@@ -57,6 +57,33 @@ import type {
   SolutionBlueprint,
 } from "@/types/engagement";
 
+import type {
+  AgentMessage,
+  AvailabilityPlan,
+  CapacityPlan,
+  CaseStudy,
+  ClientRecord,
+  Earnings,
+  FreelancerAnalytics,
+  FreelancerOverview,
+  FreelancerProject,
+  FreelancerService,
+  FreelancerSettings,
+  GrowthPlan,
+  Invoice,
+  LaunchpadState,
+  LearningPlan,
+  Lead,
+  MatchPreferences,
+  Opportunity,
+  PortfolioItem,
+  PricingIntelligence,
+  ProposalDoc,
+  Reputation,
+  Retainer,
+  SkillRecord,
+} from "@/types/freelancer";
+
 export type ProviderFilters = { search?: string; type?: string; scenario?: string };
 export type ListParams = { scenario?: string };
 
@@ -258,4 +285,47 @@ export const engagementService = {
     amount: number;
     currency: string;
   }) => apiRequest<FundingResult>("/engagement/fund", { method: "POST", body: payload }),
+};
+
+/* ------------------------------------------------------------------ */
+/* Freelancer operating system                                         */
+/* ------------------------------------------------------------------ */
+
+export const freelancerService = {
+  overview: () => apiRequest<FreelancerOverview>("/freelancer/overview"),
+  opportunities: () => apiList<Opportunity>("/freelancer/opportunities"),
+  opportunityAction: (payload: { id: string; action: "accept" | "save" | "ignore" }) =>
+    apiRequest<Opportunity>("/freelancer/opportunities/action", { method: "POST", body: payload }),
+  matchPreferences: () => apiRequest<MatchPreferences>("/freelancer/match-preferences"),
+  services: () => apiList<FreelancerService>("/freelancer/services"),
+  service: (id: string) => apiRequest<FreelancerService>(`/freelancer/services/${id}`),
+  saveService: (payload: Partial<FreelancerService>) =>
+    apiRequest<FreelancerService>("/freelancer/services/save", { method: "POST", body: payload }),
+  pricing: (payload: { base?: number; complexity?: number; urgency?: number; demand?: number; title?: string }) =>
+    apiRequest<PricingIntelligence>("/freelancer/pricing", { method: "POST", body: payload }),
+  proposals: () => apiList<ProposalDoc>("/freelancer/proposals"),
+  generateProposal: (payload: { opportunityId?: string; tone?: string }) =>
+    apiRequest<ProposalDoc>("/freelancer/proposals/generate", { method: "POST", body: payload }),
+  projects: () => apiList<FreelancerProject>("/freelancer/projects"),
+  project: (id: string) => apiRequest<FreelancerProject>(`/freelancer/projects/${id}`),
+  leads: () => apiList<Lead>("/freelancer/leads"),
+  clients: () => apiList<ClientRecord>("/freelancer/clients"),
+  invoices: () => apiList<Invoice>("/freelancer/invoices"),
+  earnings: () => apiRequest<Earnings>("/freelancer/earnings"),
+  analytics: () => apiRequest<FreelancerAnalytics>("/freelancer/analytics"),
+  availability: () => apiRequest<AvailabilityPlan>("/freelancer/availability"),
+  saveAvailability: (payload: Partial<AvailabilityPlan>) =>
+    apiRequest<AvailabilityPlan>("/freelancer/availability/save", { method: "POST", body: payload }),
+  capacity: () => apiRequest<CapacityPlan>("/freelancer/capacity"),
+  portfolio: () => apiList<PortfolioItem>("/freelancer/portfolio"),
+  caseStudies: () => apiList<CaseStudy>("/freelancer/case-studies"),
+  skills: () => apiList<SkillRecord>("/freelancer/skills"),
+  reputation: () => apiRequest<Reputation>("/freelancer/reputation"),
+  growth: () => apiRequest<GrowthPlan>("/freelancer/growth"),
+  learning: () => apiRequest<LearningPlan>("/freelancer/learning"),
+  retainers: () => apiList<Retainer>("/freelancer/retainers"),
+  launchpad: () => apiRequest<LaunchpadState>("/freelancer/launchpad"),
+  settings: () => apiRequest<FreelancerSettings>("/freelancer/settings"),
+  ask: (payload: { prompt: string }) =>
+    apiRequest<AgentMessage>("/freelancer/agent", { method: "POST", body: payload }),
 };
