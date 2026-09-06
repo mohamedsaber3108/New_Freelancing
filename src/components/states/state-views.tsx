@@ -1,0 +1,232 @@
+import {
+  AlertTriangle,
+  CloudOff,
+  Inbox,
+  Loader2,
+  Lock,
+  RefreshCw,
+  SearchX,
+  TriangleAlert,
+} from "lucide-react";
+import type { ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useI18n } from "@/i18n/provider";
+import { cn } from "@/lib/utils";
+import type { ApiError } from "@/types";
+
+type StateShellProps = {
+  icon: ReactNode;
+  title: string;
+  body: string;
+  action?: ReactNode;
+  tone?: "neutral" | "warning" | "error";
+  className?: string;
+};
+
+function StateShell({ icon, title, body, action, tone = "neutral", className }: StateShellProps) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-surface/60 px-6 py-10 text-center",
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-11 items-center justify-center rounded-full",
+          tone === "neutral" && "bg-muted text-muted-foreground",
+          tone === "warning" && "bg-warning/15 text-warning",
+          tone === "error" && "bg-error/12 text-error",
+        )}
+      >
+        {icon}
+      </span>
+      <div className="space-y-1">
+        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="mx-auto max-w-sm text-sm text-muted-foreground">{body}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function EmptyState({
+  title,
+  body,
+  action,
+}: {
+  title?: string;
+  body?: string;
+  action?: ReactNode;
+}) {
+  const { t } = useI18n();
+  return (
+    <StateShell
+      icon={<Inbox className="size-5" aria-hidden />}
+      title={title ?? t("state.empty.title")}
+      body={body ?? t("state.empty.body")}
+      action={action}
+    />
+  );
+}
+
+export function ErrorState({
+  onRetry,
+  message,
+}: {
+  onRetry?: (() => void) | undefined;
+  message?: string | undefined;
+}) {
+  const { t } = useI18n();
+  return (
+    <StateShell
+      tone="error"
+      icon={<AlertTriangle className="size-5" aria-hidden />}
+      title={t("state.error.title")}
+      body={message ?? t("state.error.body")}
+      action={
+        onRetry ? (
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            <RefreshCw className="size-4" aria-hidden />
+            {t("common.retry")}
+          </Button>
+        ) : null
+      }
+    />
+  );
+}
+
+export function ForbiddenState() {
+  const { t } = useI18n();
+  return (
+    <StateShell
+      tone="warning"
+      icon={<Lock className="size-5" aria-hidden />}
+      title={t("state.forbidden.title")}
+      body={t("state.forbidden.body")}
+    />
+  );
+}
+
+export function NotFoundState() {
+  const { t } = useI18n();
+  return (
+    <StateShell
+      icon={<SearchX className="size-5" aria-hidden />}
+      title={t("state.notfound.title")}
+      body={t("state.notfound.body")}
+    />
+  );
+}
+
+export function OfflineState({ onRetry }: { onRetry?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <StateShell
+      tone="warning"
+      icon={<CloudOff className="size-5" aria-hidden />}
+      title={t("state.offline.title")}
+      body={t("state.offline.body")}
+      action={
+        onRetry ? (
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            {t("common.retry")}
+          </Button>
+        ) : null
+      }
+    />
+  );
+}
+
+export function PartialDataBanner({ onRetry }: { onRetry?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex items-center gap-3 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
+      <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden />
+      <div className="flex-1">
+        <p className="font-medium text-foreground">{t("state.partial.title")}</p>
+        <p className="text-muted-foreground">{t("state.partial.body")}</p>
+      </div>
+      {onRetry ? (
+        <Button size="sm" variant="ghost" onClick={onRetry}>
+          {t("common.retry")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+export function CardSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-10 rounded-full" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-3.5 w-1/3" />
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+      </div>
+      {Array.from({ length: rows }).map((_, i) => (
+        <Skeleton key={i} className="h-3 w-full" />
+      ))}
+    </div>
+  );
+}
+
+export function GridSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <CardSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
+
+export function InlineLoading({ label }: { label?: string }) {
+  const { t } = useI18n();
+  return (
+    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Loader2 className="size-4 animate-spin" aria-hidden />
+      {label ?? t("common.loading")}
+    </p>
+  );
+}
+
+type AsyncStateProps<T> = {
+  query: {
+    isPending: boolean;
+    isError: boolean;
+    error: unknown;
+    data: T | undefined;
+    refetch: () => void;
+  };
+  skeleton?: ReactNode;
+  isEmpty?: (data: T) => boolean;
+  empty?: ReactNode;
+  children: (data: T) => ReactNode;
+};
+
+/**
+ * Single place where loading / error / empty / permission / not-found /
+ * offline states are resolved, so every screen behaves identically.
+ */
+export function AsyncState<T>({ query, skeleton, isEmpty, empty, children }: AsyncStateProps<T>) {
+  if (query.isPending) return <>{skeleton ?? <GridSkeleton />}</>;
+
+  if (query.isError) {
+    const err = query.error as ApiError | undefined;
+    if (err?.code === "forbidden") return <ForbiddenState />;
+    if (err?.code === "not_found") return <NotFoundState />;
+    if (err?.code === "offline") return <OfflineState onRetry={query.refetch} />;
+    return <ErrorState onRetry={query.refetch} message={err?.message} />;
+  }
+
+  if (!query.data) return <>{empty ?? <EmptyState />}</>;
+  if (isEmpty?.(query.data)) return <>{empty ?? <EmptyState />}</>;
+
+  return <>{children(query.data)}</>;
+}

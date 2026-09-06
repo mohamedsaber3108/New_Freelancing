@@ -1,0 +1,67 @@
+import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
+import type { ReactNode } from "react";
+
+import { messages, type Locale, type MessageKey } from "./messages";
+import { usePreferencesStore } from "@/stores/preferences-store";
+
+type I18nValue = {
+  locale: Locale;
+  dir: "ltr" | "rtl";
+  isRtl: boolean;
+  t: (key: MessageKey, fallback?: string) => string;
+  setLocale: (locale: Locale) => void;
+  formatMoney: (amount: number, currency: string) => string;
+  formatDate: (iso: string) => string;
+  formatNumber: (value: number) => string;
+};
+
+const I18nContext = createContext<I18nValue | null>(null);
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const locale = usePreferencesStore((s) => s.locale);
+  const setLocale = usePreferencesStore((s) => s.setLocale);
+  const dir = locale === "ar" ? "rtl" : "ltr";
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("lang", locale);
+    root.setAttribute("dir", dir);
+  }, [locale, dir]);
+
+  const t = useCallback(
+    (key: MessageKey, fallback?: string) => messages[locale][key] ?? fallback ?? key,
+    [locale],
+  );
+
+  const value = useMemo<I18nValue>(
+    () => ({
+      locale,
+      dir,
+      isRtl: dir === "rtl",
+      t,
+      setLocale,
+      formatMoney: (amount, currency) =>
+        new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+          style: "currency",
+          currency,
+          maximumFractionDigits: 0,
+        }).format(amount),
+      formatDate: (iso) =>
+        new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }).format(new Date(iso)),
+      formatNumber: (v) => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(v),
+    }),
+    [locale, dir, t, setLocale],
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error("useI18n must be used inside I18nProvider");
+  return ctx;
+}
