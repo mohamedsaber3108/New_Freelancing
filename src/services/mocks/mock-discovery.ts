@@ -305,7 +305,7 @@ function buildServices(): DiscoveryItem[] {
     return {
       id,
       kind: "service" as const,
-      title: pick(serviceTitles, i),
+      title: i >= serviceTitles.length ? `${pick(serviceTitles, i)} (extended)` : pick(serviceTitles, i),
       subtitle: `Fixed scope, fixed price, delivered in ${days} days.`,
       providerName: provider,
       initials: initialsOf(provider),
@@ -341,7 +341,11 @@ function buildServices(): DiscoveryItem[] {
 
 function buildSolutions(): DiscoveryItem[] {
   return Array.from({ length: 8 }, (_, i) => {
-    const spec = pick(solutionSpecs, i);
+    const base = pick(solutionSpecs, i);
+    const spec =
+      i >= solutionSpecs.length
+        ? { ...base, title: `${base.title} — enterprise rollout` }
+        : base;
     const id = `solution_${i + 1}`;
     const n = seed(id);
     const budget = 12000 + (n % 20) * 2000;
@@ -388,7 +392,9 @@ function buildSolutions(): DiscoveryItem[] {
 
 function buildTeams(): DiscoveryItem[] {
   return Array.from({ length: 8 }, (_, i) => {
-    const spec = pick(teamSpecs, i);
+    const baseSpec = pick(teamSpecs, i);
+    const spec =
+      i >= teamSpecs.length ? { ...baseSpec, name: `${baseSpec.name} II` } : baseSpec;
     const id = `team_${i + 1}`;
     const n = seed(id);
     const size = 3 + (n % 6);
