@@ -25,24 +25,30 @@ import { Route as EnterpriseRouteImport } from './routes/enterprise'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as ForBusinessRouteImport } from './routes/for-business'
 import { Route as ForFreelancersRouteImport } from './routes/for-freelancers'
+import { Route as ForbiddenRouteImport } from './routes/forbidden'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FreelancerRouteImport } from './routes/freelancer'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ProfileSetupRouteImport } from './routes/profile-setup'
+import { Route as RateLimitRouteImport } from './routes/rate-limit'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SecurityRouteImport } from './routes/security'
+import { Route as ServerErrorRouteImport } from './routes/server-error'
 import { Route as SessionExpiredRouteImport } from './routes/session-expired'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TrustRouteImport } from './routes/trust'
@@ -258,6 +264,11 @@ const ForFreelancersRoute = ForFreelancersRouteImport.update({
   path: '/for-freelancers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForbiddenRoute = ForbiddenRouteImport.update({
+  id: '/forbidden',
+  path: '/forbidden',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -283,6 +294,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MaintenanceRoute = MaintenanceRouteImport.update({
+  id: '/maintenance',
+  path: '/maintenance',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -291,6 +307,11 @@ const MessagesRoute = MessagesRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfflineRoute = OfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -306,6 +327,11 @@ const PricingRoute = PricingRouteImport.update({
 const ProfileSetupRoute = ProfileSetupRouteImport.update({
   id: '/profile-setup',
   path: '/profile-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RateLimitRoute = RateLimitRouteImport.update({
+  id: '/rate-limit',
+  path: '/rate-limit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -338,6 +364,11 @@ const SecurityRoute = SecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServerErrorRoute = ServerErrorRouteImport.update({
+  id: '/server-error',
+  path: '/server-error',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SessionExpiredRoute = SessionExpiredRouteImport.update({
   id: '/session-expired',
   path: '/session-expired',
@@ -346,6 +377,11 @@ const SessionExpiredRoute = SessionExpiredRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatusRoute = StatusRouteImport.update({
@@ -1041,24 +1077,30 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
+  '/forbidden': typeof ForbiddenRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freelancer': typeof FreelancerRouteWithChildren
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/maintenance': typeof MaintenanceRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/offline': typeof OfflineRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
   '/profile-setup': typeof ProfileSetupRoute
+  '/rate-limit': typeof RateLimitRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
+  '/server-error': typeof ServerErrorRoute
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1208,22 +1250,28 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
+  '/forbidden': typeof ForbiddenRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/maintenance': typeof MaintenanceRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/offline': typeof OfflineRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
   '/profile-setup': typeof ProfileSetupRoute
+  '/rate-limit': typeof RateLimitRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
+  '/server-error': typeof ServerErrorRoute
   '/session-expired': typeof SessionExpiredRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1377,24 +1425,30 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
+  '/forbidden': typeof ForbiddenRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/freelancer': typeof FreelancerRouteWithChildren
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/maintenance': typeof MaintenanceRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/offline': typeof OfflineRoute
   '/onboarding': typeof OnboardingRoute
   '/pricing': typeof PricingRoute
   '/profile-setup': typeof ProfileSetupRoute
+  '/rate-limit': typeof RateLimitRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
+  '/server-error': typeof ServerErrorRoute
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1549,24 +1603,30 @@ export interface FileRouteTypes {
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
+    | '/forbidden'
     | '/forgot-password'
     | '/freelancer'
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/maintenance'
     | '/messages'
     | '/notifications'
+    | '/offline'
     | '/onboarding'
     | '/pricing'
     | '/profile-setup'
+    | '/rate-limit'
     | '/register'
     | '/reset-password'
     | '/reviews'
     | '/saved'
     | '/search'
     | '/security'
+    | '/server-error'
     | '/session-expired'
     | '/settings'
+    | '/sitemap.xml'
     | '/status'
     | '/support'
     | '/trust'
@@ -1716,22 +1776,28 @@ export interface FileRouteTypes {
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
+    | '/forbidden'
     | '/forgot-password'
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/maintenance'
     | '/messages'
     | '/notifications'
+    | '/offline'
     | '/onboarding'
     | '/pricing'
     | '/profile-setup'
+    | '/rate-limit'
     | '/register'
     | '/reset-password'
     | '/reviews'
     | '/saved'
     | '/search'
     | '/security'
+    | '/server-error'
     | '/session-expired'
+    | '/sitemap.xml'
     | '/status'
     | '/support'
     | '/trust'
@@ -1884,24 +1950,30 @@ export interface FileRouteTypes {
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
+    | '/forbidden'
     | '/forgot-password'
     | '/freelancer'
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/maintenance'
     | '/messages'
     | '/notifications'
+    | '/offline'
     | '/onboarding'
     | '/pricing'
     | '/profile-setup'
+    | '/rate-limit'
     | '/register'
     | '/reset-password'
     | '/reviews'
     | '/saved'
     | '/search'
     | '/security'
+    | '/server-error'
     | '/session-expired'
     | '/settings'
+    | '/sitemap.xml'
     | '/status'
     | '/support'
     | '/trust'
@@ -2055,24 +2127,30 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   ForBusinessRoute: typeof ForBusinessRoute
   ForFreelancersRoute: typeof ForFreelancersRoute
+  ForbiddenRoute: typeof ForbiddenRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   FreelancerRoute: typeof FreelancerRouteWithChildren
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
+  MaintenanceRoute: typeof MaintenanceRoute
   MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
+  OfflineRoute: typeof OfflineRoute
   OnboardingRoute: typeof OnboardingRoute
   PricingRoute: typeof PricingRoute
   ProfileSetupRoute: typeof ProfileSetupRoute
+  RateLimitRoute: typeof RateLimitRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewsRoute: typeof ReviewsRoute
   SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
   SecurityRoute: typeof SecurityRoute
+  ServerErrorRoute: typeof ServerErrorRoute
   SessionExpiredRoute: typeof SessionExpiredRoute
   SettingsRoute: typeof SettingsRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   SupportRoute: typeof SupportRoute
   TrustRoute: typeof TrustRoute
@@ -2235,6 +2313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForFreelancersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forbidden': {
+      id: '/forbidden'
+      path: '/forbidden'
+      fullPath: '/forbidden'
+      preLoaderRoute: typeof ForbiddenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -2270,6 +2355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/maintenance': {
+      id: '/maintenance'
+      path: '/maintenance'
+      fullPath: '/maintenance'
+      preLoaderRoute: typeof MaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messages': {
       id: '/messages'
       path: '/messages'
@@ -2282,6 +2374,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offline': {
+      id: '/offline'
+      path: '/offline'
+      fullPath: '/offline'
+      preLoaderRoute: typeof OfflineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -2303,6 +2402,13 @@ declare module '@tanstack/react-router' {
       path: '/profile-setup'
       fullPath: '/profile-setup'
       preLoaderRoute: typeof ProfileSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rate-limit': {
+      id: '/rate-limit'
+      path: '/rate-limit'
+      fullPath: '/rate-limit'
+      preLoaderRoute: typeof RateLimitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -2347,6 +2453,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/server-error': {
+      id: '/server-error'
+      path: '/server-error'
+      fullPath: '/server-error'
+      preLoaderRoute: typeof ServerErrorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/session-expired': {
       id: '/session-expired'
       path: '/session-expired'
@@ -2359,6 +2472,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/status': {
@@ -3544,24 +3664,30 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   ForBusinessRoute: ForBusinessRoute,
   ForFreelancersRoute: ForFreelancersRoute,
+  ForbiddenRoute: ForbiddenRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   FreelancerRoute: FreelancerRouteWithChildren,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
+  MaintenanceRoute: MaintenanceRoute,
   MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
+  OfflineRoute: OfflineRoute,
   OnboardingRoute: OnboardingRoute,
   PricingRoute: PricingRoute,
   ProfileSetupRoute: ProfileSetupRoute,
+  RateLimitRoute: RateLimitRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewsRoute: ReviewsRoute,
   SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
   SecurityRoute: SecurityRoute,
+  ServerErrorRoute: ServerErrorRoute,
   SessionExpiredRoute: SessionExpiredRoute,
   SettingsRoute: SettingsRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   SupportRoute: SupportRoute,
   TrustRoute: TrustRoute,

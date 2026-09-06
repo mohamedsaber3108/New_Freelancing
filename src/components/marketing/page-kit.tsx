@@ -229,15 +229,49 @@ export function CTABanner({
   );
 }
 
-export function meta(title: string, description: string) {
+/** Canonical site origin used for absolute SEO URLs. */
+export const SITE_URL = "https://id-preview--9ef26017-f8a8-4298-9b39-afab913b6396.lovable.app";
+
+type MetaOptions = {
+  /** Path for canonical + og:url, e.g. "/services". */
+  path?: string;
+  /** Absolute https image URL for social previews. */
+  image?: string;
+  type?: "website" | "article" | "profile";
+  noindex?: boolean;
+  /** Structured data object rendered as JSON-LD. */
+  jsonLd?: Record<string, unknown>;
+};
+
+/** Shared head() builder: title, description, OpenGraph, Twitter, canonical, JSON-LD. */
+export function meta(title: string, description: string, options: MetaOptions = {}) {
+  const { path, image, type = "website", noindex, jsonLd } = options;
+  const url = path ? `${SITE_URL}${path}` : undefined;
+
+  const metaTags: Record<string, string>[] = [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:type", content: type },
+    { property: "og:site_name", content: "Ovria" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+  ];
+  if (url) metaTags.push({ property: "og:url", content: url });
+  if (image) {
+    metaTags.push({ property: "og:image", content: image });
+    metaTags.push({ name: "twitter:image", content: image });
+  }
+  if (noindex) metaTags.push({ name: "robots", content: "noindex, nofollow" });
+
   return {
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: metaTags,
+    ...(url ? { links: [{ rel: "canonical", href: url }] } : {}),
+    ...(jsonLd
+      ? { scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }] }
+      : {}),
   };
 }
+

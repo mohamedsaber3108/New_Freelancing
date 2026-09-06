@@ -58,7 +58,10 @@ export type AppPath =
   | "/contracts"
   | "/reviews"
   | "/trust-center"
-  | "/support";
+  | "/support"
+  | "/login"
+  | "/register"
+  | "/session-expired";
 
 export interface NavItem {
   id: string;
