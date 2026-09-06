@@ -177,7 +177,7 @@ function MegaContent({ menuId, onNavigate }: { menuId: string; onNavigate: () =>
         </div>
       ))}
       {menu.feature ? (
-        <div className="rounded-2xl border border-border/70 bg-surface-raised p-5">
+        <div className="rounded-2xl border border-border/70 bg-surface-2 p-5">
           <p className="text-sm font-semibold">{menu.feature.title}</p>
           <p className="mt-2 text-sm text-muted-foreground">{menu.feature.body}</p>
           <Button asChild size="sm" className="mt-4">

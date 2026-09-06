@@ -66,7 +66,7 @@ const columns: { heading: string; links: { label: string; to: PublicPath }[] }[]
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-border/70 bg-surface-sunken">
+    <footer className="border-t border-border/70 bg-surface-2">
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_repeat(5,minmax(0,1fr))]">
           <div>
@@ -121,7 +121,7 @@ export function MarketingFooter() {
           <div className="flex items-center gap-2">
             <LocaleToggle />
             <Select defaultValue="USD">
-              <SelectTrigger size="sm" className="w-[6.5rem]" aria-label="Currency">
+              <SelectTrigger className="h-9 w-[6.5rem]" aria-label="Currency">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -256,3 +256,10 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
