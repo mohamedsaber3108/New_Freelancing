@@ -153,7 +153,7 @@ export function MatchResults() {
     return (
       <EmptyState
         title="No provider clears the bar yet"
-        description="Widen the budget or timeline in your brief and we will re-rank."
+        body="Widen the budget or timeline in your brief and we will re-rank."
       />
     );
 
