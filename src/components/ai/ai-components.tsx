@@ -52,7 +52,7 @@ export function AISuggestionCard({
   onAccept,
 }: {
   suggestion: AISuggestion;
-  onAccept?: (id: string) => void;
+  onAccept?: ((id: string) => void) | undefined;
 }) {
   const item = useMotionVariants(fadeUp);
   const needsApproval = suggestion.kind === "approval_required";
@@ -93,7 +93,7 @@ export function AISuggestionList({
   onAccept,
 }: {
   suggestions: AISuggestion[];
-  onAccept?: (id: string) => void;
+  onAccept?: ((id: string) => void) | undefined;
 }) {
   const variants = useMotionVariants(stagger(0.05));
   return (
