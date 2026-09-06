@@ -1,0 +1,239 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { motion } from "motion/react";
+import { ArrowLeft, Briefcase, Building2, Landmark, UserRound } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { AuthShell } from "@/features/auth/auth-shell";
+import {
+  Field,
+  FormError,
+  GoogleButton,
+  OrDivider,
+  PasswordInput,
+  PasswordMeter,
+  SubmitButton,
+} from "@/features/auth/form-parts";
+import { countries, registerSchema, type RegisterValues } from "@/features/auth/schemas";
+import { intentOptions } from "@/features/onboarding/config";
+import { useRegister, useServerErrors } from "@/hooks/use-auth";
+import { useAuthStore } from "@/stores/auth-store";
+import type { Intent } from "@/types/auth";
+
+export const Route = createFileRoute("/register")({
+  head: () => ({
+    meta: [
+      { title: "Create your account — Ovria" },
+      { name: "description", content: "Start by telling us what you're here to do: hire, freelance, or run delivery for a business or enterprise." },
+      { property: "og:title", content: "Create your account — Ovria" },
+      { property: "og:description", content: "One account for hiring, freelancing and managed outcomes." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: RegisterPage,
+});
+
+const intentIcons: Record<Intent, typeof UserRound> = {
+  hire: UserRound,
+  freelance: Briefcase,
+  business: Building2,
+  enterprise: Landmark,
+};
+
+function RegisterPage() {
+  const storedIntent = useAuthStore((s) => s.intent);
+  const setIntent = useAuthStore((s) => s.setIntent);
+  const [intent, setLocalIntent] = useState<Intent | null>(storedIntent);
+  const navigate = useNavigate();
+  const register = useRegister();
+  const { error, fieldErrors, capture, reset } = useServerErrors();
+
+  const form = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      password: "",
+      country: "",
+      language: "en",
+      acceptTerms: true,
+    },
+    mode: "onBlur",
+  });
+
+  const choose = (value: Intent) => {
+    setLocalIntent(value);
+    setIntent(value);
+  };
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    if (!intent) return;
+    reset();
+    try {
+      await register.mutateAsync({ ...values, intent });
+    } catch (raw) {
+      capture(raw);
+    }
+  });
+
+  if (!intent) {
+    return (
+      <AuthShell
+        title="What are you here to do?"
+        subtitle="This sets up your workspace, your matching and what you see first. You can add another workspace later."
+        width="lg"
+        footer={
+          <p>
+            Already have an account?{" "}
+            <Link to="/login" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
+              Sign in
+            </Link>
+          </p>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          {intentOptions.map((option, index) => {
+            const Icon = intentIcons[option.id];
+            return (
+              <motion.button
+                key={option.id}
+                type="button"
+                onClick={() => choose(option.id)}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05, duration: 0.35 }}
+                className="focus-ring rounded-2xl border border-border bg-card p-5 text-start transition-colors hover:border-primary/50 hover:bg-primary/5"
+              >
+                <Icon className="size-5 text-primary" aria-hidden />
+                <p className="mt-4 font-semibold">{option.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{option.body}</p>
+              </motion.button>
+            );
+          })}
+        </div>
+      </AuthShell>
+    );
+  }
+
+  const chosen = intentOptions.find((o) => o.id === intent)!;
+
+  return (
+    <AuthShell
+      title="Create your account"
+      subtitle={`Setting you up for: ${chosen.title.replace("I ", "").replace("represent ", "")}.`}
+      footer={
+        <p>
+          Already have an account?{" "}
+          <Link to="/login" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      }
+    >
+      <div className="space-y-5">
+        <Button variant="ghost" size="sm" onClick={() => setLocalIntent(null)} className="-ms-2">
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
+          Change what you're here to do
+        </Button>
+
+        <FormError error={error} />
+
+        <form onSubmit={onSubmit} noValidate className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="First name" htmlFor="firstName" error={form.formState.errors.firstName?.message}>
+              <Input id="firstName" autoComplete="given-name" {...form.register("firstName")} />
+            </Field>
+            <Field label="Last name" htmlFor="lastName" error={form.formState.errors.lastName?.message}>
+              <Input id="lastName" autoComplete="family-name" {...form.register("lastName")} />
+            </Field>
+          </div>
+
+          <Field
+            label="Work email"
+            htmlFor="email"
+            error={form.formState.errors.email?.message ?? fieldErrors?.["email"]?.[0]}
+          >
+            <Input id="email" type="email" autoComplete="email" placeholder="you@company.com" {...form.register("email")} />
+          </Field>
+
+          <Field label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
+            <PasswordInput id="password" autoComplete="new-password" {...form.register("password")} />
+          </Field>
+          <PasswordMeter value={form.watch("password")} />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Country" htmlFor="country" error={form.formState.errors.country?.message}>
+              <Select value={form.watch("country")} onValueChange={(v) => form.setValue("country", v, { shouldValidate: true })}>
+                <SelectTrigger id="country">
+                  <SelectValue placeholder="Select country" />
+                </SelectTrigger>
+                <SelectContent>
+                  {countries.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="Language" htmlFor="language" error={form.formState.errors.language?.message}>
+              <Select
+                value={form.watch("language")}
+                onValueChange={(v) => form.setValue("language", v as "en" | "ar", { shouldValidate: true })}
+              >
+                <SelectTrigger id="language">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="ar">العربية</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="acceptTerms"
+              checked={form.watch("acceptTerms")}
+              onCheckedChange={(v) => form.setValue("acceptTerms", (v === true) as true, { shouldValidate: true })}
+            />
+            <Label htmlFor="acceptTerms" className="text-sm font-normal leading-relaxed">
+              I agree to the{" "}
+              <Link to="/legal/terms" className="text-primary underline-offset-4 hover:underline">
+                terms of service
+              </Link>{" "}
+              and{" "}
+              <Link to="/legal/privacy" className="text-primary underline-offset-4 hover:underline">
+                privacy notice
+              </Link>
+              .
+            </Label>
+          </div>
+          {form.formState.errors.acceptTerms ? (
+            <p role="alert" className="text-xs font-medium text-destructive">
+              {form.formState.errors.acceptTerms.message}
+            </p>
+          ) : null}
+
+          <SubmitButton pending={register.isPending}>Create account</SubmitButton>
+        </form>
+
+        <OrDivider />
+        <GoogleButton label="Sign up with Google" onClick={() => void navigate({ to: "/oauth/google/callback" })} />
+
+        <p className="text-xs text-muted-foreground">
+          Demo hint: an email ending in <code>@example.com</code> shows the “already registered” state.
+        </p>
+      </div>
+    </AuthShell>
+  );
+}
