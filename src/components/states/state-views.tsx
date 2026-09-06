@@ -73,7 +73,13 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: string }) {
+export function ErrorState({
+  onRetry,
+  message,
+}: {
+  onRetry?: (() => void) | undefined;
+  message?: string | undefined;
+}) {
   const { t } = useI18n();
   return (
     <StateShell
