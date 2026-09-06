@@ -1,16 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
-import { OrgSectionPage } from "@/features/org/section-page";
+import { ContractsView } from "@/features/platform/contracts";
 
 export const Route = createFileRoute("/business/contracts")({
-  head: () => meta("Contracts — Ovria business workspace", "Agreements, terms, renewals and expiry."),
-  component: () => (
-    <OrgSectionPage
-      persona="business"
-      sectionKey="contracts"
-      title="Contracts"
-      description="Agreements, terms, renewals and expiry."
-    />
-  ),
+  head: () => meta("Contracts — Ovria business workspace", "Agreements from draft to completion."),
+  component: () => <ContractsView persona="business" />,
 });

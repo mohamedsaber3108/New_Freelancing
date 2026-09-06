@@ -94,6 +94,17 @@ export const clientNav: NavGroup[] = [
       { to: "/client/settings", label: "Settings", icon: Settings },
     ],
   },
+  {
+    group: "Platform",
+    items: [
+      { to: "/notifications", label: "Notifications", icon: Bell },
+      { to: "/contracts", label: "Contracts", icon: FileSignature },
+      { to: "/data-room", label: "Data room", icon: Lock },
+      { to: "/reviews", label: "Reviews", icon: Star },
+      { to: "/trust-center", label: "Trust", icon: ShieldCheck },
+      { to: "/support", label: "Support", icon: LifeBuoy },
+    ],
+  },
 ];
 
 export const businessNav: NavGroup[] = [
@@ -134,6 +145,16 @@ export const businessNav: NavGroup[] = [
       { to: "/business/settings", label: "Settings", icon: Settings },
     ],
   },
+  {
+    group: "Platform",
+    items: [
+      { to: "/messages", label: "Messages", icon: MessagesSquare },
+      { to: "/notifications", label: "Notifications", icon: Bell },
+      { to: "/documents", label: "Documents", icon: FileText },
+      { to: "/data-room", label: "Data room", icon: Lock },
+      { to: "/support", label: "Support", icon: LifeBuoy },
+    ],
+  },
 ];
 
 export const enterpriseNav: NavGroup[] = [
@@ -164,6 +185,18 @@ export const enterpriseNav: NavGroup[] = [
       { to: "/enterprise/scim", label: "SCIM", icon: Fingerprint },
       { to: "/enterprise/members", label: "Organisation", icon: UserCog },
       { to: "/enterprise/settings", label: "Settings", icon: Settings },
+    ],
+  },
+  {
+    group: "Shared",
+    items: [
+      { to: "/messages", label: "Messages", icon: MessagesSquare },
+      { to: "/notifications", label: "Notifications", icon: Bell },
+      { to: "/calendar", label: "Calendar", icon: CalendarDays },
+      { to: "/documents", label: "Documents", icon: FileText },
+      { to: "/contracts", label: "Contracts", icon: FileSignature },
+      { to: "/finance", label: "Finance", icon: Wallet },
+      { to: "/support", label: "Support", icon: LifeBuoy },
     ],
   },
 ];
