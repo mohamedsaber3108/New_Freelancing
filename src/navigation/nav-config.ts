@@ -61,7 +61,8 @@ export type AppPath =
   | "/support"
   | "/login"
   | "/register"
-  | "/session-expired";
+  | "/session-expired"
+  | "/discover";
 
 export interface NavItem {
   id: string;

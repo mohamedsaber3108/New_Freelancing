@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { MobileStickyCTA } from "@/components/marketing/mobile-cta";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 
@@ -14,6 +15,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1} className="flex-1">
         {children}
       </main>
+      <MobileStickyCTA />
       <MarketingFooter />
     </div>
   );
