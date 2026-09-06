@@ -1,0 +1,243 @@
+import { Link } from "@tanstack/react-router";
+import { motion } from "motion/react";
+import type { ComponentType, ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { fadeUp, stagger } from "@/animations/presets";
+import type { PublicPath } from "@/navigation/nav-config";
+import { cn } from "@/lib/utils";
+
+export function Container({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("mx-auto w-full max-w-7xl px-4 sm:px-6", className)}>{children}</div>;
+}
+
+export function Section({
+  children,
+  className,
+  muted,
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  muted?: boolean;
+  id?: string;
+}) {
+  return (
+    <section id={id} className={cn("py-16 sm:py-20", muted && "bg-surface-2", className)}>
+      <Container>{children}</Container>
+    </section>
+  );
+}
+
+export function SectionIntro({
+  eyebrow,
+  title,
+  body,
+  align = "start",
+}: {
+  eyebrow?: string;
+  title: string;
+  body?: string;
+  align?: "start" | "center";
+}) {
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.3 }}
+      variants={fadeUp}
+      className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}
+    >
+      {eyebrow ? (
+        <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
+      ) : null}
+      <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{title}</h2>
+      {body ? <p className="mt-4 text-base leading-relaxed text-muted-foreground">{body}</p> : null}
+    </motion.div>
+  );
+}
+
+export function PageHero({
+  eyebrow,
+  title,
+  body,
+  primary,
+  secondary,
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  body?: string;
+  primary?: { label: string; to: PublicPath };
+  secondary?: { label: string; to: PublicPath };
+  children?: ReactNode;
+}) {
+  return (
+    <section className="relative overflow-hidden border-b border-border/70">
+      <div className="pointer-events-none absolute inset-0 grid-noise opacity-40" aria-hidden />
+      <div
+        className="pointer-events-none absolute -top-40 start-1/3 size-[34rem] rounded-full opacity-25 blur-3xl bg-gradient-brand"
+        aria-hidden
+      />
+      <Container className="relative py-16 sm:py-24">
+        <motion.div initial="hidden" animate="visible" variants={stagger(0.08)} className="max-w-3xl">
+          {eyebrow ? (
+            <motion.div variants={fadeUp}>
+              <Badge variant="secondary" className="mb-4 rounded-full px-3 py-1 text-xs">
+                {eyebrow}
+              </Badge>
+            </motion.div>
+          ) : null}
+          <motion.h1
+            variants={fadeUp}
+            className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-6xl"
+          >
+            {title}
+          </motion.h1>
+          {body ? (
+            <motion.p
+              variants={fadeUp}
+              className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground"
+            >
+              {body}
+            </motion.p>
+          ) : null}
+          {primary || secondary ? (
+            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
+              {primary ? (
+                <Button asChild size="lg">
+                  <Link to={primary.to}>{primary.label}</Link>
+                </Button>
+              ) : null}
+              {secondary ? (
+                <Button asChild size="lg" variant="outline">
+                  <Link to={secondary.to}>{secondary.label}</Link>
+                </Button>
+              ) : null}
+            </motion.div>
+          ) : null}
+        </motion.div>
+        {children}
+      </Container>
+    </section>
+  );
+}
+
+export interface FeatureItem {
+  title: string;
+  body: string;
+  icon?: ComponentType<{ className?: string }>;
+}
+
+export function FeatureGrid({
+  items,
+  columns = 3,
+}: {
+  items: FeatureItem[];
+  columns?: 2 | 3 | 4;
+}) {
+  const cols =
+    columns === 2
+      ? "sm:grid-cols-2"
+      : columns === 4
+        ? "sm:grid-cols-2 lg:grid-cols-4"
+        : "sm:grid-cols-2 lg:grid-cols-3";
+  return (
+    <motion.ul
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={stagger(0.06)}
+      className={cn("mt-10 grid gap-4", cols)}
+    >
+      {items.map((item) => (
+        <motion.li
+          key={item.title}
+          variants={fadeUp}
+          className="rounded-2xl border border-border/70 bg-card p-6 transition-colors hover:border-primary/40"
+        >
+          {item.icon ? (
+            <span className="mb-4 grid size-10 place-items-center rounded-xl border border-border/70 bg-surface text-primary">
+              <item.icon className="size-5" />
+            </span>
+          ) : null}
+          <h3 className="text-base font-semibold">{item.title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+        </motion.li>
+      ))}
+    </motion.ul>
+  );
+}
+
+export function NumberedTimeline({ steps }: { steps: { label: string; body: string }[] }) {
+  return (
+    <motion.ol
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
+      variants={stagger(0.05)}
+      className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/70 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {steps.map((step, index) => (
+        <motion.li key={step.label} variants={fadeUp} className="bg-card p-6">
+          <span className="text-xs font-medium tabular-nums text-primary">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3 className="mt-3 text-sm font-semibold">{step.label}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+        </motion.li>
+      ))}
+    </motion.ol>
+  );
+}
+
+export function CTABanner({
+  title = "What are you trying to get done?",
+  body = "Describe the problem in your own words. AI discovery turns it into scope, price and the right way to deliver it.",
+  primary = { label: "Start AI discovery", to: "/explore" as PublicPath },
+  secondary = { label: "Talk to us", to: "/contact" as PublicPath },
+}: {
+  title?: string;
+  body?: string;
+  primary?: { label: string; to: PublicPath };
+  secondary?: { label: string; to: PublicPath };
+}) {
+  return (
+    <Section>
+      <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card px-6 py-14 text-center sm:px-12">
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-32 mx-auto size-[28rem] rounded-full opacity-20 blur-3xl bg-gradient-brand"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-2xl">
+          <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+            {title}
+          </h2>
+          <p className="mt-4 text-muted-foreground">{body}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg">
+              <Link to={primary.to}>{primary.label}</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to={secondary.to}>{secondary.label}</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+export function meta(title: string, description: string) {
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  };
+}
