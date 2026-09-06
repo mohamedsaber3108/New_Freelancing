@@ -5,6 +5,16 @@
 import { apiList, apiRequest } from "./api-client";
 import type { DiscoveryFilters, DiscoveryItem, DiscoveryResponse } from "@/types/discovery";
 import type {
+  BookingConfirmation,
+  BookingRequest,
+  ConsultationOutcome,
+  ExpertProfile,
+  ServiceOffering,
+  SolutionOffering,
+  TalentProfile,
+  TeamProfile,
+} from "@/types/offering";
+import type {
   ActivityItem,
   AIMessage,
   AISuggestion,
@@ -159,6 +169,20 @@ export const accountService = {
   deletionState: () => apiRequest<AccountDeletionState>("/account/deletion"),
   requestDeletion: (payload: { reason: string; confirmation: string }) =>
     apiRequest<AccountDeletionState>("/account/deletion", { method: "POST", body: payload }),
+};
+
+export const offeringService = {
+  talent: (username: string) => apiRequest<TalentProfile>(`/offerings/talent/${username}`),
+  service: (slug: string) => apiRequest<ServiceOffering>(`/offerings/service/${slug}`),
+  solution: (slug: string) => apiRequest<SolutionOffering>(`/offerings/solution/${slug}`),
+  team: (id: string) => apiRequest<TeamProfile>(`/offerings/team/${id}`),
+  expert: (id: string) => apiRequest<ExpertProfile>(`/offerings/expert/${id}`),
+};
+
+export const consultationService = {
+  book: (payload: BookingRequest) =>
+    apiRequest<BookingConfirmation>("/consultations/bookings", { method: "POST", body: payload }),
+  outcome: (reference: string) => apiRequest<ConsultationOutcome>(`/consultations/${reference}`),
 };
 
 export const discoveryService = {
