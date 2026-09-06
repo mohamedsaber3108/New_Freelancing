@@ -263,3 +263,39 @@
     outline-offset: 2px;
   }
 }
+
+/* Prevent accidental horizontal overflow at every breakpoint (320px up). */
+html,
+body {
+  overflow-x: hidden;
+}
+
+/* Skip link: visible only on keyboard focus. */
+@utility skip-link {
+  position: fixed;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: top 0.18s ease;
+
+  &:focus-visible {
+    top: 1rem;
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Bottom-tab clearance on mobile workspaces. */
+@utility pb-mobile-nav {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+
+  @media (min-width: 1024px) {
+    padding-bottom: 0;
+  }
+}
