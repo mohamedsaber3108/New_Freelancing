@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { Scene3D } from "@/components/three/scene-3d";
 import { CTABanner, FeatureGrid, NumberedTimeline, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { journeySteps, solveWays, trustPillars } from "@/features/marketing/content";
 import { PublicShell } from "@/layouts/public-shell";
@@ -24,10 +25,22 @@ function HowItWorksPage() {
         secondary={{ label: "See case studies", to: "/case-studies" }}
       />
       <Section>
+        <SectionIntro
+          eyebrow="Live view"
+          title="One spine, from problem to proof"
+          body="Work moves along a single pipeline. Every node is a checkpoint you can see, price and verify."
+        />
+        <Scene3D
+          variant="outcome-graph"
+          label="Pipeline from problem intake through scope, delivery and outcome verification"
+          className="mt-8 h-[280px] w-full sm:h-[360px]"
+        />
+      </Section>
+      <Section muted>
         <SectionIntro title="The journey" body="Every engagement follows the same spine, whatever its size." />
         <NumberedTimeline steps={journeySteps} />
       </Section>
-      <Section muted>
+      <Section>
         <SectionIntro title="Choose the delivery shape" body="Discovery recommends one, you decide." />
         <FeatureGrid items={solveWays.map((w) => ({ title: w.title, body: w.body, icon: w.icon }))} />
       </Section>

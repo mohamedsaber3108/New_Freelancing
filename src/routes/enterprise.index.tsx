@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { Scene3D } from "@/components/three/scene-3d";
 import { CTABanner, FeatureGrid, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { enterprisePillars } from "@/features/marketing/content";
 import { PublicShell } from "@/layouts/public-shell";
@@ -28,6 +29,18 @@ function EnterprisePage() {
         <FeatureGrid items={enterprisePillars} />
       </Section>
       <Section>
+        <SectionIntro
+          eyebrow="Workforce graph"
+          title="Every provider, pool and vendor in one network"
+          body="Enterprise workforce supply mapped as one governed graph instead of scattered contracts."
+        />
+        <Scene3D
+          variant="talent-network"
+          label="Network of talent pools, vendors and internal teams around a governance core"
+          className="mt-8 h-[280px] w-full sm:h-[360px]"
+        />
+      </Section>
+      <Section muted>
         <SectionIntro
           title="Ready for your stack"
           body="Architected for single sign-on, HRIS, finance and ticketing integration, with role-based access and audit trails throughout."
