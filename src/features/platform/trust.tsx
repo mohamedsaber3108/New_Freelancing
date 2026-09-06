@@ -1,0 +1,254 @@
+/** Trust score, verification tracks and outcome reviews. */
+import { BadgeCheck, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+
+import { AsyncState, CardSkeleton, EmptyState } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Panel, Text } from "@/design-system/primitives";
+import { Bullets, ConfirmAction, MetricBar, Section, StatusPill } from "@/features/org/kit";
+import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
+import { useReviewSubjects, useSubmitReview, useTrustProfile } from "@/hooks/use-platform";
+import type { ReviewCriteria } from "@/types/platform";
+
+export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
+  const trust = useTrustProfile();
+
+  return (
+    <PlatformSurface
+      persona={persona}
+      title="Trust & verification"
+      description="Your verification tracks, what they unlock and how your trust score is calculated."
+    >
+      <AsyncState query={trust} skeleton={<CardSkeleton rows={5} />}>
+        {(data) => (
+          <div className="space-y-8">
+            <Panel className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <Text token="label">Trust score</Text>
+                  <p className="text-4xl font-semibold tracking-[-0.02em]">{data.score}</p>
+                </div>
+                <Badge variant="secondary" className="gap-1">
+                  <ShieldCheck className="size-3.5" aria-hidden />
+                  {data.tier}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">{data.explanation}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {data.factors.map((factor) => (
+                  <MetricBar
+                    key={factor.label}
+                    label={factor.label}
+                    value={Number(factor.value.replace(/[^\d.]/g, "")) || 0}
+                    hint={`${factor.value} · weight ${factor.weight}`}
+                  />
+                ))}
+              </div>
+            </Panel>
+
+            <Section title="Verification tracks">
+              <div className="grid gap-3 md:grid-cols-2">
+                {data.tracks.map((track) => (
+                  <Panel key={track.id} className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-medium">{track.name}</p>
+                      <StatusPill status={track.status} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">{track.description}</p>
+                    <ul className="space-y-1 text-sm">
+                      {track.requirements.map((requirement) => (
+                        <li key={requirement.label} className="flex items-center gap-2">
+                          <BadgeCheck
+                            className={
+                              requirement.done ? "size-4 text-success" : "size-4 text-muted-foreground"
+                            }
+                            aria-hidden
+                          />
+                          <span className={requirement.done ? "" : "text-muted-foreground"}>
+                            {requirement.label}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {track.completedAt ? (
+                      <p className="text-xs text-muted-foreground">Verified {track.completedAt}</p>
+                    ) : (
+                      <Button size="sm" variant="outline">
+                        {track.status === "action_required" ? "Fix and resubmit" : "Start verification"}
+                      </Button>
+                    )}
+                  </Panel>
+                ))}
+              </div>
+            </Section>
+          </div>
+        )}
+      </AsyncState>
+    </PlatformSurface>
+  );
+}
+
+const CRITERIA: { id: ReviewCriteria; label: string }[] = [
+  { id: "quality", label: "Quality of work" },
+  { id: "communication", label: "Communication" },
+  { id: "reliability", label: "Reliability" },
+  { id: "timeline", label: "Timeline" },
+  { id: "outcome", label: "Outcome delivered" },
+];
+
+export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
+  const subjects = useReviewSubjects();
+  const submit = useSubmitReview();
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [scores, setScores] = useState<Record<string, number>>({});
+  const [publicNote, setPublicNote] = useState("");
+  const [privateNote, setPrivateNote] = useState("");
+  const [privateOn, setPrivateOn] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const overall =
+    CRITERIA.reduce((total, criterion) => total + (scores[criterion.id] ?? 0), 0) / CRITERIA.length;
+
+  return (
+    <PlatformSurface
+      persona={persona}
+      title="Reviews"
+      description="Rate completed work on the things that actually predict a good rehire."
+    >
+      <AsyncState query={subjects} skeleton={<CardSkeleton rows={4} />}>
+        {(data) =>
+          data.results.length ? (
+            <div className="space-y-6">
+              <div className="grid gap-3 md:grid-cols-2">
+                {data.results.map((subject) => (
+                  <Panel key={subject.id} className="space-y-2">
+                    <p className="font-medium">{subject.project}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {subject.counterparty} · {subject.role}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Completed {subject.completedAt} · {subject.outcome}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant={activeId === subject.id ? "default" : "outline"}
+                      onClick={() => setActiveId(subject.id)}
+                    >
+                      Write review
+                    </Button>
+                  </Panel>
+                ))}
+              </div>
+
+              {activeId ? (
+                <Section title="Your review" description="Scores are 1 to 5. Private feedback is never published.">
+                  <Panel className="space-y-4">
+                    {CRITERIA.map((criterion) => (
+                      <div key={criterion.id} className="space-y-1">
+                        <Label>{criterion.label}</Label>
+                        <div className="flex gap-2">
+                          {[1, 2, 3, 4, 5].map((value) => (
+                            <Button
+                              key={value}
+                              type="button"
+                              size="sm"
+                              variant={scores[criterion.id] === value ? "default" : "outline"}
+                              aria-pressed={scores[criterion.id] === value}
+                              onClick={() => setScores((prev) => ({ ...prev, [criterion.id]: value }))}
+                            >
+                              {value}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="space-y-1">
+                      <Label htmlFor="public-review">Public review</Label>
+                      <Textarea
+                        id="public-review"
+                        rows={3}
+                        value={publicNote}
+                        onChange={(event) => setPublicNote(event.target.value)}
+                        placeholder="What went well, and what someone hiring next should know."
+                      />
+                    </div>
+
+                    <label className="flex items-center justify-between gap-3 text-sm">
+                      <span className="text-muted-foreground">Add private feedback for the platform only</span>
+                      <Switch checked={privateOn} onCheckedChange={setPrivateOn} aria-label="Private feedback" />
+                    </label>
+                    {privateOn ? (
+                      <Textarea
+                        rows={3}
+                        value={privateNote}
+                        onChange={(event) => setPrivateNote(event.target.value)}
+                        placeholder="Only our trust team reads this."
+                        aria-label="Private feedback"
+                      />
+                    ) : null}
+
+                    <Panel variant="muted" padding="sm" className="text-sm">
+                      Overall score: <strong>{overall ? overall.toFixed(1) : "—"}</strong>
+                    </Panel>
+
+                    {error ? <p className="text-sm text-destructive">{error}</p> : null}
+                    {submit.isSuccess ? (
+                      <p className="text-sm font-medium text-success">
+                        Review published. It now counts towards reputation and rehire signals.
+                      </p>
+                    ) : null}
+                    {submit.isError ? (
+                      <div className="space-y-2">
+                        <p className="text-sm text-destructive">We could not publish your review.</p>
+                        <Button size="sm" variant="outline" onClick={() => submit.reset()}>
+                          Try again
+                        </Button>
+                      </div>
+                    ) : null}
+
+                    <ConfirmAction
+                      trigger={<Button disabled={submit.isPending}>Publish review</Button>}
+                      title="Publish this review"
+                      description="Public reviews are permanent and visible on the provider's profile."
+                      details={[
+                        { label: "Overall", value: overall ? overall.toFixed(1) : "—" },
+                        { label: "Private feedback", value: privateOn ? "Included" : "None" },
+                      ]}
+                      acknowledgement="I confirm this review is honest and based on real work."
+                      confirmLabel="Publish"
+                      pending={submit.isPending}
+                      onConfirm={() => {
+                        if (CRITERIA.some((criterion) => !scores[criterion.id])) {
+                          setError("Score every criterion before publishing.");
+                          return;
+                        }
+                        setError(null);
+                        submit.mutate({
+                          subjectId: activeId,
+                          scores,
+                          publicNote,
+                          privateNote: privateOn ? privateNote : "",
+                        });
+                      }}
+                    />
+                  </Panel>
+                </Section>
+              ) : null}
+            </div>
+          ) : (
+            <EmptyState title="Nothing to review yet" body="Reviews open once work is accepted." />
+          )
+        }
+      </AsyncState>
+    </PlatformSurface>
+  );
+}
+
+export function SystemStatusPanel({ items }: { items: string[] }) {
+  return <Bullets items={items} />;
+}
