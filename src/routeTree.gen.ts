@@ -61,6 +61,7 @@ import { Route as FreelancerCrmRouteImport } from './routes/freelancer.crm'
 import { Route as FreelancerEarningsRouteImport } from './routes/freelancer.earnings'
 import { Route as FreelancerGrowthRouteImport } from './routes/freelancer.growth'
 import { Route as FreelancerInvoicesRouteImport } from './routes/freelancer.invoices'
+import { Route as FreelancerJuniorLaunchpadRouteImport } from './routes/freelancer.junior-launchpad'
 import { Route as FreelancerLearningRouteImport } from './routes/freelancer.learning'
 import { Route as FreelancerMatchesRouteImport } from './routes/freelancer.matches'
 import { Route as FreelancerOpportunitiesRouteImport } from './routes/freelancer.opportunities'
@@ -356,6 +357,12 @@ const FreelancerInvoicesRoute = FreelancerInvoicesRouteImport.update({
   path: '/invoices',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const FreelancerJuniorLaunchpadRoute =
+  FreelancerJuniorLaunchpadRouteImport.update({
+    id: '/junior-launchpad',
+    path: '/junior-launchpad',
+    getParentRoute: () => FreelancerRoute,
+  } as any)
 const FreelancerLearningRoute = FreelancerLearningRouteImport.update({
   id: '/learning',
   path: '/learning',
@@ -573,6 +580,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/earnings': typeof FreelancerEarningsRoute
   '/freelancer/growth': typeof FreelancerGrowthRoute
   '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
   '/freelancer/learning': typeof FreelancerLearningRoute
   '/freelancer/matches': typeof FreelancerMatchesRoute
   '/freelancer/opportunities': typeof FreelancerOpportunitiesRoute
@@ -659,6 +667,7 @@ export interface FileRoutesByTo {
   '/freelancer/earnings': typeof FreelancerEarningsRoute
   '/freelancer/growth': typeof FreelancerGrowthRoute
   '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
   '/freelancer/learning': typeof FreelancerLearningRoute
   '/freelancer/matches': typeof FreelancerMatchesRoute
   '/freelancer/opportunities': typeof FreelancerOpportunitiesRoute
@@ -747,6 +756,7 @@ export interface FileRoutesById {
   '/freelancer/earnings': typeof FreelancerEarningsRoute
   '/freelancer/growth': typeof FreelancerGrowthRoute
   '/freelancer/invoices': typeof FreelancerInvoicesRoute
+  '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
   '/freelancer/learning': typeof FreelancerLearningRoute
   '/freelancer/matches': typeof FreelancerMatchesRoute
   '/freelancer/opportunities': typeof FreelancerOpportunitiesRoute
@@ -836,6 +846,7 @@ export interface FileRouteTypes {
     | '/freelancer/earnings'
     | '/freelancer/growth'
     | '/freelancer/invoices'
+    | '/freelancer/junior-launchpad'
     | '/freelancer/learning'
     | '/freelancer/matches'
     | '/freelancer/opportunities'
@@ -922,6 +933,7 @@ export interface FileRouteTypes {
     | '/freelancer/earnings'
     | '/freelancer/growth'
     | '/freelancer/invoices'
+    | '/freelancer/junior-launchpad'
     | '/freelancer/learning'
     | '/freelancer/matches'
     | '/freelancer/opportunities'
@@ -1009,6 +1021,7 @@ export interface FileRouteTypes {
     | '/freelancer/earnings'
     | '/freelancer/growth'
     | '/freelancer/invoices'
+    | '/freelancer/junior-launchpad'
     | '/freelancer/learning'
     | '/freelancer/matches'
     | '/freelancer/opportunities'
@@ -1479,6 +1492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerInvoicesRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/freelancer/junior-launchpad': {
+      id: '/freelancer/junior-launchpad'
+      path: '/junior-launchpad'
+      fullPath: '/freelancer/junior-launchpad'
+      preLoaderRoute: typeof FreelancerJuniorLaunchpadRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
     '/freelancer/learning': {
       id: '/freelancer/learning'
       path: '/learning'
@@ -1723,6 +1743,7 @@ interface FreelancerRouteChildren {
   FreelancerEarningsRoute: typeof FreelancerEarningsRoute
   FreelancerGrowthRoute: typeof FreelancerGrowthRoute
   FreelancerInvoicesRoute: typeof FreelancerInvoicesRoute
+  FreelancerJuniorLaunchpadRoute: typeof FreelancerJuniorLaunchpadRoute
   FreelancerLearningRoute: typeof FreelancerLearningRoute
   FreelancerMatchesRoute: typeof FreelancerMatchesRoute
   FreelancerOpportunitiesRoute: typeof FreelancerOpportunitiesRoute
@@ -1750,6 +1771,7 @@ const FreelancerRouteChildren: FreelancerRouteChildren = {
   FreelancerEarningsRoute: FreelancerEarningsRoute,
   FreelancerGrowthRoute: FreelancerGrowthRoute,
   FreelancerInvoicesRoute: FreelancerInvoicesRoute,
+  FreelancerJuniorLaunchpadRoute: FreelancerJuniorLaunchpadRoute,
   FreelancerLearningRoute: FreelancerLearningRoute,
   FreelancerMatchesRoute: FreelancerMatchesRoute,
   FreelancerOpportunitiesRoute: FreelancerOpportunitiesRoute,
