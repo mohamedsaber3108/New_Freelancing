@@ -45,7 +45,20 @@ export type PublicPath =
   | "/legal/payments"
   | "/status";
 
-export type AppPath = PublicPath | "/workspace" | "/settings";
+export type AppPath =
+  | PublicPath
+  | "/workspace"
+  | "/settings"
+  | "/messages"
+  | "/notifications"
+  | "/calendar"
+  | "/documents"
+  | "/data-room"
+  | "/finance"
+  | "/contracts"
+  | "/reviews"
+  | "/trust-center"
+  | "/support";
 
 export interface NavItem {
   id: string;
@@ -71,16 +84,16 @@ export const workspaceNav: NavGroup[] = [
       { id: "dashboard", labelKey: "workspace.dashboard", icon: LayoutDashboard, to: "/workspace" },
       { id: "projects", labelKey: "workspace.projects", icon: FolderKanban },
       { id: "talent", labelKey: "workspace.talent", icon: Users },
-      { id: "contracts", labelKey: "workspace.contracts", icon: FileSignature },
+      { id: "contracts", labelKey: "workspace.contracts", icon: FileSignature, to: "/contracts" },
     ],
   },
   {
     id: "ops",
     label: "Operations",
     items: [
-      { id: "finance", labelKey: "workspace.finance", icon: Wallet, permission: "finance.view" },
-      { id: "messages", labelKey: "workspace.messages", icon: MessagesSquare },
-      { id: "calendar", labelKey: "workspace.calendar", icon: Calendar },
+      { id: "finance", labelKey: "workspace.finance", icon: Wallet, permission: "finance.view", to: "/finance" },
+      { id: "messages", labelKey: "workspace.messages", icon: MessagesSquare, to: "/messages" },
+      { id: "calendar", labelKey: "workspace.calendar", icon: Calendar, to: "/calendar" },
       { id: "assistant", labelKey: "workspace.assistant", icon: Bot, badge: "AI" },
     ],
   },
@@ -88,8 +101,8 @@ export const workspaceNav: NavGroup[] = [
     id: "account",
     label: "Account",
     items: [
-      { id: "trust", labelKey: "workspace.trust", icon: ShieldCheck },
-      { id: "support", labelKey: "workspace.support", icon: LifeBuoy },
+      { id: "trust", labelKey: "workspace.trust", icon: ShieldCheck, to: "/trust-center" },
+      { id: "support", labelKey: "workspace.support", icon: LifeBuoy, to: "/support" },
       { id: "settings", labelKey: "workspace.settings", icon: Settings, to: "/settings" },
     ],
   },
