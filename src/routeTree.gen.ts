@@ -57,6 +57,7 @@ import { Route as TeamsTeamIdRouteImport } from './routes/teams.$teamId'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email.index'
 import { Route as VerifyEmailSentRouteImport } from './routes/verify-email.sent'
 import { Route as ExpertsExpertIdIndexRouteImport } from './routes/experts.$expertId.index'
+import { Route as ExpertsExpertIdBookRouteImport } from './routes/experts.$expertId.book'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -299,6 +300,11 @@ const ExpertsExpertIdIndexRoute = ExpertsExpertIdIndexRouteImport.update({
   path: '/experts/$expertId/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExpertsExpertIdBookRoute = ExpertsExpertIdBookRouteImport.update({
+  id: '/experts/$expertId/book',
+  path: '/experts/$expertId/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthGoogleCallbackRoute = OauthGoogleCallbackRouteImport.update({
   id: '/oauth/google/callback',
   path: '/oauth/google/callback',
@@ -353,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
+  '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
 }
@@ -404,6 +411,7 @@ export interface FileRoutesByTo {
   '/talent': typeof TalentIndexRoute
   '/teams': typeof TeamsIndexRoute
   '/verify-email': typeof VerifyEmailIndexRoute
+  '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId': typeof ExpertsExpertIdIndexRoute
 }
@@ -456,6 +464,7 @@ export interface FileRoutesById {
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
+  '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
 }
@@ -509,6 +518,7 @@ export interface FileRouteTypes {
     | '/talent/'
     | '/teams/'
     | '/verify-email/'
+    | '/experts/$expertId/book'
     | '/oauth/google/callback'
     | '/experts/$expertId/'
   fileRoutesByTo: FileRoutesByTo
@@ -560,6 +570,7 @@ export interface FileRouteTypes {
     | '/talent'
     | '/teams'
     | '/verify-email'
+    | '/experts/$expertId/book'
     | '/oauth/google/callback'
     | '/experts/$expertId'
   id:
@@ -611,6 +622,7 @@ export interface FileRouteTypes {
     | '/talent/'
     | '/teams/'
     | '/verify-email/'
+    | '/experts/$expertId/book'
     | '/oauth/google/callback'
     | '/experts/$expertId/'
   fileRoutesById: FileRoutesById
@@ -663,6 +675,7 @@ export interface RootRouteChildren {
   TalentIndexRoute: typeof TalentIndexRoute
   TeamsIndexRoute: typeof TeamsIndexRoute
   VerifyEmailIndexRoute: typeof VerifyEmailIndexRoute
+  ExpertsExpertIdBookRoute: typeof ExpertsExpertIdBookRoute
   OauthGoogleCallbackRoute: typeof OauthGoogleCallbackRoute
   ExpertsExpertIdIndexRoute: typeof ExpertsExpertIdIndexRoute
 }
@@ -1005,6 +1018,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExpertsExpertIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experts/$expertId/book': {
+      id: '/experts/$expertId/book'
+      path: '/experts/$expertId/book'
+      fullPath: '/experts/$expertId/book'
+      preLoaderRoute: typeof ExpertsExpertIdBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/google/callback': {
       id: '/oauth/google/callback'
       path: '/oauth/google/callback'
@@ -1063,6 +1083,7 @@ const rootRouteChildren: RootRouteChildren = {
   TalentIndexRoute: TalentIndexRoute,
   TeamsIndexRoute: TeamsIndexRoute,
   VerifyEmailIndexRoute: VerifyEmailIndexRoute,
+  ExpertsExpertIdBookRoute: ExpertsExpertIdBookRoute,
   OauthGoogleCallbackRoute: OauthGoogleCallbackRoute,
   ExpertsExpertIdIndexRoute: ExpertsExpertIdIndexRoute,
 }
