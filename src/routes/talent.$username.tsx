@@ -1,0 +1,306 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Bookmark, CalendarClock, Clock, Globe, MapPin, Send, UserPlus } from "lucide-react";
+
+import { Container, Section, meta } from "@/components/marketing/page-kit";
+import { AsyncState, GridSkeleton } from "@/components/states/state-views";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import {
+  AvailabilityIndicator,
+  CapacityIndicator,
+  Panel,
+  PriceDisplay,
+  ProviderBadge,
+  Rating,
+  StatCard,
+  VerificationBadge,
+} from "@/design-system/primitives";
+import {
+  AskAiButton,
+  CaseStudyCard,
+  ContactActions,
+  DetailSection,
+  MetaRow,
+  ReviewList,
+  SectionNav,
+  SimilarRail,
+} from "@/features/offering/offering-kit";
+import { useTalentProfile } from "@/hooks/use-platform-data";
+import { PublicShell } from "@/layouts/public-shell";
+
+export const Route = createFileRoute("/talent/$username")({
+  head: () =>
+    meta(
+      "Talent profile — evidence, outcomes and availability",
+      "See verified skills, proof of work, outcomes, work history, rates and availability before you hire.",
+    ),
+  component: TalentProfilePage,
+});
+
+const nav = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "proof", label: "Proof of work" },
+  { id: "portfolio", label: "Portfolio" },
+  { id: "services", label: "Services" },
+  { id: "history", label: "Work history" },
+  { id: "outcomes", label: "Outcomes" },
+  { id: "reviews", label: "Reviews" },
+  { id: "availability", label: "Availability" },
+  { id: "rates", label: "Rates" },
+  { id: "similar", label: "Similar talent" },
+];
+
+function TalentProfilePage() {
+  const { username } = Route.useParams();
+  const query = useTalentProfile(username);
+
+  return (
+    <PublicShell>
+      <AsyncState query={query} skeleton={<Section><GridSkeleton count={3} /></Section>}>
+        {(profile) => (
+          <>
+            <Section className="pb-6">
+              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-start gap-4">
+                    <Avatar className="size-20">
+                      <AvatarFallback className="text-lg">
+                        {profile.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 space-y-2">
+                      <h1 className="text-3xl font-semibold tracking-[-0.03em]">{profile.name}</h1>
+                      <p className="text-muted-foreground">{profile.title}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <VerificationBadge level={profile.verification} />
+                        <ProviderBadge type={profile.providerType} />
+                        <AvailabilityIndicator status={profile.availability} />
+                        <Rating value={profile.rating} count={profile.reviewCount} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <MetaRow
+                    items={[
+                      {
+                        label: "Location",
+                        value: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin className="size-4" aria-hidden />
+                            {profile.location} · {profile.timezone}
+                          </span>
+                        ),
+                      },
+                      {
+                        label: "Languages",
+                        value: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Globe className="size-4" aria-hidden />
+                            {profile.languages.join(", ")}
+                          </span>
+                        ),
+                      },
+                      { label: "Projects", value: `${profile.completedProjects} completed` },
+                      {
+                        label: "Response time",
+                        value: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock className="size-4" aria-hidden />
+                            {profile.responseTime}
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
+                </div>
+
+                <Panel padding="lg" className="h-fit space-y-4 lg:sticky lg:top-32">
+                  <PriceDisplay price={profile.rates[0]?.price ?? null} suffix="/hr" />
+                  <p className="text-xs text-muted-foreground">
+                    {profile.availabilityDetail.hoursPerWeek}h per week available ·{" "}
+                    {profile.availabilityDetail.nextOpening}
+                  </p>
+                  <div className="grid gap-2">
+                    <Button type="button" size="lg">
+                      Hire {profile.name.split(" ")[0]}
+                    </Button>
+                    <ContactActions />
+                    <Button type="button" variant="outline">
+                      <UserPlus className="size-4" aria-hidden />
+                      Invite to a project
+                    </Button>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button type="button" variant="ghost">
+                        <Bookmark className="size-4" aria-hidden />
+                        Save
+                      </Button>
+                      <AskAiButton
+                        subject={profile.name}
+                        context={[
+                          `Fit: ${profile.skills.slice(0, 3).join(", ")} match the problems this profile has solved before.`,
+                          `Evidence: ${profile.caseStudies.length} proof-of-work records, ${profile.outcomes[0]?.value} outcomes verified.`,
+                          `Risk: ${profile.availability === "booked" ? "currently booked — expect a wait" : "capacity available now"}.`,
+                        ]}
+                      />
+                    </div>
+                  </div>
+                </Panel>
+              </div>
+            </Section>
+
+            <SectionNav items={nav} />
+
+            <DetailSection id="about" title="About">
+              <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{profile.about}</p>
+            </DetailSection>
+
+            <DetailSection id="skills" title="Skills and verified skills" muted>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {profile.skills.map((skill) => (
+                    <Badge key={skill} variant="secondary">
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="space-y-4">
+                  {profile.verifiedSkills.map((skill) => (
+                    <div key={skill.name} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-medium">{skill.name}</span>
+                        <span className="text-xs text-muted-foreground">{skill.verifiedBy}</span>
+                      </div>
+                      <Progress value={skill.level} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </DetailSection>
+
+            <DetailSection
+              id="proof"
+              title="Proof of work"
+              description="Each record carries problem, context, role, approach, deliverables, result, metrics and the evidence behind them."
+            >
+              <div className="grid gap-5">
+                {profile.caseStudies.map((study) => (
+                  <CaseStudyCard key={study.id} study={study} />
+                ))}
+              </div>
+            </DetailSection>
+
+            <DetailSection id="portfolio" title="Portfolio" muted>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {profile.portfolio.map((piece) => (
+                  <Panel key={piece.id} interactive className="space-y-2">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                      {piece.category}
+                    </p>
+                    <p className="text-sm font-medium">{piece.title}</p>
+                    <p className="text-xs text-muted-foreground">{piece.summary}</p>
+                  </Panel>
+                ))}
+              </div>
+            </DetailSection>
+
+            <DetailSection id="services" title="Productised services">
+              <div className="grid gap-4 md:grid-cols-3">
+                {profile.services.map((service) => (
+                  <Panel key={service.id} className="space-y-3">
+                    <p className="text-sm font-medium">{service.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Delivered in {service.deliveryDays} days
+                    </p>
+                    <PriceDisplay price={service.price} suffix="from" size="sm" />
+                  </Panel>
+                ))}
+              </div>
+            </DetailSection>
+
+            <DetailSection id="history" title="Work history" muted>
+              <div className="space-y-3">
+                {profile.workHistory.map((entry) => (
+                  <Panel key={entry.id} className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium">{entry.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {entry.client} · {entry.period} · {entry.engagement}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-success">{entry.outcome}</span>
+                      <Rating value={entry.rating} />
+                    </div>
+                  </Panel>
+                ))}
+              </div>
+            </DetailSection>
+
+            <DetailSection id="outcomes" title="Outcomes">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {profile.outcomes.map((outcome) => (
+                  <StatCard key={outcome.label} label={outcome.label} value={outcome.value} />
+                ))}
+              </div>
+            </DetailSection>
+
+            <DetailSection id="reviews" title="Reviews" muted>
+              <ReviewList reviews={profile.reviews} />
+            </DetailSection>
+
+            <DetailSection id="availability" title="Availability">
+              <Panel padding="lg" className="max-w-2xl space-y-4">
+                <CapacityIndicator pct={profile.availabilityDetail.capacityPct} />
+                <MetaRow
+                  items={[
+                    { label: "Hours per week", value: `${profile.availabilityDetail.hoursPerWeek}h` },
+                    {
+                      label: "Next opening",
+                      value: (
+                        <span className="inline-flex items-center gap-1.5">
+                          <CalendarClock className="size-4" aria-hidden />
+                          {profile.availabilityDetail.nextOpening}
+                        </span>
+                      ),
+                    },
+                    { label: "Work mode", value: profile.availabilityDetail.workMode },
+                    { label: "Success rate", value: `${profile.successRate}%` },
+                  ]}
+                />
+                <Button type="button" variant="outline" className="w-fit">
+                  <Send className="size-4" aria-hidden />
+                  Request a start date
+                </Button>
+              </Panel>
+            </DetailSection>
+
+            <DetailSection id="rates" title="Rates" muted>
+              <div className="grid gap-4 md:grid-cols-3">
+                {profile.rates.map((rate) => (
+                  <Panel key={rate.label} className="space-y-2">
+                    <p className="text-sm font-medium">{rate.label}</p>
+                    <PriceDisplay price={rate.price} />
+                    <p className="text-xs text-muted-foreground">{rate.note}</p>
+                  </Panel>
+                ))}
+              </div>
+            </DetailSection>
+
+            <DetailSection id="similar" title="Similar talent">
+              <SimilarRail title="Profile" items={profile.similar} />
+            </DetailSection>
+
+            <Container>
+              <p className="pb-12 text-xs text-muted-foreground">
+                Profile data is demonstration content while the platform runs on mock services.
+              </p>
+            </Container>
+          </>
+        )}
+      </AsyncState>
+    </PublicShell>
+  );
+}
