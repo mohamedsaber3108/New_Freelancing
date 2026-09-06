@@ -34,6 +34,9 @@ export const JOURNEY_STEPS = [
 ] as const;
 
 type EngagementState = {
+  /** Text captured on a marketing surface and carried into /discover. */
+  seed: string;
+  setSeed: (seed: string) => void;
   turns: DiscoveryTurn[];
   attachments: IntakeAttachment[];
   brief: ExtractedBrief | null;
@@ -73,6 +76,7 @@ type EngagementState = {
 };
 
 const initial = {
+  seed: "",
   turns: [] as DiscoveryTurn[],
   attachments: [] as IntakeAttachment[],
   brief: null,
@@ -95,6 +99,7 @@ export const useEngagementStore = create<EngagementState>()(
   persist(
     (set, get) => ({
       ...initial,
+      setSeed: (seed) => set({ seed }),
       addTurn: (turn) => set((s) => ({ turns: [...s.turns, turn] })),
       addAttachment: (attachment) => set((s) => ({ attachments: [...s.attachments, attachment] })),
       removeAttachment: (id) => set((s) => ({ attachments: s.attachments.filter((a) => a.id !== id) })),

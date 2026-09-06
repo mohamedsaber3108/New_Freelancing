@@ -50,7 +50,8 @@ const CHANNELS: { id: IntakeChannel; label: string; icon: typeof Bot; hint: stri
 
 export function DiscoveryIntake() {
   const [channel, setChannel] = useState<IntakeChannel>("text");
-  const [value, setValue] = useState("");
+  const seed = useEngagementStore((state) => state.seed);
+  const [value, setValue] = useState(seed);
   const [recording, setRecording] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
