@@ -45,7 +45,7 @@ export const Route = createFileRoute("/workspace")({
 
 function WorkspacePage() {
   const projects = useProjects();
-  const talent = useTalent({ page_size: 3 });
+  const talent = useTalent();
   const activity = useActivity();
   const suggestions = useAISuggestions();
   const container = useMotionVariants(stagger(0.06));
@@ -69,13 +69,13 @@ function WorkspacePage() {
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {[
-          { label: "Active engagements", value: "6", hint: "2 in QA" },
-          { label: "Outcomes verified", value: "18", hint: "Last 90 days" },
-          { label: "AI interventions", value: "34", hint: "12 accepted this week" },
-          { label: "On-time delivery", value: "94%", hint: "+6% vs last quarter" },
+          { label: "Active engagements", value: "6", delta: "2 in QA" },
+          { label: "Outcomes verified", value: "18", delta: "Last 90 days" },
+          { label: "AI interventions", value: "34", delta: "12 accepted this week" },
+          { label: "On-time delivery", value: "94%", delta: "+6% vs last quarter" },
         ].map((stat) => (
           <motion.div key={stat.label} variants={item}>
-            <StatCard label={stat.label} value={stat.value} hint={stat.hint} />
+            <StatCard label={stat.label} value={stat.value} delta={stat.delta} />
           </motion.div>
         ))}
       </motion.div>
@@ -139,8 +139,8 @@ function WorkspacePage() {
             isEmpty={(data) => data.results.length === 0}
           >
             {(data) => (
-              <AnimatedGrid className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {data.results.map((provider) => (
+              <AnimatedGrid columns={3}>
+                {data.results.slice(0, 3).map((provider) => (
                   <TalentCard key={provider.id} provider={provider} />
                 ))}
               </AnimatedGrid>

@@ -21,7 +21,7 @@ import { workspaceNav } from "@/navigation/nav-config";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
-  const { hasPermission } = useSession();
+  const { can } = useSession();
   const pathname = useLocation({ select: (l) => l.pathname });
 
   return (
@@ -32,7 +32,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             {group.label}
           </p>
           {group.items
-            .filter((item) => !item.permission || hasPermission(item.permission))
+            .filter((item) => !item.permission || can(item.permission))
             .map((item) => {
               const Icon = item.icon;
               const active = item.to === pathname;
