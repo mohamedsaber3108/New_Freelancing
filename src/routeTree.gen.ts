@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as ClientRouteImport } from './routes/client'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
@@ -41,8 +43,40 @@ import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as BusinessIndexRouteImport } from './routes/business.index'
+import { Route as BusinessAnalyticsRouteImport } from './routes/business.analytics'
+import { Route as BusinessApprovalsRouteImport } from './routes/business.approvals'
+import { Route as BusinessContractsRouteImport } from './routes/business.contracts'
+import { Route as BusinessFinanceRouteImport } from './routes/business.finance'
+import { Route as BusinessMembersRouteImport } from './routes/business.members'
+import { Route as BusinessOverviewRouteImport } from './routes/business.overview'
+import { Route as BusinessPrivateTalentRouteImport } from './routes/business.private-talent'
+import { Route as BusinessProcurementRouteImport } from './routes/business.procurement'
+import { Route as BusinessSettingsRouteImport } from './routes/business.settings'
+import { Route as BusinessSolutionsRouteImport } from './routes/business.solutions'
+import { Route as BusinessSpendRouteImport } from './routes/business.spend'
+import { Route as BusinessTalentRouteImport } from './routes/business.talent'
+import { Route as BusinessTeamsRouteImport } from './routes/business.teams'
+import { Route as BusinessVendorsRouteImport } from './routes/business.vendors'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
+import { Route as ClientIndexRouteImport } from './routes/client.index'
+import { Route as ClientCalendarRouteImport } from './routes/client.calendar'
+import { Route as ClientConsultationsRouteImport } from './routes/client.consultations'
+import { Route as ClientDiscoverRouteImport } from './routes/client.discover'
+import { Route as ClientDisputesRouteImport } from './routes/client.disputes'
+import { Route as ClientDocumentsRouteImport } from './routes/client.documents'
+import { Route as ClientFinanceRouteImport } from './routes/client.finance'
+import { Route as ClientInvoicesRouteImport } from './routes/client.invoices'
+import { Route as ClientMatchesRouteImport } from './routes/client.matches'
+import { Route as ClientMessagesRouteImport } from './routes/client.messages'
+import { Route as ClientPrivatePoolRouteImport } from './routes/client.private-pool'
+import { Route as ClientRetainersRouteImport } from './routes/client.retainers'
+import { Route as ClientServicesRouteImport } from './routes/client.services'
+import { Route as ClientSettingsRouteImport } from './routes/client.settings'
+import { Route as ClientSolutionsRouteImport } from './routes/client.solutions'
+import { Route as ClientTalentRouteImport } from './routes/client.talent'
+import { Route as ClientTeamsRouteImport } from './routes/client.teams'
 import { Route as ConsultationOutcomeReferenceRouteImport } from './routes/consultation-outcome.$reference'
 import { Route as DiscoverIndexRouteImport } from './routes/discover.index'
 import { Route as DiscoverContractRouteImport } from './routes/discover.contract'
@@ -50,6 +84,21 @@ import { Route as DiscoverMatchesRouteImport } from './routes/discover.matches'
 import { Route as DiscoverNegotiationRouteImport } from './routes/discover.negotiation'
 import { Route as DiscoverProposalRouteImport } from './routes/discover.proposal'
 import { Route as DiscoverShortlistRouteImport } from './routes/discover.shortlist'
+import { Route as EnterpriseIndexRouteImport } from './routes/enterprise.index'
+import { Route as EnterpriseAnalyticsRouteImport } from './routes/enterprise.analytics'
+import { Route as EnterpriseAssignmentsRouteImport } from './routes/enterprise.assignments'
+import { Route as EnterpriseComplianceRouteImport } from './routes/enterprise.compliance'
+import { Route as EnterpriseIntegrationsRouteImport } from './routes/enterprise.integrations'
+import { Route as EnterpriseMembersRouteImport } from './routes/enterprise.members'
+import { Route as EnterpriseProcurementRouteImport } from './routes/enterprise.procurement'
+import { Route as EnterpriseRequestsRouteImport } from './routes/enterprise.requests'
+import { Route as EnterpriseScimRouteImport } from './routes/enterprise.scim'
+import { Route as EnterpriseSettingsRouteImport } from './routes/enterprise.settings'
+import { Route as EnterpriseSpendRouteImport } from './routes/enterprise.spend'
+import { Route as EnterpriseSsoRouteImport } from './routes/enterprise.sso'
+import { Route as EnterpriseTalentPoolsRouteImport } from './routes/enterprise.talent-pools'
+import { Route as EnterpriseVendorsRouteImport } from './routes/enterprise.vendors'
+import { Route as EnterpriseWorkforceRouteImport } from './routes/enterprise.workforce'
 import { Route as ExpertsIndexRouteImport } from './routes/experts.index'
 import { Route as FreelancerIndexRouteImport } from './routes/freelancer.index'
 import { Route as FreelancerAiAgentRouteImport } from './routes/freelancer.ai-agent'
@@ -87,6 +136,14 @@ import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as TeamsTeamIdRouteImport } from './routes/teams.$teamId'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email.index'
 import { Route as VerifyEmailSentRouteImport } from './routes/verify-email.sent'
+import { Route as BusinessProjectsIndexRouteImport } from './routes/business.projects.index'
+import { Route as BusinessProjectsIdRouteImport } from './routes/business.projects.$id'
+import { Route as BusinessRequestsIndexRouteImport } from './routes/business.requests.index'
+import { Route as BusinessRequestsIdRouteImport } from './routes/business.requests.$id'
+import { Route as ClientProjectsIndexRouteImport } from './routes/client.projects.index'
+import { Route as ClientProjectsIdRouteImport } from './routes/client.projects.$id'
+import { Route as ClientRequestsIndexRouteImport } from './routes/client.requests.index'
+import { Route as ClientRequestsIdRouteImport } from './routes/client.requests.$id'
 import { Route as DiscoverInterviewCandidateIdRouteImport } from './routes/discover.interview.$candidateId'
 import { Route as ExpertsExpertIdIndexRouteImport } from './routes/experts.$expertId.index'
 import { Route as ExpertsExpertIdBookRouteImport } from './routes/experts.$expertId.book'
@@ -113,6 +170,11 @@ const AccountRoute = AccountRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessRoute = BusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CaseStudiesRoute = CaseStudiesRouteImport.update({
   id: '/case-studies',
   path: '/case-studies',
@@ -121,6 +183,11 @@ const CaseStudiesRoute = CaseStudiesRouteImport.update({
 const CategoriesRoute = CategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientRoute = ClientRouteImport.update({
+  id: '/client',
+  path: '/client',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConsultationRoute = ConsultationRouteImport.update({
@@ -258,6 +325,81 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessIndexRoute = BusinessIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessAnalyticsRoute = BusinessAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessApprovalsRoute = BusinessApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessContractsRoute = BusinessContractsRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessFinanceRoute = BusinessFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessMembersRoute = BusinessMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessOverviewRoute = BusinessOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessPrivateTalentRoute = BusinessPrivateTalentRouteImport.update({
+  id: '/private-talent',
+  path: '/private-talent',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessProcurementRoute = BusinessProcurementRouteImport.update({
+  id: '/procurement',
+  path: '/procurement',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessSettingsRoute = BusinessSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessSolutionsRoute = BusinessSolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessSpendRoute = BusinessSpendRouteImport.update({
+  id: '/spend',
+  path: '/spend',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessTalentRoute = BusinessTalentRouteImport.update({
+  id: '/talent',
+  path: '/talent',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessTeamsRoute = BusinessTeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessVendorsRoute = BusinessVendorsRouteImport.update({
+  id: '/vendors',
+  path: '/vendors',
+  getParentRoute: () => BusinessRoute,
+} as any)
 const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
   id: '/checkout/',
   path: '/checkout/',
@@ -267,6 +409,91 @@ const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
   id: '/checkout/success',
   path: '/checkout/success',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ClientIndexRoute = ClientIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientCalendarRoute = ClientCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientConsultationsRoute = ClientConsultationsRouteImport.update({
+  id: '/consultations',
+  path: '/consultations',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientDiscoverRoute = ClientDiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientDisputesRoute = ClientDisputesRouteImport.update({
+  id: '/disputes',
+  path: '/disputes',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientDocumentsRoute = ClientDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientFinanceRoute = ClientFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientInvoicesRoute = ClientInvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientMatchesRoute = ClientMatchesRouteImport.update({
+  id: '/matches',
+  path: '/matches',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientMessagesRoute = ClientMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientPrivatePoolRoute = ClientPrivatePoolRouteImport.update({
+  id: '/private-pool',
+  path: '/private-pool',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientRetainersRoute = ClientRetainersRouteImport.update({
+  id: '/retainers',
+  path: '/retainers',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientServicesRoute = ClientServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientSettingsRoute = ClientSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientSolutionsRoute = ClientSolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientTalentRoute = ClientTalentRouteImport.update({
+  id: '/talent',
+  path: '/talent',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientTeamsRoute = ClientTeamsRouteImport.update({
+  id: '/teams',
+  path: '/teams',
+  getParentRoute: () => ClientRoute,
 } as any)
 const ConsultationOutcomeReferenceRoute =
   ConsultationOutcomeReferenceRouteImport.update({
@@ -303,6 +530,81 @@ const DiscoverShortlistRoute = DiscoverShortlistRouteImport.update({
   id: '/discover/shortlist',
   path: '/discover/shortlist',
   getParentRoute: () => rootRouteImport,
+} as any)
+const EnterpriseIndexRoute = EnterpriseIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseAnalyticsRoute = EnterpriseAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseAssignmentsRoute = EnterpriseAssignmentsRouteImport.update({
+  id: '/assignments',
+  path: '/assignments',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseComplianceRoute = EnterpriseComplianceRouteImport.update({
+  id: '/compliance',
+  path: '/compliance',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseIntegrationsRoute = EnterpriseIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseMembersRoute = EnterpriseMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseProcurementRoute = EnterpriseProcurementRouteImport.update({
+  id: '/procurement',
+  path: '/procurement',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseRequestsRoute = EnterpriseRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseScimRoute = EnterpriseScimRouteImport.update({
+  id: '/scim',
+  path: '/scim',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseSettingsRoute = EnterpriseSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseSpendRoute = EnterpriseSpendRouteImport.update({
+  id: '/spend',
+  path: '/spend',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseSsoRoute = EnterpriseSsoRouteImport.update({
+  id: '/sso',
+  path: '/sso',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseTalentPoolsRoute = EnterpriseTalentPoolsRouteImport.update({
+  id: '/talent-pools',
+  path: '/talent-pools',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseVendorsRoute = EnterpriseVendorsRouteImport.update({
+  id: '/vendors',
+  path: '/vendors',
+  getParentRoute: () => EnterpriseRoute,
+} as any)
+const EnterpriseWorkforceRoute = EnterpriseWorkforceRouteImport.update({
+  id: '/workforce',
+  path: '/workforce',
+  getParentRoute: () => EnterpriseRoute,
 } as any)
 const ExpertsIndexRoute = ExpertsIndexRouteImport.update({
   id: '/experts/',
@@ -490,6 +792,46 @@ const VerifyEmailSentRoute = VerifyEmailSentRouteImport.update({
   path: '/verify-email/sent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessProjectsIndexRoute = BusinessProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessProjectsIdRoute = BusinessProjectsIdRouteImport.update({
+  id: '/projects/$id',
+  path: '/projects/$id',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessRequestsIndexRoute = BusinessRequestsIndexRouteImport.update({
+  id: '/requests/',
+  path: '/requests/',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessRequestsIdRoute = BusinessRequestsIdRouteImport.update({
+  id: '/requests/$id',
+  path: '/requests/$id',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const ClientProjectsIndexRoute = ClientProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientProjectsIdRoute = ClientProjectsIdRouteImport.update({
+  id: '/projects/$id',
+  path: '/projects/$id',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientRequestsIndexRoute = ClientRequestsIndexRouteImport.update({
+  id: '/requests/',
+  path: '/requests/',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientRequestsIdRoute = ClientRequestsIdRouteImport.update({
+  id: '/requests/$id',
+  path: '/requests/$id',
+  getParentRoute: () => ClientRoute,
+} as any)
 const DiscoverInterviewCandidateIdRoute =
   DiscoverInterviewCandidateIdRouteImport.update({
     id: '/discover/interview/$candidateId',
@@ -548,11 +890,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/business': typeof BusinessRouteWithChildren
   '/case-studies': typeof CaseStudiesRoute
   '/categories': typeof CategoriesRoute
+  '/client': typeof ClientRouteWithChildren
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
-  '/enterprise': typeof EnterpriseRoute
+  '/enterprise': typeof EnterpriseRouteWithChildren
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
@@ -576,13 +920,57 @@ export interface FileRoutesByFullPath {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/approvals': typeof BusinessApprovalsRoute
+  '/business/contracts': typeof BusinessContractsRoute
+  '/business/finance': typeof BusinessFinanceRoute
+  '/business/members': typeof BusinessMembersRoute
+  '/business/overview': typeof BusinessOverviewRoute
+  '/business/private-talent': typeof BusinessPrivateTalentRoute
+  '/business/procurement': typeof BusinessProcurementRoute
+  '/business/settings': typeof BusinessSettingsRoute
+  '/business/solutions': typeof BusinessSolutionsRoute
+  '/business/spend': typeof BusinessSpendRoute
+  '/business/talent': typeof BusinessTalentRoute
+  '/business/teams': typeof BusinessTeamsRoute
+  '/business/vendors': typeof BusinessVendorsRoute
   '/checkout/success': typeof CheckoutSuccessRoute
+  '/client/calendar': typeof ClientCalendarRoute
+  '/client/consultations': typeof ClientConsultationsRoute
+  '/client/discover': typeof ClientDiscoverRoute
+  '/client/disputes': typeof ClientDisputesRoute
+  '/client/documents': typeof ClientDocumentsRoute
+  '/client/finance': typeof ClientFinanceRoute
+  '/client/invoices': typeof ClientInvoicesRoute
+  '/client/matches': typeof ClientMatchesRoute
+  '/client/messages': typeof ClientMessagesRoute
+  '/client/private-pool': typeof ClientPrivatePoolRoute
+  '/client/retainers': typeof ClientRetainersRoute
+  '/client/services': typeof ClientServicesRoute
+  '/client/settings': typeof ClientSettingsRoute
+  '/client/solutions': typeof ClientSolutionsRoute
+  '/client/talent': typeof ClientTalentRoute
+  '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
   '/discover/contract': typeof DiscoverContractRoute
   '/discover/matches': typeof DiscoverMatchesRoute
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/enterprise/analytics': typeof EnterpriseAnalyticsRoute
+  '/enterprise/assignments': typeof EnterpriseAssignmentsRoute
+  '/enterprise/compliance': typeof EnterpriseComplianceRoute
+  '/enterprise/integrations': typeof EnterpriseIntegrationsRoute
+  '/enterprise/members': typeof EnterpriseMembersRoute
+  '/enterprise/procurement': typeof EnterpriseProcurementRoute
+  '/enterprise/requests': typeof EnterpriseRequestsRoute
+  '/enterprise/scim': typeof EnterpriseScimRoute
+  '/enterprise/settings': typeof EnterpriseSettingsRoute
+  '/enterprise/spend': typeof EnterpriseSpendRoute
+  '/enterprise/sso': typeof EnterpriseSsoRoute
+  '/enterprise/talent-pools': typeof EnterpriseTalentPoolsRoute
+  '/enterprise/vendors': typeof EnterpriseVendorsRoute
+  '/enterprise/workforce': typeof EnterpriseWorkforceRoute
   '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
@@ -614,8 +1002,11 @@ export interface FileRoutesByFullPath {
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
+  '/business/': typeof BusinessIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
+  '/client/': typeof ClientIndexRoute
   '/discover/': typeof DiscoverIndexRoute
+  '/enterprise/': typeof EnterpriseIndexRoute
   '/experts/': typeof ExpertsIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -623,11 +1014,19 @@ export interface FileRoutesByFullPath {
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
+  '/business/projects/$id': typeof BusinessProjectsIdRoute
+  '/business/requests/$id': typeof BusinessRequestsIdRoute
+  '/client/projects/$id': typeof ClientProjectsIdRoute
+  '/client/requests/$id': typeof ClientRequestsIdRoute
   '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/business/projects/': typeof BusinessProjectsIndexRoute
+  '/business/requests/': typeof BusinessRequestsIndexRoute
+  '/client/projects/': typeof ClientProjectsIndexRoute
+  '/client/requests/': typeof ClientRequestsIndexRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
   '/freelancer/projects/': typeof FreelancerProjectsIndexRoute
   '/freelancer/services/': typeof FreelancerServicesIndexRoute
@@ -642,7 +1041,6 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
-  '/enterprise': typeof EnterpriseRoute
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
@@ -665,13 +1063,57 @@ export interface FileRoutesByTo {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/approvals': typeof BusinessApprovalsRoute
+  '/business/contracts': typeof BusinessContractsRoute
+  '/business/finance': typeof BusinessFinanceRoute
+  '/business/members': typeof BusinessMembersRoute
+  '/business/overview': typeof BusinessOverviewRoute
+  '/business/private-talent': typeof BusinessPrivateTalentRoute
+  '/business/procurement': typeof BusinessProcurementRoute
+  '/business/settings': typeof BusinessSettingsRoute
+  '/business/solutions': typeof BusinessSolutionsRoute
+  '/business/spend': typeof BusinessSpendRoute
+  '/business/talent': typeof BusinessTalentRoute
+  '/business/teams': typeof BusinessTeamsRoute
+  '/business/vendors': typeof BusinessVendorsRoute
   '/checkout/success': typeof CheckoutSuccessRoute
+  '/client/calendar': typeof ClientCalendarRoute
+  '/client/consultations': typeof ClientConsultationsRoute
+  '/client/discover': typeof ClientDiscoverRoute
+  '/client/disputes': typeof ClientDisputesRoute
+  '/client/documents': typeof ClientDocumentsRoute
+  '/client/finance': typeof ClientFinanceRoute
+  '/client/invoices': typeof ClientInvoicesRoute
+  '/client/matches': typeof ClientMatchesRoute
+  '/client/messages': typeof ClientMessagesRoute
+  '/client/private-pool': typeof ClientPrivatePoolRoute
+  '/client/retainers': typeof ClientRetainersRoute
+  '/client/services': typeof ClientServicesRoute
+  '/client/settings': typeof ClientSettingsRoute
+  '/client/solutions': typeof ClientSolutionsRoute
+  '/client/talent': typeof ClientTalentRoute
+  '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
   '/discover/contract': typeof DiscoverContractRoute
   '/discover/matches': typeof DiscoverMatchesRoute
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/enterprise/analytics': typeof EnterpriseAnalyticsRoute
+  '/enterprise/assignments': typeof EnterpriseAssignmentsRoute
+  '/enterprise/compliance': typeof EnterpriseComplianceRoute
+  '/enterprise/integrations': typeof EnterpriseIntegrationsRoute
+  '/enterprise/members': typeof EnterpriseMembersRoute
+  '/enterprise/procurement': typeof EnterpriseProcurementRoute
+  '/enterprise/requests': typeof EnterpriseRequestsRoute
+  '/enterprise/scim': typeof EnterpriseScimRoute
+  '/enterprise/settings': typeof EnterpriseSettingsRoute
+  '/enterprise/spend': typeof EnterpriseSpendRoute
+  '/enterprise/sso': typeof EnterpriseSsoRoute
+  '/enterprise/talent-pools': typeof EnterpriseTalentPoolsRoute
+  '/enterprise/vendors': typeof EnterpriseVendorsRoute
+  '/enterprise/workforce': typeof EnterpriseWorkforceRoute
   '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
@@ -703,8 +1145,11 @@ export interface FileRoutesByTo {
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog': typeof BlogIndexRoute
+  '/business': typeof BusinessIndexRoute
   '/checkout': typeof CheckoutIndexRoute
+  '/client': typeof ClientIndexRoute
   '/discover': typeof DiscoverIndexRoute
+  '/enterprise': typeof EnterpriseIndexRoute
   '/experts': typeof ExpertsIndexRoute
   '/freelancer': typeof FreelancerIndexRoute
   '/services': typeof ServicesIndexRoute
@@ -712,11 +1157,19 @@ export interface FileRoutesByTo {
   '/talent': typeof TalentIndexRoute
   '/teams': typeof TeamsIndexRoute
   '/verify-email': typeof VerifyEmailIndexRoute
+  '/business/projects/$id': typeof BusinessProjectsIdRoute
+  '/business/requests/$id': typeof BusinessRequestsIdRoute
+  '/client/projects/$id': typeof ClientProjectsIdRoute
+  '/client/requests/$id': typeof ClientRequestsIdRoute
   '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/business/projects': typeof BusinessProjectsIndexRoute
+  '/business/requests': typeof BusinessRequestsIndexRoute
+  '/client/projects': typeof ClientProjectsIndexRoute
+  '/client/requests': typeof ClientRequestsIndexRoute
   '/experts/$expertId': typeof ExpertsExpertIdIndexRoute
   '/freelancer/projects': typeof FreelancerProjectsIndexRoute
   '/freelancer/services': typeof FreelancerServicesIndexRoute
@@ -728,11 +1181,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/business': typeof BusinessRouteWithChildren
   '/case-studies': typeof CaseStudiesRoute
   '/categories': typeof CategoriesRoute
+  '/client': typeof ClientRouteWithChildren
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
-  '/enterprise': typeof EnterpriseRoute
+  '/enterprise': typeof EnterpriseRouteWithChildren
   '/explore': typeof ExploreRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
@@ -756,13 +1211,57 @@ export interface FileRoutesById {
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/business/analytics': typeof BusinessAnalyticsRoute
+  '/business/approvals': typeof BusinessApprovalsRoute
+  '/business/contracts': typeof BusinessContractsRoute
+  '/business/finance': typeof BusinessFinanceRoute
+  '/business/members': typeof BusinessMembersRoute
+  '/business/overview': typeof BusinessOverviewRoute
+  '/business/private-talent': typeof BusinessPrivateTalentRoute
+  '/business/procurement': typeof BusinessProcurementRoute
+  '/business/settings': typeof BusinessSettingsRoute
+  '/business/solutions': typeof BusinessSolutionsRoute
+  '/business/spend': typeof BusinessSpendRoute
+  '/business/talent': typeof BusinessTalentRoute
+  '/business/teams': typeof BusinessTeamsRoute
+  '/business/vendors': typeof BusinessVendorsRoute
   '/checkout/success': typeof CheckoutSuccessRoute
+  '/client/calendar': typeof ClientCalendarRoute
+  '/client/consultations': typeof ClientConsultationsRoute
+  '/client/discover': typeof ClientDiscoverRoute
+  '/client/disputes': typeof ClientDisputesRoute
+  '/client/documents': typeof ClientDocumentsRoute
+  '/client/finance': typeof ClientFinanceRoute
+  '/client/invoices': typeof ClientInvoicesRoute
+  '/client/matches': typeof ClientMatchesRoute
+  '/client/messages': typeof ClientMessagesRoute
+  '/client/private-pool': typeof ClientPrivatePoolRoute
+  '/client/retainers': typeof ClientRetainersRoute
+  '/client/services': typeof ClientServicesRoute
+  '/client/settings': typeof ClientSettingsRoute
+  '/client/solutions': typeof ClientSolutionsRoute
+  '/client/talent': typeof ClientTalentRoute
+  '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
   '/discover/contract': typeof DiscoverContractRoute
   '/discover/matches': typeof DiscoverMatchesRoute
   '/discover/negotiation': typeof DiscoverNegotiationRoute
   '/discover/proposal': typeof DiscoverProposalRoute
   '/discover/shortlist': typeof DiscoverShortlistRoute
+  '/enterprise/analytics': typeof EnterpriseAnalyticsRoute
+  '/enterprise/assignments': typeof EnterpriseAssignmentsRoute
+  '/enterprise/compliance': typeof EnterpriseComplianceRoute
+  '/enterprise/integrations': typeof EnterpriseIntegrationsRoute
+  '/enterprise/members': typeof EnterpriseMembersRoute
+  '/enterprise/procurement': typeof EnterpriseProcurementRoute
+  '/enterprise/requests': typeof EnterpriseRequestsRoute
+  '/enterprise/scim': typeof EnterpriseScimRoute
+  '/enterprise/settings': typeof EnterpriseSettingsRoute
+  '/enterprise/spend': typeof EnterpriseSpendRoute
+  '/enterprise/sso': typeof EnterpriseSsoRoute
+  '/enterprise/talent-pools': typeof EnterpriseTalentPoolsRoute
+  '/enterprise/vendors': typeof EnterpriseVendorsRoute
+  '/enterprise/workforce': typeof EnterpriseWorkforceRoute
   '/freelancer/ai-agent': typeof FreelancerAiAgentRoute
   '/freelancer/analytics': typeof FreelancerAnalyticsRoute
   '/freelancer/availability': typeof FreelancerAvailabilityRoute
@@ -794,8 +1293,11 @@ export interface FileRoutesById {
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
   '/blog/': typeof BlogIndexRoute
+  '/business/': typeof BusinessIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
+  '/client/': typeof ClientIndexRoute
   '/discover/': typeof DiscoverIndexRoute
+  '/enterprise/': typeof EnterpriseIndexRoute
   '/experts/': typeof ExpertsIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -803,11 +1305,19 @@ export interface FileRoutesById {
   '/talent/': typeof TalentIndexRoute
   '/teams/': typeof TeamsIndexRoute
   '/verify-email/': typeof VerifyEmailIndexRoute
+  '/business/projects/$id': typeof BusinessProjectsIdRoute
+  '/business/requests/$id': typeof BusinessRequestsIdRoute
+  '/client/projects/$id': typeof ClientProjectsIdRoute
+  '/client/requests/$id': typeof ClientRequestsIdRoute
   '/discover/interview/$candidateId': typeof DiscoverInterviewCandidateIdRoute
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/business/projects/': typeof BusinessProjectsIndexRoute
+  '/business/requests/': typeof BusinessRequestsIndexRoute
+  '/client/projects/': typeof ClientProjectsIndexRoute
+  '/client/requests/': typeof ClientRequestsIndexRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
   '/freelancer/projects/': typeof FreelancerProjectsIndexRoute
   '/freelancer/services/': typeof FreelancerServicesIndexRoute
@@ -820,8 +1330,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/business'
     | '/case-studies'
     | '/categories'
+    | '/client'
     | '/consultation'
     | '/contact'
     | '/enterprise'
@@ -848,13 +1360,57 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/business/analytics'
+    | '/business/approvals'
+    | '/business/contracts'
+    | '/business/finance'
+    | '/business/members'
+    | '/business/overview'
+    | '/business/private-talent'
+    | '/business/procurement'
+    | '/business/settings'
+    | '/business/solutions'
+    | '/business/spend'
+    | '/business/talent'
+    | '/business/teams'
+    | '/business/vendors'
     | '/checkout/success'
+    | '/client/calendar'
+    | '/client/consultations'
+    | '/client/discover'
+    | '/client/disputes'
+    | '/client/documents'
+    | '/client/finance'
+    | '/client/invoices'
+    | '/client/matches'
+    | '/client/messages'
+    | '/client/private-pool'
+    | '/client/retainers'
+    | '/client/services'
+    | '/client/settings'
+    | '/client/solutions'
+    | '/client/talent'
+    | '/client/teams'
     | '/consultation-outcome/$reference'
     | '/discover/contract'
     | '/discover/matches'
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/enterprise/analytics'
+    | '/enterprise/assignments'
+    | '/enterprise/compliance'
+    | '/enterprise/integrations'
+    | '/enterprise/members'
+    | '/enterprise/procurement'
+    | '/enterprise/requests'
+    | '/enterprise/scim'
+    | '/enterprise/settings'
+    | '/enterprise/spend'
+    | '/enterprise/sso'
+    | '/enterprise/talent-pools'
+    | '/enterprise/vendors'
+    | '/enterprise/workforce'
     | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
@@ -886,8 +1442,11 @@ export interface FileRouteTypes {
     | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog/'
+    | '/business/'
     | '/checkout/'
+    | '/client/'
     | '/discover/'
+    | '/enterprise/'
     | '/experts/'
     | '/freelancer/'
     | '/services/'
@@ -895,11 +1454,19 @@ export interface FileRouteTypes {
     | '/talent/'
     | '/teams/'
     | '/verify-email/'
+    | '/business/projects/$id'
+    | '/business/requests/$id'
+    | '/client/projects/$id'
+    | '/client/requests/$id'
     | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
     | '/oauth/google/callback'
+    | '/business/projects/'
+    | '/business/requests/'
+    | '/client/projects/'
+    | '/client/requests/'
     | '/experts/$expertId/'
     | '/freelancer/projects/'
     | '/freelancer/services/'
@@ -914,7 +1481,6 @@ export interface FileRouteTypes {
     | '/categories'
     | '/consultation'
     | '/contact'
-    | '/enterprise'
     | '/explore'
     | '/for-business'
     | '/for-freelancers'
@@ -937,13 +1503,57 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/business/analytics'
+    | '/business/approvals'
+    | '/business/contracts'
+    | '/business/finance'
+    | '/business/members'
+    | '/business/overview'
+    | '/business/private-talent'
+    | '/business/procurement'
+    | '/business/settings'
+    | '/business/solutions'
+    | '/business/spend'
+    | '/business/talent'
+    | '/business/teams'
+    | '/business/vendors'
     | '/checkout/success'
+    | '/client/calendar'
+    | '/client/consultations'
+    | '/client/discover'
+    | '/client/disputes'
+    | '/client/documents'
+    | '/client/finance'
+    | '/client/invoices'
+    | '/client/matches'
+    | '/client/messages'
+    | '/client/private-pool'
+    | '/client/retainers'
+    | '/client/services'
+    | '/client/settings'
+    | '/client/solutions'
+    | '/client/talent'
+    | '/client/teams'
     | '/consultation-outcome/$reference'
     | '/discover/contract'
     | '/discover/matches'
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/enterprise/analytics'
+    | '/enterprise/assignments'
+    | '/enterprise/compliance'
+    | '/enterprise/integrations'
+    | '/enterprise/members'
+    | '/enterprise/procurement'
+    | '/enterprise/requests'
+    | '/enterprise/scim'
+    | '/enterprise/settings'
+    | '/enterprise/spend'
+    | '/enterprise/sso'
+    | '/enterprise/talent-pools'
+    | '/enterprise/vendors'
+    | '/enterprise/workforce'
     | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
@@ -975,8 +1585,11 @@ export interface FileRouteTypes {
     | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog'
+    | '/business'
     | '/checkout'
+    | '/client'
     | '/discover'
+    | '/enterprise'
     | '/experts'
     | '/freelancer'
     | '/services'
@@ -984,11 +1597,19 @@ export interface FileRouteTypes {
     | '/talent'
     | '/teams'
     | '/verify-email'
+    | '/business/projects/$id'
+    | '/business/requests/$id'
+    | '/client/projects/$id'
+    | '/client/requests/$id'
     | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
     | '/oauth/google/callback'
+    | '/business/projects'
+    | '/business/requests'
+    | '/client/projects'
+    | '/client/requests'
     | '/experts/$expertId'
     | '/freelancer/projects'
     | '/freelancer/services'
@@ -999,8 +1620,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/business'
     | '/case-studies'
     | '/categories'
+    | '/client'
     | '/consultation'
     | '/contact'
     | '/enterprise'
@@ -1027,13 +1650,57 @@ export interface FileRouteTypes {
     | '/verification'
     | '/workspace'
     | '/blog/$slug'
+    | '/business/analytics'
+    | '/business/approvals'
+    | '/business/contracts'
+    | '/business/finance'
+    | '/business/members'
+    | '/business/overview'
+    | '/business/private-talent'
+    | '/business/procurement'
+    | '/business/settings'
+    | '/business/solutions'
+    | '/business/spend'
+    | '/business/talent'
+    | '/business/teams'
+    | '/business/vendors'
     | '/checkout/success'
+    | '/client/calendar'
+    | '/client/consultations'
+    | '/client/discover'
+    | '/client/disputes'
+    | '/client/documents'
+    | '/client/finance'
+    | '/client/invoices'
+    | '/client/matches'
+    | '/client/messages'
+    | '/client/private-pool'
+    | '/client/retainers'
+    | '/client/services'
+    | '/client/settings'
+    | '/client/solutions'
+    | '/client/talent'
+    | '/client/teams'
     | '/consultation-outcome/$reference'
     | '/discover/contract'
     | '/discover/matches'
     | '/discover/negotiation'
     | '/discover/proposal'
     | '/discover/shortlist'
+    | '/enterprise/analytics'
+    | '/enterprise/assignments'
+    | '/enterprise/compliance'
+    | '/enterprise/integrations'
+    | '/enterprise/members'
+    | '/enterprise/procurement'
+    | '/enterprise/requests'
+    | '/enterprise/scim'
+    | '/enterprise/settings'
+    | '/enterprise/spend'
+    | '/enterprise/sso'
+    | '/enterprise/talent-pools'
+    | '/enterprise/vendors'
+    | '/enterprise/workforce'
     | '/freelancer/ai-agent'
     | '/freelancer/analytics'
     | '/freelancer/availability'
@@ -1065,8 +1732,11 @@ export interface FileRouteTypes {
     | '/teams/$teamId'
     | '/verify-email/sent'
     | '/blog/'
+    | '/business/'
     | '/checkout/'
+    | '/client/'
     | '/discover/'
+    | '/enterprise/'
     | '/experts/'
     | '/freelancer/'
     | '/services/'
@@ -1074,11 +1744,19 @@ export interface FileRouteTypes {
     | '/talent/'
     | '/teams/'
     | '/verify-email/'
+    | '/business/projects/$id'
+    | '/business/requests/$id'
+    | '/client/projects/$id'
+    | '/client/requests/$id'
     | '/discover/interview/$candidateId'
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
     | '/oauth/google/callback'
+    | '/business/projects/'
+    | '/business/requests/'
+    | '/client/projects/'
+    | '/client/requests/'
     | '/experts/$expertId/'
     | '/freelancer/projects/'
     | '/freelancer/services/'
@@ -1090,11 +1768,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
+  BusinessRoute: typeof BusinessRouteWithChildren
   CaseStudiesRoute: typeof CaseStudiesRoute
   CategoriesRoute: typeof CategoriesRoute
+  ClientRoute: typeof ClientRouteWithChildren
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
-  EnterpriseRoute: typeof EnterpriseRoute
+  EnterpriseRoute: typeof EnterpriseRouteWithChildren
   ExploreRoute: typeof ExploreRoute
   ForBusinessRoute: typeof ForBusinessRoute
   ForFreelancersRoute: typeof ForFreelancersRoute
@@ -1173,6 +1853,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business': {
+      id: '/business'
+      path: '/business'
+      fullPath: '/business'
+      preLoaderRoute: typeof BusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/case-studies': {
       id: '/case-studies'
       path: '/case-studies'
@@ -1185,6 +1872,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/client': {
+      id: '/client'
+      path: '/client'
+      fullPath: '/client'
+      preLoaderRoute: typeof ClientRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/consultation': {
@@ -1376,6 +2070,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business/': {
+      id: '/business/'
+      path: '/'
+      fullPath: '/business/'
+      preLoaderRoute: typeof BusinessIndexRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/analytics': {
+      id: '/business/analytics'
+      path: '/analytics'
+      fullPath: '/business/analytics'
+      preLoaderRoute: typeof BusinessAnalyticsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/approvals': {
+      id: '/business/approvals'
+      path: '/approvals'
+      fullPath: '/business/approvals'
+      preLoaderRoute: typeof BusinessApprovalsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/contracts': {
+      id: '/business/contracts'
+      path: '/contracts'
+      fullPath: '/business/contracts'
+      preLoaderRoute: typeof BusinessContractsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/finance': {
+      id: '/business/finance'
+      path: '/finance'
+      fullPath: '/business/finance'
+      preLoaderRoute: typeof BusinessFinanceRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/members': {
+      id: '/business/members'
+      path: '/members'
+      fullPath: '/business/members'
+      preLoaderRoute: typeof BusinessMembersRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/overview': {
+      id: '/business/overview'
+      path: '/overview'
+      fullPath: '/business/overview'
+      preLoaderRoute: typeof BusinessOverviewRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/private-talent': {
+      id: '/business/private-talent'
+      path: '/private-talent'
+      fullPath: '/business/private-talent'
+      preLoaderRoute: typeof BusinessPrivateTalentRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/procurement': {
+      id: '/business/procurement'
+      path: '/procurement'
+      fullPath: '/business/procurement'
+      preLoaderRoute: typeof BusinessProcurementRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/settings': {
+      id: '/business/settings'
+      path: '/settings'
+      fullPath: '/business/settings'
+      preLoaderRoute: typeof BusinessSettingsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/solutions': {
+      id: '/business/solutions'
+      path: '/solutions'
+      fullPath: '/business/solutions'
+      preLoaderRoute: typeof BusinessSolutionsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/spend': {
+      id: '/business/spend'
+      path: '/spend'
+      fullPath: '/business/spend'
+      preLoaderRoute: typeof BusinessSpendRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/talent': {
+      id: '/business/talent'
+      path: '/talent'
+      fullPath: '/business/talent'
+      preLoaderRoute: typeof BusinessTalentRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/teams': {
+      id: '/business/teams'
+      path: '/teams'
+      fullPath: '/business/teams'
+      preLoaderRoute: typeof BusinessTeamsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/vendors': {
+      id: '/business/vendors'
+      path: '/vendors'
+      fullPath: '/business/vendors'
+      preLoaderRoute: typeof BusinessVendorsRouteImport
+      parentRoute: typeof BusinessRoute
+    }
     '/checkout/': {
       id: '/checkout/'
       path: '/checkout'
@@ -1389,6 +2188,125 @@ declare module '@tanstack/react-router' {
       fullPath: '/checkout/success'
       preLoaderRoute: typeof CheckoutSuccessRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/client/': {
+      id: '/client/'
+      path: '/'
+      fullPath: '/client/'
+      preLoaderRoute: typeof ClientIndexRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/calendar': {
+      id: '/client/calendar'
+      path: '/calendar'
+      fullPath: '/client/calendar'
+      preLoaderRoute: typeof ClientCalendarRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/consultations': {
+      id: '/client/consultations'
+      path: '/consultations'
+      fullPath: '/client/consultations'
+      preLoaderRoute: typeof ClientConsultationsRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/discover': {
+      id: '/client/discover'
+      path: '/discover'
+      fullPath: '/client/discover'
+      preLoaderRoute: typeof ClientDiscoverRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/disputes': {
+      id: '/client/disputes'
+      path: '/disputes'
+      fullPath: '/client/disputes'
+      preLoaderRoute: typeof ClientDisputesRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/documents': {
+      id: '/client/documents'
+      path: '/documents'
+      fullPath: '/client/documents'
+      preLoaderRoute: typeof ClientDocumentsRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/finance': {
+      id: '/client/finance'
+      path: '/finance'
+      fullPath: '/client/finance'
+      preLoaderRoute: typeof ClientFinanceRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/invoices': {
+      id: '/client/invoices'
+      path: '/invoices'
+      fullPath: '/client/invoices'
+      preLoaderRoute: typeof ClientInvoicesRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/matches': {
+      id: '/client/matches'
+      path: '/matches'
+      fullPath: '/client/matches'
+      preLoaderRoute: typeof ClientMatchesRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/messages': {
+      id: '/client/messages'
+      path: '/messages'
+      fullPath: '/client/messages'
+      preLoaderRoute: typeof ClientMessagesRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/private-pool': {
+      id: '/client/private-pool'
+      path: '/private-pool'
+      fullPath: '/client/private-pool'
+      preLoaderRoute: typeof ClientPrivatePoolRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/retainers': {
+      id: '/client/retainers'
+      path: '/retainers'
+      fullPath: '/client/retainers'
+      preLoaderRoute: typeof ClientRetainersRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/services': {
+      id: '/client/services'
+      path: '/services'
+      fullPath: '/client/services'
+      preLoaderRoute: typeof ClientServicesRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/settings': {
+      id: '/client/settings'
+      path: '/settings'
+      fullPath: '/client/settings'
+      preLoaderRoute: typeof ClientSettingsRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/solutions': {
+      id: '/client/solutions'
+      path: '/solutions'
+      fullPath: '/client/solutions'
+      preLoaderRoute: typeof ClientSolutionsRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/talent': {
+      id: '/client/talent'
+      path: '/talent'
+      fullPath: '/client/talent'
+      preLoaderRoute: typeof ClientTalentRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/teams': {
+      id: '/client/teams'
+      path: '/teams'
+      fullPath: '/client/teams'
+      preLoaderRoute: typeof ClientTeamsRouteImport
+      parentRoute: typeof ClientRoute
     }
     '/consultation-outcome/$reference': {
       id: '/consultation-outcome/$reference'
@@ -1438,6 +2356,111 @@ declare module '@tanstack/react-router' {
       fullPath: '/discover/shortlist'
       preLoaderRoute: typeof DiscoverShortlistRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/enterprise/': {
+      id: '/enterprise/'
+      path: '/'
+      fullPath: '/enterprise/'
+      preLoaderRoute: typeof EnterpriseIndexRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/analytics': {
+      id: '/enterprise/analytics'
+      path: '/analytics'
+      fullPath: '/enterprise/analytics'
+      preLoaderRoute: typeof EnterpriseAnalyticsRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/assignments': {
+      id: '/enterprise/assignments'
+      path: '/assignments'
+      fullPath: '/enterprise/assignments'
+      preLoaderRoute: typeof EnterpriseAssignmentsRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/compliance': {
+      id: '/enterprise/compliance'
+      path: '/compliance'
+      fullPath: '/enterprise/compliance'
+      preLoaderRoute: typeof EnterpriseComplianceRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/integrations': {
+      id: '/enterprise/integrations'
+      path: '/integrations'
+      fullPath: '/enterprise/integrations'
+      preLoaderRoute: typeof EnterpriseIntegrationsRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/members': {
+      id: '/enterprise/members'
+      path: '/members'
+      fullPath: '/enterprise/members'
+      preLoaderRoute: typeof EnterpriseMembersRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/procurement': {
+      id: '/enterprise/procurement'
+      path: '/procurement'
+      fullPath: '/enterprise/procurement'
+      preLoaderRoute: typeof EnterpriseProcurementRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/requests': {
+      id: '/enterprise/requests'
+      path: '/requests'
+      fullPath: '/enterprise/requests'
+      preLoaderRoute: typeof EnterpriseRequestsRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/scim': {
+      id: '/enterprise/scim'
+      path: '/scim'
+      fullPath: '/enterprise/scim'
+      preLoaderRoute: typeof EnterpriseScimRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/settings': {
+      id: '/enterprise/settings'
+      path: '/settings'
+      fullPath: '/enterprise/settings'
+      preLoaderRoute: typeof EnterpriseSettingsRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/spend': {
+      id: '/enterprise/spend'
+      path: '/spend'
+      fullPath: '/enterprise/spend'
+      preLoaderRoute: typeof EnterpriseSpendRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/sso': {
+      id: '/enterprise/sso'
+      path: '/sso'
+      fullPath: '/enterprise/sso'
+      preLoaderRoute: typeof EnterpriseSsoRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/talent-pools': {
+      id: '/enterprise/talent-pools'
+      path: '/talent-pools'
+      fullPath: '/enterprise/talent-pools'
+      preLoaderRoute: typeof EnterpriseTalentPoolsRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/vendors': {
+      id: '/enterprise/vendors'
+      path: '/vendors'
+      fullPath: '/enterprise/vendors'
+      preLoaderRoute: typeof EnterpriseVendorsRouteImport
+      parentRoute: typeof EnterpriseRoute
+    }
+    '/enterprise/workforce': {
+      id: '/enterprise/workforce'
+      path: '/workforce'
+      fullPath: '/enterprise/workforce'
+      preLoaderRoute: typeof EnterpriseWorkforceRouteImport
+      parentRoute: typeof EnterpriseRoute
     }
     '/experts/': {
       id: '/experts/'
@@ -1698,6 +2721,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailSentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business/projects/': {
+      id: '/business/projects/'
+      path: '/projects'
+      fullPath: '/business/projects/'
+      preLoaderRoute: typeof BusinessProjectsIndexRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/projects/$id': {
+      id: '/business/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/business/projects/$id'
+      preLoaderRoute: typeof BusinessProjectsIdRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/requests/': {
+      id: '/business/requests/'
+      path: '/requests'
+      fullPath: '/business/requests/'
+      preLoaderRoute: typeof BusinessRequestsIndexRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/requests/$id': {
+      id: '/business/requests/$id'
+      path: '/requests/$id'
+      fullPath: '/business/requests/$id'
+      preLoaderRoute: typeof BusinessRequestsIdRouteImport
+      parentRoute: typeof BusinessRoute
+    }
+    '/client/projects/': {
+      id: '/client/projects/'
+      path: '/projects'
+      fullPath: '/client/projects/'
+      preLoaderRoute: typeof ClientProjectsIndexRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/projects/$id': {
+      id: '/client/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/client/projects/$id'
+      preLoaderRoute: typeof ClientProjectsIdRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/requests/': {
+      id: '/client/requests/'
+      path: '/requests'
+      fullPath: '/client/requests/'
+      preLoaderRoute: typeof ClientRequestsIndexRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/requests/$id': {
+      id: '/client/requests/$id'
+      path: '/requests/$id'
+      fullPath: '/client/requests/$id'
+      preLoaderRoute: typeof ClientRequestsIdRouteImport
+      parentRoute: typeof ClientRoute
+    }
     '/discover/interview/$candidateId': {
       id: '/discover/interview/$candidateId'
       path: '/discover/interview/$candidateId'
@@ -1771,6 +2850,145 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface BusinessRouteChildren {
+  BusinessAnalyticsRoute: typeof BusinessAnalyticsRoute
+  BusinessApprovalsRoute: typeof BusinessApprovalsRoute
+  BusinessContractsRoute: typeof BusinessContractsRoute
+  BusinessFinanceRoute: typeof BusinessFinanceRoute
+  BusinessMembersRoute: typeof BusinessMembersRoute
+  BusinessOverviewRoute: typeof BusinessOverviewRoute
+  BusinessPrivateTalentRoute: typeof BusinessPrivateTalentRoute
+  BusinessProcurementRoute: typeof BusinessProcurementRoute
+  BusinessSettingsRoute: typeof BusinessSettingsRoute
+  BusinessSolutionsRoute: typeof BusinessSolutionsRoute
+  BusinessSpendRoute: typeof BusinessSpendRoute
+  BusinessTalentRoute: typeof BusinessTalentRoute
+  BusinessTeamsRoute: typeof BusinessTeamsRoute
+  BusinessVendorsRoute: typeof BusinessVendorsRoute
+  BusinessIndexRoute: typeof BusinessIndexRoute
+  BusinessProjectsIdRoute: typeof BusinessProjectsIdRoute
+  BusinessRequestsIdRoute: typeof BusinessRequestsIdRoute
+  BusinessProjectsIndexRoute: typeof BusinessProjectsIndexRoute
+  BusinessRequestsIndexRoute: typeof BusinessRequestsIndexRoute
+}
+
+const BusinessRouteChildren: BusinessRouteChildren = {
+  BusinessAnalyticsRoute: BusinessAnalyticsRoute,
+  BusinessApprovalsRoute: BusinessApprovalsRoute,
+  BusinessContractsRoute: BusinessContractsRoute,
+  BusinessFinanceRoute: BusinessFinanceRoute,
+  BusinessMembersRoute: BusinessMembersRoute,
+  BusinessOverviewRoute: BusinessOverviewRoute,
+  BusinessPrivateTalentRoute: BusinessPrivateTalentRoute,
+  BusinessProcurementRoute: BusinessProcurementRoute,
+  BusinessSettingsRoute: BusinessSettingsRoute,
+  BusinessSolutionsRoute: BusinessSolutionsRoute,
+  BusinessSpendRoute: BusinessSpendRoute,
+  BusinessTalentRoute: BusinessTalentRoute,
+  BusinessTeamsRoute: BusinessTeamsRoute,
+  BusinessVendorsRoute: BusinessVendorsRoute,
+  BusinessIndexRoute: BusinessIndexRoute,
+  BusinessProjectsIdRoute: BusinessProjectsIdRoute,
+  BusinessRequestsIdRoute: BusinessRequestsIdRoute,
+  BusinessProjectsIndexRoute: BusinessProjectsIndexRoute,
+  BusinessRequestsIndexRoute: BusinessRequestsIndexRoute,
+}
+
+const BusinessRouteWithChildren = BusinessRoute._addFileChildren(
+  BusinessRouteChildren,
+)
+
+interface ClientRouteChildren {
+  ClientCalendarRoute: typeof ClientCalendarRoute
+  ClientConsultationsRoute: typeof ClientConsultationsRoute
+  ClientDiscoverRoute: typeof ClientDiscoverRoute
+  ClientDisputesRoute: typeof ClientDisputesRoute
+  ClientDocumentsRoute: typeof ClientDocumentsRoute
+  ClientFinanceRoute: typeof ClientFinanceRoute
+  ClientInvoicesRoute: typeof ClientInvoicesRoute
+  ClientMatchesRoute: typeof ClientMatchesRoute
+  ClientMessagesRoute: typeof ClientMessagesRoute
+  ClientPrivatePoolRoute: typeof ClientPrivatePoolRoute
+  ClientRetainersRoute: typeof ClientRetainersRoute
+  ClientServicesRoute: typeof ClientServicesRoute
+  ClientSettingsRoute: typeof ClientSettingsRoute
+  ClientSolutionsRoute: typeof ClientSolutionsRoute
+  ClientTalentRoute: typeof ClientTalentRoute
+  ClientTeamsRoute: typeof ClientTeamsRoute
+  ClientIndexRoute: typeof ClientIndexRoute
+  ClientProjectsIdRoute: typeof ClientProjectsIdRoute
+  ClientRequestsIdRoute: typeof ClientRequestsIdRoute
+  ClientProjectsIndexRoute: typeof ClientProjectsIndexRoute
+  ClientRequestsIndexRoute: typeof ClientRequestsIndexRoute
+}
+
+const ClientRouteChildren: ClientRouteChildren = {
+  ClientCalendarRoute: ClientCalendarRoute,
+  ClientConsultationsRoute: ClientConsultationsRoute,
+  ClientDiscoverRoute: ClientDiscoverRoute,
+  ClientDisputesRoute: ClientDisputesRoute,
+  ClientDocumentsRoute: ClientDocumentsRoute,
+  ClientFinanceRoute: ClientFinanceRoute,
+  ClientInvoicesRoute: ClientInvoicesRoute,
+  ClientMatchesRoute: ClientMatchesRoute,
+  ClientMessagesRoute: ClientMessagesRoute,
+  ClientPrivatePoolRoute: ClientPrivatePoolRoute,
+  ClientRetainersRoute: ClientRetainersRoute,
+  ClientServicesRoute: ClientServicesRoute,
+  ClientSettingsRoute: ClientSettingsRoute,
+  ClientSolutionsRoute: ClientSolutionsRoute,
+  ClientTalentRoute: ClientTalentRoute,
+  ClientTeamsRoute: ClientTeamsRoute,
+  ClientIndexRoute: ClientIndexRoute,
+  ClientProjectsIdRoute: ClientProjectsIdRoute,
+  ClientRequestsIdRoute: ClientRequestsIdRoute,
+  ClientProjectsIndexRoute: ClientProjectsIndexRoute,
+  ClientRequestsIndexRoute: ClientRequestsIndexRoute,
+}
+
+const ClientRouteWithChildren =
+  ClientRoute._addFileChildren(ClientRouteChildren)
+
+interface EnterpriseRouteChildren {
+  EnterpriseAnalyticsRoute: typeof EnterpriseAnalyticsRoute
+  EnterpriseAssignmentsRoute: typeof EnterpriseAssignmentsRoute
+  EnterpriseComplianceRoute: typeof EnterpriseComplianceRoute
+  EnterpriseIntegrationsRoute: typeof EnterpriseIntegrationsRoute
+  EnterpriseMembersRoute: typeof EnterpriseMembersRoute
+  EnterpriseProcurementRoute: typeof EnterpriseProcurementRoute
+  EnterpriseRequestsRoute: typeof EnterpriseRequestsRoute
+  EnterpriseScimRoute: typeof EnterpriseScimRoute
+  EnterpriseSettingsRoute: typeof EnterpriseSettingsRoute
+  EnterpriseSpendRoute: typeof EnterpriseSpendRoute
+  EnterpriseSsoRoute: typeof EnterpriseSsoRoute
+  EnterpriseTalentPoolsRoute: typeof EnterpriseTalentPoolsRoute
+  EnterpriseVendorsRoute: typeof EnterpriseVendorsRoute
+  EnterpriseWorkforceRoute: typeof EnterpriseWorkforceRoute
+  EnterpriseIndexRoute: typeof EnterpriseIndexRoute
+}
+
+const EnterpriseRouteChildren: EnterpriseRouteChildren = {
+  EnterpriseAnalyticsRoute: EnterpriseAnalyticsRoute,
+  EnterpriseAssignmentsRoute: EnterpriseAssignmentsRoute,
+  EnterpriseComplianceRoute: EnterpriseComplianceRoute,
+  EnterpriseIntegrationsRoute: EnterpriseIntegrationsRoute,
+  EnterpriseMembersRoute: EnterpriseMembersRoute,
+  EnterpriseProcurementRoute: EnterpriseProcurementRoute,
+  EnterpriseRequestsRoute: EnterpriseRequestsRoute,
+  EnterpriseScimRoute: EnterpriseScimRoute,
+  EnterpriseSettingsRoute: EnterpriseSettingsRoute,
+  EnterpriseSpendRoute: EnterpriseSpendRoute,
+  EnterpriseSsoRoute: EnterpriseSsoRoute,
+  EnterpriseTalentPoolsRoute: EnterpriseTalentPoolsRoute,
+  EnterpriseVendorsRoute: EnterpriseVendorsRoute,
+  EnterpriseWorkforceRoute: EnterpriseWorkforceRoute,
+  EnterpriseIndexRoute: EnterpriseIndexRoute,
+}
+
+const EnterpriseRouteWithChildren = EnterpriseRoute._addFileChildren(
+  EnterpriseRouteChildren,
+)
+
 interface FreelancerRouteChildren {
   FreelancerAiAgentRoute: typeof FreelancerAiAgentRoute
   FreelancerAnalyticsRoute: typeof FreelancerAnalyticsRoute
@@ -1839,11 +3057,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
+  BusinessRoute: BusinessRouteWithChildren,
   CaseStudiesRoute: CaseStudiesRoute,
   CategoriesRoute: CategoriesRoute,
+  ClientRoute: ClientRouteWithChildren,
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
-  EnterpriseRoute: EnterpriseRoute,
+  EnterpriseRoute: EnterpriseRouteWithChildren,
   ExploreRoute: ExploreRoute,
   ForBusinessRoute: ForBusinessRoute,
   ForFreelancersRoute: ForFreelancersRoute,

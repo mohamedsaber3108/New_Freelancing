@@ -3,6 +3,17 @@
  * Each function maps 1:1 to a future Django REST endpoint.
  */
 import { apiList, apiRequest } from "./api-client";
+import type {
+  ClientRequest,
+  Dispute,
+  Integration,
+  OrgMember,
+  OrgPersona,
+  OrgSection,
+  Procurement,
+  ProjectWorkspace,
+  Workspace,
+} from "@/types/org";
 import type { DiscoveryFilters, DiscoveryItem, DiscoveryResponse } from "@/types/discovery";
 import type {
   BookingConfirmation,
@@ -328,4 +339,28 @@ export const freelancerService = {
   settings: () => apiRequest<FreelancerSettings>("/freelancer/settings"),
   ask: (payload: { prompt: string }) =>
     apiRequest<AgentMessage>("/freelancer/agent", { method: "POST", body: payload }),
+};
+
+/* ------------------------------ operational OS ----------------------------- */
+
+export const orgService = {
+  section: (persona: OrgPersona, key: string) =>
+    apiRequest<OrgSection>(`/org/sections/${persona}/${key}`),
+  requests: () => apiList<ClientRequest>("/org/requests"),
+  request: (id: string) => apiRequest<ClientRequest>(`/org/requests/${id}`),
+  answerClarification: (payload: { id: string; questionId: string; answer: string }) =>
+    apiRequest<ClientRequest>("/org/request-answer", { method: "POST", body: payload }),
+  projects: () => apiList<ProjectWorkspace>("/org/projects"),
+  project: (id: string) => apiRequest<ProjectWorkspace>(`/org/projects/${id}`),
+  disputes: () => apiList<Dispute>("/org/disputes"),
+  openDispute: (payload: { project: string; reason: string }) =>
+    apiRequest<Dispute>("/org/dispute-open", { method: "POST", body: payload }),
+  integrations: () => apiList<Integration>("/org/integrations"),
+  toggleIntegration: (payload: { id: string }) =>
+    apiRequest<Integration>("/org/integrations/toggle", { method: "POST", body: payload }),
+  members: () => apiList<OrgMember>("/org/members"),
+  inviteMember: (payload: { name: string; email: string; role: OrgMember["role"]; department: string; team: string }) =>
+    apiRequest<OrgMember>("/org/members/invite", { method: "POST", body: payload }),
+  org: () => apiRequest<{ departments: string[]; teams: string[]; workspaces: Workspace[] }>("/org/org"),
+  procurement: () => apiRequest<Procurement>("/org/procurement"),
 };

@@ -151,8 +151,8 @@ export function FreelancerShell({
   children,
 }: {
   title: string;
-  description?: string;
-  actions?: ReactNode;
+  description?: string | undefined;
+  actions?: ReactNode | undefined;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -216,8 +216,8 @@ export function Section({
   children,
 }: {
   title: string;
-  description?: string;
-  action?: ReactNode;
+  description?: string | undefined;
+  action?: ReactNode | undefined;
   children: ReactNode;
 }) {
   return (
@@ -260,7 +260,7 @@ export function Bullets({ items, icon: Icon = ChevronRight }: { items: string[];
   );
 }
 
-export function MetricBar({ label, value, max = 100, hint }: { label: string; value: number; max?: number; hint?: string }) {
+export function MetricBar({ label, value, max = 100, hint }: { label: string; value: number; max?: number | undefined; hint?: string | undefined }) {
   const pct = Math.min(100, Math.round((value / max) * 100));
   return (
     <div className="space-y-1.5">
@@ -323,11 +323,11 @@ export function ConfirmAction({
   trigger: ReactNode;
   title: string;
   description: string;
-  details?: { label: string; value: ReactNode }[];
+  details?: { label: string; value: ReactNode }[] | undefined;
   acknowledgement: string;
   confirmLabel: string;
   onConfirm: () => void;
-  pending?: boolean;
+  pending?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const [ack, setAck] = useState(false);

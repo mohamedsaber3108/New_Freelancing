@@ -1,0 +1,573 @@
+/** Shared project workspace: overview through outcome, for every engagement type. */
+import { useState } from "react";
+
+import { AsyncState, CardSkeleton } from "@/components/states/state-views";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Panel, Text } from "@/design-system/primitives";
+import {
+  AIPanel,
+  BlockView,
+  Bullets,
+  ConfirmAction,
+  DataTable,
+  HealthBadge,
+  KeyValue,
+  MetricGrid,
+  OrgShell,
+  RiskBadge,
+  Section,
+  StatusPill,
+} from "@/features/org/kit";
+import { useProjectWorkspace } from "@/hooks/use-org";
+import type { OrgPersona } from "@/types/org";
+
+const TABS = [
+  "overview",
+  "timeline",
+  "tasks",
+  "milestones",
+  "deliverables",
+  "files",
+  "data-room",
+  "messages",
+  "meetings",
+  "approvals",
+  "changes",
+  "qa",
+  "risks",
+  "dependencies",
+  "activity",
+  "ai-pm",
+  "contract",
+  "finance",
+  "outcome",
+] as const;
+
+const LABELS: Record<(typeof TABS)[number], string> = {
+  overview: "Overview",
+  timeline: "Timeline",
+  tasks: "Tasks",
+  milestones: "Milestones",
+  deliverables: "Deliverables",
+  files: "Files",
+  "data-room": "Data room",
+  messages: "Messages",
+  meetings: "Meetings",
+  approvals: "Approvals",
+  changes: "Change requests",
+  qa: "QA",
+  risks: "Risks",
+  dependencies: "Dependencies",
+  activity: "Activity",
+  "ai-pm": "AI project manager",
+  contract: "Contract",
+  finance: "Finance",
+  outcome: "Outcome",
+};
+
+export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id: string }) {
+  const project = useProjectWorkspace(id);
+  const [receipt, setReceipt] = useState<string | null>(null);
+
+  return (
+    <OrgShell persona={persona} title="Project workspace" description="Shared with your provider — one source of truth.">
+      <AsyncState query={project} skeleton={<CardSkeleton rows={6} />}>
+        {(data) => (
+          <div className="space-y-6">
+            <Panel className="space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-[-0.01em]">{data.name}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {data.engagementType} · {data.provider} · for {data.client}
+                  </p>
+                </div>
+                <HealthBadge health={data.health} />
+              </div>
+              <Progress value={data.progress} />
+              <p className="text-sm text-muted-foreground">{data.healthExplanation}</p>
+            </Panel>
+
+            {receipt ? (
+              <Panel variant="muted" className="text-sm">
+                {receipt}
+              </Panel>
+            ) : null}
+
+            <Tabs defaultValue="overview">
+              <ScrollArea className="w-full">
+                <TabsList className="w-max">
+                  {TABS.map((tab) => (
+                    <TabsTrigger key={tab} value={tab}>
+                      {LABELS[tab]}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
+
+              <TabsContent value="overview" className="space-y-6 pt-4">
+                <MetricGrid items={data.metrics} />
+                <Section title="Summary">
+                  <Panel className="space-y-3">
+                    <p className="text-sm text-muted-foreground">{data.summary}</p>
+                    <KeyValue
+                      items={[
+                        { label: "Started", value: data.startedAt },
+                        { label: "Due", value: data.dueAt },
+                        { label: "Engagement", value: data.engagementType },
+                        { label: "Contract", value: data.contract.id },
+                      ]}
+                    />
+                  </Panel>
+                </Section>
+                <AIPanel title="Health explanation">
+                  <p className="text-sm">{data.healthExplanation}</p>
+                </AIPanel>
+              </TabsContent>
+
+              <TabsContent value="timeline" className="pt-4">
+                <BlockView block={{ kind: "timeline", title: "Delivery timeline", items: data.timeline }} />
+              </TabsContent>
+
+              <TabsContent value="tasks" className="pt-4">
+                <BlockView
+                  block={{
+                    kind: "kanban",
+                    title: "Tasks",
+                    columns: data.tasks.map((column) => ({ name: column.name, cards: column.cards })),
+                  }}
+                />
+                <div className="pt-6">
+                  <DataTable
+                    columns={["Task", "Assignee", "Priority", "Due", "Depends on"]}
+                    rows={data.tasks.flatMap((column) =>
+                      column.cards.map((card) => ({
+                        id: card.id,
+                        cells: [card.title, card.assignee, card.priority, card.due, card.dependsOn ?? "—"],
+                        status: column.name.toLowerCase().replace(/\s/g, "_"),
+                      })),
+                    )}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="milestones" className="space-y-4 pt-4">
+                {data.milestones.map((milestone) => (
+                  <Panel key={milestone.id} className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{milestone.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Due {milestone.due} · {milestone.amount}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <StatusPill status={milestone.payment} />
+                        <StatusPill status={milestone.acceptance} />
+                      </div>
+                    </div>
+                    <Progress value={milestone.progress} />
+                    <p className="text-xs text-muted-foreground">Deliverables: {milestone.deliverables.join(", ")}</p>
+                    {milestone.payment === "unfunded" ? (
+                      <ConfirmAction
+                        trigger={<Button size="sm">Fund this milestone</Button>}
+                        title={`Fund ${milestone.name}`}
+                        description="Funds move into escrow now and are released only when you accept the milestone."
+                        details={[
+                          { label: "Amount", value: milestone.amount },
+                          { label: "Release condition", value: "Your acceptance" },
+                          { label: "Refundable", value: "Yes, until work starts" },
+                        ]}
+                        acknowledgement={`I authorise moving ${milestone.amount} into escrow.`}
+                        confirmLabel={`Fund ${milestone.amount}`}
+                        onConfirm={() => setReceipt(`${milestone.amount} funded into escrow for ${milestone.name}.`)}
+                      />
+                    ) : milestone.acceptance === "in_review" ? (
+                      <ConfirmAction
+                        trigger={<Button size="sm">Accept milestone</Button>}
+                        title={`Accept ${milestone.name}`}
+                        description="Acceptance releases the escrowed payment to the provider and closes the revision window."
+                        details={[
+                          { label: "Release", value: milestone.amount },
+                          { label: "Revisions after acceptance", value: "None" },
+                        ]}
+                        acknowledgement={`I accept this milestone and authorise releasing ${milestone.amount}.`}
+                        confirmLabel="Accept and release"
+                        onConfirm={() => setReceipt(`${milestone.name} accepted. ${milestone.amount} released.`)}
+                      />
+                    ) : null}
+                  </Panel>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="deliverables" className="space-y-4 pt-4">
+                {data.deliverables.map((deliverable) => (
+                  <Panel key={deliverable.id} className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium">{deliverable.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {deliverable.milestone} · submitted {deliverable.submittedAt}
+                        </p>
+                      </div>
+                      <StatusPill status={deliverable.status} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">{deliverable.note}</p>
+                    {deliverable.status === "submitted" || deliverable.status === "in_review" ? (
+                      <div className="flex flex-wrap gap-2">
+                        <ConfirmAction
+                          trigger={<Button size="sm">Accept deliverable</Button>}
+                          title={`Accept ${deliverable.name}`}
+                          description="Acceptance is final and counts towards milestone completion."
+                          acknowledgement="I have reviewed this deliverable and accept it."
+                          confirmLabel="Accept"
+                          onConfirm={() => setReceipt(`${deliverable.name} accepted.`)}
+                        />
+                        <ConfirmAction
+                          trigger={
+                            <Button size="sm" variant="outline">
+                              Request revision
+                            </Button>
+                          }
+                          title={`Request a revision of ${deliverable.name}`}
+                          description="The provider is notified and the acceptance window restarts when they resubmit."
+                          acknowledgement="I understand this uses one of the included revision rounds."
+                          confirmLabel="Request revision"
+                          onConfirm={() => setReceipt(`Revision requested for ${deliverable.name}.`)}
+                        />
+                        <ConfirmAction
+                          trigger={
+                            <Button size="sm" variant="outline">
+                              Reject
+                            </Button>
+                          }
+                          title={`Reject ${deliverable.name}`}
+                          description="Rejection escalates to review and may open a dispute."
+                          acknowledgement="I understand rejection can escalate to a dispute."
+                          confirmLabel="Reject deliverable"
+                          onConfirm={() => setReceipt(`${deliverable.name} rejected and escalated for review.`)}
+                        />
+                      </div>
+                    ) : null}
+                  </Panel>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="files" className="pt-4">
+                <DataTable
+                  columns={["File", "Size", "Owner", "Added"]}
+                  rows={data.files
+                    .filter((file) => file.room === "shared")
+                    .map((file) => ({ id: file.id, cells: [file.name, file.size, file.owner, file.at], status: "shared" }))}
+                />
+              </TabsContent>
+
+              <TabsContent value="data-room" className="space-y-4 pt-4">
+                <Panel variant="muted" className="text-sm text-muted-foreground">
+                  Data room files are restricted. Access is logged and can be revoked at any time.
+                </Panel>
+                <DataTable
+                  columns={["File", "Size", "Owner", "Added"]}
+                  rows={data.files
+                    .filter((file) => file.room === "data_room")
+                    .map((file) => ({ id: file.id, cells: [file.name, file.size, file.owner, file.at], status: "restricted" }))}
+                />
+              </TabsContent>
+
+              <TabsContent value="messages" className="space-y-3 pt-4">
+                {data.messages.map((message) => (
+                  <Panel key={message.id} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-medium">{message.author}</p>
+                      <span className="text-xs text-muted-foreground">{message.at}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{message.body}</p>
+                  </Panel>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="meetings" className="pt-4">
+                <DataTable
+                  columns={["Meeting", "When", "Attendees"]}
+                  rows={data.meetings.map((meeting) => ({
+                    id: meeting.id,
+                    cells: [meeting.title, meeting.at, meeting.attendees.join(", ")],
+                    status: "scheduled",
+                  }))}
+                />
+              </TabsContent>
+
+              <TabsContent value="approvals" className="space-y-3 pt-4">
+                {data.approvals.map((approval) => (
+                  <Panel key={approval.id} className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="font-medium">{approval.title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Requested by {approval.requestedBy} · due {approval.due}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <StatusPill status={approval.status} />
+                      {approval.status === "pending" ? (
+                        <ConfirmAction
+                          trigger={<Button size="sm">Decide</Button>}
+                          title={`Approve ${approval.title}`}
+                          description="Approval is recorded against your name and may commit budget or timeline."
+                          acknowledgement="I approve this item on behalf of my organisation."
+                          confirmLabel="Approve"
+                          onConfirm={() => setReceipt(`${approval.title} approved.`)}
+                        />
+                      ) : null}
+                    </div>
+                  </Panel>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="changes" className="space-y-4 pt-4">
+                {data.changeRequests.map((change) => (
+                  <Panel key={change.id} className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-medium">
+                          {change.id} — {change.title}
+                        </p>
+                        <p className="text-sm text-muted-foreground">Raised by {change.raisedBy}</p>
+                      </div>
+                      <StatusPill status={change.status} />
+                    </div>
+                    <KeyValue
+                      items={[
+                        { label: "Original scope", value: change.originalScope },
+                        { label: "Requested change", value: change.requestedChange },
+                        { label: "Timeline impact", value: change.timelineImpact },
+                        { label: "Budget impact", value: change.budgetImpact },
+                        { label: "Dependencies", value: change.dependencies.join(", ") },
+                      ]}
+                    />
+                    {change.status === "pending" ? (
+                      <div className="flex flex-wrap gap-2">
+                        <ConfirmAction
+                          trigger={<Button size="sm">Approve change</Button>}
+                          title={`Approve ${change.id}`}
+                          description="Approving changes the contract scope, the timeline and the amount you will pay."
+                          details={[
+                            { label: "Timeline impact", value: change.timelineImpact },
+                            { label: "Budget impact", value: change.budgetImpact },
+                          ]}
+                          acknowledgement={`I approve the additional ${change.budgetImpact} and ${change.timelineImpact}.`}
+                          confirmLabel="Approve change request"
+                          onConfirm={() => setReceipt(`${change.id} approved. Scope and contract updated.`)}
+                        />
+                        <ConfirmAction
+                          trigger={
+                            <Button size="sm" variant="outline">
+                              Reject change
+                            </Button>
+                          }
+                          title={`Reject ${change.id}`}
+                          description="The provider continues with the original scope."
+                          acknowledgement="I understand the original scope and timeline stay in force."
+                          confirmLabel="Reject change request"
+                          onConfirm={() => setReceipt(`${change.id} rejected. Original scope stands.`)}
+                        />
+                      </div>
+                    ) : null}
+                  </Panel>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="qa" className="pt-4">
+                <DataTable
+                  columns={["Check", "Detail"]}
+                  rows={data.qa.map((check) => ({ id: check.id, cells: [check.check, check.detail], status: check.status }))}
+                />
+              </TabsContent>
+
+              <TabsContent value="risks" className="space-y-4 pt-4">
+                {data.risks.map((risk) => (
+                  <Panel key={risk.id} className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-medium">{risk.title}</p>
+                      <div className="flex items-center gap-2">
+                        <RiskBadge risk={risk.severity} />
+                        <Badge variant="secondary">{Math.round(risk.probability * 100)}% likely</Badge>
+                      </div>
+                    </div>
+                    <KeyValue
+                      items={[
+                        { label: "Impact", value: risk.impact },
+                        { label: "Owner", value: risk.owner },
+                        { label: "Mitigation", value: risk.mitigation },
+                      ]}
+                    />
+                    <AIPanel title="AI recommendation">
+                      <p className="text-sm">{risk.aiRecommendation}</p>
+                    </AIPanel>
+                  </Panel>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="dependencies" className="pt-4">
+                <DataTable
+                  columns={["Dependency", "Owner", "Blocks"]}
+                  rows={data.dependencies.map((dep) => ({
+                    id: dep.id,
+                    cells: [dep.title, dep.owner, dep.blocks],
+                    status: dep.status,
+                  }))}
+                />
+              </TabsContent>
+
+              <TabsContent value="activity" className="pt-4">
+                <BlockView block={{ kind: "timeline", title: "Activity", items: data.activity }} />
+              </TabsContent>
+
+              <TabsContent value="ai-pm" className="space-y-6 pt-4">
+                <AIPanel title="Project summary">
+                  <p className="text-sm">{data.aiPm.summary}</p>
+                </AIPanel>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Panel className="space-y-2">
+                    <Text token="label">What changed</Text>
+                    <Bullets items={data.aiPm.changed} />
+                  </Panel>
+                  <Panel className="space-y-2">
+                    <Text token="label">What is late</Text>
+                    <Bullets items={data.aiPm.late} />
+                  </Panel>
+                  <Panel className="space-y-2">
+                    <Text token="label">What is blocked</Text>
+                    <Bullets items={data.aiPm.blocked} />
+                  </Panel>
+                  <Panel className="space-y-2">
+                    <Text token="label">Recommended actions</Text>
+                    <Bullets items={data.aiPm.recommendedActions} />
+                  </Panel>
+                </div>
+                <Panel>
+                  <KeyValue
+                    items={[
+                      { label: "Risk prediction", value: data.aiPm.riskPrediction },
+                      { label: "Resource issue", value: data.aiPm.resourceIssue },
+                      { label: "Deadline prediction", value: data.aiPm.deadlinePrediction },
+                    ]}
+                  />
+                </Panel>
+              </TabsContent>
+
+              <TabsContent value="contract" className="space-y-4 pt-4">
+                <Panel className="space-y-3">
+                  <KeyValue
+                    items={[
+                      { label: "Contract", value: data.contract.id },
+                      { label: "Type", value: data.contract.type },
+                      { label: "Signed", value: data.contract.signedAt },
+                      { label: "Value", value: data.contract.value },
+                    ]}
+                  />
+                  <Bullets items={data.contract.terms} />
+                </Panel>
+                <ConfirmAction
+                  trigger={<Button variant="outline">Request contract change</Button>}
+                  title="Request a contract change"
+                  description="A contract change is drafted for both parties to sign. Nothing changes until both sign."
+                  acknowledgement="I understand this starts a formal contract amendment."
+                  confirmLabel="Request amendment"
+                  onConfirm={() => setReceipt("Contract amendment requested. Both parties must sign.")}
+                />
+              </TabsContent>
+
+              <TabsContent value="finance" className="space-y-6 pt-4">
+                <Section title="Milestones">
+                  <DataTable
+                    columns={["Milestone", "Amount"]}
+                    rows={data.finance.milestones.map((item, index) => ({
+                      id: `fm-${index}`,
+                      cells: [item.label, item.amount],
+                      status: item.status,
+                    }))}
+                  />
+                </Section>
+                <Section title="Invoices">
+                  <DataTable
+                    columns={["Invoice", "Amount", "Due"]}
+                    rows={data.finance.invoices.map((invoice) => ({
+                      id: invoice.id,
+                      cells: [invoice.id, invoice.amount, invoice.due],
+                      status: invoice.status,
+                    }))}
+                  />
+                </Section>
+                <Section title="Payments">
+                  <DataTable
+                    columns={["Payment", "Amount", "Method", "Date"]}
+                    rows={data.finance.payments.map((payment) => ({
+                      id: payment.id,
+                      cells: [payment.id, payment.amount, payment.method, payment.at],
+                      status: "settled",
+                    }))}
+                  />
+                </Section>
+                <Panel>
+                  <KeyValue
+                    items={[
+                      { label: "Fees", value: data.finance.fees },
+                      { label: "Payouts", value: data.finance.payouts },
+                      { label: "Refunds", value: data.finance.refunds },
+                      { label: "Credits", value: data.finance.credits },
+                    ]}
+                  />
+                </Panel>
+              </TabsContent>
+
+              <TabsContent value="outcome" className="space-y-4 pt-4">
+                <Panel className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">{data.outcome.metric}</p>
+                    <StatusPill status={data.outcome.acceptance} />
+                  </div>
+                  <MetricGrid
+                    items={[
+                      { label: "Baseline", value: data.outcome.baseline },
+                      { label: "Target", value: data.outcome.target },
+                      { label: "Current", value: data.outcome.current },
+                      { label: "Confidence", value: `${Math.round(data.outcome.confidence * 100)}%` },
+                    ]}
+                  />
+                  <KeyValue
+                    items={[
+                      { label: "Measurement", value: data.outcome.measurement },
+                      { label: "Dependencies", value: data.outcome.dependencies.join(", ") },
+                    ]}
+                  />
+                  <div>
+                    <Text token="label">Evidence</Text>
+                    <Bullets items={data.outcome.evidence} />
+                  </div>
+                  <ConfirmAction
+                    trigger={<Button>Verify outcome</Button>}
+                    title="Verify this outcome"
+                    description="Verification is published as proof of work for both parties and cannot be edited afterwards."
+                    details={[
+                      { label: "Metric", value: data.outcome.metric },
+                      { label: "Current", value: data.outcome.current },
+                      { label: "Target", value: data.outcome.target },
+                    ]}
+                    acknowledgement="I confirm the evidence supports this outcome and agree to publish it."
+                    confirmLabel="Verify and publish"
+                    onConfirm={() => setReceipt("Outcome verified and published as proof of work.")}
+                  />
+                </Panel>
+              </TabsContent>
+            </Tabs>
+          </div>
+        )}
+      </AsyncState>
+    </OrgShell>
+  );
+}
