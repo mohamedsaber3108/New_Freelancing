@@ -19,18 +19,31 @@ type Props = {
   still?: boolean;
 };
 
+/** Resolves a CSS custom property (oklch etc.) to an RGB colour three can read. */
 function readToken(name: string, fallback: string) {
-  if (typeof window === "undefined") return fallback;
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value || fallback;
+  if (typeof document === "undefined") return new THREE.Color(fallback);
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return new THREE.Color(fallback);
+    ctx.fillStyle = value;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return new THREE.Color((r ?? 0) / 255, (g ?? 0) / 255, (b ?? 0) / 255);
+  } catch {
+    return new THREE.Color(fallback);
+  }
 }
 
 function usePalette() {
   return useMemo(
     () => ({
-      primary: new THREE.Color(readToken("--primary", "#6d5efc")),
-      cyan: new THREE.Color(readToken("--cyan", "#35d0e0")),
-      muted: new THREE.Color(readToken("--muted-foreground", "#8a8fa3")),
+      primary: readToken("--primary", "#6d5efc"),
+      cyan: readToken("--cyan", "#35d0e0"),
+      muted: readToken("--muted-foreground", "#8a8fa3"),
     }),
     [],
   );
