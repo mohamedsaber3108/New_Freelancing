@@ -52,8 +52,6 @@ import { Route as BusinessMembersRouteImport } from './routes/business.members'
 import { Route as BusinessOverviewRouteImport } from './routes/business.overview'
 import { Route as BusinessPrivateTalentRouteImport } from './routes/business.private-talent'
 import { Route as BusinessProcurementRouteImport } from './routes/business.procurement'
-import { Route as BusinessProjectsRouteImport } from './routes/business.projects'
-import { Route as BusinessRequestsRouteImport } from './routes/business.requests'
 import { Route as BusinessSettingsRouteImport } from './routes/business.settings'
 import { Route as BusinessSolutionsRouteImport } from './routes/business.solutions'
 import { Route as BusinessSpendRouteImport } from './routes/business.spend'
@@ -138,7 +136,9 @@ import { Route as TeamsIndexRouteImport } from './routes/teams.index'
 import { Route as TeamsTeamIdRouteImport } from './routes/teams.$teamId'
 import { Route as VerifyEmailIndexRouteImport } from './routes/verify-email.index'
 import { Route as VerifyEmailSentRouteImport } from './routes/verify-email.sent'
+import { Route as BusinessProjectsIndexRouteImport } from './routes/business.projects.index'
 import { Route as BusinessProjectsIdRouteImport } from './routes/business.projects.$id'
+import { Route as BusinessRequestsIndexRouteImport } from './routes/business.requests.index'
 import { Route as BusinessRequestsIdRouteImport } from './routes/business.requests.$id'
 import { Route as ClientProjectsIndexRouteImport } from './routes/client.projects.index'
 import { Route as ClientProjectsIdRouteImport } from './routes/client.projects.$id'
@@ -368,16 +368,6 @@ const BusinessPrivateTalentRoute = BusinessPrivateTalentRouteImport.update({
 const BusinessProcurementRoute = BusinessProcurementRouteImport.update({
   id: '/procurement',
   path: '/procurement',
-  getParentRoute: () => BusinessRoute,
-} as any)
-const BusinessProjectsRoute = BusinessProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => BusinessRoute,
-} as any)
-const BusinessRequestsRoute = BusinessRequestsRouteImport.update({
-  id: '/requests',
-  path: '/requests',
   getParentRoute: () => BusinessRoute,
 } as any)
 const BusinessSettingsRoute = BusinessSettingsRouteImport.update({
@@ -802,15 +792,25 @@ const VerifyEmailSentRoute = VerifyEmailSentRouteImport.update({
   path: '/verify-email/sent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessProjectsIndexRoute = BusinessProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => BusinessRoute,
+} as any)
 const BusinessProjectsIdRoute = BusinessProjectsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => BusinessProjectsRoute,
+  id: '/projects/$id',
+  path: '/projects/$id',
+  getParentRoute: () => BusinessRoute,
+} as any)
+const BusinessRequestsIndexRoute = BusinessRequestsIndexRouteImport.update({
+  id: '/requests/',
+  path: '/requests/',
+  getParentRoute: () => BusinessRoute,
 } as any)
 const BusinessRequestsIdRoute = BusinessRequestsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => BusinessRequestsRoute,
+  id: '/requests/$id',
+  path: '/requests/$id',
+  getParentRoute: () => BusinessRoute,
 } as any)
 const ClientProjectsIndexRoute = ClientProjectsIndexRouteImport.update({
   id: '/projects/',
@@ -928,8 +928,6 @@ export interface FileRoutesByFullPath {
   '/business/overview': typeof BusinessOverviewRoute
   '/business/private-talent': typeof BusinessPrivateTalentRoute
   '/business/procurement': typeof BusinessProcurementRoute
-  '/business/projects': typeof BusinessProjectsRouteWithChildren
-  '/business/requests': typeof BusinessRequestsRouteWithChildren
   '/business/settings': typeof BusinessSettingsRoute
   '/business/solutions': typeof BusinessSolutionsRoute
   '/business/spend': typeof BusinessSpendRoute
@@ -1025,6 +1023,8 @@ export interface FileRoutesByFullPath {
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/business/projects/': typeof BusinessProjectsIndexRoute
+  '/business/requests/': typeof BusinessRequestsIndexRoute
   '/client/projects/': typeof ClientProjectsIndexRoute
   '/client/requests/': typeof ClientRequestsIndexRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
@@ -1071,8 +1071,6 @@ export interface FileRoutesByTo {
   '/business/overview': typeof BusinessOverviewRoute
   '/business/private-talent': typeof BusinessPrivateTalentRoute
   '/business/procurement': typeof BusinessProcurementRoute
-  '/business/projects': typeof BusinessProjectsRouteWithChildren
-  '/business/requests': typeof BusinessRequestsRouteWithChildren
   '/business/settings': typeof BusinessSettingsRoute
   '/business/solutions': typeof BusinessSolutionsRoute
   '/business/spend': typeof BusinessSpendRoute
@@ -1168,6 +1166,8 @@ export interface FileRoutesByTo {
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/business/projects': typeof BusinessProjectsIndexRoute
+  '/business/requests': typeof BusinessRequestsIndexRoute
   '/client/projects': typeof ClientProjectsIndexRoute
   '/client/requests': typeof ClientRequestsIndexRoute
   '/experts/$expertId': typeof ExpertsExpertIdIndexRoute
@@ -1219,8 +1219,6 @@ export interface FileRoutesById {
   '/business/overview': typeof BusinessOverviewRoute
   '/business/private-talent': typeof BusinessPrivateTalentRoute
   '/business/procurement': typeof BusinessProcurementRoute
-  '/business/projects': typeof BusinessProjectsRouteWithChildren
-  '/business/requests': typeof BusinessRequestsRouteWithChildren
   '/business/settings': typeof BusinessSettingsRoute
   '/business/solutions': typeof BusinessSolutionsRoute
   '/business/spend': typeof BusinessSpendRoute
@@ -1316,6 +1314,8 @@ export interface FileRoutesById {
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/business/projects/': typeof BusinessProjectsIndexRoute
+  '/business/requests/': typeof BusinessRequestsIndexRoute
   '/client/projects/': typeof ClientProjectsIndexRoute
   '/client/requests/': typeof ClientRequestsIndexRoute
   '/experts/$expertId/': typeof ExpertsExpertIdIndexRoute
@@ -1368,8 +1368,6 @@ export interface FileRouteTypes {
     | '/business/overview'
     | '/business/private-talent'
     | '/business/procurement'
-    | '/business/projects'
-    | '/business/requests'
     | '/business/settings'
     | '/business/solutions'
     | '/business/spend'
@@ -1465,6 +1463,8 @@ export interface FileRouteTypes {
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
     | '/oauth/google/callback'
+    | '/business/projects/'
+    | '/business/requests/'
     | '/client/projects/'
     | '/client/requests/'
     | '/experts/$expertId/'
@@ -1511,8 +1511,6 @@ export interface FileRouteTypes {
     | '/business/overview'
     | '/business/private-talent'
     | '/business/procurement'
-    | '/business/projects'
-    | '/business/requests'
     | '/business/settings'
     | '/business/solutions'
     | '/business/spend'
@@ -1608,6 +1606,8 @@ export interface FileRouteTypes {
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
     | '/oauth/google/callback'
+    | '/business/projects'
+    | '/business/requests'
     | '/client/projects'
     | '/client/requests'
     | '/experts/$expertId'
@@ -1658,8 +1658,6 @@ export interface FileRouteTypes {
     | '/business/overview'
     | '/business/private-talent'
     | '/business/procurement'
-    | '/business/projects'
-    | '/business/requests'
     | '/business/settings'
     | '/business/solutions'
     | '/business/spend'
@@ -1755,6 +1753,8 @@ export interface FileRouteTypes {
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
     | '/oauth/google/callback'
+    | '/business/projects/'
+    | '/business/requests/'
     | '/client/projects/'
     | '/client/requests/'
     | '/experts/$expertId/'
@@ -2131,20 +2131,6 @@ declare module '@tanstack/react-router' {
       path: '/procurement'
       fullPath: '/business/procurement'
       preLoaderRoute: typeof BusinessProcurementRouteImport
-      parentRoute: typeof BusinessRoute
-    }
-    '/business/projects': {
-      id: '/business/projects'
-      path: '/projects'
-      fullPath: '/business/projects'
-      preLoaderRoute: typeof BusinessProjectsRouteImport
-      parentRoute: typeof BusinessRoute
-    }
-    '/business/requests': {
-      id: '/business/requests'
-      path: '/requests'
-      fullPath: '/business/requests'
-      preLoaderRoute: typeof BusinessRequestsRouteImport
       parentRoute: typeof BusinessRoute
     }
     '/business/settings': {
@@ -2735,19 +2721,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailSentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business/projects/': {
+      id: '/business/projects/'
+      path: '/projects'
+      fullPath: '/business/projects/'
+      preLoaderRoute: typeof BusinessProjectsIndexRouteImport
+      parentRoute: typeof BusinessRoute
+    }
     '/business/projects/$id': {
       id: '/business/projects/$id'
-      path: '/$id'
+      path: '/projects/$id'
       fullPath: '/business/projects/$id'
       preLoaderRoute: typeof BusinessProjectsIdRouteImport
-      parentRoute: typeof BusinessProjectsRoute
+      parentRoute: typeof BusinessRoute
+    }
+    '/business/requests/': {
+      id: '/business/requests/'
+      path: '/requests'
+      fullPath: '/business/requests/'
+      preLoaderRoute: typeof BusinessRequestsIndexRouteImport
+      parentRoute: typeof BusinessRoute
     }
     '/business/requests/$id': {
       id: '/business/requests/$id'
-      path: '/$id'
+      path: '/requests/$id'
       fullPath: '/business/requests/$id'
       preLoaderRoute: typeof BusinessRequestsIdRouteImport
-      parentRoute: typeof BusinessRequestsRoute
+      parentRoute: typeof BusinessRoute
     }
     '/client/projects/': {
       id: '/client/projects/'
@@ -2850,28 +2850,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface BusinessProjectsRouteChildren {
-  BusinessProjectsIdRoute: typeof BusinessProjectsIdRoute
-}
-
-const BusinessProjectsRouteChildren: BusinessProjectsRouteChildren = {
-  BusinessProjectsIdRoute: BusinessProjectsIdRoute,
-}
-
-const BusinessProjectsRouteWithChildren =
-  BusinessProjectsRoute._addFileChildren(BusinessProjectsRouteChildren)
-
-interface BusinessRequestsRouteChildren {
-  BusinessRequestsIdRoute: typeof BusinessRequestsIdRoute
-}
-
-const BusinessRequestsRouteChildren: BusinessRequestsRouteChildren = {
-  BusinessRequestsIdRoute: BusinessRequestsIdRoute,
-}
-
-const BusinessRequestsRouteWithChildren =
-  BusinessRequestsRoute._addFileChildren(BusinessRequestsRouteChildren)
-
 interface BusinessRouteChildren {
   BusinessAnalyticsRoute: typeof BusinessAnalyticsRoute
   BusinessApprovalsRoute: typeof BusinessApprovalsRoute
@@ -2881,8 +2859,6 @@ interface BusinessRouteChildren {
   BusinessOverviewRoute: typeof BusinessOverviewRoute
   BusinessPrivateTalentRoute: typeof BusinessPrivateTalentRoute
   BusinessProcurementRoute: typeof BusinessProcurementRoute
-  BusinessProjectsRoute: typeof BusinessProjectsRouteWithChildren
-  BusinessRequestsRoute: typeof BusinessRequestsRouteWithChildren
   BusinessSettingsRoute: typeof BusinessSettingsRoute
   BusinessSolutionsRoute: typeof BusinessSolutionsRoute
   BusinessSpendRoute: typeof BusinessSpendRoute
@@ -2890,6 +2866,10 @@ interface BusinessRouteChildren {
   BusinessTeamsRoute: typeof BusinessTeamsRoute
   BusinessVendorsRoute: typeof BusinessVendorsRoute
   BusinessIndexRoute: typeof BusinessIndexRoute
+  BusinessProjectsIdRoute: typeof BusinessProjectsIdRoute
+  BusinessRequestsIdRoute: typeof BusinessRequestsIdRoute
+  BusinessProjectsIndexRoute: typeof BusinessProjectsIndexRoute
+  BusinessRequestsIndexRoute: typeof BusinessRequestsIndexRoute
 }
 
 const BusinessRouteChildren: BusinessRouteChildren = {
@@ -2901,8 +2881,6 @@ const BusinessRouteChildren: BusinessRouteChildren = {
   BusinessOverviewRoute: BusinessOverviewRoute,
   BusinessPrivateTalentRoute: BusinessPrivateTalentRoute,
   BusinessProcurementRoute: BusinessProcurementRoute,
-  BusinessProjectsRoute: BusinessProjectsRouteWithChildren,
-  BusinessRequestsRoute: BusinessRequestsRouteWithChildren,
   BusinessSettingsRoute: BusinessSettingsRoute,
   BusinessSolutionsRoute: BusinessSolutionsRoute,
   BusinessSpendRoute: BusinessSpendRoute,
@@ -2910,6 +2888,10 @@ const BusinessRouteChildren: BusinessRouteChildren = {
   BusinessTeamsRoute: BusinessTeamsRoute,
   BusinessVendorsRoute: BusinessVendorsRoute,
   BusinessIndexRoute: BusinessIndexRoute,
+  BusinessProjectsIdRoute: BusinessProjectsIdRoute,
+  BusinessRequestsIdRoute: BusinessRequestsIdRoute,
+  BusinessProjectsIndexRoute: BusinessProjectsIndexRoute,
+  BusinessRequestsIndexRoute: BusinessRequestsIndexRoute,
 }
 
 const BusinessRouteWithChildren = BusinessRoute._addFileChildren(
