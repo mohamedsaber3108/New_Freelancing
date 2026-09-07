@@ -37,7 +37,7 @@ export function AuthShell({
           className="pointer-events-none absolute -top-40 -start-24 size-[34rem] rounded-full bg-gradient-brand opacity-20 blur-3xl"
         />
         <Link to="/" className="focus-ring relative inline-flex items-center gap-2 font-semibold">
-          <span className="grid size-8 place-items-center rounded-lg bg-gradient-brand text-primary-foreground">
+          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <Sparkles className="size-4" aria-hidden />
           </span>
           Ovria
@@ -69,7 +69,7 @@ export function AuthShell({
       <main className="flex flex-col">
         <div className="flex items-center justify-between p-4 sm:p-6">
           <Link to="/" className="focus-ring inline-flex items-center gap-2 font-semibold lg:hidden">
-            <span className="grid size-8 place-items-center rounded-lg bg-gradient-brand text-primary-foreground">
+            <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
               <Sparkles className="size-4" aria-hidden />
             </span>
             Ovria

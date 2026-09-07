@@ -78,7 +78,7 @@ export function TalentCard({ provider, compact }: { provider: Provider; compact?
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <Avatar className="size-11">
-              <AvatarFallback className="bg-gradient-brand text-primary-foreground">
+              <AvatarFallback className="bg-primary text-primary-foreground">
                 {initials(provider.name)}
               </AvatarFallback>
             </Avatar>

@@ -210,7 +210,7 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="min-h-9 min-w-9" aria-label="Account menu">
           <Avatar className="size-8">
-            <AvatarFallback className="bg-gradient-brand text-xs text-primary-foreground">
+            <AvatarFallback className="bg-primary text-xs text-primary-foreground">
               {name.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>

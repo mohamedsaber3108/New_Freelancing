@@ -22,12 +22,17 @@ const kindConfig: Record<
     className: "border-primary/30 bg-primary/8 text-primary",
     labelKey: "ai.recommendation",
   },
-  action: { icon: Zap, className: "border-cyan/40 bg-cyan/12 text-info", labelKey: "ai.action" },
+  action: {
+    icon: Zap,
+    className: "border-info/40 bg-info/10 text-info",
+    labelKey: "ai.action",
+  },
   automation: {
     icon: Workflow,
-    className: "border-violet/30 bg-violet/10 text-violet",
+    className: "border-border bg-accent text-accent-foreground",
     labelKey: "ai.automation",
   },
+
   approval_required: {
     icon: ShieldQuestion,
     className: "border-warning/40 bg-warning/12 text-warning",

@@ -26,7 +26,7 @@ export function BrandMark({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="grid size-8 place-items-center rounded-lg bg-gradient-brand text-primary-foreground">
+      <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
         <Sparkles className="size-4" aria-hidden />
       </span>
       {t("brand.name")}
