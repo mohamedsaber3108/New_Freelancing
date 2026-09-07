@@ -18,7 +18,7 @@ import {
 } from "@/components/marketing/page-kit";
 import { WorkGraph } from "@/components/marketing/work-graph";
 import { ScrollProgress } from "@/components/motion/motion-kit";
-import { Scene3D } from "@/components/three/scene-3d";
+
 import { useEngagementStore } from "@/stores/engagement-store";
 import {
   ProofOfWorkCard,

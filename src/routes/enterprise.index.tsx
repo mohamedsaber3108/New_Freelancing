@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Scene3D } from "@/components/three/scene-3d";
+import { WorkGraph } from "@/components/marketing/work-graph";
 import { CTABanner, FeatureGrid, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { enterprisePillars } from "@/features/marketing/content";
 import { PublicShell } from "@/layouts/public-shell";
@@ -34,11 +34,8 @@ function EnterprisePage() {
           title="Every provider, pool and vendor in one network"
           body="Enterprise workforce supply mapped as one governed graph instead of scattered contracts."
         />
-        <Scene3D
-          variant="talent-network"
-          label="Network of talent pools, vendors and internal teams around a governance core"
-          className="mt-8 h-[280px] w-full sm:h-[360px]"
-        />
+        <WorkGraph className="mx-auto mt-8" />
+
       </Section>
       <Section muted>
         <SectionIntro
