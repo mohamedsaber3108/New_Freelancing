@@ -18,7 +18,7 @@ import {
 } from "@/components/marketing/page-kit";
 import { WorkGraph } from "@/components/marketing/work-graph";
 import { ScrollProgress } from "@/components/motion/motion-kit";
-import { Scene3D } from "@/components/three/scene-3d";
+
 import { useEngagementStore } from "@/stores/engagement-store";
 import {
   ProofOfWorkCard,
@@ -79,11 +79,8 @@ function LandingPage() {
       </a>
       <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border/70">
-          <div
-            className="pointer-events-none absolute -top-56 start-1/4 size-[42rem] rounded-full opacity-20 blur-3xl bg-gradient-brand"
-            aria-hidden
-          />
+        <section className="relative overflow-hidden border-b border-border">
+          <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
           <Container className="relative grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
             <motion.div initial="hidden" animate="visible" variants={stagger(0.08)}>
               <motion.div variants={fadeUp}>
@@ -94,7 +91,7 @@ function LandingPage() {
               </motion.div>
               <motion.h1
                 variants={fadeUp}
-                className="text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-6xl"
+                className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]"
               >
                 Tell us what you need to get done.
               </motion.h1>
@@ -121,14 +118,10 @@ function LandingPage() {
                 <AIComposer onSubmit={startDiscovery} placeholder="e.g. I need to launch an ecommerce store" />
               </motion.div>
             </motion.div>
-            <Scene3D
-              variant="work-graph"
-              label="AI work graph connecting talent, services, solutions, teams and verified outcomes"
-              className="mx-auto aspect-square w-full max-w-xl"
-              fallback={<WorkGraph className="mx-auto" />}
-            />
+            <WorkGraph className="mx-auto" />
           </Container>
         </section>
+
 
         {/* 2 — ways to solve */}
         <Section muted>
@@ -142,7 +135,7 @@ function LandingPage() {
               <Link
                 key={way.id}
                 to={way.to}
-                className="focus-ring group rounded-2xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/40"
+                className="focus-ring group rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40"
               >
                 <way.icon className="size-5 text-primary" aria-hidden />
                 <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
@@ -170,7 +163,7 @@ function LandingPage() {
               <motion.li
                 key={step.id}
                 variants={fadeUp}
-                className="relative rounded-2xl border border-border/70 bg-card p-5"
+                className="relative rounded-lg border border-border bg-card p-5"
               >
                 <span className="text-xs uppercase tracking-[0.16em] text-primary">
                   {String(index + 1).padStart(2, "0")}
@@ -335,7 +328,7 @@ function LandingPage() {
               <motion.li
                 key={item.name}
                 variants={fadeUp}
-                className="rounded-2xl border border-border/70 bg-card p-6"
+                className="rounded-lg border border-border bg-card p-6"
               >
                 <Quote className="size-5 text-primary" aria-hidden />
                 <p className="mt-4 text-sm leading-relaxed">{item.quote}</p>
@@ -359,7 +352,7 @@ function LandingPage() {
           </div>
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {caseStudies.map((study) => (
-              <article key={study.slug} className="rounded-2xl border border-border/70 bg-card p-6">
+              <article key={study.slug} className="rounded-lg border border-border bg-card p-6">
                 <Badge variant="secondary">{study.sector}</Badge>
                 <h3 className="mt-4 text-base font-semibold tracking-[-0.02em]">{study.title}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{study.problem}</p>

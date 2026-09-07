@@ -285,7 +285,7 @@ export function MatchScore({ score, size = "md" }: { score: number; size?: "sm" 
     <div className="flex items-center gap-2">
       <div
         className={cn(
-          "relative grid place-items-center rounded-full bg-gradient-brand p-[2px]",
+          "relative grid place-items-center rounded-full border border-border bg-accent p-[2px]",
           size === "md" ? "size-11" : "size-9",
         )}
       >

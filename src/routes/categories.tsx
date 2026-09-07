@@ -37,7 +37,7 @@ function CategoriesPage() {
             <motion.li key={category.name} variants={fadeUp}>
               <Link
                 to="/talent"
-                className="focus-ring block h-full rounded-2xl border border-border/70 bg-card p-6 transition-colors hover:border-primary/40"
+                className="focus-ring block h-full rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
               >
                 <category.icon className="size-5 text-primary" aria-hidden />
                 <h2 className="mt-4 text-sm font-semibold">{category.name}</h2>

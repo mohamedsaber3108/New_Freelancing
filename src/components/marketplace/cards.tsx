@@ -78,7 +78,7 @@ export function TalentCard({ provider, compact }: { provider: Provider; compact?
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <Avatar className="size-11">
-              <AvatarFallback className="bg-gradient-brand text-primary-foreground">
+              <AvatarFallback className="bg-primary text-primary-foreground">
                 {initials(provider.name)}
               </AvatarFallback>
             </Avatar>
@@ -234,7 +234,7 @@ export function ProofOfWorkCard({ proof }: { proof: ProofOfWork }) {
           </Badge>
         </div>
         <p className="text-sm text-muted-foreground">{proof.metric}</p>
-        <p className="text-xl font-semibold text-gradient-brand">{proof.metricValue}</p>
+        <p className="text-xl font-semibold tracking-[-0.02em] text-primary">{proof.metricValue}</p>
         <p className="text-xs text-muted-foreground">
           {proof.verifiedBy} · {formatDate(proof.at)}
         </p>

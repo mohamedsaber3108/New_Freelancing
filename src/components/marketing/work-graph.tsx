@@ -1,102 +1,108 @@
-import { motion } from "motion/react";
-import { Boxes, Sparkles, Store, Target, Users } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { Boxes, Building2, Store, Target, Users } from "lucide-react";
 
-import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const nodes = [
-  { id: "talent", label: "Talent", icon: Users, x: 14, y: 20, delay: 0 },
-  { id: "services", label: "Services", icon: Store, x: 82, y: 16, delay: 0.1 },
-  { id: "solutions", label: "Solutions", icon: Target, x: 88, y: 66, delay: 0.2 },
-  { id: "teams", label: "Teams", icon: Boxes, x: 18, y: 74, delay: 0.3 },
-  { id: "outcomes", label: "Outcomes", icon: Sparkles, x: 50, y: 92, delay: 0.4 },
+type Module = {
+  id: string;
+  label: string;
+  meta: string;
+  icon: typeof Users;
+};
+
+const inputs: Module[] = [
+  { id: "talent", label: "Talent", meta: "Individual experts", icon: Users },
+  { id: "services", label: "Services", meta: "Packaged scope", icon: Store },
+  { id: "solutions", label: "Solutions", meta: "Outcome programs", icon: Target },
+  { id: "teams", label: "Teams", meta: "Assembled squads", icon: Boxes },
+  { id: "vendors", label: "Vendors", meta: "Companies & agencies", icon: Building2 },
 ];
 
-/** Decorative AI work graph: AI core connected to every delivery shape. */
+const routing = ["Understand", "Scope", "Price", "Route", "Verify"];
+
+/**
+ * Work Intelligence Graph — an architectural diagram of how a problem is routed
+ * to a delivery shape and verified. Static, crisp and product-meaningful.
+ */
 export function WorkGraph({ className }: { className?: string }) {
   const reduced = useReducedMotion();
+  const rise = (delay: number) =>
+    reduced
+      ? { initial: { opacity: 1 }, animate: { opacity: 1 } }
+      : {
+          initial: { opacity: 0, y: 10 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
+        };
 
   return (
     <div
       aria-hidden
-      className={cn("relative aspect-square w-full max-w-xl select-none", className)}
-      style={{ perspective: "1200px" }}
+      className={cn(
+        "relative w-full max-w-xl select-none rounded-lg border border-border bg-card p-5 shadow-soft sm:p-6",
+        className,
+      )}
     >
-      <motion.div
-        initial={{ opacity: 0, rotateX: 22, rotateY: -14, scale: 0.94 }}
-        animate={{ opacity: 1, rotateX: 14, rotateY: -8, scale: 1 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0"
-        style={{ transformStyle: "preserve-3d" }}
-      >
-        <div className="absolute inset-6 rounded-[2rem] border border-border/70 bg-card/60 grid-noise backdrop-blur-sm" />
+      <div className="pointer-events-none absolute inset-0 bg-blueprint opacity-70" />
 
-        <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="wg-line" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.75" />
-              <stop offset="100%" stopColor="var(--cyan, var(--primary))" stopOpacity="0.25" />
-            </linearGradient>
-          </defs>
-          {nodes.map((node) => (
-            <motion.line
-              key={node.id}
-              x1="50"
-              y1="50"
-              x2={node.x}
-              y2={node.y}
-              stroke="url(#wg-line)"
-              strokeWidth="0.4"
-              initial={{ pathLength: reduced ? 1 : 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.3 + node.delay }}
-            />
-          ))}
-        </svg>
-
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-          style={{ transform: "translate(-50%, -50%) translateZ(60px)" }}
-        >
-          <div className="relative grid size-28 place-items-center rounded-full bg-gradient-brand text-primary-foreground shadow-xl">
-            {!reduced ? (
-              <motion.span
-                className="absolute inset-0 rounded-full bg-gradient-brand opacity-40 blur-xl"
-                animate={{ scale: [1, 1.18, 1], opacity: [0.35, 0.55, 0.35] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              />
-            ) : null}
-            <span className="relative text-center text-xs font-semibold uppercase tracking-[0.16em]">
-              AI
-              <br />
-              core
-            </span>
-          </div>
+      <div className="relative space-y-5">
+        <motion.div {...rise(0)} className="flex items-center justify-between gap-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Problem intake
+          </p>
+          <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+            live
+          </span>
         </motion.div>
 
-        {nodes.map((node) => (
-          <motion.div
-            key={node.id}
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.5 + node.delay }}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${node.x}%`, top: `${node.y}%`, transform: "translate(-50%, -50%) translateZ(30px)" }}
-          >
+        <motion.div {...rise(0.05)} className="rounded-md border border-border bg-background p-3">
+          <p className="text-sm leading-relaxed">
+            “We need to launch an ecommerce store in eight weeks.”
+          </p>
+        </motion.div>
+
+        <motion.div {...rise(0.1)} className="rounded-md bg-primary p-4 text-primary-foreground">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-70">
+            AI routing layer
+          </p>
+          <ol className="mt-3 grid grid-cols-5 gap-1.5">
+            {routing.map((step, index) => (
+              <li key={step} className="min-w-0">
+                <span className="block h-0.5 w-full rounded-full bg-primary-foreground/35" />
+                <span className="mt-2 block truncate text-[10px] font-medium tracking-tight opacity-90">
+                  {String(index + 1).padStart(2, "0")} {step}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </motion.div>
+
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
+          {inputs.map((module, index) => (
             <motion.div
-              animate={reduced ? { y: 0 } : { y: [0, -6, 0] }}
-              transition={{ duration: 5 + node.delay * 3, repeat: Infinity, ease: "easeInOut" }}
-              className="flex items-center gap-2 rounded-full border border-border/70 bg-card px-3 py-2 shadow-sm"
+              key={module.id}
+              {...rise(0.16 + index * 0.05)}
+              className="flex min-w-0 items-center gap-3 bg-card px-3 py-3"
             >
-              <node.icon className="size-4 text-primary" />
-              <span className="text-xs font-medium">{node.label}</span>
+              <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-accent text-accent-foreground">
+                <module.icon className="size-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-semibold">{module.label}</span>
+                <span className="block truncate text-[11px] text-muted-foreground">
+                  {module.meta}
+                </span>
+              </span>
             </motion.div>
+          ))}
+          <motion.div
+            {...rise(0.42)}
+            className="flex min-w-0 items-center gap-3 bg-accent px-3 py-3 text-accent-foreground"
+          >
+            <span className="text-xs font-semibold">Verified outcome</span>
           </motion.div>
-        ))}
-      </motion.div>
+        </div>
+      </div>
     </div>
   );
 }

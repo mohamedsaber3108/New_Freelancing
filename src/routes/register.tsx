@@ -110,7 +110,7 @@ function RegisterPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05, duration: 0.35 }}
-                className="focus-ring rounded-2xl border border-border bg-card p-5 text-start transition-colors hover:border-primary/50 hover:bg-primary/5"
+                className="focus-ring rounded-lg border border-border bg-card p-5 text-start transition-colors hover:border-primary/50 hover:bg-primary/5"
               >
                 <Icon className="size-5 text-primary" aria-hidden />
                 <p className="mt-4 font-semibold">{option.title}</p>

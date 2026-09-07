@@ -74,12 +74,9 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-border/70">
-      <div className="pointer-events-none absolute inset-0 grid-noise opacity-40" aria-hidden />
-      <div
-        className="pointer-events-none absolute -top-40 start-1/3 size-[34rem] rounded-full opacity-25 blur-3xl bg-gradient-brand"
-        aria-hidden
-      />
+    <section className="relative overflow-hidden border-b border-border">
+      <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
+
       <Container className="relative py-16 sm:py-24">
         <motion.div initial="hidden" animate="visible" variants={stagger(0.08)} className="max-w-3xl">
           {eyebrow ? (
@@ -155,10 +152,10 @@ export function FeatureGrid({
         <motion.li
           key={item.title}
           variants={fadeUp}
-          className="rounded-2xl border border-border/70 bg-card p-6 transition-colors hover:border-primary/40"
+          className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
         >
           {item.icon ? (
-            <span className="mb-4 grid size-10 place-items-center rounded-xl border border-border/70 bg-surface text-primary">
+            <span className="mb-4 grid size-10 place-items-center rounded-xl border border-border bg-surface text-primary">
               <item.icon className="size-5" />
             </span>
           ) : null}
@@ -177,7 +174,7 @@ export function NumberedTimeline({ steps }: { steps: { label: string; body: stri
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
       variants={stagger(0.05)}
-      className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/70 sm:grid-cols-2 lg:grid-cols-4"
+      className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border/70 sm:grid-cols-2 lg:grid-cols-4"
     >
       {steps.map((step, index) => (
         <motion.li key={step.label} variants={fadeUp} className="bg-card p-6">
@@ -205,24 +202,28 @@ export function CTABanner({
 }) {
   return (
     <Section>
-      <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card px-6 py-14 text-center sm:px-12">
-        <div
-          className="pointer-events-none absolute inset-x-0 -top-32 mx-auto size-[28rem] rounded-full opacity-20 blur-3xl bg-gradient-brand"
-          aria-hidden
-        />
+      <div className="relative overflow-hidden rounded-lg bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
+        <div className="pointer-events-none absolute inset-0 bg-blueprint opacity-40" aria-hidden />
+
         <div className="relative mx-auto max-w-2xl">
           <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             {title}
           </h2>
-          <p className="mt-4 text-muted-foreground">{body}</p>
+          <p className="mt-4 text-primary-foreground/75">{body}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg">
+            <Button asChild size="lg" variant="secondary">
               <Link to={primary.to}>{primary.label}</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+            >
               <Link to={secondary.to}>{secondary.label}</Link>
             </Button>
           </div>
+
         </div>
       </div>
     </Section>

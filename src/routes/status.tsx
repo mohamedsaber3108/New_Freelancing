@@ -33,7 +33,7 @@ function StatusPage() {
       />
       <Section>
         <SectionIntro title="Services" />
-        <ul className="mt-8 divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/70">
+        <ul className="mt-8 divide-y divide-border/70 overflow-hidden rounded-lg border border-border">
           {statusServices.map((service) => (
             <li key={service.name} className="flex items-center justify-between bg-card px-5 py-4">
               <span className="text-sm font-medium">{service.name}</span>
@@ -68,12 +68,12 @@ function IncidentFeed() {
           {data.incidents.length ? (
             <ul className="space-y-4">
               {data.incidents.map((incident) => (
-                <li key={incident.id} className="rounded-2xl border border-border/70 bg-card p-5">
+                <li key={incident.id} className="rounded-lg border border-border bg-card p-5">
                   <p className="font-medium">{incident.title}</p>
                   <p className="text-xs text-muted-foreground">
                     Started {incident.startedAt} · {incident.impact} · {incident.state}
                   </p>
-                  <ul className="mt-3 space-y-1 border-s border-border/70 ps-4 text-sm text-muted-foreground">
+                  <ul className="mt-3 space-y-1 border-s border-border ps-4 text-sm text-muted-foreground">
                     {incident.updates.map((update) => (
                       <li key={update.at}>
                         <span className="font-medium text-foreground">{update.at}</span> — {update.body}
@@ -88,7 +88,7 @@ function IncidentFeed() {
           )}
           <div className="grid gap-4 md:grid-cols-2">
             {data.maintenance.map((item) => (
-              <div key={item.id} className="rounded-2xl border border-border/70 bg-card p-5">
+              <div key={item.id} className="rounded-lg border border-border bg-card p-5">
                 <p className="font-medium">{item.title}</p>
                 <p className="text-sm text-muted-foreground">{item.window}</p>
                 <p className="text-xs text-muted-foreground">{item.impact}</p>

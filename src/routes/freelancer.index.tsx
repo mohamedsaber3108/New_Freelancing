@@ -111,7 +111,7 @@ function FreelancerDashboard() {
               <Section title="Upcoming deadlines" description="Next milestones and their risk.">
                 <Panel className="space-y-3">
                   {data.deadlines.map((deadline) => (
-                    <div key={deadline.id} className="flex items-start justify-between gap-3 border-b border-border/60 pb-3 last:border-0 last:pb-0">
+                    <div key={deadline.id} className="flex items-start justify-between gap-3 border-b border-border pb-3 last:border-0 last:pb-0">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{deadline.milestone}</p>
                         <p className="truncate text-xs text-muted-foreground">

@@ -70,7 +70,7 @@ function ExplorePage() {
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {solveWays.map((way) => (
-            <div key={way.id} className="rounded-2xl border border-border/70 bg-card p-5">
+            <div key={way.id} className="rounded-lg border border-border bg-card p-5">
               <way.icon className="size-5 text-primary" aria-hidden />
               <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
@@ -87,7 +87,7 @@ function ExplorePage() {
         />
         <ol className="mt-10 grid gap-3 lg:grid-cols-6">
           {discoverySteps.map((step, i) => (
-            <li key={step.id} className="rounded-2xl border border-border/70 bg-card p-5">
+            <li key={step.id} className="rounded-lg border border-border bg-card p-5">
               <span className="text-xs uppercase tracking-[0.14em] text-primary">
                 {String(i + 1).padStart(2, "0")}
               </span>

@@ -66,7 +66,7 @@ const columns: { heading: string; links: { label: string; to: PublicPath }[] }[]
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-border/70 bg-surface-2">
+    <footer className="border-t border-border bg-surface-2">
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_repeat(5,minmax(0,1fr))]">
           <div>
@@ -85,7 +85,7 @@ export function MarketingFooter() {
                   key={label}
                   href="#"
                   aria-label={label}
-                  className="focus-ring grid size-9 place-items-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
+                  className="focus-ring grid size-9 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <Icon className="size-4" aria-hidden />
                 </a>
@@ -114,7 +114,7 @@ export function MarketingFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Ovria. All rights reserved.
           </p>

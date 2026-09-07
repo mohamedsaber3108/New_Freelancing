@@ -87,7 +87,7 @@ export function SupportView({ persona }: { persona?: SurfacePersona }) {
             </Section>
 
             <Section title="Frequently asked">
-              <Accordion type="single" collapsible className="rounded-xl border border-border/70 px-4">
+              <Accordion type="single" collapsible className="rounded-xl border border-border px-4">
                 {data.faqs.map((faq) => (
                   <AccordionItem key={faq.id} value={faq.id}>
                     <AccordionTrigger className="text-start">{faq.question}</AccordionTrigger>
@@ -119,7 +119,7 @@ export function SupportView({ persona }: { persona?: SurfacePersona }) {
                           { label: "Resolution", value: ticket.resolution || "Pending" },
                         ]}
                       />
-                      <ul className="space-y-2 border-s border-border/70 ps-4">
+                      <ul className="space-y-2 border-s border-border ps-4">
                         {ticket.messages.map((message) => (
                           <li key={message.id} className="text-sm">
                             <span className="font-medium">{message.author}</span>{" "}
@@ -290,7 +290,7 @@ export function SystemStatusView({ persona }: { persona?: SurfacePersona }) {
                       <p className="text-xs text-muted-foreground">
                         Started {incident.startedAt} · {incident.impact}
                       </p>
-                      <ul className="space-y-1 border-s border-border/70 ps-4 text-sm text-muted-foreground">
+                      <ul className="space-y-1 border-s border-border ps-4 text-sm text-muted-foreground">
                         {incident.updates.map((update) => (
                           <li key={update.at}>
                             <span className="font-medium text-foreground">{update.at}</span> — {update.body}

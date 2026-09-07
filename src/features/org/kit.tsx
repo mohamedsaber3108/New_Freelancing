@@ -282,7 +282,7 @@ export function OrgShell({
     <div className="flex min-h-screen bg-muted/30">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-e border-border bg-background lg:block">
         <Link to="/" className="flex h-16 items-center gap-2 border-b border-border px-5 font-semibold">
-          <span className="grid size-8 place-items-center rounded-lg bg-gradient-brand text-primary-foreground">
+          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <Sparkles className="size-4" aria-hidden />
           </span>
           Ovria
@@ -393,7 +393,7 @@ export function DataTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b border-border/60 last:border-0">
+            <tr key={row.id} className="border-b border-border last:border-0">
               {row.cells.map((cell, index) => (
                 <td key={`${row.id}-${index}`} className={cn("px-4 py-3", index === 0 && "font-medium")}>
                   {cell}

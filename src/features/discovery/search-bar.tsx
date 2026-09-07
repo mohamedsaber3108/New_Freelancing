@@ -60,7 +60,7 @@ export function DiscoverySearchBar({
   ];
 
   return (
-    <div className="sticky top-16 z-30 -mx-4 border-b border-border/70 bg-background/85 px-4 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:border sm:px-4">
+    <div className="sticky top-16 z-30 -mx-4 border-b border-border bg-background/85 px-4 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-lg sm:border sm:px-4">
       <form
         className="flex flex-col gap-3"
         onSubmit={(event) => {

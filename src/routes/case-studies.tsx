@@ -38,7 +38,7 @@ function CaseStudiesPage() {
             <motion.article
               key={study.slug}
               variants={fadeUp}
-              className="rounded-2xl border border-border/70 bg-card p-7"
+              className="rounded-lg border border-border bg-card p-7"
             >
               <div className="flex flex-wrap items-center gap-3">
                 <Badge variant="secondary">{study.sector}</Badge>

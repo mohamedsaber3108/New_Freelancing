@@ -169,7 +169,7 @@ function MonthGrid({
             onClick={() => onPick(date)}
             aria-current={date === selected}
             className={cn(
-              "min-h-20 rounded-lg border border-border/70 p-2 text-start text-xs transition-colors hover:border-primary/50",
+              "min-h-20 rounded-lg border border-border p-2 text-start text-xs transition-colors hover:border-primary/50",
               date === selected && "border-primary bg-primary/5",
               date === data.today && "ring-1 ring-primary/40",
             )}

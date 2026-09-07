@@ -57,7 +57,7 @@ export function SectionNav({ items }: { items: { id: string; label: string }[] }
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-16 z-20 border-y border-border/70 bg-background/85 backdrop-blur"
+      className="sticky top-16 z-20 border-y border-border bg-background/85 backdrop-blur"
     >
       <Container>
         <ul className="-mx-1 flex gap-1 overflow-x-auto py-2 text-sm">

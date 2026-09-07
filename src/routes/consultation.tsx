@@ -72,7 +72,7 @@ function ConsultationPage() {
             title="Request a session"
             body="We reply within one business day with two proposed times and the expert who will run it."
           />
-          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4 rounded-2xl border border-border/70 bg-card p-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4 rounded-lg border border-border bg-card p-6">
             <div className="space-y-2">
               <Label htmlFor="name">Your name</Label>
               <Input id="name" {...form.register("name")} aria-invalid={!!form.formState.errors.name} />
