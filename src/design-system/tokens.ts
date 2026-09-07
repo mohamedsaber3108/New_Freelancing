@@ -8,8 +8,11 @@ export const colorTokens = {
   ink: "var(--ink)",
   deep: "var(--deep)",
   primary: "var(--primary)",
-  violet: "var(--violet)",
-  cyan: "var(--cyan)",
+  sage: "var(--sage)",
+  mist: "var(--mist)",
+  grayNeutral: "var(--gray-neutral)",
+  grayLight: "var(--gray-light)",
+  offWhite: "var(--off-white)",
   background: "var(--background)",
   surface: "var(--surface)",
   success: "var(--success)",
@@ -17,6 +20,7 @@ export const colorTokens = {
   error: "var(--error)",
   info: "var(--info)",
 } as const;
+
 
 export const typography = {
   display: "text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] leading-[1.05]",
@@ -49,13 +53,24 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: "rounded-sm",
-  md: "rounded-md",
-  lg: "rounded-lg",
-  xl: "rounded-xl",
-  "2xl": "rounded-2xl",
+  sm: "rounded-xs",
+  md: "rounded-sm",
+  lg: "rounded-md",
+  xl: "rounded-lg",
+  "2xl": "rounded-xl",
   full: "rounded-full",
 } as const;
+
+/** Five intentional card levels. Use these instead of ad-hoc borders/shadows. */
+export const cardLevels = {
+  flat: "bg-transparent",
+  bordered: "rounded-lg border border-border bg-card",
+  elevated: "rounded-lg border border-border bg-card shadow-soft",
+  interactive:
+    "rounded-lg border border-border bg-card transition-colors hover:border-primary/40 hover:bg-accent/40",
+  featured: "rounded-lg border border-primary/25 bg-accent/50",
+} as const;
+
 
 export const shadows = {
   xs: "shadow-xs2",
