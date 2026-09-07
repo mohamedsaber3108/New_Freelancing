@@ -209,15 +209,21 @@ export function CTABanner({
           <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             {title}
           </h2>
-          <p className="mt-4 text-muted-foreground">{body}</p>
+          <p className="mt-4 text-primary-foreground/75">{body}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg">
+            <Button asChild size="lg" variant="secondary">
               <Link to={primary.to}>{primary.label}</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+            >
               <Link to={secondary.to}>{secondary.label}</Link>
             </Button>
           </div>
+
         </div>
       </div>
     </Section>
