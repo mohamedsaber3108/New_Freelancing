@@ -79,11 +79,8 @@ function LandingPage() {
       </a>
       <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border/70">
-          <div
-            className="pointer-events-none absolute -top-56 start-1/4 size-[42rem] rounded-full opacity-20 blur-3xl bg-gradient-brand"
-            aria-hidden
-          />
+        <section className="relative overflow-hidden border-b border-border">
+          <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
           <Container className="relative grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
             <motion.div initial="hidden" animate="visible" variants={stagger(0.08)}>
               <motion.div variants={fadeUp}>
@@ -94,7 +91,7 @@ function LandingPage() {
               </motion.div>
               <motion.h1
                 variants={fadeUp}
-                className="text-balance text-4xl font-semibold tracking-[-0.04em] sm:text-6xl"
+                className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]"
               >
                 Tell us what you need to get done.
               </motion.h1>
@@ -121,14 +118,10 @@ function LandingPage() {
                 <AIComposer onSubmit={startDiscovery} placeholder="e.g. I need to launch an ecommerce store" />
               </motion.div>
             </motion.div>
-            <Scene3D
-              variant="work-graph"
-              label="AI work graph connecting talent, services, solutions, teams and verified outcomes"
-              className="mx-auto aspect-square w-full max-w-xl"
-              fallback={<WorkGraph className="mx-auto" />}
-            />
+            <WorkGraph className="mx-auto" />
           </Container>
         </section>
+
 
         {/* 2 — ways to solve */}
         <Section muted>
