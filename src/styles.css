@@ -45,14 +45,18 @@
 
   --color-ink: var(--ink);
   --color-deep: var(--deep);
-  --color-violet: var(--violet);
-  --color-violet-foreground: var(--primary-foreground);
-  --color-cyan: var(--cyan);
+  --color-sage: var(--sage);
+  --color-sage-foreground: var(--ink);
+  --color-mist: var(--mist);
+  --color-mist-foreground: var(--ink);
+  --color-violet: var(--sage);
+  --color-violet-foreground: var(--ink);
+  --color-cyan: var(--mist);
   --color-cyan-foreground: var(--ink);
   --color-success: var(--success);
   --color-success-foreground: var(--on-semantic);
   --color-warning: var(--warning);
-  --color-warning-foreground: var(--ink);
+  --color-warning-foreground: var(--on-semantic);
   --color-error: var(--error);
   --color-error-foreground: var(--on-semantic);
   --color-info: var(--info);
@@ -75,16 +79,17 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --shadow-xs2: 0 1px 2px 0 oklch(0.18 0.05 275 / 0.06);
-  --shadow-soft: 0 2px 8px -2px oklch(0.18 0.05 275 / 0.08);
-  --shadow-elevated: 0 12px 32px -12px oklch(0.18 0.05 275 / 0.22);
-  --shadow-glow: 0 0 0 1px var(--glass-border), 0 18px 48px -18px oklch(0.56 0.226 285 / 0.45);
+  --shadow-xs2: 0 1px 2px 0 oklch(0.22 0.02 180 / 0.06);
+  --shadow-soft: 0 1px 3px 0 oklch(0.22 0.02 180 / 0.07), 0 6px 16px -10px oklch(0.22 0.02 180 / 0.1);
+  --shadow-elevated: 0 10px 30px -14px oklch(0.22 0.02 180 / 0.22);
+  --shadow-glow: 0 0 0 1px var(--glass-border), 0 16px 40px -20px oklch(0.29 0.045 180 / 0.4);
 
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
 
   --breakpoint-3xl: 96rem;
 }
+
 
 :root {
   --radius: 0.75rem;
