@@ -75,11 +75,8 @@ export function PageHero({
 }) {
   return (
     <section className="relative overflow-hidden border-b border-border/70">
-      <div className="pointer-events-none absolute inset-0 grid-noise opacity-40" aria-hidden />
-      <div
-        className="pointer-events-none absolute -top-40 start-1/3 size-[34rem] rounded-full opacity-25 blur-3xl bg-gradient-brand"
-        aria-hidden
-      />
+      <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
+
       <Container className="relative py-16 sm:py-24">
         <motion.div initial="hidden" animate="visible" variants={stagger(0.08)} className="max-w-3xl">
           {eyebrow ? (

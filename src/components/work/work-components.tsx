@@ -255,7 +255,7 @@ export function ActivityLog({ items }: { items: ActivityItem[] }) {
             className={cn(
               "mt-1 size-2 shrink-0 rounded-full",
               item.kind === "ai" && "bg-primary",
-              item.kind === "human" && "bg-cyan",
+              item.kind === "human" && "bg-sage",
               item.kind === "system" && "bg-muted-foreground",
             )}
             aria-hidden

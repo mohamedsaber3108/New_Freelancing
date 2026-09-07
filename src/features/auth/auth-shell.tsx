@@ -34,7 +34,7 @@ export function AuthShell({
       <aside className="relative hidden overflow-hidden border-e border-border/70 bg-muted/40 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-40 -start-24 size-[34rem] rounded-full bg-gradient-brand opacity-20 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-blueprint"
         />
         <Link to="/" className="focus-ring relative inline-flex items-center gap-2 font-semibold">
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">

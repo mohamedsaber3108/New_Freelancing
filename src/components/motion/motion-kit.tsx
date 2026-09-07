@@ -121,7 +121,7 @@ export function ScrollProgress({ className }: { className?: string }) {
       aria-hidden
       style={{ scaleX: width }}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 h-0.5 origin-[0%] bg-gradient-brand rtl:origin-[100%]",
+        "fixed inset-x-0 top-0 z-50 h-0.5 origin-[0%] bg-primary rtl:origin-[100%]",
         className,
       )}
     />

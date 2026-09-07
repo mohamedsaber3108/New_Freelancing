@@ -234,7 +234,7 @@ export function ProofOfWorkCard({ proof }: { proof: ProofOfWork }) {
           </Badge>
         </div>
         <p className="text-sm text-muted-foreground">{proof.metric}</p>
-        <p className="text-xl font-semibold text-gradient-brand">{proof.metricValue}</p>
+        <p className="text-xl font-semibold tracking-[-0.02em] text-primary">{proof.metricValue}</p>
         <p className="text-xs text-muted-foreground">
           {proof.verifiedBy} · {formatDate(proof.at)}
         </p>
