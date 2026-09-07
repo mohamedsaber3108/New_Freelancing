@@ -202,11 +202,9 @@ export function CTABanner({
 }) {
   return (
     <Section>
-      <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card px-6 py-14 text-center sm:px-12">
-        <div
-          className="pointer-events-none absolute inset-x-0 -top-32 mx-auto size-[28rem] rounded-full opacity-20 blur-3xl bg-gradient-brand"
-          aria-hidden
-        />
+      <div className="relative overflow-hidden rounded-lg bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
+        <div className="pointer-events-none absolute inset-0 bg-blueprint opacity-40" aria-hidden />
+
         <div className="relative mx-auto max-w-2xl">
           <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             {title}
