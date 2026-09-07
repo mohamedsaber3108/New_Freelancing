@@ -62,7 +62,7 @@ function ContactPage() {
                 { Icon: Mail, title: "General", body: "Everything else, including press and partnerships." },
               ].map(({ Icon, title, body }) => (
                 <li key={title} className="flex gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border/70 text-primary">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border text-primary">
                     <Icon className="size-4" aria-hidden />
                   </span>
                   <span>
@@ -73,7 +73,7 @@ function ContactPage() {
               ))}
             </ul>
           </div>
-          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4 rounded-2xl border border-border/70 bg-card p-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4 rounded-lg border border-border bg-card p-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>

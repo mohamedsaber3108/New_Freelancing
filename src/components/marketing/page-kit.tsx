@@ -74,7 +74,7 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-border/70">
+    <section className="relative overflow-hidden border-b border-border">
       <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
 
       <Container className="relative py-16 sm:py-24">
@@ -152,10 +152,10 @@ export function FeatureGrid({
         <motion.li
           key={item.title}
           variants={fadeUp}
-          className="rounded-2xl border border-border/70 bg-card p-6 transition-colors hover:border-primary/40"
+          className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
         >
           {item.icon ? (
-            <span className="mb-4 grid size-10 place-items-center rounded-xl border border-border/70 bg-surface text-primary">
+            <span className="mb-4 grid size-10 place-items-center rounded-xl border border-border bg-surface text-primary">
               <item.icon className="size-5" />
             </span>
           ) : null}
@@ -174,7 +174,7 @@ export function NumberedTimeline({ steps }: { steps: { label: string; body: stri
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
       variants={stagger(0.05)}
-      className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/70 sm:grid-cols-2 lg:grid-cols-4"
+      className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border/70 sm:grid-cols-2 lg:grid-cols-4"
     >
       {steps.map((step, index) => (
         <motion.li key={step.label} variants={fadeUp} className="bg-card p-6">

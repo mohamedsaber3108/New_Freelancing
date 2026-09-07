@@ -173,7 +173,7 @@ export function NotificationPreferencesPanel() {
                 </thead>
                 <tbody>
                   {data.channels.map((row) => (
-                    <tr key={row.category} className="border-b border-border/60 last:border-0">
+                    <tr key={row.category} className="border-b border-border last:border-0">
                       <td className="px-4 py-3 font-medium capitalize">{row.category}</td>
                       {(["email", "push", "inApp", "sms"] as const).map((channel) => (
                         <td key={channel} className="px-4 py-3">

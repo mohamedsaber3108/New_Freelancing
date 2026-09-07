@@ -103,7 +103,7 @@ export function ErrorPage({
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-16">
       <div className="w-full max-w-lg text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+        <span className="mx-auto grid size-14 place-items-center rounded-lg bg-primary/10 text-primary">
           <Icon className="size-6" aria-hidden />
         </span>
         <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">

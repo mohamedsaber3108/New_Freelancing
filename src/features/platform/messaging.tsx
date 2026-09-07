@@ -95,7 +95,7 @@ export function MessagingView({ persona }: { persona?: SurfacePersona }) {
           <AsyncState query={conversations} skeleton={<CardSkeleton rows={5} />}>
             {() =>
               items.length ? (
-                <ScrollArea className="h-[520px] rounded-xl border border-border/70">
+                <ScrollArea className="h-[520px] rounded-xl border border-border">
                   <ul className="divide-y divide-border/70">
                     {items.map((conversation) => (
                       <li key={conversation.id}>
@@ -238,7 +238,7 @@ function ThreadPanel({
                   key={message.id}
                   className={cn(
                     "rounded-xl border p-4",
-                    message.mine ? "border-primary/40 bg-primary/5" : "border-border/70 bg-card",
+                    message.mine ? "border-primary/40 bg-primary/5" : "border-border bg-card",
                     message.mention && "ring-1 ring-primary/40",
                   )}
                 >
@@ -250,7 +250,7 @@ function ThreadPanel({
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{message.body}</p>
                   {message.voice ? (
-                    <div className="mt-3 space-y-1 rounded-lg border border-border/70 p-3">
+                    <div className="mt-3 space-y-1 rounded-lg border border-border p-3">
                       <p className="inline-flex items-center gap-2 text-xs font-medium">
                         <Mic className="size-3.5" aria-hidden />
                         Voice message · {message.voice.duration}

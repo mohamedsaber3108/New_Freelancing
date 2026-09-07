@@ -48,8 +48,8 @@ function PricingPage() {
               key={plan.name}
               variants={fadeUp}
               className={cn(
-                "flex flex-col rounded-2xl border p-7",
-                plan.highlighted ? "border-primary/50 bg-card shadow-lg" : "border-border/70 bg-card",
+                "flex flex-col rounded-lg border p-7",
+                plan.highlighted ? "border-primary/50 bg-card shadow-lg" : "border-border bg-card",
               )}
             >
               <div className="flex items-center justify-between">

@@ -127,7 +127,7 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
                     <div className="space-y-2">
                       <Text token="label">Messages</Text>
                       {dispute.messages.map((message) => (
-                        <div key={message.id} className="rounded-md border border-border/60 p-3">
+                        <div key={message.id} className="rounded-md border border-border p-3">
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-medium">{message.author}</p>
                             <span className="text-xs text-muted-foreground">{message.at}</span>

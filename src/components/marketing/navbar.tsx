@@ -56,7 +56,7 @@ export function MarketingNavbar() {
       className={cn(
         "sticky top-0 z-50 border-b transition-all duration-300",
         scrolled
-          ? "border-border/70 bg-background/75 shadow-sm backdrop-blur-xl"
+          ? "border-border bg-background/75 shadow-sm backdrop-blur-xl"
           : "border-transparent bg-background",
       )}
     >
@@ -129,7 +129,7 @@ export function MarketingNavbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full hidden border-b border-border/70 bg-background/95 backdrop-blur-xl lg:block"
+            className="absolute inset-x-0 top-full hidden border-b border-border bg-background/95 backdrop-blur-xl lg:block"
           >
             <div className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-8 lg:grid-cols-[1fr_1fr_0.9fr]">
               {megaMenus
@@ -163,7 +163,7 @@ function MegaContent({ menuId, onNavigate }: { menuId: string; onNavigate: () =>
                   onClick={onNavigate}
                   className="focus-ring group flex gap-3 rounded-lg p-2.5 transition-colors hover:bg-accent"
                 >
-                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md border border-border/70 bg-card text-foreground/80 transition-colors group-hover:border-primary/40 group-hover:text-primary">
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md border border-border bg-card text-foreground/80 transition-colors group-hover:border-primary/40 group-hover:text-primary">
                     <link.icon className="size-4" aria-hidden />
                   </span>
                   <span>
@@ -177,7 +177,7 @@ function MegaContent({ menuId, onNavigate }: { menuId: string; onNavigate: () =>
         </div>
       ))}
       {menu.feature ? (
-        <div className="rounded-2xl border border-border/70 bg-surface-2 p-5">
+        <div className="rounded-lg border border-border bg-surface-2 p-5">
           <p className="text-sm font-semibold">{menu.feature.title}</p>
           <p className="mt-2 text-sm text-muted-foreground">{menu.feature.body}</p>
           <Button asChild size="sm" className="mt-4">

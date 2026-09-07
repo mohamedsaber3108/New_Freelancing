@@ -172,7 +172,7 @@ function OpportunityCard({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
         <ConfirmAction
           trigger={
             <Button size="sm" disabled={pending}>

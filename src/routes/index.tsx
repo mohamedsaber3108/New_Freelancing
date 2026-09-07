@@ -135,7 +135,7 @@ function LandingPage() {
               <Link
                 key={way.id}
                 to={way.to}
-                className="focus-ring group rounded-2xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/40"
+                className="focus-ring group rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40"
               >
                 <way.icon className="size-5 text-primary" aria-hidden />
                 <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
@@ -163,7 +163,7 @@ function LandingPage() {
               <motion.li
                 key={step.id}
                 variants={fadeUp}
-                className="relative rounded-2xl border border-border/70 bg-card p-5"
+                className="relative rounded-lg border border-border bg-card p-5"
               >
                 <span className="text-xs uppercase tracking-[0.16em] text-primary">
                   {String(index + 1).padStart(2, "0")}
@@ -328,7 +328,7 @@ function LandingPage() {
               <motion.li
                 key={item.name}
                 variants={fadeUp}
-                className="rounded-2xl border border-border/70 bg-card p-6"
+                className="rounded-lg border border-border bg-card p-6"
               >
                 <Quote className="size-5 text-primary" aria-hidden />
                 <p className="mt-4 text-sm leading-relaxed">{item.quote}</p>
@@ -352,7 +352,7 @@ function LandingPage() {
           </div>
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {caseStudies.map((study) => (
-              <article key={study.slug} className="rounded-2xl border border-border/70 bg-card p-6">
+              <article key={study.slug} className="rounded-lg border border-border bg-card p-6">
                 <Badge variant="secondary">{study.sector}</Badge>
                 <h3 className="mt-4 text-base font-semibold tracking-[-0.02em]">{study.title}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{study.problem}</p>

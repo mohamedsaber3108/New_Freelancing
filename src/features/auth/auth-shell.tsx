@@ -31,7 +31,7 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-[1fr_1.05fr]">
-      <aside className="relative hidden overflow-hidden border-e border-border/70 bg-muted/40 lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <aside className="relative hidden overflow-hidden border-e border-border bg-muted/40 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-blueprint"

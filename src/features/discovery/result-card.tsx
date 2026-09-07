@@ -186,7 +186,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
     <motion.article
       variants={variants}
       className={cn(
-        "group flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-shadow hover:shadow-lg",
+        "group flex flex-col gap-4 rounded-lg border border-border bg-card p-5 transition-shadow hover:shadow-lg",
         view === "list" && "sm:flex-row sm:items-start",
       )}
     >

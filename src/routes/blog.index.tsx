@@ -34,7 +34,7 @@ function BlogIndexPage() {
               <Link
                 to="/blog/$slug"
                 params={{ slug: post.slug }}
-                className="focus-ring flex h-full flex-col rounded-2xl border border-border/70 bg-card p-6 transition-colors hover:border-primary/40"
+                className="focus-ring flex h-full flex-col rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
               >
                 <Badge variant="secondary" className="w-fit">{post.category}</Badge>
                 <h2 className="mt-4 text-lg font-semibold tracking-[-0.02em]">{post.title}</h2>

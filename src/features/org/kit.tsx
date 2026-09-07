@@ -393,7 +393,7 @@ export function DataTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b border-border/60 last:border-0">
+            <tr key={row.id} className="border-b border-border last:border-0">
               {row.cells.map((cell, index) => (
                 <td key={`${row.id}-${index}`} className={cn("px-4 py-3", index === 0 && "font-medium")}>
                   {cell}

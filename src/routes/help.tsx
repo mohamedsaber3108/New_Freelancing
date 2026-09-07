@@ -52,7 +52,7 @@ function HelpPage() {
         ) : (
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {topics.map((topic) => (
-              <div key={topic.title} className="rounded-2xl border border-border/70 bg-card p-6">
+              <div key={topic.title} className="rounded-lg border border-border bg-card p-6">
                 <h2 className="text-sm font-semibold">{topic.title}</h2>
                 <ul className="mt-4 space-y-2">
                   {topic.items.map((item) => (
