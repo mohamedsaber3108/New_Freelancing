@@ -93,9 +93,12 @@ export function WorkGraph({ className }: { className?: string }) {
               </span>
             </div>
           ))}
-          <motion.div
+          <div
             {...rise(0.42)}
-            className="flex min-w-0 items-center gap-3 bg-accent px-3 py-3 text-accent-foreground"
+            className={cn(
+              "flex min-w-0 items-center gap-3 bg-accent px-3 py-3 text-accent-foreground",
+              rise(0).className,
+            )}
           >
             <span className="text-xs font-semibold">Verified outcome</span>
           </div>
