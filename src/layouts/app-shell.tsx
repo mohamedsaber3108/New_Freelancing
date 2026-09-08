@@ -23,12 +23,13 @@ import { workspaceNav } from "@/navigation/nav-config";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
-  const { can } = useSession();
+  const { can, user, isAuthenticated } = useSession();
   const pathname = useLocation({ select: (l) => l.pathname });
+  const groups = isAuthenticated && user ? (roleNav[user.role] ?? workspaceNav) : workspaceNav;
 
   return (
     <nav aria-label="Workspace" className="space-y-6 p-3">
-      {workspaceNav.map((group) => (
+      {groups.map((group) => (
         <div key={group.id} className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             {group.label}
