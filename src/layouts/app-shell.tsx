@@ -19,16 +19,17 @@ import { PageTransition } from "@/components/motion/motion-kit";
 import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
-import { workspaceNav } from "@/navigation/nav-config";
+import { roleNav, workspaceNav } from "@/navigation/nav-config";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
-  const { can } = useSession();
+  const { can, user, isAuthenticated } = useSession();
   const pathname = useLocation({ select: (l) => l.pathname });
+  const groups = isAuthenticated && user ? (roleNav[user.role] ?? workspaceNav) : workspaceNav;
 
   return (
     <nav aria-label="Workspace" className="space-y-6 p-3">
-      {workspaceNav.map((group) => (
+      {groups.map((group) => (
         <div key={group.id} className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             {group.label}
@@ -41,7 +42,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               const content = (
                 <>
                   <Icon className="size-4 shrink-0" aria-hidden />
-                  <span className="flex-1 text-start">{t(item.labelKey)}</span>
+                  <span className="flex-1 text-start">
+                    {item.labelKey ? t(item.labelKey) : (item.label ?? item.id)}
+                  </span>
                   {item.badge ? (
                     <Badge variant="secondary" className="text-[10px]">
                       {item.badge}

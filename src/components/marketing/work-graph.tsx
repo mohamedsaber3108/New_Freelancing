@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from "motion/react";
 import { Boxes, Building2, Store, Target, Users } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -25,15 +24,11 @@ const routing = ["Understand", "Scope", "Price", "Route", "Verify"];
  * to a delivery shape and verified. Static, crisp and product-meaningful.
  */
 export function WorkGraph({ className }: { className?: string }) {
-  const reduced = useReducedMotion();
-  const rise = (delay: number) =>
-    reduced
-      ? { initial: { opacity: 1 }, animate: { opacity: 1 } }
-      : {
-          initial: { opacity: 0, y: 10 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
-        };
+  /** CSS-driven reveal: reliable during SSR hydration, respects reduced motion. */
+  const rise = (delay: number) => ({
+    className: "animate-fade-in",
+    style: { animationDelay: `${delay}s`, animationFillMode: "both" as const },
+  });
 
   return (
     <div
@@ -46,22 +41,22 @@ export function WorkGraph({ className }: { className?: string }) {
       <div className="pointer-events-none absolute inset-0 bg-blueprint opacity-70" />
 
       <div className="relative space-y-5">
-        <motion.div {...rise(0)} className="flex items-center justify-between gap-3">
+        <div {...rise(0)} className={cn("flex items-center justify-between gap-3", rise(0).className)}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Problem intake
           </p>
           <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
             live
           </span>
-        </motion.div>
+        </div>
 
-        <motion.div {...rise(0.05)} className="rounded-md border border-border bg-background p-3">
+        <div {...rise(0.05)} className={cn("rounded-md border border-border bg-background p-3", rise(0.05).className)}>
           <p className="text-sm leading-relaxed">
             “We need to launch an ecommerce store in eight weeks.”
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div {...rise(0.1)} className="rounded-md bg-primary p-4 text-primary-foreground">
+        <div {...rise(0.1)} className={cn("rounded-md bg-primary p-4 text-primary-foreground", rise(0.1).className)}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] opacity-70">
             AI routing layer
           </p>
@@ -75,14 +70,17 @@ export function WorkGraph({ className }: { className?: string }) {
               </li>
             ))}
           </ol>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
           {inputs.map((module, index) => (
-            <motion.div
+            <div
               key={module.id}
               {...rise(0.16 + index * 0.05)}
-              className="flex min-w-0 items-center gap-3 bg-card px-3 py-3"
+              className={cn(
+                "flex min-w-0 items-center gap-3 bg-card px-3 py-3",
+                rise(0).className,
+              )}
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-accent text-accent-foreground">
                 <module.icon className="size-4" />
@@ -93,14 +91,17 @@ export function WorkGraph({ className }: { className?: string }) {
                   {module.meta}
                 </span>
               </span>
-            </motion.div>
+            </div>
           ))}
-          <motion.div
+          <div
             {...rise(0.42)}
-            className="flex min-w-0 items-center gap-3 bg-accent px-3 py-3 text-accent-foreground"
+            className={cn(
+              "flex min-w-0 items-center gap-3 bg-accent px-3 py-3 text-accent-foreground",
+              rise(0).className,
+            )}
           >
             <span className="text-xs font-semibold">Verified outcome</span>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

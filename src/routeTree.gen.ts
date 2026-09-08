@@ -19,6 +19,7 @@ import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ClientRouteImport } from './routes/client'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DalelRouteImport } from './routes/dalel'
 import { Route as DataRoomRouteImport } from './routes/data-room'
 import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
@@ -232,6 +233,11 @@ const ConsultationRoute = ConsultationRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DalelRoute = DalelRouteImport.update({
+  id: '/dalel',
+  path: '/dalel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DataRoomRoute = DataRoomRouteImport.update({
@@ -1071,6 +1077,7 @@ export interface FileRoutesByFullPath {
   '/client': typeof ClientRouteWithChildren
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
+  '/dalel': typeof DalelRoute
   '/data-room': typeof DataRoomRoute
   '/documents': typeof DocumentsRoute
   '/enterprise': typeof EnterpriseRouteWithChildren
@@ -1245,6 +1252,7 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
+  '/dalel': typeof DalelRoute
   '/data-room': typeof DataRoomRoute
   '/documents': typeof DocumentsRoute
   '/explore': typeof ExploreRoute
@@ -1419,6 +1427,7 @@ export interface FileRoutesById {
   '/client': typeof ClientRouteWithChildren
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
+  '/dalel': typeof DalelRoute
   '/data-room': typeof DataRoomRoute
   '/documents': typeof DocumentsRoute
   '/enterprise': typeof EnterpriseRouteWithChildren
@@ -1597,6 +1606,7 @@ export interface FileRouteTypes {
     | '/client'
     | '/consultation'
     | '/contact'
+    | '/dalel'
     | '/data-room'
     | '/documents'
     | '/enterprise'
@@ -1771,6 +1781,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/consultation'
     | '/contact'
+    | '/dalel'
     | '/data-room'
     | '/documents'
     | '/explore'
@@ -1944,6 +1955,7 @@ export interface FileRouteTypes {
     | '/client'
     | '/consultation'
     | '/contact'
+    | '/dalel'
     | '/data-room'
     | '/documents'
     | '/enterprise'
@@ -2121,6 +2133,7 @@ export interface RootRouteChildren {
   ClientRoute: typeof ClientRouteWithChildren
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
+  DalelRoute: typeof DalelRoute
   DataRoomRoute: typeof DataRoomRoute
   DocumentsRoute: typeof DocumentsRoute
   EnterpriseRoute: typeof EnterpriseRouteWithChildren
@@ -2269,6 +2282,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dalel': {
+      id: '/dalel'
+      path: '/dalel'
+      fullPath: '/dalel'
+      preLoaderRoute: typeof DalelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/data-room': {
@@ -3658,6 +3678,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClientRoute: ClientRouteWithChildren,
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
+  DalelRoute: DalelRoute,
   DataRoomRoute: DataRoomRoute,
   DocumentsRoute: DocumentsRoute,
   EnterpriseRoute: EnterpriseRouteWithChildren,
