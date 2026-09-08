@@ -1,25 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { ArrowRight, Quote, Sparkles } from "lucide-react";
+import { ArrowRight, CornerDownLeft, Mic, Paperclip } from "lucide-react";
+import { useState } from "react";
 
 import { fadeUp, stagger } from "@/animations/presets";
-import { AIComposer } from "@/components/ai/ai-components";
+import { DalelMark } from "@/components/brand/dalel-mark";
 import { CatalogSection } from "@/components/marketing/catalog-section";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingNavbar } from "@/components/marketing/navbar";
-import {
-  CTABanner,
-  Container,
-  FeatureGrid,
-  NumberedTimeline,
-  Section,
-  SectionIntro,
-  meta,
-} from "@/components/marketing/page-kit";
+import { Container, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { WorkGraph } from "@/components/marketing/work-graph";
 import { ScrollProgress } from "@/components/motion/motion-kit";
-
-import { useEngagementStore } from "@/stores/engagement-store";
 import {
   ProofOfWorkCard,
   ServiceCard,
@@ -29,17 +20,8 @@ import {
 } from "@/components/marketplace/cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  businessFlow,
-  caseStudies,
-  discoverySteps,
-  enterprisePillars,
-  freelancerBenefits,
-  journeySteps,
-  solveWays,
-  testimonials,
-  trustPillars,
-} from "@/features/marketing/content";
+import { Textarea } from "@/components/ui/textarea";
+import { caseStudies, journeySteps, solveWays } from "@/features/marketing/content";
 import {
   useProofOfWork,
   useServices,
@@ -47,23 +29,58 @@ import {
   useTalent,
   useTeams,
 } from "@/hooks/use-platform-data";
+import { useEngagementStore } from "@/stores/engagement-store";
 
 export const Route = createFileRoute("/")({
   head: () =>
     meta(
       "Ovria — tell us what you need to get done",
-      "Describe the problem in plain language. AI discovery routes it to the right expert, service, team or managed outcome — and proves it was delivered.",
+      "Describe the goal in plain language. Dalel routes it to the right expert, service, team or managed outcome — and proves it was delivered.",
+      { path: "/" },
     ),
   component: LandingPage,
 });
 
+const METRICS = [
+  { value: "6 days", label: "median time from problem to funded plan" },
+  { value: "94%", label: "of milestones accepted on first review" },
+  { value: "38", label: "countries with verified providers" },
+];
+
+const AUDIENCES = [
+  {
+    id: "freelancers",
+    eyebrow: "For freelancers",
+    title: "Run the business, not just the work.",
+    body: "Matched on the problem you solve. Contracts, milestones and payouts in one place.",
+    to: "/for-freelancers" as const,
+  },
+  {
+    id: "business",
+    eyebrow: "For business",
+    title: "Problem in, verified outcome out.",
+    body: "Budgets, approvals and delivery under one standard your finance team accepts.",
+    to: "/for-business" as const,
+  },
+  {
+    id: "enterprise",
+    eyebrow: "For enterprise",
+    title: "Workforce, vendors and procurement, unified.",
+    body: "Blended capacity, private talent pools, compliance and spend analytics.",
+    to: "/enterprise" as const,
+  },
+];
+
 function LandingPage() {
   const navigate = useNavigate();
+  const [value, setValue] = useState("");
   const setSeed = useEngagementStore((state) => state.setSeed);
   const startDiscovery = (text: string) => {
-    setSeed(text);
-    void navigate({ to: "/discover" });
+    const clean = text.trim();
+    if (clean) setSeed(clean);
+    void navigate({ to: clean ? "/discover" : "/dalel" });
   };
+
   const talent = useTalent();
   const services = useServices();
   const solutions = useSolutions();
@@ -78,104 +95,214 @@ function LandingPage() {
         Skip to content
       </a>
       <main id="main-content" tabIndex={-1} className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border">
+        {/* 01 — Hero: one question */}
+        <section className="relative overflow-hidden border-b border-border bg-surface">
           <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
-          <Container className="relative grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+          <Container className="relative grid items-center gap-14 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
             <motion.div initial="hidden" animate="visible" variants={stagger(0.08)}>
-              <motion.div variants={fadeUp}>
-                <Badge variant="secondary" className="mb-5 rounded-full px-3 py-1">
-                  <Sparkles className="size-3.5" aria-hidden />
-                  Problem-first, outcome-verified
-                </Badge>
-              </motion.div>
               <motion.h1
                 variants={fadeUp}
-                className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]"
+                className="text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl"
               >
-                Tell us what you need to get done.
+                What are you trying to achieve?
               </motion.h1>
-              <motion.p
-                variants={fadeUp}
-                className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground"
-              >
-                You describe the problem. AI understands it. The platform finds the right way to
-                solve it — an expert, a packaged service, an assembled team or a fully managed
-                outcome — and proves the result at the end.
+              <motion.p variants={fadeUp} className="mt-6 max-w-lg text-lg text-muted-foreground">
+                Say it in one sentence. Dalel finds the right way to get it done.
               </motion.p>
-              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg">
-                  <Link to="/discover">
-                    Tell us what you need
+
+              <motion.form
+                variants={fadeUp}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  startDiscovery(value);
+                }}
+                className="mt-9 rounded-lg border border-border bg-background p-3 shadow-soft"
+              >
+                <label htmlFor="hero-intent" className="sr-only">
+                  What are you trying to achieve?
+                </label>
+                <Textarea
+                  id="hero-intent"
+                  rows={2}
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  placeholder="e.g. I need to launch an ecommerce store before Ramadan"
+                  className="resize-none border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0"
+                />
+                <div className="flex items-center justify-between gap-2 px-1 pt-1">
+                  <div className="flex items-center gap-1 text-muted-foreground">
+                    <Button type="button" variant="ghost" size="icon" aria-label="Attach a file" asChild>
+                      <Link to="/discover">
+                        <Paperclip className="size-4" aria-hidden />
+                      </Link>
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" aria-label="Speak instead" asChild>
+                      <Link to="/discover">
+                        <Mic className="size-4" aria-hidden />
+                      </Link>
+                    </Button>
+                  </div>
+                  <Button type="submit">
+                    Start with a problem
+                    <CornerDownLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+                  </Button>
+                </div>
+              </motion.form>
+
+              <motion.div variants={fadeUp} className="mt-4 flex flex-wrap items-center gap-3">
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/talent">
+                    Explore talent
                     <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link to="/talent">Explore talent</Link>
-                </Button>
-              </motion.div>
-              <motion.div variants={fadeUp} className="mt-10 max-w-xl">
-                <AIComposer onSubmit={startDiscovery} placeholder="e.g. I need to launch an ecommerce store" />
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <DalelMark className="size-3.5 text-primary" tone="brand" />
+                  Guided by Dalel
+                </span>
               </motion.div>
             </motion.div>
+
             <WorkGraph className="mx-auto" />
           </Container>
         </section>
 
-
-        {/* 2 — ways to solve */}
-        <Section muted>
-          <SectionIntro
-            eyebrow="Routing"
-            title="One problem. Multiple ways to solve it."
-            body="The right shape depends on urgency, budget and how much you want to own. Discovery makes the trade-off explicit instead of assuming it."
-          />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {solveWays.map((way) => (
-              <Link
-                key={way.id}
-                to={way.to}
-                className="focus-ring group rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40"
-              >
-                <way.icon className="size-5 text-primary" aria-hidden />
-                <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
-              </Link>
+        {/* 02 — Proof, quietly */}
+        <section className="border-b border-border">
+          <Container className="grid gap-8 py-10 sm:grid-cols-3">
+            {METRICS.map((metric) => (
+              <div key={metric.label}>
+                <p className="text-3xl font-semibold tracking-[-0.03em] tabular-nums">{metric.value}</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">{metric.label}</p>
+              </div>
             ))}
+          </Container>
+        </section>
+
+        {/* 03 — The new way, as one editorial band */}
+        <Section muted>
+          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                The new way to get work done
+              </p>
+              <h2 className="mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+                You bring the problem. The platform brings the shape.
+              </h2>
+              <p className="mt-5 text-muted-foreground">
+                No job post. No spec. No guessing which category you belong in.
+              </p>
+              <Button asChild variant="ghost" className="mt-6 -ms-3">
+                <Link to="/how-it-works">
+                  See how it works
+                  <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+                </Link>
+              </Button>
+            </div>
+            <ol className="relative space-y-0">
+              {journeySteps.slice(0, 6).map((step, index) => (
+                <li
+                  key={step.label}
+                  className="grid grid-cols-[3rem_1fr] items-start gap-4 border-t border-border py-5 last:border-b"
+                >
+                  <span className="text-xs font-medium tabular-nums text-primary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <p className="font-medium">{step.label}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </Section>
 
-        {/* 3 — AI discovery */}
+        {/* 04 — Choose how you want to work */}
         <Section>
           <SectionIntro
-            eyebrow="AI discovery"
-            title="“I need to launch an ecommerce store.”"
-            body="Watch a sentence become a funded plan."
+            eyebrow="Choose how you want to work"
+            title="Five ways. Dalel picks, you decide."
           />
-          <motion.ol
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={stagger(0.08)}
-            className="mt-10 grid gap-3 lg:grid-cols-6"
-          >
-            {discoverySteps.map((step, index) => (
-              <motion.li
-                key={step.id}
-                variants={fadeUp}
-                className="relative rounded-lg border border-border bg-card p-5"
-              >
-                <span className="text-xs uppercase tracking-[0.16em] text-primary">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="mt-2 text-sm font-semibold">{step.label}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-              </motion.li>
+          <ul className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-5">
+            {solveWays.map((way) => (
+              <li key={way.id}>
+                <Link
+                  to={way.to}
+                  className="focus-ring group flex h-full flex-col bg-card p-6 transition-colors hover:bg-accent"
+                >
+                  <way.icon className="size-5 text-primary" aria-hidden />
+                  <h3 className="mt-6 text-sm font-semibold">{way.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
+                </Link>
+              </li>
             ))}
-          </motion.ol>
+          </ul>
         </Section>
 
-        {/* 4 — talent */}
+        {/* 05 — Dalel */}
+        <Section muted id="dalel">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                <DalelMark className="size-4" tone="brand" />
+                Dalel
+              </p>
+              <h2 className="mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+                An AI guide that answers “what should I actually do?”
+              </h2>
+              <p className="mt-5 max-w-xl text-muted-foreground">
+                It reads the goal, asks the few things that matter, and comes back with the delivery
+                shape, the budget band, the timeline — and why.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link to="/dalel">Meet Dalel</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/discover">Try it on my problem</Link>
+                </Button>
+              </div>
+            </div>
+            <ul className="space-y-3">
+              {[
+                ["Understands", "“Launch an ecommerce store before Ramadan.”"],
+                ["Clarifies", "Catalogue size? Payments? Who runs it after launch?"],
+                ["Recommends", "E-commerce Launch solution · 6 weeks · $18k–24k"],
+                ["Explains", "Why this shape beats hiring three freelancers separately."],
+              ].map(([label, text]) => (
+                <li key={label} className="rounded-lg border border-border bg-card px-5 py-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                    {label}
+                  </p>
+                  <p className="mt-1.5 text-sm">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Section>
+
+        {/* 06 — Proof of work as the hero */}
+        <Section id="outcomes">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro
+              eyebrow="Proof of work"
+              title="Real work, evidenced."
+              body="Every accepted milestone files a record you can show anyone — including finance."
+            />
+            <Button asChild variant="ghost">
+              <Link to="/case-studies">
+                All outcomes
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <div className="mt-8">
+            <CatalogSection query={proof} limit={3} keyOf={(p) => p.id} render={(p) => <ProofOfWorkCard proof={p} />} />
+          </div>
+        </Section>
+
+        {/* 07 — Talent */}
         <Section muted id="talent">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionIntro eyebrow="Talent" title="People with proof behind them." />
@@ -191,14 +318,10 @@ function LandingPage() {
           </div>
         </Section>
 
-        {/* 5 — services */}
+        {/* 08 — Services */}
         <Section id="services">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro
-              eyebrow="Services"
-              title="Packaged work, priced before you commit."
-              body="Basic, standard and premium tiers — each with scope, delivery window and acceptance criteria."
-            />
+            <SectionIntro eyebrow="Services" title="Packaged work, priced before you commit." />
             <Button asChild variant="ghost">
               <Link to="/services">
                 Browse services
@@ -211,14 +334,10 @@ function LandingPage() {
           </div>
         </Section>
 
-        {/* 6 — solutions */}
+        {/* 09 — Solutions */}
         <Section muted id="solutions">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro
-              eyebrow="Solutions"
-              title="Outcome-based programs."
-              body="MVP launch, e-commerce launch, AI customer support, marketing growth, data analytics, automation."
-            />
+            <SectionIntro eyebrow="Solutions" title="Bigger problems, one accountable programme." />
             <Button asChild variant="ghost">
               <Link to="/solutions">
                 See solutions
@@ -231,7 +350,7 @@ function LandingPage() {
           </div>
         </Section>
 
-        {/* 7 — teams */}
+        {/* 10 — Teams */}
         <Section>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionIntro eyebrow="Teams" title="Squads composed around one outcome." />
@@ -247,102 +366,55 @@ function LandingPage() {
           </div>
         </Section>
 
-        {/* 8 — proof of work */}
-        <Section muted id="outcomes">
-          <SectionIntro
-            eyebrow="Proof of work"
-            title="Problem. Work. Evidence. Result."
-            body="Every accepted milestone files a record you can show anyone — including finance."
-          />
-          <div className="mt-8">
-            <CatalogSection query={proof} limit={3} keyOf={(p) => p.id} render={(p) => <ProofOfWorkCard proof={p} />} />
+        {/* 11 — Audiences, as bands not cards */}
+        <Section muted>
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
+            {AUDIENCES.map((audience) => (
+              <Link
+                key={audience.id}
+                to={audience.to}
+                className="focus-ring group grid gap-3 border-b border-border p-8 transition-colors last:border-b-0 hover:bg-accent lg:grid-cols-[12rem_1fr_2rem] lg:items-center lg:gap-8"
+              >
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                  {audience.eyebrow}
+                </p>
+                <div>
+                  <h3 className="text-xl font-semibold tracking-[-0.02em]">{audience.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{audience.body}</p>
+                </div>
+                <ArrowRight
+                  className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1 rtl:rotate-180"
+                  aria-hidden
+                />
+              </Link>
+            ))}
           </div>
         </Section>
 
-        {/* 9 — how it works */}
+        {/* 12 — Trust, as a compact statement row */}
         <Section>
-          <SectionIntro eyebrow="How it works" title="Seven steps, nothing left to memory." />
-          <NumberedTimeline steps={journeySteps} />
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+            <SectionIntro eyebrow="Trust & quality" title="Protection that runs quietly." />
+            <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+              {[
+                ["Verified providers", "Identity, business and enterprise verification tiers."],
+                ["Funded milestones", "Money is held before work begins, released on acceptance."],
+                ["Structured QA", "Review gates before anything reaches you for sign-off."],
+                ["Evidence, not adjectives", "Reviews weighted by verified delivery."],
+              ].map(([term, description]) => (
+                <div key={term} className="border-t border-border pt-4">
+                  <dt className="text-sm font-semibold">{term}</dt>
+                  <dd className="mt-1.5 text-sm text-muted-foreground">{description}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </Section>
 
-        {/* 10 — freelancers */}
+        {/* 13 — Outcomes */}
         <Section muted>
-          <SectionIntro
-            eyebrow="For freelancers"
-            title="An operating system for independent work."
-            body="Find work, package services, run the business, get paid, grow reputation from verified outcomes."
-          />
-          <FeatureGrid items={freelancerBenefits} />
-          <Button asChild variant="ghost" className="mt-8">
-            <Link to="/for-freelancers">
-              Explore Freelancer OS
-              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-            </Link>
-          </Button>
-        </Section>
-
-        {/* 11 — business */}
-        <Section>
-          <SectionIntro eyebrow="For business" title="Problem in, verified outcome out." />
-          <NumberedTimeline steps={businessFlow.map((step) => ({ label: step.title, body: step.body }))} />
-          <Button asChild variant="ghost" className="mt-8">
-            <Link to="/for-business">
-              See how business teams use it
-              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-            </Link>
-          </Button>
-        </Section>
-
-        {/* 12 — enterprise */}
-        <Section muted>
-          <SectionIntro
-            eyebrow="Enterprise"
-            title="Workforce, vendors and procurement in one standard."
-          />
-          <FeatureGrid items={enterprisePillars} />
-          <Button asChild variant="ghost" className="mt-8">
-            <Link to="/enterprise">
-              Enterprise overview
-              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-            </Link>
-          </Button>
-        </Section>
-
-        {/* 13 — trust */}
-        <Section>
-          <SectionIntro eyebrow="Trust" title="Protection that runs quietly in the background." />
-          <FeatureGrid items={trustPillars} />
-        </Section>
-
-        {/* 14 — testimonials */}
-        <Section muted>
-          <SectionIntro eyebrow="Testimonials" title="What people say once the work is done." />
-          <motion.ul
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={stagger(0.07)}
-            className="mt-10 grid gap-4 lg:grid-cols-3"
-          >
-            {testimonials.map((item) => (
-              <motion.li
-                key={item.name}
-                variants={fadeUp}
-                className="rounded-lg border border-border bg-card p-6"
-              >
-                <Quote className="size-5 text-primary" aria-hidden />
-                <p className="mt-4 text-sm leading-relaxed">{item.quote}</p>
-                <p className="mt-6 text-sm font-semibold">{item.name}</p>
-                <p className="text-sm text-muted-foreground">{item.role}</p>
-              </motion.li>
-            ))}
-          </motion.ul>
-        </Section>
-
-        {/* 15 — case studies */}
-        <Section>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro eyebrow="Case studies" title="Evidence, not adjectives." />
+            <SectionIntro eyebrow="Case studies" title="Results, not testimonials." />
             <Button asChild variant="ghost">
               <Link to="/case-studies">
                 All case studies
@@ -350,19 +422,47 @@ function LandingPage() {
               </Link>
             </Button>
           </div>
-          <div className="mt-10 grid gap-4 lg:grid-cols-3">
-            {caseStudies.map((study) => (
-              <article key={study.slug} className="rounded-lg border border-border bg-card p-6">
+          <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-3">
+            {caseStudies.slice(0, 3).map((study) => (
+              <article key={study.slug} className="bg-card p-7">
                 <Badge variant="secondary">{study.sector}</Badge>
-                <h3 className="mt-4 text-base font-semibold tracking-[-0.02em]">{study.title}</h3>
+                <h3 className="mt-5 text-base font-semibold tracking-[-0.02em]">{study.title}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{study.problem}</p>
-                <p className="mt-4 text-sm font-medium text-primary">{study.metric}</p>
+                <p className="mt-6 text-2xl font-semibold tracking-[-0.02em] text-primary">
+                  {study.metric}
+                </p>
               </article>
             ))}
           </div>
         </Section>
 
-        <CTABanner />
+        {/* 14 — Final AI CTA */}
+        <section className="border-t border-border bg-primary text-primary-foreground">
+          <div className="relative overflow-hidden">
+            <div className="pointer-events-none absolute inset-0 bg-blueprint opacity-40" aria-hidden />
+            <Container className="relative py-20 text-center">
+              <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                What are you trying to solve?
+              </h2>
+              <p className="mx-auto mt-5 max-w-xl text-primary-foreground/75">
+                One sentence is enough to start. Nothing is committed until you approve it.
+              </p>
+              <div className="mt-9 flex flex-wrap justify-center gap-3">
+                <Button asChild size="lg" variant="secondary">
+                  <Link to="/dalel">Ask Dalel</Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                >
+                  <Link to="/explore">Explore the platform</Link>
+                </Button>
+              </div>
+            </Container>
+          </div>
+        </section>
       </main>
       <MarketingFooter />
     </div>
