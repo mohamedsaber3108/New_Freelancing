@@ -74,10 +74,13 @@ export function WorkGraph({ className }: { className?: string }) {
 
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
           {inputs.map((module, index) => (
-            <motion.div
+            <div
               key={module.id}
               {...rise(0.16 + index * 0.05)}
-              className="flex min-w-0 items-center gap-3 bg-card px-3 py-3"
+              className={cn(
+                "flex min-w-0 items-center gap-3 bg-card px-3 py-3",
+                rise(0).className,
+              )}
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-accent text-accent-foreground">
                 <module.icon className="size-4" />
