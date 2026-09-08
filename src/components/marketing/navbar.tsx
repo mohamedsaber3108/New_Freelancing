@@ -1,20 +1,21 @@
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Menu, Search, Sparkles } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { LocaleToggle, ThemeToggle } from "@/components/navigation/controls";
-import { Button } from "@/components/ui/button";
+import { BrandGlyph } from "@/components/brand/dalel-mark";
+import { DalelQuickAssistant } from "@/components/dalel/quick-assistant";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+  LocaleToggle,
+  NotificationCenter,
+  ThemeToggle,
+  UserMenu,
+} from "@/components/navigation/controls";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { megaMenus, primaryNav } from "@/features/marketing/content";
+import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
+import { publicNav, roleHome } from "@/navigation/nav-config";
 
 export function BrandMark({ className }: { className?: string }) {
   const { t } = useI18n();
@@ -22,12 +23,12 @@ export function BrandMark({ className }: { className?: string }) {
     <Link
       to="/"
       className={cn(
-        "inline-flex items-center gap-2 font-semibold tracking-[-0.02em] focus-ring rounded-md",
+        "focus-ring inline-flex items-center gap-2 rounded-md font-semibold tracking-[-0.02em]",
         className,
       )}
     >
-      <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-        <Sparkles className="size-4" aria-hidden />
+      <span className="grid size-8 place-items-center rounded-md bg-primary text-primary-foreground">
+        <BrandGlyph className="size-4.5" />
       </span>
       {t("brand.name")}
     </Link>
@@ -45,60 +46,39 @@ function useScrolled(threshold = 12) {
   return scrolled;
 }
 
+/**
+ * Public navigation. Discovery only when signed out; the signed-in state swaps
+ * the marketing CTAs for the user's own workspace entry points.
+ */
 export function MarketingNavbar() {
   const { t } = useI18n();
   const scrolled = useScrolled();
-  const [open, setOpen] = useState<string | null>(null);
+  const { isAuthenticated, user } = useSession();
 
   return (
     <header
-      onMouseLeave={() => setOpen(null)}
       className={cn(
         "sticky top-0 z-50 border-b transition-all duration-300",
         scrolled
-          ? "border-border bg-background/75 shadow-sm backdrop-blur-xl"
+          ? "border-border bg-background/80 shadow-xs2 backdrop-blur-xl"
           : "border-transparent bg-background",
       )}
     >
       <div
         className={cn(
           "mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 transition-all duration-300 sm:px-6",
-          scrolled ? "h-14" : "h-18",
+          scrolled ? "h-14" : "h-16",
         )}
       >
-        <div className="flex items-center gap-7">
+        <div className="flex items-center gap-6">
           <BrandMark />
-          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-            {megaMenus.map((menu) => (
-              <button
-                key={menu.id}
-                type="button"
-                aria-expanded={open === menu.id}
-                onMouseEnter={() => setOpen(menu.id)}
-                onFocus={() => setOpen(menu.id)}
-                onClick={() => setOpen(open === menu.id ? null : menu.id)}
-                className={cn(
-                  "focus-ring inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm transition-colors",
-                  open === menu.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {menu.label}
-                <ChevronDown
-                  className={cn(
-                    "size-3.5 transition-transform duration-200",
-                    open === menu.id && "rotate-180",
-                  )}
-                  aria-hidden
-                />
-              </button>
-            ))}
-            {primaryNav.map((item) => (
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
+            {publicNav.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                onMouseEnter={() => setOpen(null)}
                 className="focus-ring rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                activeProps={{ className: "text-foreground" }}
+                activeProps={{ className: "text-foreground font-medium" }}
               >
                 {item.label}
               </Link>
@@ -106,158 +86,109 @@ export function MarketingNavbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-1 md:flex">
+        <div className="flex items-center gap-1.5">
+          <Button asChild variant="ghost" size="icon" aria-label="Search" className="hidden sm:inline-flex">
+            <Link to="/search">
+              <Search className="size-4" aria-hidden />
+            </Link>
+          </Button>
+          <div className="hidden lg:block">
+            <DalelQuickAssistant />
+          </div>
+          <div className="hidden md:flex md:items-center md:gap-1">
             <LocaleToggle />
             <ThemeToggle />
           </div>
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-            <Link to="/workspace">{t("nav.signin")}</Link>
-          </Button>
-          <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link to="/explore">{t("nav.start")}</Link>
-          </Button>
+
+          {isAuthenticated && user ? (
+            <>
+              <NotificationCenter />
+              <Button asChild size="sm" className="hidden sm:inline-flex">
+                <Link to={roleHome[user.role]}>Dashboard</Link>
+              </Button>
+              <UserMenu />
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <Link to="/login">{t("nav.signin")}</Link>
+              </Button>
+              <Button asChild size="sm" className="hidden sm:inline-flex">
+                <Link to="/register">{t("nav.start")}</Link>
+              </Button>
+            </>
+          )}
           <MobileMenu />
         </div>
       </div>
-
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            key={open}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-x-0 top-full hidden border-b border-border bg-background/95 backdrop-blur-xl lg:block"
-          >
-            <div className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-8 lg:grid-cols-[1fr_1fr_0.9fr]">
-              {megaMenus
-                .filter((m) => m.id === open)
-                .map((menu) => (
-                  <MegaContent key={menu.id} menuId={menu.id} onNavigate={() => setOpen(null)} />
-                ))}
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </header>
-  );
-}
-
-function MegaContent({ menuId, onNavigate }: { menuId: string; onNavigate: () => void }) {
-  const menu = megaMenus.find((m) => m.id === menuId);
-  if (!menu) return null;
-  return (
-    <>
-      {menu.columns.map((column) => (
-        <div key={column.heading}>
-          <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            {column.heading}
-          </p>
-          <ul className="space-y-1">
-            {column.links.map((link) => (
-              <li key={link.label}>
-                <Link
-                  to={link.to}
-                  onClick={onNavigate}
-                  className="focus-ring group flex gap-3 rounded-lg p-2.5 transition-colors hover:bg-accent"
-                >
-                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md border border-border bg-card text-foreground/80 transition-colors group-hover:border-primary/40 group-hover:text-primary">
-                    <link.icon className="size-4" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-medium">{link.label}</span>
-                    <span className="block text-xs text-muted-foreground">{link.description}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      {menu.feature ? (
-        <div className="rounded-lg border border-border bg-surface-2 p-5">
-          <p className="text-sm font-semibold">{menu.feature.title}</p>
-          <p className="mt-2 text-sm text-muted-foreground">{menu.feature.body}</p>
-          <Button asChild size="sm" className="mt-4">
-            <Link to={menu.feature.to} onClick={onNavigate}>
-              {menu.feature.cta}
-            </Link>
-          </Button>
-        </div>
-      ) : null}
-    </>
   );
 }
 
 function MobileMenu() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const { isAuthenticated, user } = useSession();
   const close = () => setOpen(false);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Open menu"
-          className="min-h-11 min-w-11 lg:hidden"
-        >
+        <Button variant="ghost" size="icon" aria-label="Open menu" className="min-h-11 min-w-11 lg:hidden">
           <Menu className="size-5" aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-[20rem] overflow-y-auto p-6">
-        <SheetTitle className="mb-4">{t("brand.name")}</SheetTitle>
-        <Button asChild variant="outline" className="mb-4 w-full justify-start gap-2">
-          <Link to="/explore" onClick={close}>
+      <SheetContent side="right" className="flex w-[20rem] flex-col overflow-y-auto p-6">
+        <SheetTitle className="mb-5">{t("brand.name")}</SheetTitle>
+
+        <Button asChild className="mb-3 justify-start gap-2">
+          <Link to="/dalel" onClick={close}>
+            Ask Dalel
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="mb-5 justify-start gap-2">
+          <Link to="/search" onClick={close}>
             <Search className="size-4" aria-hidden />
             Search the platform
           </Link>
         </Button>
-        <Accordion type="single" collapsible className="w-full">
-          {megaMenus.map((menu) => (
-            <AccordionItem key={menu.id} value={menu.id}>
-              <AccordionTrigger className="text-sm">{menu.label}</AccordionTrigger>
-              <AccordionContent>
-                <ul className="space-y-2">
-                  {menu.columns.flatMap((c) => c.links).map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={link.to}
-                        onClick={close}
-                        className="flex items-center gap-2 py-1 text-sm text-muted-foreground"
-                      >
-                        <link.icon className="size-4" aria-hidden />
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-        <nav aria-label="Mobile" className="mt-4 flex flex-col gap-3">
-          {primaryNav.map((item) => (
-            <Link key={item.to} to={item.to} onClick={close} className="text-sm">
+
+        <nav aria-label="Mobile" className="flex flex-col">
+          {publicNav.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={close}
+              className="border-b border-border py-3 text-sm"
+            >
               {item.label}
             </Link>
           ))}
         </nav>
+
         <div className="mt-6 grid gap-2">
-          <Button asChild variant="outline">
-            <Link to="/workspace" onClick={close}>
-              {t("nav.signin")}
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link to="/explore" onClick={close}>
-              {t("nav.start")}
-            </Link>
-          </Button>
+          {isAuthenticated && user ? (
+            <Button asChild>
+              <Link to={roleHome[user.role]} onClick={close}>
+                Go to dashboard
+              </Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild variant="outline">
+                <Link to="/login" onClick={close}>
+                  {t("nav.signin")}
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link to="/register" onClick={close}>
+                  {t("nav.start")}
+                </Link>
+              </Button>
+            </>
+          )}
         </div>
+
         <div className="mt-6 flex items-center gap-2">
           <LocaleToggle />
           <ThemeToggle />
