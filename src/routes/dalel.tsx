@@ -230,7 +230,7 @@ function DalelPage() {
                   <p className="mt-5 text-sm text-muted-foreground">Weighing the options…</p>
                 ) : null}
                 <ul className="mt-5 space-y-3">
-                  {(routing.data?.options ?? []).map((option) => (
+                  {(routing.data?.results ?? []).map((option) => (
                     <li
                       key={option.id}
                       className="rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40"

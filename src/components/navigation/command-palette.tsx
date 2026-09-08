@@ -10,7 +10,8 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { useI18n } from "@/i18n/provider";
-import { workspaceNav } from "@/navigation/nav-config";
+import { useSession } from "@/hooks/use-session";
+import { publicNav, roleNav, workspaceNav, type NavItem } from "@/navigation/nav-config";
 import { usePreferencesStore } from "@/stores/preferences-store";
 
 /** Global ⌘K palette. Routes that don't exist yet are omitted, not broken. */
@@ -19,6 +20,7 @@ export function CommandPalette() {
   const setOpen = usePreferencesStore((s) => s.setCommandOpen);
   const navigate = useNavigate();
   const { t } = useI18n();
+  const { user, isAuthenticated } = useSession();
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -31,8 +33,13 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
 
-  const items = workspaceNav.flatMap((group) =>
-    group.items.filter((item) => item.to).map((item) => ({ ...item, group: group.label })),
+  const label = (item: NavItem) => (item.labelKey ? t(item.labelKey) : (item.label ?? item.id));
+
+  const groups = isAuthenticated && user ? (roleNav[user.role] ?? workspaceNav) : workspaceNav;
+  const workspaceItems = groups.flatMap((group) =>
+    group.items
+      .filter((item) => item.to)
+      .map((item) => ({ ...item, group: group.label, text: label(item) })),
   );
 
   return (
@@ -41,17 +48,31 @@ export function CommandPalette() {
       <CommandList>
         <CommandEmpty>{t("state.empty.title")}</CommandEmpty>
         <CommandGroup heading="Go to">
-          {items.map((item) => (
+          {workspaceItems.map((item) => (
             <CommandItem
               key={item.id}
-              value={t(item.labelKey)}
+              value={item.text}
               onSelect={() => {
                 setOpen(false);
                 if (item.to) navigate({ to: item.to });
               }}
             >
               <item.icon className="size-4" aria-hidden />
-              {t(item.labelKey)}
+              {item.text}
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        <CommandGroup heading="Discover">
+          {publicNav.map((item) => (
+            <CommandItem
+              key={item.to}
+              value={item.label}
+              onSelect={() => {
+                setOpen(false);
+                navigate({ to: item.to });
+              }}
+            >
+              {item.label}
             </CommandItem>
           ))}
         </CommandGroup>
