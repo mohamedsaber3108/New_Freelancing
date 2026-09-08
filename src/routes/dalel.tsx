@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { motion } from "motion/react";
+
 import { ArrowRight, Check, CornerDownLeft, Loader2, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
-import { fadeUp, stagger } from "@/animations/presets";
+
 import { DalelMark } from "@/components/brand/dalel-mark";
 import { Container, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { Badge } from "@/components/ui/badge";
