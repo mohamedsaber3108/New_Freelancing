@@ -1,25 +1,34 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Bell, Briefcase, Compass, LayoutDashboard, MessageSquare } from "lucide-react";
+import { Bell, Compass, FolderKanban, LayoutDashboard, MessageSquare } from "lucide-react";
 
 import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
-import type { AppPath } from "@/navigation/nav-config";
+import { roleHome, type AppPath } from "@/navigation/nav-config";
+import type { Role } from "@/types";
 
 type Tab = { id: string; to: AppPath; label: string; icon: typeof Compass };
 
-const tabs: Tab[] = [
-  { id: "home", to: "/workspace", label: "Home", icon: LayoutDashboard },
-  { id: "discover", to: "/explore", label: "Discover", icon: Compass },
-  { id: "work", to: "/contracts", label: "Work", icon: Briefcase },
-  { id: "messages", to: "/messages", label: "Messages", icon: MessageSquare },
-  { id: "alerts", to: "/notifications", label: "Alerts", icon: Bell },
-];
+const projectsFor: Partial<Record<Role, AppPath>> = {
+  freelancer: "/freelancer/projects",
+  individual_client: "/client/projects",
+  business_owner: "/business/projects",
+  business_member: "/business/projects",
+  enterprise_admin: "/enterprise/assignments",
+};
 
 /** Thumb-reachable navigation for authenticated surfaces on small screens. */
 export function MobileTabBar() {
   const pathname = useLocation({ select: (l) => l.pathname });
-  const { isAuthenticated } = useSession();
-  if (!isAuthenticated) return null;
+  const { isAuthenticated, user } = useSession();
+  if (!isAuthenticated || !user) return null;
+
+  const tabs: Tab[] = [
+    { id: "home", to: roleHome[user.role], label: "Home", icon: LayoutDashboard },
+    { id: "dalel", to: "/dalel", label: "Dalel", icon: Compass },
+    { id: "work", to: projectsFor[user.role] ?? "/contracts", label: "Work", icon: FolderKanban },
+    { id: "messages", to: "/messages", label: "Messages", icon: MessageSquare },
+    { id: "alerts", to: "/notifications", label: "Alerts", icon: Bell },
+  ];
 
   return (
     <nav
