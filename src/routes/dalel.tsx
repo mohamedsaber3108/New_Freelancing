@@ -79,23 +79,22 @@ function DalelPage() {
       <section className="relative overflow-hidden border-b border-border bg-surface">
         <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
         <Container className="relative py-16 sm:py-24">
-          <motion.div initial="hidden" animate="visible" variants={stagger(0.07)} className="max-w-3xl">
-            <motion.div variants={fadeUp} className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium">
+          <div className="max-w-3xl animate-fade-in">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium">
               <DalelMark className="size-4 text-primary" tone="brand" />
               Dalel
-            </motion.div>
-            <motion.h1
-              variants={fadeUp}
+            </div>
+            <h1
               className="mt-6 text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.03]"
             >
               Meet Dalel.
-            </motion.h1>
-            <motion.p variants={fadeUp} className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
               Your intelligent guide to finding the right way to get work done. Tell it the goal —
               it does the routing.
-            </motion.p>
+            </p>
 
-            <motion.div variants={fadeUp} className="mt-9">
+            <div className="mt-9">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -134,8 +133,8 @@ function DalelPage() {
                   </li>
                 ))}
               </ul>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </Container>
       </section>
 
