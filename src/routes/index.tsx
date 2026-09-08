@@ -1,9 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import { ArrowRight, CornerDownLeft, Mic, Paperclip } from "lucide-react";
 import { useState } from "react";
 
-import { fadeUp, stagger } from "@/animations/presets";
 import { DalelMark } from "@/components/brand/dalel-mark";
 import { CatalogSection } from "@/components/marketing/catalog-section";
 import { MarketingFooter } from "@/components/marketing/footer";
@@ -99,19 +97,17 @@ function LandingPage() {
         <section className="relative overflow-hidden border-b border-border bg-surface">
           <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
           <Container className="relative grid items-center gap-14 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
-            <motion.div initial="hidden" animate="visible" variants={stagger(0.08)}>
-              <motion.h1
-                variants={fadeUp}
+            <div className="animate-fade-in">
+              <h1
                 className="text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl"
               >
                 What are you trying to achieve?
-              </motion.h1>
-              <motion.p variants={fadeUp} className="mt-6 max-w-lg text-lg text-muted-foreground">
+              </h1>
+              <p className="mt-6 max-w-lg text-lg text-muted-foreground">
                 Say it in one sentence. Dalel finds the right way to get it done.
-              </motion.p>
+              </p>
 
-              <motion.form
-                variants={fadeUp}
+              <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   startDiscovery(value);
@@ -147,9 +143,9 @@ function LandingPage() {
                     <CornerDownLeft className="size-4 rtl:-scale-x-100" aria-hidden />
                   </Button>
                 </div>
-              </motion.form>
+              </form>
 
-              <motion.div variants={fadeUp} className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Button asChild variant="ghost" size="sm">
                   <Link to="/talent">
                     Explore talent
@@ -160,8 +156,8 @@ function LandingPage() {
                   <DalelMark className="size-3.5 text-primary" tone="brand" />
                   Guided by Dalel
                 </span>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
 
             <WorkGraph className="mx-auto" />
           </Container>
