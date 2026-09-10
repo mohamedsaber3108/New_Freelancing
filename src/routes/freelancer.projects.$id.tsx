@@ -67,35 +67,52 @@ function ProjectDetailPage() {
             <Section title="Milestones">
               <Panel>
                 <ul className="divide-y divide-border">
-                  {data.milestones.map((milestone) => (
-                    <li key={milestone.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                      <div>
-                        <p className="text-sm font-medium">{milestone.name}</p>
-                        <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium">{money(milestone.amount)}</span>
-                        <StatusPill status={milestone.status} />
-                        <ConfirmAction
-                          trigger={
-                            <Button size="sm" variant="outline">
-                              Submit for review
-                            </Button>
-                          }
-                          title="Submit this milestone"
-                          description="The client is notified and the review clock starts. Payment is released only after acceptance."
-                          details={[
-                            { label: "Milestone", value: milestone.name },
-                            { label: "Amount", value: money(milestone.amount) },
-                            { label: "Client", value: data.client },
-                          ]}
-                          acknowledgement="I confirm the work for this milestone is complete and ready for client review."
-                          confirmLabel="Submit milestone"
-                          onConfirm={() => undefined}
-                        />
-                      </div>
-                    </li>
-                  ))}
+                  {data.milestones.map((milestone) => {
+                    const submitted = execution.updates.some(
+                      (update) => update.body === `${milestone.name} submitted for client review.`,
+                    );
+                    return (
+                      <li key={milestone.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div>
+                          <p className="text-sm font-medium">{milestone.name}</p>
+                          <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-medium">{money(milestone.amount)}</span>
+                          <StatusPill status={submitted ? "in_review" : milestone.status} />
+                          {submitted ? (
+                            <span className="text-xs text-muted-foreground">
+                              Sent to {data.client} — waiting on acceptance.
+                            </span>
+                          ) : (
+                            <ConfirmAction
+                              trigger={
+                                <Button size="sm" variant="outline">
+                                  Submit for review
+                                </Button>
+                              }
+                              title="Submit this milestone"
+                              description="The client is notified and the review clock starts. Payment is released only after acceptance."
+                              details={[
+                                { label: "Milestone", value: milestone.name },
+                                { label: "Amount", value: money(milestone.amount) },
+                                { label: "Client", value: data.client },
+                              ]}
+                              acknowledgement="I confirm the work for this milestone is complete and ready for client review."
+                              confirmLabel="Submit milestone"
+                              onConfirm={() =>
+                                postUpdate(
+                                  id,
+                                  `${milestone.name} submitted for client review.`,
+                                  "completed",
+                                )
+                              }
+                            />
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Panel>
             </Section>
