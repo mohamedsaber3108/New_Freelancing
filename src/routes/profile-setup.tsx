@@ -31,9 +31,20 @@ function ProfileSetupPage() {
       title="Profile setup"
       description="Nothing here is mandatory today. Each step raises how well we can match you."
       actions={
-        <Button asChild variant="outline">
-          <Link to="/workspace">Skip to workspace</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() => {
+              startTour();
+              void navigate({ to: roleHome[user?.role ?? "guest"] });
+            }}
+          >
+            Take the tour
+            <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/workspace">Skip to workspace</Link>
+          </Button>
+        </div>
       }
     >
       <AsyncState query={query} skeleton={<CardSkeleton rows={5} />}>
