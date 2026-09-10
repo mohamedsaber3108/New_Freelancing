@@ -488,6 +488,64 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                 <BlockView block={{ kind: "timeline", title: "Activity", items: data.activity }} />
               </TabsContent>
 
+              <TabsContent value="updates" className="space-y-4 pt-4">
+                <Panel className="space-y-3">
+                  <h3 className="text-sm font-medium">Post a status update</h3>
+                  <Textarea
+                    value={updateDraft}
+                    onChange={(event) => setUpdateDraft(event.target.value)}
+                    placeholder="What moved, what is next, anything the other side should know."
+                    aria-label="New status update"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(["on_track", "at_risk", "blocked", "completed"] as const).map((state) => (
+                      <Button
+                        key={state}
+                        type="button"
+                        size="sm"
+                        variant={updateState === state ? "default" : "outline"}
+                        aria-pressed={updateState === state}
+                        onClick={() => setUpdateState(state)}
+                      >
+                        {state.replace(/_/g, " ")}
+                      </Button>
+                    ))}
+                    <Button
+                      size="sm"
+                      disabled={updateDraft.trim().length === 0}
+                      onClick={() => {
+                        postUpdate(id, updateDraft.trim(), updateState);
+                        setUpdateDraft("");
+                        setReceipt("Status update posted to the project.");
+                      }}
+                    >
+                      Post update
+                    </Button>
+                  </div>
+                </Panel>
+
+                {execution.updates.length === 0 ? (
+                  <Panel variant="muted" className="text-sm text-muted-foreground">
+                    No status updates yet. Accepting a milestone or clearing a payment also records one here.
+                  </Panel>
+                ) : (
+                  execution.updates.map((update) => (
+                    <Panel key={update.id} className="space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <StatusPill status={update.state} />
+                          <p className="text-sm font-medium">{update.author}</p>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(update.at).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{update.body}</p>
+                    </Panel>
+                  ))
+                )}
+              </TabsContent>
+
               <TabsContent value="memory" className="pt-4">
                 <ProjectMemory data={data} />
               </TabsContent>
@@ -561,21 +619,68 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                 <Section title="Invoices">
                   <DataTable
                     columns={["Invoice", "Amount", "Due"]}
-                    rows={data.finance.invoices.map((invoice) => ({
-                      id: invoice.id,
-                      cells: [invoice.id, invoice.amount, invoice.due],
-                      status: invoice.status,
-                    }))}
+                    rows={[
+                      ...execution.invoices.map((invoice) => ({
+                        id: invoice.id,
+                        cells: [`${invoice.id} — ${invoice.milestoneName}`, invoice.amount, invoice.due],
+                        status: invoice.status,
+                      })),
+                      ...data.finance.invoices.map((invoice) => ({
+                        id: invoice.id,
+                        cells: [invoice.id, invoice.amount, invoice.due],
+                        status: invoice.status,
+                      })),
+                    ]}
                   />
+                  {execution.invoices.filter((invoice) => invoice.status === "issued").length > 0 ? (
+                    <div className="space-y-2 pt-3">
+                      {execution.invoices
+                        .filter((invoice) => invoice.status === "issued")
+                        .map((invoice) => (
+                          <Panel key={invoice.id} className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <p className="text-sm font-medium">
+                                {invoice.id} · {invoice.amount}
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {invoice.milestoneName} · issued {invoice.issuedAt} · due {invoice.due}
+                              </p>
+                            </div>
+                            <ConfirmAction
+                              trigger={<Button size="sm">Release payment</Button>}
+                              title={`Clear ${invoice.id}`}
+                              description="The escrowed amount moves to the provider and the payment is recorded against this project."
+                              details={[
+                                { label: "Amount", value: invoice.amount },
+                                { label: "Milestone", value: invoice.milestoneName },
+                              ]}
+                              acknowledgement={`I authorise paying ${invoice.amount} against ${invoice.id}.`}
+                              confirmLabel="Release payment"
+                              onConfirm={() => {
+                                payInvoice(id, invoice.id);
+                                setReceipt(`${invoice.amount} released against ${invoice.id}.`);
+                              }}
+                            />
+                          </Panel>
+                        ))}
+                    </div>
+                  ) : null}
                 </Section>
                 <Section title="Payments">
                   <DataTable
                     columns={["Payment", "Amount", "Method", "Date"]}
-                    rows={data.finance.payments.map((payment) => ({
-                      id: payment.id,
-                      cells: [payment.id, payment.amount, payment.method, payment.at],
-                      status: "settled",
-                    }))}
+                    rows={[
+                      ...execution.payments.map((payment) => ({
+                        id: payment.id,
+                        cells: [`${payment.id} — ${payment.invoiceId}`, payment.amount, payment.method, payment.at],
+                        status: "settled",
+                      })),
+                      ...data.finance.payments.map((payment) => ({
+                        id: payment.id,
+                        cells: [payment.id, payment.amount, payment.method, payment.at],
+                        status: "settled",
+                      })),
+                    ]}
                   />
                 </Section>
                 <Panel>
