@@ -52,8 +52,15 @@ function VerifyEmailPage() {
 
   const state = verify.data?.state;
 
+  const heading =
+    state === "verified" || state === "already_verified"
+      ? { title: "Email confirmed", subtitle: "Your account is ready. Let's finish setting it up." }
+      : state === "expired" || state === "failed" || error
+        ? { title: "We couldn't confirm this link", subtitle: "Request a fresh confirmation link and try again." }
+        : { title: "Verifying your email", subtitle: "This only takes a moment." };
+
   return (
-    <AuthShell title="Verifying your email" subtitle="This only takes a moment.">
+    <AuthShell title={heading.title} subtitle={heading.subtitle}>
       <div className="space-y-5">
         {verify.isPending ? (
           <div className="space-y-3" aria-live="polite">
