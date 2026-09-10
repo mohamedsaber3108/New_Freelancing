@@ -15,7 +15,7 @@ import type { FreelancerSettings } from "@/types/freelancer";
 
 export const Route = createFileRoute("/freelancer/settings")({
   head: () =>
-    meta("Settings — Ovria freelancer", "Profile, rates, notifications, privacy and payout preferences."),
+    meta("Settings — USAM freelancer", "Profile, rates, notifications, privacy and payout preferences."),
   component: SettingsPage,
 });
 

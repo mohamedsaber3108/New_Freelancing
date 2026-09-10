@@ -11,7 +11,7 @@ import { useReputation } from "@/hooks/use-freelancer";
 export const Route = createFileRoute("/freelancer/reputation")({
   head: () =>
     meta(
-      "Reputation — Ovria freelancer",
+      "Reputation — USAM freelancer",
       "Quality, reliability, communication, on-time delivery, outcomes and verification level.",
     ),
   component: ReputationPage,

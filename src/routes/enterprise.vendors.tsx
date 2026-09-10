@@ -4,7 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { OrgSectionPage } from "@/features/org/section-page";
 
 export const Route = createFileRoute("/enterprise/vendors")({
-  head: () => meta("Vendor management — Ovria workforce OS", "Profiles, contracts, projects, performance, risk, spend and compliance."),
+  head: () => meta("Vendor management — USAM workforce OS", "Profiles, contracts, projects, performance, risk, spend and compliance."),
   component: () => (
     <OrgSectionPage
       persona="enterprise"

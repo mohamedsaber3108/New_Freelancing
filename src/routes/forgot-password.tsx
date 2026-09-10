@@ -12,9 +12,9 @@ import { useForgotPassword, useServerErrors } from "@/hooks/use-auth";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset your password — Ovria" },
-      { name: "description", content: "Request a secure password reset link for your Ovria account." },
-      { property: "og:title", content: "Reset your password — Ovria" },
+      { title: "Reset your password — USAM" },
+      { name: "description", content: "Request a secure password reset link for your USAM account." },
+      { property: "og:title", content: "Reset your password — USAM" },
       { property: "og:description", content: "Request a password reset link." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

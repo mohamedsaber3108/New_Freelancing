@@ -8,7 +8,7 @@ import { ConfirmAction, FreelancerShell, StatusPill, money } from "@/features/fr
 import { useInvoices } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/invoices")({
-  head: () => meta("Invoices — Ovria freelancer", "Issued, due, paid and overdue invoices with reminders you control."),
+  head: () => meta("Invoices — USAM freelancer", "Issued, due, paid and overdue invoices with reminders you control."),
   component: InvoicesPage,
 });
 

@@ -29,9 +29,9 @@ import type { Intent } from "@/types/auth";
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Create your account — Ovria" },
+      { title: "Create your account — USAM" },
       { name: "description", content: "Start by telling us what you're here to do: hire, freelance, or run delivery for a business or enterprise." },
-      { property: "og:title", content: "Create your account — Ovria" },
+      { property: "og:title", content: "Create your account — USAM" },
       { property: "og:description", content: "One account for hiring, freelancing and managed outcomes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

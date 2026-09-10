@@ -12,9 +12,9 @@ import { useProfileCompleteness } from "@/hooks/use-auth";
 export const Route = createFileRoute("/profile-setup")({
   head: () => ({
     meta: [
-      { title: "Profile setup — Ovria" },
+      { title: "Profile setup — USAM" },
       { name: "description", content: "Track your profile completeness and finish the steps that most improve your matches." },
-      { property: "og:title", content: "Profile setup — Ovria" },
+      { property: "og:title", content: "Profile setup — USAM" },
       { property: "og:description", content: "Finish the steps that most improve your matches." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

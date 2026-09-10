@@ -817,8 +817,8 @@ export const mockLearning: LearningPlan = {
     { skill: "LLM evaluation", score: 0, takenAt: null },
   ],
   resources: [
-    { title: "Designing evals that predict production failures", type: "Course", provider: "Ovria Academy", hours: 6 },
-    { title: "Outcome pricing playbook", type: "Guide", provider: "Ovria", hours: 2 },
+    { title: "Designing evals that predict production failures", type: "Course", provider: "USAM Academy", hours: 6 },
+    { title: "Outcome pricing playbook", type: "Guide", provider: "USAM", hours: 2 },
     { title: "Warehouse modelling patterns", type: "Workshop", provider: "Partner", hours: 8 },
   ],
   progressPct: 42,

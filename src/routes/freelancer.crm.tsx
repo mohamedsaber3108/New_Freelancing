@@ -10,7 +10,7 @@ import { useFreelancerClients, useInvoices, useFreelancerProjects, useLeads } fr
 export const Route = createFileRoute("/freelancer/crm")({
   head: () =>
     meta(
-      "CRM — Ovria freelancer",
+      "CRM — USAM freelancer",
       "Leads, clients, follow-ups, projects, contracts, invoices, payment status and notes in one pipeline.",
     ),
   component: CrmPage,

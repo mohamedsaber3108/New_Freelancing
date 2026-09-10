@@ -32,9 +32,9 @@ import type { ProfileVisibility } from "@/types/auth";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Account, visibility and deletion — Ovria" },
+      { title: "Account, visibility and deletion — USAM" },
       { name: "description", content: "Control who can see your profile and manage account deletion with a recovery period." },
-      { property: "og:title", content: "Account, visibility and deletion — Ovria" },
+      { property: "og:title", content: "Account, visibility and deletion — USAM" },
       { property: "og:description", content: "Control profile visibility and account deletion." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

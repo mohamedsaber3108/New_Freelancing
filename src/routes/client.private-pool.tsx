@@ -4,7 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { OrgSectionPage } from "@/features/org/section-page";
 
 export const Route = createFileRoute("/client/private-pool")({
-  head: () => meta("Private pool — Ovria client workspace", "Providers reserved for your organisation."),
+  head: () => meta("Private pool — USAM client workspace", "Providers reserved for your organisation."),
   component: () => (
     <OrgSectionPage
       persona="client"

@@ -8,7 +8,7 @@ import { useFreelancerClients } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/clients")({
   head: () =>
-    meta("Clients — Ovria freelancer", "Client relationships, lifetime value, satisfaction, risk and payment status."),
+    meta("Clients — USAM freelancer", "Client relationships, lifetime value, satisfaction, risk and payment status."),
   component: ClientsPage,
 });
 

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/blog/$slug")({
     if (!loaderData) {
       return { meta: [{ title: "Article unavailable" }, { name: "robots", content: "noindex" }] };
     }
-    return meta(`${loaderData.post.title} — Ovria blog`, loaderData.post.excerpt);
+    return meta(`${loaderData.post.title} — USAM blog`, loaderData.post.excerpt);
   },
   notFoundComponent: ArticleNotFound,
   component: BlogPostPage,

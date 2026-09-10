@@ -21,7 +21,7 @@ import { useFreelancerOverview } from "@/hooks/use-freelancer";
 export const Route = createFileRoute("/freelancer/")({
   head: () =>
     meta(
-      "Freelancer dashboard — Ovria",
+      "Freelancer dashboard — USAM",
       "Revenue, pipeline, active projects, deadlines, utilisation, win rate, reputation and AI recommendations in one place.",
     ),
   component: FreelancerDashboard,

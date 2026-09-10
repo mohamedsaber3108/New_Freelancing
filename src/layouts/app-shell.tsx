@@ -1,5 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Menu, Sparkles } from "lucide-react";
+import { Menu } from "lucide-react";
+
+import { UsamLogo } from "@/components/brand/usam-logo";
 import type { ReactNode } from "react";
 
 import {
@@ -101,11 +103,10 @@ export function AppShell({
         Skip to content
       </a>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-e border-border bg-background lg:block">
-        <div className="flex h-16 items-center gap-2 border-b border-border px-5 font-semibold">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Sparkles className="size-4" aria-hidden />
-          </span>
-          {t("brand.name")}
+        <div className="flex h-16 items-center border-b border-border px-5">
+          <Link to="/" aria-label={t("brand.name")} className="focus-ring inline-flex items-center rounded-md">
+            <UsamLogo className="h-7" title={t("brand.name")} />
+          </Link>
         </div>
         <ScrollArea className="h-[calc(100vh-4rem)]">
           <SidebarNav />

@@ -19,7 +19,7 @@ import { useRetainers } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/retainers")({
   head: () =>
-    meta("Retainers — Ovria freelancer", "Monthly capacity, included deliverables, usage, overages, renewal and pauses."),
+    meta("Retainers — USAM freelancer", "Monthly capacity, included deliverables, usage, overages, renewal and pauses."),
   component: RetainersPage,
 });
 

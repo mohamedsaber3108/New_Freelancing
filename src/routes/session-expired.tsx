@@ -9,9 +9,9 @@ import { useAuthStore } from "@/stores/auth-store";
 export const Route = createFileRoute("/session-expired")({
   head: () => ({
     meta: [
-      { title: "Session expired — Ovria" },
+      { title: "Session expired — USAM" },
       { name: "description", content: "Your session ended for security. Sign in again to continue your work." },
-      { property: "og:title", content: "Session expired — Ovria" },
+      { property: "og:title", content: "Session expired — USAM" },
       { property: "og:description", content: "Sign in again to continue." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

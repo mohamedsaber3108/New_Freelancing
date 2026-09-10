@@ -5,9 +5,9 @@ import { SupportView } from "@/features/platform/support";
 export const Route = createFileRoute("/support")({
   head: () => ({
     meta: [
-      { title: "Support — Ovria" },
+      { title: "Support — USAM" },
       { name: "description", content: "Help center, FAQs, tickets, resolution and escalation." },
-      { property: "og:title", content: "Support — Ovria" },
+      { property: "og:title", content: "Support — USAM" },
       { property: "og:description", content: "Help center, FAQs, tickets, resolution and escalation." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

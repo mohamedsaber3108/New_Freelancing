@@ -79,10 +79,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ovria — AI talent, services and verified outcomes" },
+      { title: "USAM — AI talent, services and verified outcomes" },
       { name: "description", content: "Problem-first AI platform for talent, services, solutions and verified outcomes." },
       
-      { property: "og:title", content: "Ovria" },
+      { property: "og:title", content: "USAM" },
       { property: "og:description", content: "Problem-first AI platform for verified outcomes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
 
   }),

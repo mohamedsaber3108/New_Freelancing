@@ -26,7 +26,7 @@ import type { Opportunity } from "@/types/freelancer";
 export const Route = createFileRoute("/freelancer/opportunities")({
   head: () =>
     meta(
-      "Opportunities — Ovria freelancer",
+      "Opportunities — USAM freelancer",
       "An AI-ranked opportunity feed with match reasoning, client risk, availability fit and one-click proposal drafting.",
     ),
   component: OpportunitiesPage,

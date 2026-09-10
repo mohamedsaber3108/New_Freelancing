@@ -15,7 +15,7 @@ import type { AgentMessage } from "@/types/freelancer";
 export const Route = createFileRoute("/freelancer/ai-agent")({
   head: () =>
     meta(
-      "AI agent — Ovria freelancer",
+      "AI agent — USAM freelancer",
       "A context-aware assistant for opportunities, pricing, proposals, capacity and risks.",
     ),
   component: AgentPage,

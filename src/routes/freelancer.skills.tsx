@@ -11,7 +11,7 @@ import { useSkillRecords } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/skills")({
   head: () =>
-    meta("Skills — Ovria freelancer", "Skill levels, verification, market demand and the rate premium each one carries."),
+    meta("Skills — USAM freelancer", "Skill levels, verification, market demand and the rate premium each one carries."),
   component: SkillsPage,
 });
 

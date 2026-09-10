@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Menu, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { BrandGlyph } from "@/components/brand/dalel-mark";
+import { UsamLogo, type LogoTone } from "@/components/brand/usam-logo";
+import { MegaMenu, MegaMenuMobile } from "@/components/marketing/mega-menu";
 import { DalelQuickAssistant } from "@/components/dalel/quick-assistant";
 import {
   LocaleToggle,
@@ -15,22 +16,23 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
-import { publicNav, roleHome } from "@/navigation/nav-config";
+import { roleHome } from "@/navigation/nav-config";
 
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({
+  className,
+  tone = "auto",
+}: {
+  className?: string;
+  tone?: LogoTone;
+}) {
   const { t } = useI18n();
   return (
     <Link
       to="/"
-      className={cn(
-        "focus-ring inline-flex items-center gap-2 rounded-md font-semibold tracking-[-0.02em]",
-        className,
-      )}
+      aria-label={t("brand.name")}
+      className={cn("focus-ring inline-flex items-center rounded-md", className)}
     >
-      <span className="grid size-8 place-items-center rounded-md bg-primary text-primary-foreground">
-        <BrandGlyph className="size-4.5" />
-      </span>
-      {t("brand.name")}
+      <UsamLogo tone={tone} title={t("brand.name")} className="h-7" />
     </Link>
   );
 }
@@ -72,18 +74,7 @@ export function MarketingNavbar() {
       >
         <div className="flex items-center gap-6">
           <BrandMark />
-          <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
-            {publicNav.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="focus-ring rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                activeProps={{ className: "text-foreground font-medium" }}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <MegaMenu />
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -153,18 +144,7 @@ function MobileMenu() {
           </Link>
         </Button>
 
-        <nav aria-label="Mobile" className="flex flex-col">
-          {publicNav.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={close}
-              className="border-b border-border py-3 text-sm"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <MegaMenuMobile onNavigate={close} />
 
         <div className="mt-6 grid gap-2">
           {isAuthenticated && user ? (

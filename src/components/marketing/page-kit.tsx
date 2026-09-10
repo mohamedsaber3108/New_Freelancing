@@ -255,7 +255,7 @@ export function meta(title: string, description: string, options: MetaOptions = 
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: type },
-    { property: "og:site_name", content: "Ovria" },
+    { property: "og:site_name", content: "USAM" },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },

@@ -15,9 +15,9 @@ export const Route = createFileRoute("/verify-email/")({
   }),
   head: () => ({
     meta: [
-      { title: "Verifying your email — Ovria" },
+      { title: "Verifying your email — USAM" },
       { name: "description", content: "Finish verifying your email address to unlock contracts, funding and delivery." },
-      { property: "og:title", content: "Verifying your email — Ovria" },
+      { property: "og:title", content: "Verifying your email — USAM" },
       { property: "og:description", content: "Finish verifying your email address." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

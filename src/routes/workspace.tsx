@@ -27,13 +27,13 @@ import { AppShell } from "@/layouts/app-shell";
 export const Route = createFileRoute("/workspace")({
   head: () => ({
     meta: [
-      { title: "Workspace — Ovria outcome platform" },
+      { title: "Workspace — USAM outcome platform" },
       {
         name: "description",
         content:
           "Track scoped work, milestones, AI monitoring and verified outcomes across every engagement in one workspace.",
       },
-      { property: "og:title", content: "Workspace — Ovria outcome platform" },
+      { property: "og:title", content: "Workspace — USAM outcome platform" },
       {
         property: "og:description",
         content: "Milestones, AI monitoring and verified outcomes in one workspace.",

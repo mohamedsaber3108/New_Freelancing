@@ -6,7 +6,7 @@ import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/rate-limit")({
   head: () =>
-    meta("Too many attempts — Ovria", "You've hit the safety limit for this action. Try again shortly.", {
+    meta("Too many attempts — USAM", "You've hit the safety limit for this action. Try again shortly.", {
       noindex: true,
     }),
   component: () => (

@@ -9,7 +9,7 @@ import { useEarnings } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/earnings")({
   head: () =>
-    meta("Earnings — Ovria freelancer", "Revenue, pending, available, paid, fees, payouts, invoices and tax notes."),
+    meta("Earnings — USAM freelancer", "Revenue, pending, available, paid, fees, payouts, invoices and tax notes."),
   component: EarningsPage,
 });
 
@@ -65,7 +65,7 @@ function EarningsPage() {
                 <ConfirmAction
                   trigger={<Button size="sm">Withdraw available balance</Button>}
                   title="Withdraw your available balance"
-                  description="Funds leave your Ovria balance and go to your payout method. This cannot be reversed once processed."
+                  description="Funds leave your USAM balance and go to your payout method. This cannot be reversed once processed."
                   details={[
                     { label: "Amount", value: money(data.totals.available, data.currency) },
                     { label: "Method", value: "Your default payout method" },

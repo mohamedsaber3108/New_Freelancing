@@ -21,10 +21,10 @@ import { useAuthStore } from "@/stores/auth-store";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — Ovria" },
-      { name: "description", content: "Sign in to your Ovria account to manage problems, contracts and outcomes." },
-      { property: "og:title", content: "Sign in — Ovria" },
-      { property: "og:description", content: "Access your Ovria workspace." },
+      { title: "Sign in — USAM" },
+      { name: "description", content: "Sign in to your USAM account to manage problems, contracts and outcomes." },
+      { property: "og:title", content: "Sign in — USAM" },
+      { property: "og:description", content: "Access your USAM workspace." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
