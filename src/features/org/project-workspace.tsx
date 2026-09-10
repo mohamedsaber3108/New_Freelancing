@@ -179,7 +179,15 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
               </TabsContent>
 
               <TabsContent value="milestones" className="space-y-4 pt-4">
-                {data.milestones.map((milestone) => (
+                {data.milestones.map((milestone) => {
+                  const accepted = execution.milestones[milestone.id]?.accepted ?? milestone.acceptance === "accepted";
+                  const pendingDeliverables = data.deliverables.filter(
+                    (deliverable) =>
+                      deliverable.milestone === milestone.name &&
+                      deliverableStatus(deliverable.id, deliverable.status) !== "accepted",
+                  );
+                  const invoice = execution.invoices.find((item) => item.milestoneId === milestone.id);
+                  return (
                   <Panel key={milestone.id} className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
@@ -189,8 +197,8 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         </p>
                       </div>
                       <div className="flex gap-2">
-                        <StatusPill status={milestone.payment} />
-                        <StatusPill status={milestone.acceptance} />
+                        <StatusPill status={invoice?.status === "paid" ? "released" : milestone.payment} />
+                        <StatusPill status={accepted ? "accepted" : milestone.acceptance} />
                       </div>
                     </div>
                     <Progress value={milestone.progress} />
@@ -209,22 +217,42 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         confirmLabel={`Fund ${milestone.amount}`}
                         onConfirm={() => setReceipt(`${milestone.amount} funded into escrow for ${milestone.name}.`)}
                       />
-                    ) : milestone.acceptance === "in_review" ? (
+                    ) : accepted ? (
+                      <p className="text-xs text-muted-foreground">
+                        Accepted{invoice ? ` · invoice ${invoice.id} ${invoice.status === "paid" ? "paid" : "issued"}` : ""}. See Finance for the payment record.
+                      </p>
+                    ) : pendingDeliverables.length > 0 ? (
+                      <Panel variant="muted" className="text-xs text-muted-foreground">
+                        Waiting on {pendingDeliverables.length} deliverable
+                        {pendingDeliverables.length === 1 ? "" : "s"} to be accepted first:{" "}
+                        {pendingDeliverables.map((deliverable) => deliverable.name).join(", ")}.
+                      </Panel>
+                    ) : (
                       <ConfirmAction
-                        trigger={<Button size="sm">Accept milestone</Button>}
+                        trigger={<Button size="sm">Accept milestone and release payment</Button>}
                         title={`Accept ${milestone.name}`}
-                        description="Acceptance releases the escrowed payment to the provider and closes the revision window."
+                        description="Acceptance issues the invoice and releases the escrowed payment to the provider. The revision window closes."
                         details={[
                           { label: "Release", value: milestone.amount },
                           { label: "Revisions after acceptance", value: "None" },
                         ]}
                         acknowledgement={`I accept this milestone and authorise releasing ${milestone.amount}.`}
                         confirmLabel="Accept and release"
-                        onConfirm={() => setReceipt(`${milestone.name} accepted. ${milestone.amount} released.`)}
+                        onConfirm={() => {
+                          const issued = acceptMilestone(id, {
+                            id: milestone.id,
+                            name: milestone.name,
+                            amount: milestone.amount,
+                          });
+                          setReceipt(
+                            `${milestone.name} accepted. Invoice ${issued.id} for ${milestone.amount} issued — clear it in Finance.`,
+                          );
+                        }}
                       />
-                    ) : null}
+                    )}
                   </Panel>
-                ))}
+                  );
+                })}
               </TabsContent>
 
               <TabsContent value="deliverables" className="space-y-4 pt-4">
