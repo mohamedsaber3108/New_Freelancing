@@ -121,7 +121,7 @@ const roleChecklist: Record<Role, ChecklistTask[]> = {
   individual_client: [
     { id: "ask-dalel", title: "Describe your first problem", body: "Dalel scopes it and routes it.", to: "/dalel", cta: "Open Dalel" },
     { id: "shortlist", title: "Shortlist providers", body: "Compare fit, price and delivery time.", to: "/discover", cta: "Start discovery" },
-    { id: "fund", title: "Fund your first project", body: "Money is held until you accept the work.", to: "/checkout", cta: "Review checkout" },
+    { id: "fund", title: "Fund your first project", body: "Money is held until you accept the work.", to: "/client/finance", cta: "Review budget" },
     { id: "workspace", title: "Open your project workspace", body: "Timeline, deliverables, approvals, payments.", to: "/client/projects", cta: "View projects" },
     { id: "profile", title: "Complete your profile", body: "Better context means better matches.", to: "/settings", cta: "Settings" },
   ],
