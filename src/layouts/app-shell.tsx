@@ -128,10 +128,21 @@ export function AppShell({
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
-                <SheetTitle className="px-5 py-4">{t("brand.name")}</SheetTitle>
+                <SheetTitle className="px-5 py-4">
+                  <Link to="/" aria-label={t("brand.name")} className="focus-ring inline-flex items-center rounded-md">
+                    <UsamLogo className="h-6" title={t("brand.name")} />
+                  </Link>
+                </SheetTitle>
                 <SidebarNav />
               </SheetContent>
             </Sheet>
+            <Link
+              to="/"
+              aria-label={t("brand.name")}
+              className="focus-ring inline-flex items-center rounded-md lg:hidden"
+            >
+              <UsamLogo className="h-6" title={t("brand.name")} />
+            </Link>
             <div className="hidden md:block">
               <WorkspaceSwitcher />
             </div>
