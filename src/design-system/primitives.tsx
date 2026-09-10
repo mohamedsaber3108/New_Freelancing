@@ -45,17 +45,19 @@ export function SectionHeading({
   title,
   description,
   action,
+  titleAs: TitleTag = "h2",
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   action?: ReactNode;
+  titleAs?: "h1" | "h2" | "h3";
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="space-y-1.5">
         {eyebrow ? <p className={typography.label}>{eyebrow}</p> : null}
-        <h2 className={typography.h3}>{title}</h2>
+        <TitleTag className={typography.h3}>{title}</TitleTag>
         {description ? (
           <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>
         ) : null}

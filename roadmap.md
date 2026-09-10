@@ -10,6 +10,12 @@
 - [x] Signup journey verified end to end: role choice → account → email confirm → onboarding → profile setup
 - [x] Confirmation page heading now reflects verified / failed state instead of staying on "Verifying"
 
+- [x] Verified already-built: 19-tab project workspace, freelancer onboarding (profile setup,
+      portfolio, service creation), all four role dashboards with populated mock data
+- [x] Hiring journey now ends in a real project: funded checkout opens its own kickoff workspace
+      and the funded project shows on the client Projects page
+- [x] Journey pages (discover/checkout) now expose a page h1; portfolio covers no longer 404
+
 ## Next
 - [ ] Floating context-aware Dalel across authenticated surfaces
 - [ ] First-login tour + getting-started checklist

@@ -303,7 +303,9 @@ export function FundingSuccess() {
       </dl>
       <div className="flex flex-wrap justify-center gap-3">
         <Button asChild>
-          <Link to="/workspace">Go to workspace</Link>
+          <Link to="/client/projects/$id" params={{ id: funding.projectId }}>
+            Open the project workspace
+          </Link>
         </Button>
         <Button variant="outline" asChild onClick={() => reset()}>
           <Link to="/discover">Start another brief</Link>
