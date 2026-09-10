@@ -134,6 +134,9 @@ export function MatchCandidateCard({
               <MessageSquare className="size-4" aria-hidden /> Interview
             </Link>
           </Button>
+          <Button variant="ghost" asChild onClick={() => (saved ? undefined : toggleShortlist(candidate))}>
+            <Link to="/discover/proposal">Get a quote</Link>
+          </Button>
         </div>
       ) : null}
     </Panel>
