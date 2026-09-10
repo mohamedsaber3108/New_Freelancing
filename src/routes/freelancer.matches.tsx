@@ -15,7 +15,7 @@ import { useMatchPreferences, useOpportunityFeed } from "@/hooks/use-freelancer"
 export const Route = createFileRoute("/freelancer/matches")({
   head: () =>
     meta(
-      "Get matched — Ovria freelancer",
+      "Get matched — USAM freelancer",
       "Set what good work looks like for you and let matching bring the right engagements instead of manual bidding.",
     ),
   component: MatchesPage,

@@ -11,9 +11,9 @@ import { useAuthStore } from "@/stores/auth-store";
 export const Route = createFileRoute("/oauth/google/callback")({
   head: () => ({
     meta: [
-      { title: "Finishing Google sign-in — Ovria" },
+      { title: "Finishing Google sign-in — USAM" },
       { name: "description", content: "Completing your Google sign-in and preparing your workspace." },
-      { property: "og:title", content: "Finishing Google sign-in — Ovria" },
+      { property: "og:title", content: "Finishing Google sign-in — USAM" },
       { property: "og:description", content: "Completing your Google sign-in." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

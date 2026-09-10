@@ -6,7 +6,7 @@ import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/server-error")({
   head: () =>
-    meta("Something went wrong — Ovria", "The request didn't complete. Retry or contact support.", {
+    meta("Something went wrong — USAM", "The request didn't complete. Retry or contact support.", {
       noindex: true,
     }),
   component: () => (

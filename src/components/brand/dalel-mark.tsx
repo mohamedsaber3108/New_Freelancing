@@ -44,7 +44,7 @@ export function DalelMark({
   );
 }
 
-/** Ovria wordmark lockup: an architectural block plus the name. */
+/** USAM wordmark lockup: an architectural block plus the name. */
 export function BrandGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden className={cn("size-5", className)}>

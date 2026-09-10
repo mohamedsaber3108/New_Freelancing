@@ -4,7 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { OrgSectionPage } from "@/features/org/section-page";
 
 export const Route = createFileRoute("/enterprise/sso")({
-  head: () => meta("Single sign-on — Ovria workforce OS", "SAML and OIDC configuration for workforce access."),
+  head: () => meta("Single sign-on — USAM workforce OS", "SAML and OIDC configuration for workforce access."),
   component: () => (
     <OrgSectionPage
       persona="enterprise"

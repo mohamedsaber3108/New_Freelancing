@@ -13,13 +13,13 @@ import { usePreferencesStore, type ThemeMode } from "@/stores/preferences-store"
 export const Route = createFileRoute("/settings/")({
   head: () => ({
     meta: [
-      { title: "Settings & security — Ovria" },
+      { title: "Settings & security — USAM" },
       {
         name: "description",
         content:
           "Manage language and direction, appearance, session security, verification and account controls.",
       },
-      { property: "og:title", content: "Settings & security — Ovria" },
+      { property: "og:title", content: "Settings & security — USAM" },
       {
         property: "og:description",
         content: "Language, appearance, session security and account controls.",

@@ -6,7 +6,7 @@ import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/offline")({
   head: () =>
-    meta("You're offline — Ovria", "We couldn't reach the platform. Check your connection and retry.", {
+    meta("You're offline — USAM", "We couldn't reach the platform. Check your connection and retry.", {
       noindex: true,
     }),
   component: () => (

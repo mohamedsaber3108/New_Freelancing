@@ -9,7 +9,7 @@ import { useFreelancerAnalytics } from "@/hooks/use-freelancer";
 export const Route = createFileRoute("/freelancer/analytics")({
   head: () =>
     meta(
-      "Analytics — Ovria freelancer",
+      "Analytics — USAM freelancer",
       "Revenue, win rate, conversion, average project, retention, utilisation, response time, rating and outcomes.",
     ),
   component: AnalyticsPage,

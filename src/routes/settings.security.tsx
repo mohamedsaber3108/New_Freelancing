@@ -23,9 +23,9 @@ import {
 export const Route = createFileRoute("/settings/security")({
   head: () => ({
     meta: [
-      { title: "Security center — Ovria" },
+      { title: "Security center — USAM" },
       { name: "description", content: "Manage your password, active sessions, devices, login history, connected accounts and API keys." },
-      { property: "og:title", content: "Security center — Ovria" },
+      { property: "og:title", content: "Security center — USAM" },
       { property: "og:description", content: "Password, sessions, devices and login history in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -32,7 +32,7 @@ import { useEngagementStore } from "@/stores/engagement-store";
 export const Route = createFileRoute("/")({
   head: () =>
     meta(
-      "Ovria — tell us what you need to get done",
+      "USAM — tell us what you need to get done",
       "Describe the goal in plain language. Dalel routes it to the right expert, service, team or managed outcome — and proves it was delivered.",
       { path: "/" },
     ),

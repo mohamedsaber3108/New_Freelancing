@@ -11,7 +11,7 @@ import { useGrowthPlan } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/growth")({
   head: () =>
-    meta("Growth — Ovria freelancer", "Where you stand, what the market wants, and the fastest path to higher income."),
+    meta("Growth — USAM freelancer", "Where you stand, what the market wants, and the fastest path to higher income."),
   component: GrowthPage,
 });
 

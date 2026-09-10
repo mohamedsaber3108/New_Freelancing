@@ -15,7 +15,7 @@ import type { AvailabilityPlan } from "@/types/freelancer";
 export const Route = createFileRoute("/freelancer/availability")({
   head: () =>
     meta(
-      "Availability — Ovria freelancer",
+      "Availability — USAM freelancer",
       "Weekly availability, capacity, workload, preferred engagements, timezone, vacations and blocked dates.",
     ),
   component: AvailabilityPage,

@@ -163,7 +163,7 @@ export function FreelancerShell({
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <Sparkles className="size-4" aria-hidden />
           </span>
-          Ovria
+          USAM
           <Badge variant="secondary" className="ms-auto text-[10px]">
             Freelancer
           </Badge>

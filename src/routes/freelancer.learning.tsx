@@ -8,7 +8,7 @@ import { FreelancerShell, MetricBar, Section, StatusPill } from "@/features/free
 import { useLearningPlan } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/learning")({
-  head: () => meta("Learning — Ovria freelancer", "Your roadmap, skill assessments, recommended resources and progress."),
+  head: () => meta("Learning — USAM freelancer", "Your roadmap, skill assessments, recommended resources and progress."),
   component: LearningPage,
 });
 

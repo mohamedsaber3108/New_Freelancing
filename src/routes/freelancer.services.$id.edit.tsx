@@ -8,7 +8,7 @@ import { useFreelancerServiceDetail } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/services/$id/edit")({
   head: () =>
-    meta("Edit service — Ovria freelancer", "Update scope, packages, pricing and requirements for this service."),
+    meta("Edit service — USAM freelancer", "Update scope, packages, pricing and requirements for this service."),
   component: EditServicePage,
 });
 

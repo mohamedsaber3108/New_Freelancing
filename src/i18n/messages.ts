@@ -1,6 +1,6 @@
 export const messages = {
   en: {
-    "brand.name": "Ovria",
+    "brand.name": "USAM",
     "brand.tagline": "Problem in. Verified outcome out.",
     "nav.solutions": "Solutions",
     "nav.talent": "Talent",
@@ -55,7 +55,7 @@ export const messages = {
     "ai.thinking": "Analysing your problem",
   },
   ar: {
-    "brand.name": "أوﭬريا",
+    "brand.name": "أُسام",
     "brand.tagline": "ابدأ بالمشكلة واحصل على نتيجة موثقة.",
     "nav.solutions": "الحلول",
     "nav.talent": "الكفاءات",

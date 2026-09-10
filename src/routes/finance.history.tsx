@@ -5,9 +5,9 @@ import { FinanceLedgerView } from "@/features/platform/finance";
 export const Route = createFileRoute("/finance/history")({
   head: () => ({
     meta: [
-      { title: "History — Finance — Ovria" },
+      { title: "History — Finance — USAM" },
       { name: "description", content: "Your history ledger with references, amounts, statuses and dates." },
-      { property: "og:title", content: "History — Finance — Ovria" },
+      { property: "og:title", content: "History — Finance — USAM" },
       { property: "og:description", content: "Your history ledger with references, amounts, statuses and dates." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

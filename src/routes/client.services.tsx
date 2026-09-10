@@ -4,7 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { OrgSectionPage } from "@/features/org/section-page";
 
 export const Route = createFileRoute("/client/services")({
-  head: () => meta("Services — Ovria client workspace", "Productised services you have purchased or bookmarked."),
+  head: () => meta("Services — USAM client workspace", "Productised services you have purchased or bookmarked."),
   component: () => (
     <OrgSectionPage
       persona="client"

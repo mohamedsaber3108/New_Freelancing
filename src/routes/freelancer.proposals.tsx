@@ -25,7 +25,7 @@ import type { ProposalDoc } from "@/types/freelancer";
 export const Route = createFileRoute("/freelancer/proposals")({
   head: () =>
     meta(
-      "Proposals — Ovria freelancer",
+      "Proposals — USAM freelancer",
       "Build proposals with scope, approach, timeline, price, evidence and terms, with an AI assistant drafting the first version.",
     ),
   component: ProposalsPage,

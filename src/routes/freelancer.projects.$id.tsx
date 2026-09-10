@@ -19,7 +19,7 @@ import { useFreelancerProject } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/projects/$id")({
   head: () =>
-    meta("Project — Ovria freelancer", "Milestones, deliverables, risks, outcome targets and activity for this project."),
+    meta("Project — USAM freelancer", "Milestones, deliverables, risks, outcome targets and activity for this project."),
   component: ProjectDetailPage,
 });
 

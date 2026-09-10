@@ -14,7 +14,7 @@ import { useLaunchpad } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/junior-launchpad")({
   head: () =>
-    meta("Junior launchpad — Ovria freelancer", "Application, mentor, learning, supervised work and progression."),
+    meta("Junior launchpad — USAM freelancer", "Application, mentor, learning, supervised work and progression."),
   component: LaunchpadPage,
 });
 

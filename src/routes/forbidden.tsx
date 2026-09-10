@@ -6,7 +6,7 @@ import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/forbidden")({
   head: () =>
-    meta("Access denied — Ovria", "You don't have permission to open this area of the platform.", {
+    meta("Access denied — USAM", "You don't have permission to open this area of the platform.", {
       noindex: true,
     }),
   component: () => (

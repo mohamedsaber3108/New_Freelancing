@@ -4,7 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { OrgSectionPage } from "@/features/org/section-page";
 
 export const Route = createFileRoute("/business/teams")({
-  head: () => meta("Teams — Ovria business workspace", "Squads engaged for cross-functional delivery."),
+  head: () => meta("Teams — USAM business workspace", "Squads engaged for cross-functional delivery."),
   component: () => (
     <OrgSectionPage
       persona="business"

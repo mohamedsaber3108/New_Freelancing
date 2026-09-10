@@ -9,7 +9,7 @@ import { Bullets, FreelancerShell, KeyValue, Section, StatusPill, money } from "
 import { useFreelancerServiceDetail } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/services/$id/")({
-  head: () => meta("Service — Ovria freelancer", "Packages, add-ons, requirements, FAQ and performance for this service."),
+  head: () => meta("Service — USAM freelancer", "Packages, add-ons, requirements, FAQ and performance for this service."),
   component: ServiceDetailPage,
 });
 

@@ -6,7 +6,7 @@ import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/maintenance")({
   head: () =>
-    meta("Scheduled maintenance — Ovria", "Part of the platform is briefly read-only while we upgrade.", {
+    meta("Scheduled maintenance — USAM", "Part of the platform is briefly read-only while we upgrade.", {
       noindex: true,
     }),
   component: () => (

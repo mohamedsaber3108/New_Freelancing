@@ -12,9 +12,9 @@ import type { VerificationStatus } from "@/types/auth";
 export const Route = createFileRoute("/verification")({
   head: () => ({
     meta: [
-      { title: "Verification levels — Ovria" },
+      { title: "Verification levels — USAM" },
       { name: "description", content: "Basic, identity, professional, skill and advanced verification — each level unlocks more trust and better matches." },
-      { property: "og:title", content: "Verification levels — Ovria" },
+      { property: "og:title", content: "Verification levels — USAM" },
       { property: "og:description", content: "Raise your trust level to unlock better matches." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

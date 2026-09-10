@@ -20,9 +20,9 @@ import type { Intent, OnboardingAnswers } from "@/types/auth";
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
-      { title: "Set up your workspace — Ovria" },
+      { title: "Set up your workspace — USAM" },
       { name: "description", content: "A few questions so discovery, matching and pricing fit the way you work." },
-      { property: "og:title", content: "Set up your workspace — Ovria" },
+      { property: "og:title", content: "Set up your workspace — USAM" },
       { property: "og:description", content: "Tailor discovery, matching and pricing to your needs." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

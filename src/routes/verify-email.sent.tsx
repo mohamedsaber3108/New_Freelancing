@@ -10,9 +10,9 @@ import { useAuthStore } from "@/stores/auth-store";
 export const Route = createFileRoute("/verify-email/sent")({
   head: () => ({
     meta: [
-      { title: "Confirm your email — Ovria" },
+      { title: "Confirm your email — USAM" },
       { name: "description", content: "We sent a confirmation link to your inbox. Confirm your email to activate your workspace." },
-      { property: "og:title", content: "Confirm your email — Ovria" },
+      { property: "og:title", content: "Confirm your email — USAM" },
       { property: "og:description", content: "Confirm your email to activate your workspace." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

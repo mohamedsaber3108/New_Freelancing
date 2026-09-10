@@ -23,9 +23,9 @@ export const Route = createFileRoute("/reset-password")({
   }),
   head: () => ({
     meta: [
-      { title: "Choose a new password — Ovria" },
-      { name: "description", content: "Set a new password for your Ovria account." },
-      { property: "og:title", content: "Choose a new password — Ovria" },
+      { title: "Choose a new password — USAM" },
+      { name: "description", content: "Set a new password for your USAM account." },
+      { property: "og:title", content: "Choose a new password — USAM" },
       { property: "og:description", content: "Set a new password and sign back in." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

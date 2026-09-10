@@ -10,7 +10,7 @@ import { useCaseStudies } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/case-studies")({
   head: () =>
-    meta("Case studies — Ovria freelancer", "Problem, approach, result and proof for the work clients care about."),
+    meta("Case studies — USAM freelancer", "Problem, approach, result and proof for the work clients care about."),
   component: CaseStudiesPage,
 });
 

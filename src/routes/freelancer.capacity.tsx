@@ -10,7 +10,7 @@ import { useCapacity } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/capacity")({
   head: () =>
-    meta("Capacity — Ovria freelancer", "Current workload, forecast weeks and honest advice about what you can take on."),
+    meta("Capacity — USAM freelancer", "Current workload, forecast weeks and honest advice about what you can take on."),
   component: CapacityPage,
 });
 

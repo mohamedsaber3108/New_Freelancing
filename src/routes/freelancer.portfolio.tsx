@@ -15,7 +15,7 @@ import { usePortfolio } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/portfolio")({
   head: () =>
-    meta("Portfolio — Ovria freelancer", "Proof of work with outcome metrics, verification and a public preview."),
+    meta("Portfolio — USAM freelancer", "Proof of work with outcome metrics, verification and a public preview."),
   component: PortfolioPage,
 });
 

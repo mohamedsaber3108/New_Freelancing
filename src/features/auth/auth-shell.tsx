@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
+
+import { UsamLogo } from "@/components/brand/usam-logo";
 import type { ReactNode } from "react";
 
 import { LocaleToggle, ThemeToggle } from "@/components/navigation/controls";
@@ -36,11 +38,8 @@ export function AuthShell({
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-blueprint"
         />
-        <Link to="/" className="focus-ring relative inline-flex items-center gap-2 font-semibold">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Sparkles className="size-4" aria-hidden />
-          </span>
-          Ovria
+        <Link to="/" aria-label="USAM" className="focus-ring relative inline-flex items-center">
+          <UsamLogo className="h-8" />
         </Link>
         <div className="relative max-w-md">
           <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em]">
@@ -68,11 +67,8 @@ export function AuthShell({
 
       <main className="flex flex-col">
         <div className="flex items-center justify-between p-4 sm:p-6">
-          <Link to="/" className="focus-ring inline-flex items-center gap-2 font-semibold lg:hidden">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <Sparkles className="size-4" aria-hidden />
-            </span>
-            Ovria
+          <Link to="/" aria-label="USAM" className="focus-ring inline-flex items-center lg:hidden">
+            <UsamLogo className="h-7" />
           </Link>
           <div className="ms-auto flex items-center gap-1">
             <LocaleToggle />

@@ -6,9 +6,9 @@ import { AppShell } from "@/layouts/app-shell";
 export const Route = createFileRoute("/settings/notifications")({
   head: () => ({
     meta: [
-      { title: "Notification settings — Ovria" },
+      { title: "Notification settings — USAM" },
       { name: "description", content: "Email, push, in-app and SMS-ready alerts, digests and quiet hours." },
-      { property: "og:title", content: "Notification settings — Ovria" },
+      { property: "og:title", content: "Notification settings — USAM" },
       { property: "og:description", content: "Choose how each kind of update reaches you." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

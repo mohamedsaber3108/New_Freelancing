@@ -4,7 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { OrgSectionPage } from "@/features/org/section-page";
 
 export const Route = createFileRoute("/enterprise/talent-pools")({
-  head: () => meta("Talent pools — Ovria workforce OS", "Private pools with members, availability, skills, performance and spend."),
+  head: () => meta("Talent pools — USAM workforce OS", "Private pools with members, availability, skills, performance and spend."),
   component: () => (
     <OrgSectionPage
       persona="enterprise"

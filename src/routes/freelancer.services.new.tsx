@@ -7,7 +7,7 @@ import { ServiceForm } from "@/features/freelancer/service-form";
 export const Route = createFileRoute("/freelancer/services/new")({
   head: () =>
     meta(
-      "Create a service — Ovria freelancer",
+      "Create a service — USAM freelancer",
       "Turn what you do into a productised service with packages, pricing intelligence and clear requirements.",
     ),
   component: NewServicePage,

@@ -74,10 +74,10 @@ const conversations: Conversation[] = [
   },
   {
     id: "cnv-4",
-    title: "Ovria support — payout question",
+    title: "USAM support — payout question",
     kind: "support",
     participants: [
-      { id: "u5", name: "Ovria support", role: "Support" },
+      { id: "u5", name: "USAM support", role: "Support" },
       { id: "me", name: "You", role: "Client" },
     ],
     lastMessage: "Your payout schedule was updated to weekly.",
@@ -222,7 +222,7 @@ const threads: Record<string, ConversationThread> = {
     messages: [
       {
         id: "m1",
-        author: "Ovria support",
+        author: "USAM support",
         authorRole: "Support",
         at: "2026-08-29 15:03",
         body: "Your payout schedule was updated to weekly. Nothing else is needed from you.",
@@ -471,10 +471,10 @@ const documents: DocumentsData = {
       type: "PDF",
       size: "480 KB",
       tags: ["contract", "scope"],
-      owner: "Ovria contracts",
+      owner: "USAM contracts",
       updatedAt: "2026-09-03",
       versions: [
-        { id: "v3", label: "v3 — signed", at: "2026-09-03", author: "Ovria contracts", note: "Both parties signed." },
+        { id: "v3", label: "v3 — signed", at: "2026-09-03", author: "USAM contracts", note: "Both parties signed." },
         { id: "v2", label: "v2 — review", at: "2026-09-01", author: "Nadia Rahman", note: "Payment terms adjusted." },
         { id: "v1", label: "v1 — draft", at: "2026-08-28", author: "You", note: "Initial draft from the accepted quote." },
       ],
@@ -537,14 +537,14 @@ const documents: DocumentsData = {
       type: "PDF",
       size: "96 KB",
       tags: ["invoice"],
-      owner: "Ovria billing",
+      owner: "USAM billing",
       updatedAt: "2026-09-01",
-      versions: [{ id: "v1", label: "v1", at: "2026-09-01", author: "Ovria billing", note: "Issued." }],
+      versions: [{ id: "v1", label: "v1", at: "2026-09-01", author: "USAM billing", note: "Issued." }],
       permissions: [
         { role: "You", access: "owner" },
         { role: "Finance", access: "view" },
       ],
-      activity: [{ id: "a1", at: "2026-09-01 08:00", actor: "Ovria billing", action: "issued the invoice" }],
+      activity: [{ id: "a1", at: "2026-09-01 08:00", actor: "USAM billing", action: "issued the invoice" }],
       restricted: false,
       previewText: "Milestone 2 — payment orchestration. Amount due $8,500. Net 14.",
     },
@@ -618,16 +618,16 @@ const refunds: FinanceRow[] = [
 ];
 
 const credits: FinanceRow[] = [
-  { id: "cr1", reference: "CRD-77", counterparty: "Ovria", description: "Service credit — delayed match", amount: "$250", status: "available", date: "2026-08-12" },
-  { id: "cr2", reference: "CRD-81", counterparty: "Ovria", description: "Referral credit", amount: "$150", status: "available", date: "2026-08-30" },
-  { id: "cr3", reference: "CRD-62", counterparty: "Ovria", description: "Applied to INV-3364", amount: "$100", status: "used", date: "2026-08-18" },
+  { id: "cr1", reference: "CRD-77", counterparty: "USAM", description: "Service credit — delayed match", amount: "$250", status: "available", date: "2026-08-12" },
+  { id: "cr2", reference: "CRD-81", counterparty: "USAM", description: "Referral credit", amount: "$150", status: "available", date: "2026-08-30" },
+  { id: "cr3", reference: "CRD-62", counterparty: "USAM", description: "Applied to INV-3364", amount: "$100", status: "used", date: "2026-08-18" },
 ];
 
 const history: FinanceRow[] = [
   ...payments,
   ...payouts,
   ...refunds,
-  { id: "fee1", reference: "FEE-1201", counterparty: "Ovria", description: "Platform fee — August", amount: "$742", status: "charged", date: "2026-08-31", method: "Balance" },
+  { id: "fee1", reference: "FEE-1201", counterparty: "USAM", description: "Platform fee — August", amount: "$742", status: "charged", date: "2026-08-31", method: "Balance" },
 ];
 
 /* -------------------------------- contracts -------------------------------- */
@@ -972,8 +972,8 @@ const support: SupportData = {
       resolution: "Under review by the payments team.",
       messages: [
         { id: "t1", author: "You", at: "2026-09-04 09:12", body: "My weekly payout was $742 lower than expected." },
-        { id: "t2", author: "Ovria support", at: "2026-09-04 11:30", body: "Thanks — that matches the August platform fee. We're confirming whether it was double-counted." },
-        { id: "t3", author: "Ovria support", at: "2026-09-06 08:15", body: "Payments has the case. We'll confirm within one business day." },
+        { id: "t2", author: "USAM support", at: "2026-09-04 11:30", body: "Thanks — that matches the August platform fee. We're confirming whether it was double-counted." },
+        { id: "t3", author: "USAM support", at: "2026-09-06 08:15", body: "Payments has the case. We'll confirm within one business day." },
       ],
     },
     {
@@ -987,7 +987,7 @@ const support: SupportData = {
       resolution: "Your role was view-only. The project owner upgraded you to contributor.",
       messages: [
         { id: "t1", author: "You", at: "2026-08-21 14:02", body: "Upload button is greyed out in the data room." },
-        { id: "t2", author: "Ovria support", at: "2026-08-22 09:40", body: "Your data room role was view-only. The owner has upgraded you — please try again." },
+        { id: "t2", author: "USAM support", at: "2026-08-22 09:40", body: "Your data room role was view-only. The owner has upgraded you — please try again." },
       ],
     },
   ],
