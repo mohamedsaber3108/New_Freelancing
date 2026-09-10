@@ -5,6 +5,7 @@ import { AsyncState, CardSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Panel, Text } from "@/design-system/primitives";
@@ -24,7 +25,7 @@ import {
 } from "@/features/org/kit";
 import { ProjectMemory } from "@/features/org/project-memory";
 import { useProjectWorkspace } from "@/hooks/use-org";
-import { EMPTY_EXECUTION, useProjectExecutionStore } from "@/stores/project-execution-store";
+import { EMPTY_EXECUTION, useProjectExecutionStore, type StatusUpdate } from "@/stores/project-execution-store";
 import type { OrgPersona } from "@/types/org";
 
 const TABS = [
@@ -220,6 +221,10 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
               </TabsContent>
 
               <TabsContent value="deliverables" className="space-y-4 pt-4">
+                <Panel variant="muted" className="text-sm text-muted-foreground">
+                  A milestone can only be accepted — and its payment released — once every deliverable
+                  under it has been accepted here.
+                </Panel>
                 {data.deliverables.map((deliverable) => (
                   <Panel key={deliverable.id} className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -229,10 +234,11 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                           {deliverable.milestone} · submitted {deliverable.submittedAt}
                         </p>
                       </div>
-                      <StatusPill status={deliverable.status} />
+                      <StatusPill status={deliverableStatus(deliverable.id, deliverable.status)} />
                     </div>
                     <p className="text-sm text-muted-foreground">{deliverable.note}</p>
-                    {deliverable.status === "submitted" || deliverable.status === "in_review" ? (
+                    {deliverableStatus(deliverable.id, deliverable.status) === "submitted" ||
+                    deliverableStatus(deliverable.id, deliverable.status) === "in_review" ? (
                       <div className="flex flex-wrap gap-2">
                         <ConfirmAction
                           trigger={<Button size="sm">Accept deliverable</Button>}
@@ -240,7 +246,10 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                           description="Acceptance is final and counts towards milestone completion."
                           acknowledgement="I have reviewed this deliverable and accept it."
                           confirmLabel="Accept"
-                          onConfirm={() => setReceipt(`${deliverable.name} accepted.`)}
+                          onConfirm={() => {
+                            decideDeliverable(id, deliverable.id, "accepted");
+                            setReceipt(`${deliverable.name} accepted.`);
+                          }}
                         />
                         <ConfirmAction
                           trigger={
@@ -263,8 +272,11 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                           title={`Reject ${deliverable.name}`}
                           description="Rejection escalates to review and may open a dispute."
                           acknowledgement="I understand rejection can escalate to a dispute."
-                          confirmLabel="Reject deliverable"
-                          onConfirm={() => setReceipt(`${deliverable.name} rejected and escalated for review.`)}
+                          confirmLabel="Request revision"
+                          onConfirm={() => {
+                            decideDeliverable(id, deliverable.id, "revision_requested");
+                            setReceipt(`${deliverable.name} sent back for revision.`);
+                          }}
                         />
                       </div>
                     ) : null}
