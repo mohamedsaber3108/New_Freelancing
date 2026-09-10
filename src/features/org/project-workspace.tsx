@@ -88,6 +88,13 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
   const payInvoice = useProjectExecutionStore((state) => state.payInvoice);
   const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
 
+  const deliverableStatus = (deliverableId: string, fallback: string) => {
+    const decision = execution.deliverables[deliverableId]?.decision;
+    if (decision === "accepted") return "accepted";
+    if (decision === "revision_requested") return "revision_requested";
+    return fallback;
+  };
+
   return (
     <OrgShell persona={persona} title="Project workspace" description="Shared with your provider — one source of truth.">
       <AsyncState query={project} skeleton={<CardSkeleton rows={6} />}>
@@ -266,12 +273,12 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         <ConfirmAction
                           trigger={
                             <Button size="sm" variant="outline">
-                              Reject
+                              Request revision
                             </Button>
                           }
-                          title={`Reject ${deliverable.name}`}
-                          description="Rejection escalates to review and may open a dispute."
-                          acknowledgement="I understand rejection can escalate to a dispute."
+                          title={`Request a revision on ${deliverable.name}`}
+                          description="The provider reworks this deliverable. Its milestone stays unpaid until you accept."
+                          acknowledgement="I am sending this deliverable back for revision."
                           confirmLabel="Request revision"
                           onConfirm={() => {
                             decideDeliverable(id, deliverable.id, "revision_requested");
