@@ -11,8 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/design-system/primitives";
-import { useProjectMemoryStore } from "@/stores/project-memory-store";
+import { useProjectMemoryStore, type ProjectNote } from "@/stores/project-memory-store";
 import type { ProjectWorkspace } from "@/types/org";
+
+const EMPTY_NOTES: ProjectNote[] = [];
 
 type MemoryEntry = {
   id: string;
@@ -90,7 +92,7 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingBody, setEditingBody] = useState("");
 
-  const notes = useProjectMemoryStore((state) => state.notes[data.id] ?? []);
+  const notes = useProjectMemoryStore((state) => state.notes[data.id]) ?? EMPTY_NOTES;
   const addNote = useProjectMemoryStore((state) => state.addNote);
   const updateNote = useProjectMemoryStore((state) => state.updateNote);
   const removeNote = useProjectMemoryStore((state) => state.removeNote);
