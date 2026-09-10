@@ -777,6 +777,46 @@ export const mockReputation: Reputation = {
     { label: "Communication is your lowest pillar", detail: "Two clients mentioned slower replies during delivery weeks.", tone: "watch" },
     { label: "Zero disputes in 18 engagements", detail: "Strongest reliability signal in your category.", tone: "positive" },
   ],
+  reviews: [
+    {
+      id: "rev_1",
+      client: "Meridian Health",
+      project: "Activation lifecycle rebuild",
+      rating: 5,
+      at: "2026-08-28",
+      outcome: "Day-7 activation 31% → 44%",
+      body: "She reframed the problem before touching the funnel. The weekly instrumentation reviews meant we never argued about whose numbers were right.",
+      reply: "Thank you — the metric definitions your team locked early made the whole thing faster.",
+    },
+    {
+      id: "rev_2",
+      client: "Northwind Metrics",
+      project: "Pricing and packaging teardown",
+      rating: 5,
+      at: "2026-07-15",
+      outcome: "Expansion revenue +18% in one quarter",
+      body: "Clear scope, no surprises on cost, and she pushed back where our assumptions were weak. We rehired within a month.",
+    },
+    {
+      id: "rev_3",
+      client: "Kite Labs",
+      project: "Onboarding experiment programme",
+      rating: 4,
+      at: "2026-06-02",
+      outcome: "12 experiments shipped, 4 winners",
+      body: "Excellent work and honest reporting on the experiments that failed. Replies slowed a little in the final delivery week.",
+      reply: "Fair. I now block a daily response window during delivery weeks.",
+    },
+    {
+      id: "rev_4",
+      client: "Atlas Freight",
+      project: "Retention diagnostic",
+      rating: 5,
+      at: "2026-04-19",
+      outcome: "Churn driver identified and fixed",
+      body: "Delivered a week early with a handover doc our own team still uses.",
+    },
+  ],
 };
 
 /* ------------------------------ growth & learning --------------------------- */
