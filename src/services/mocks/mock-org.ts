@@ -1147,6 +1147,85 @@ function derivedWorkspace(id: string, name: string, provider: string, health: Pr
   };
 }
 
+/** A project that was just funded through checkout: kickoff state, nothing delivered yet. */
+function kickoffWorkspace(id: string): ProjectWorkspace {
+  return {
+    ...activationWorkspace,
+    id,
+    name: "New engagement",
+    provider: "Your selected provider",
+    engagementType: "Scoped project",
+    health: "healthy",
+    healthExplanation:
+      "Funded and scheduled. Nothing is late yet — the first checkpoint is the kickoff call, then milestone 1 acceptance.",
+    progress: 0,
+    startedAt: dateOnly(0),
+    dueAt: dateOnly(45),
+    summary:
+      "Scope, price and milestones were agreed during discovery. Escrow is funded and released milestone by milestone, only after you accept the work.",
+    metrics: [
+      { label: "Progress", value: "0%", hint: "Kickoff scheduled" },
+      { label: "Escrow funded", value: money(15000), hint: "Milestone 1" },
+      { label: "Days remaining", value: "45", hint: "Due " + dateOnly(45) },
+      { label: "Open risks", value: "0", hint: "None flagged yet" },
+    ],
+    timeline: [
+      { id: "k1", title: "Project funded", at: dateOnly(0), detail: "Escrow held by USAM" },
+      { id: "k2", title: "Kickoff call", at: dateOnly(2), detail: "Scheduled with the provider" },
+      { id: "k3", title: "Milestone 1 delivery", at: dateOnly(14), detail: "Not started" },
+      { id: "k4", title: "Milestone 2 delivery", at: dateOnly(32), detail: "Not started" },
+      { id: "k5", title: "Outcome verification", at: dateOnly(45), detail: "Measured after acceptance" },
+    ],
+    tasks: [
+      {
+        name: "Backlog",
+        cards: [
+          { id: "kt1", title: "Share access and source material", assignee: "You", priority: "high", due: dateOnly(2) },
+          { id: "kt2", title: "Agree working rhythm and check-in slot", assignee: "Provider", priority: "medium", due: dateOnly(2) },
+        ],
+      },
+      { name: "In progress", cards: [{ id: "kt3", title: "Kickoff call", assignee: "Both", priority: "high", due: dateOnly(2) }] },
+      { name: "In review", cards: [] },
+      { name: "Done", cards: [{ id: "kt4", title: "Contract signed and funded", assignee: "You", priority: "high", due: dateOnly(0) }] },
+    ],
+    milestones: activationWorkspace.milestones.map((m, index) => ({
+      ...m,
+      due: dateOnly(index === 0 ? 14 : index === 1 ? 32 : 45),
+      progress: 0,
+      payment: index === 0 ? "funded" : "unfunded",
+      acceptance: "pending",
+    })),
+    deliverables: [],
+    files: [],
+    messages: [
+      { id: "km1", author: "USAM", at: dateOnly(0), body: "Project funded. Escrow is held until you accept each milestone." },
+    ],
+    meetings: [{ id: "kmt1", title: "Kickoff call", at: dateOnly(2), attendees: ["You", "Provider"] }],
+    approvals: [],
+    changeRequests: [],
+    risks: [],
+    activity: [{ id: "ka1", title: "Project created from discovery", at: dateOnly(0), detail: "Scope, price and milestones carried over from your brief" }],
+    aiPm: {
+      ...activationWorkspace.aiPm,
+      summary: "Nothing to flag yet. The first signal will come from the kickoff call and the milestone 1 checkpoint.",
+      changed: [],
+      late: [],
+      blocked: [],
+      riskPrediction: "Too early to predict. Access delays are the most common cause of week-one slippage.",
+      recommendedActions: ["Share access before the kickoff call", "Confirm who accepts deliverables on your side"],
+      resourceIssue: "None detected.",
+      deadlinePrediction: "On track for " + dateOnly(45),
+    },
+    outcome: {
+      ...activationWorkspace.outcome,
+      current: "Not measured yet",
+      evidence: [],
+      confidence: 0.5,
+      acceptance: "pending",
+    },
+  };
+}
+
 const WORKSPACES: Record<string, ProjectWorkspace> = {
   prj_activation: activationWorkspace,
   prj_dataroom: derivedWorkspace("prj_dataroom", "Finance data room automation", "Vega Systems", "healthy", 41),
