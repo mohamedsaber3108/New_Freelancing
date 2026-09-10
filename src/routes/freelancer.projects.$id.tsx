@@ -30,9 +30,16 @@ export const Route = createFileRoute("/freelancer/projects/$id")({
   component: ProjectDetailPage,
 });
 
+const UPDATE_STATES: StatusUpdate["state"][] = ["on_track", "at_risk", "blocked", "completed"];
+
 function ProjectDetailPage() {
   const { id } = Route.useParams();
   const project = useFreelancerProject(id);
+  const execution = useProjectExecutionStore((state) => state.byProject[id] ?? EMPTY_EXECUTION);
+  const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
+  const [draft, setDraft] = useState("");
+  const [updateState, setUpdateState] = useState<StatusUpdate["state"]>("on_track");
+
 
   return (
     <FreelancerShell title="Project" description="Everything the client sees, plus what only you should.">
