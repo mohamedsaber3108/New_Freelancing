@@ -24,6 +24,7 @@ import {
 } from "@/features/org/kit";
 import { ProjectMemory } from "@/features/org/project-memory";
 import { useProjectWorkspace } from "@/hooks/use-org";
+import { EMPTY_EXECUTION, useProjectExecutionStore } from "@/stores/project-execution-store";
 import type { OrgPersona } from "@/types/org";
 
 const TABS = [
@@ -42,6 +43,7 @@ const TABS = [
   "risks",
   "dependencies",
   "activity",
+  "updates",
   "memory",
   "ai-pm",
   "contract",
@@ -65,6 +67,7 @@ const LABELS: Record<(typeof TABS)[number], string> = {
   risks: "Risks",
   dependencies: "Dependencies",
   activity: "Activity",
+  updates: "Status updates",
   memory: "Project memory",
   "ai-pm": "AI project manager",
   contract: "Contract",
@@ -75,6 +78,14 @@ const LABELS: Record<(typeof TABS)[number], string> = {
 export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id: string }) {
   const project = useProjectWorkspace(id);
   const [receipt, setReceipt] = useState<string | null>(null);
+  const [updateDraft, setUpdateDraft] = useState("");
+  const [updateState, setUpdateState] = useState<StatusUpdate["state"]>("on_track");
+
+  const execution = useProjectExecutionStore((state) => state.byProject[id]) ?? EMPTY_EXECUTION;
+  const decideDeliverable = useProjectExecutionStore((state) => state.decideDeliverable);
+  const acceptMilestone = useProjectExecutionStore((state) => state.acceptMilestone);
+  const payInvoice = useProjectExecutionStore((state) => state.payInvoice);
+  const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
 
   return (
     <OrgShell persona={persona} title="Project workspace" description="Shared with your provider — one source of truth.">
