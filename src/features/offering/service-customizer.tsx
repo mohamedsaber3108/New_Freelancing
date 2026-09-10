@@ -143,6 +143,91 @@ export function ServiceCustomizer({
   const toggleAddon = (id: string) =>
     setAddons((prev) => (prev.includes(id) ? prev.filter((entry) => entry !== id) : [...prev, id]));
 
+  const navigate = useNavigate();
+  const { setContract, setCheckout, acceptContract, setSeed } = useEngagementStore();
+
+  /** Turn the live estimate into a contract + checkout so a listing can be hired directly. */
+  const buyScope = () => {
+    const pkg = offering.packages.find((entry) => entry.id === packageId) ?? offering.packages[0]!;
+    const currency = pkg.price.currency ?? "USD";
+    const dueOn = (days: number) =>
+      new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    const half = Math.round(estimate.total / 2);
+    const milestones = [
+      {
+        name: "Kickoff and scope lock",
+        amount: half,
+        due: dueOn(Math.max(3, Math.round(estimate.deliveryDays / 2))),
+        acceptance: "Scope, inputs and success criteria confirmed in writing.",
+      },
+      {
+        name: "Final delivery",
+        amount: estimate.total - half,
+        due: dueOn(estimate.deliveryDays),
+        acceptance: "All listed deliverables accepted against the written criteria.",
+      },
+    ];
+    const reference = `SVC-${offering.id.toUpperCase().slice(-4)}-${String(Date.now()).slice(-4)}`;
+    const platformFee = Math.round(estimate.total * 0.05);
+    const taxes = Math.round(estimate.total * 0.05);
+
+    setContract({
+      id: reference,
+      reference,
+      providerName: offering.provider.name,
+      engagement: offering.title,
+      scope: [
+        `${pkg.name} package of ${offering.title}`,
+        `${units} ${offering.customization.unitLabel}`,
+        ...(requirements ? [requirements] : []),
+      ],
+      deliverables: offering.deliverables,
+      timeline: `~${estimate.deliveryDays} days`,
+      milestones,
+      payment: "Milestone based, funded into escrow before work starts.",
+      ip: "All delivered work transfers to the client on final acceptance.",
+      confidentiality: "Both sides keep shared material confidential.",
+      cancellation: "Cancel before kickoff for a full refund of unearned funds.",
+      acceptance: "Each milestone is accepted against its written criteria.",
+      changePolicy: "Scope changes are priced and agreed before work continues.",
+      currency,
+      total: estimate.total,
+    });
+    acceptContract(false);
+    setCheckout({
+      id: `CO-${reference}`,
+      providerName: offering.provider.name,
+      engagement: offering.title,
+      scopeSummary: `${pkg.name} · ${units} ${offering.customization.unitLabel} · ${speed} timeline`,
+      milestones: milestones.map(({ name, amount, due }) => ({ name, amount, due })),
+      currency,
+      subtotal: estimate.total,
+      platformFee,
+      taxes,
+      total: estimate.total + platformFee + taxes,
+      paymentProtection: [
+        "Funds stay in escrow until you accept each milestone.",
+        "Revision rounds are included as listed in the package.",
+        "Disputes are reviewed before any release.",
+      ],
+      refundPolicy: "Unearned funds are refunded in full if the engagement ends before delivery.",
+      fundingMethods: [
+        { id: "card", label: "Card", detail: "Charged immediately into escrow." },
+        { id: "transfer", label: "Bank transfer", detail: "Clears in 1–2 business days." },
+      ],
+    });
+    void navigate({ to: "/checkout" });
+  };
+
+  const sendCustomRequest = () => {
+    setSeed(
+      requirements.trim() ||
+        `I need ${offering.title} (${offering.category}) delivered in about ${estimate.deliveryDays} days.`,
+    );
+    void navigate({ to: "/discover" });
+  };
+
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
