@@ -94,7 +94,7 @@ function contextFor(pathname: string): Context {
 }
 
 export function DalelLauncher() {
-  const pathname = useLocation((l) => l.pathname);
+  const pathname = useLocation({ select: (l) => l.pathname });
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const navigate = useNavigate();
