@@ -150,6 +150,64 @@ function ProjectDetailPage() {
               </Section>
             </div>
 
+            <Section
+              title="Status updates"
+              description="Post progress to the client. Submissions and acceptances are logged here too."
+            >
+              <Panel className="space-y-4">
+                <Textarea
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder="What moved this week, what is next, and anything you need from the client."
+                  aria-label="Status update"
+                  rows={3}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  {UPDATE_STATES.map((state) => (
+                    <Button
+                      key={state}
+                      type="button"
+                      size="sm"
+                      variant={updateState === state ? "default" : "outline"}
+                      onClick={() => setUpdateState(state)}
+                    >
+                      {state.replace("_", " ")}
+                    </Button>
+                  ))}
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="ms-auto"
+                    disabled={draft.trim().length < 3}
+                    onClick={() => {
+                      postUpdate(id, draft.trim(), updateState);
+                      setDraft("");
+                    }}
+                  >
+                    Post update
+                  </Button>
+                </div>
+                {execution.updates.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No updates posted yet. Clients see this feed on their side of the project.
+                  </p>
+                ) : (
+                  <ol className="space-y-3 border-t border-border pt-4">
+                    {execution.updates.map((update) => (
+                      <li key={update.id} className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          <span className="font-medium text-foreground">{update.author}</span>
+                          <Badge variant="outline">{update.state.replace("_", " ")}</Badge>
+                          <span>{new Date(update.at).toLocaleString()}</span>
+                        </div>
+                        <p className="text-sm">{update.body}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </Panel>
+            </Section>
+
             <Section title="Activity">
               <Panel>
                 <ol className="space-y-3">
