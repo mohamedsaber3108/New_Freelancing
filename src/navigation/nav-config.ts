@@ -250,8 +250,8 @@ export const workspaceNav: NavGroup[] = [
     label: "Work",
     items: [
       { id: "dashboard", labelKey: "workspace.dashboard", icon: LayoutDashboard, to: "/workspace" },
-      { id: "projects", labelKey: "workspace.projects", icon: FolderKanban },
-      { id: "talent", labelKey: "workspace.talent", icon: Users },
+      { id: "projects", labelKey: "workspace.projects", icon: FolderKanban, to: "/client/projects" },
+      { id: "talent", labelKey: "workspace.talent", icon: Users, to: "/talent" },
       { id: "contracts", labelKey: "workspace.contracts", icon: FileSignature, to: "/contracts" },
     ],
   },

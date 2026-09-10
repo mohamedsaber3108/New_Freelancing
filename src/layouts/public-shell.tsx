@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { MobileStickyCTA } from "@/components/marketing/mobile-cta";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingNavbar } from "@/components/marketing/navbar";
+import { DalelLauncher } from "@/components/dalel/dalel-launcher";
+import { GuidanceDock } from "@/components/onboarding/guidance-dock";
 
 /** Marketing / unauthenticated shell. */
 export function PublicShell({ children }: { children: ReactNode }) {
