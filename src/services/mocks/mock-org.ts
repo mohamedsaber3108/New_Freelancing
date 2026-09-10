@@ -1221,7 +1221,7 @@ function kickoffWorkspace(id: string): ProjectWorkspace {
       current: "Not measured yet",
       evidence: [],
       confidence: 0.5,
-      acceptance: "pending",
+      acceptance: "not_started",
     },
   };
 }
