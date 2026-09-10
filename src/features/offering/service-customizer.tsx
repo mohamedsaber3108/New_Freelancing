@@ -350,10 +350,10 @@ export function ServiceCustomizer({
           ))}
         </ul>
         <div className="grid gap-2 pt-2">
-          <Button type="button" size="lg">
+          <Button type="button" size="lg" onClick={buyScope}>
             Buy this scope
           </Button>
-          <Button type="button" variant="outline">
+          <Button type="button" variant="outline" onClick={sendCustomRequest}>
             Send as a custom request
           </Button>
         </div>
