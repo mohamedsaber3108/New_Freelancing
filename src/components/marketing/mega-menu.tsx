@@ -130,7 +130,7 @@ export function MegaMenu() {
                 <Link
                   to={section.to}
                   onMouseEnter={() => schedule(null)}
-                  className="focus-ring rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className="focus-ring whitespace-nowrap rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
                   activeProps={{ className: "text-foreground font-medium" }}
                 >
                   {section.label}
@@ -147,7 +147,7 @@ export function MegaMenu() {
                 onFocus={() => schedule(section.id)}
                 onClick={() => setOpen(isOpen ? null : section.id)}
                 className={cn(
-                  "focus-ring inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm transition-colors",
+                  "focus-ring inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm transition-colors",
                   isOpen ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
