@@ -16,6 +16,11 @@
       and the funded project shows on the client Projects page
 - [x] Journey pages (discover/checkout) now expose a page h1; portfolio covers no longer 404
 
+- [x] Service listing "Buy this scope" now builds a real contract + checkout and lands on funding;
+      "Send as a custom request" seeds Dalel discovery
+- [x] Freelancer project detail: milestone submit-for-review and status updates now persist
+- [x] Client feedback (reviews + replies) added to freelancer reputation
+
 ## Next
 - [ ] Floating context-aware Dalel across authenticated surfaces
 - [ ] First-login tour + getting-started checklist
