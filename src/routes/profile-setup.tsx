@@ -28,6 +28,10 @@ export const Route = createFileRoute("/profile-setup")({
 
 function ProfileSetupPage() {
   const query = useProfileCompleteness();
+  const navigate = useNavigate();
+  const { user } = useSession();
+  const startTour = useGuidanceStore((s) => s.startTour);
+  const setChecklistOpen = useGuidanceStore((s) => s.setChecklistOpen);
 
   return (
     <AppShell
