@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Circle } from "lucide-react";
 
 import { AsyncState, CardSkeleton } from "@/components/states/state-views";
@@ -8,6 +8,9 @@ import { Progress } from "@/components/ui/progress";
 import { Panel, Text } from "@/design-system/primitives";
 import { AppShell } from "@/layouts/app-shell";
 import { useProfileCompleteness } from "@/hooks/use-auth";
+import { useSession } from "@/hooks/use-session";
+import { roleHome } from "@/navigation/nav-config";
+import { useGuidanceStore } from "@/stores/guidance-store";
 
 export const Route = createFileRoute("/profile-setup")({
   head: () => ({
