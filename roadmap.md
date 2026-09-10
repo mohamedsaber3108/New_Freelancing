@@ -22,7 +22,7 @@
 - [x] Client feedback (reviews + replies) added to freelancer reputation
 
 ## Next
-- [ ] Floating context-aware Dalel across authenticated surfaces
-- [ ] First-login tour + getting-started checklist
+- [x] Floating context-aware Dalel across public + authenticated surfaces
+- [x] First-login tour + getting-started checklist + first-use hints
 - [ ] Deeper filter/sort polish on listing pages
 - [ ] Full RTL / dark / 320–1920 / a11y sweep across all 176 routes
