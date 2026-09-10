@@ -3,6 +3,7 @@ import { ArrowRight, CornerDownLeft, Mic, Paperclip } from "lucide-react";
 import { useState } from "react";
 
 import { DalelMark } from "@/components/brand/dalel-mark";
+import { DalelLauncher } from "@/components/dalel/dalel-launcher";
 import { CatalogSection } from "@/components/marketing/catalog-section";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingNavbar } from "@/components/marketing/navbar";
@@ -460,6 +461,7 @@ function LandingPage() {
           </div>
         </section>
       </main>
+      <DalelLauncher />
       <MarketingFooter />
     </div>
   );
