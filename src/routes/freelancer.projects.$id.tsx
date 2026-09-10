@@ -1,10 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Panel, StatCard } from "@/design-system/primitives";
+import {
+  EMPTY_EXECUTION,
+  useProjectExecutionStore,
+  type StatusUpdate,
+} from "@/stores/project-execution-store";
 import {
   Bullets,
   ConfirmAction,
@@ -23,9 +30,16 @@ export const Route = createFileRoute("/freelancer/projects/$id")({
   component: ProjectDetailPage,
 });
 
+const UPDATE_STATES: StatusUpdate["state"][] = ["on_track", "at_risk", "blocked", "completed"];
+
 function ProjectDetailPage() {
   const { id } = Route.useParams();
   const project = useFreelancerProject(id);
+  const execution = useProjectExecutionStore((state) => state.byProject[id] ?? EMPTY_EXECUTION);
+  const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
+  const [draft, setDraft] = useState("");
+  const [updateState, setUpdateState] = useState<StatusUpdate["state"]>("on_track");
+
 
   return (
     <FreelancerShell title="Project" description="Everything the client sees, plus what only you should.">
@@ -53,35 +67,52 @@ function ProjectDetailPage() {
             <Section title="Milestones">
               <Panel>
                 <ul className="divide-y divide-border">
-                  {data.milestones.map((milestone) => (
-                    <li key={milestone.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                      <div>
-                        <p className="text-sm font-medium">{milestone.name}</p>
-                        <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium">{money(milestone.amount)}</span>
-                        <StatusPill status={milestone.status} />
-                        <ConfirmAction
-                          trigger={
-                            <Button size="sm" variant="outline">
-                              Submit for review
-                            </Button>
-                          }
-                          title="Submit this milestone"
-                          description="The client is notified and the review clock starts. Payment is released only after acceptance."
-                          details={[
-                            { label: "Milestone", value: milestone.name },
-                            { label: "Amount", value: money(milestone.amount) },
-                            { label: "Client", value: data.client },
-                          ]}
-                          acknowledgement="I confirm the work for this milestone is complete and ready for client review."
-                          confirmLabel="Submit milestone"
-                          onConfirm={() => undefined}
-                        />
-                      </div>
-                    </li>
-                  ))}
+                  {data.milestones.map((milestone) => {
+                    const submitted = execution.updates.some(
+                      (update) => update.body === `${milestone.name} submitted for client review.`,
+                    );
+                    return (
+                      <li key={milestone.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div>
+                          <p className="text-sm font-medium">{milestone.name}</p>
+                          <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-medium">{money(milestone.amount)}</span>
+                          <StatusPill status={submitted ? "in_review" : milestone.status} />
+                          {submitted ? (
+                            <span className="text-xs text-muted-foreground">
+                              Sent to {data.client} — waiting on acceptance.
+                            </span>
+                          ) : (
+                            <ConfirmAction
+                              trigger={
+                                <Button size="sm" variant="outline">
+                                  Submit for review
+                                </Button>
+                              }
+                              title="Submit this milestone"
+                              description="The client is notified and the review clock starts. Payment is released only after acceptance."
+                              details={[
+                                { label: "Milestone", value: milestone.name },
+                                { label: "Amount", value: money(milestone.amount) },
+                                { label: "Client", value: data.client },
+                              ]}
+                              acknowledgement="I confirm the work for this milestone is complete and ready for client review."
+                              confirmLabel="Submit milestone"
+                              onConfirm={() =>
+                                postUpdate(
+                                  id,
+                                  `${milestone.name} submitted for client review.`,
+                                  "completed",
+                                )
+                              }
+                            />
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Panel>
             </Section>
@@ -118,6 +149,64 @@ function ProjectDetailPage() {
                 </Panel>
               </Section>
             </div>
+
+            <Section
+              title="Status updates"
+              description="Post progress to the client. Submissions and acceptances are logged here too."
+            >
+              <Panel className="space-y-4">
+                <Textarea
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder="What moved this week, what is next, and anything you need from the client."
+                  aria-label="Status update"
+                  rows={3}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  {UPDATE_STATES.map((state) => (
+                    <Button
+                      key={state}
+                      type="button"
+                      size="sm"
+                      variant={updateState === state ? "default" : "outline"}
+                      onClick={() => setUpdateState(state)}
+                    >
+                      {state.replace("_", " ")}
+                    </Button>
+                  ))}
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="ms-auto"
+                    disabled={draft.trim().length < 3}
+                    onClick={() => {
+                      postUpdate(id, draft.trim(), updateState);
+                      setDraft("");
+                    }}
+                  >
+                    Post update
+                  </Button>
+                </div>
+                {execution.updates.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No updates posted yet. Clients see this feed on their side of the project.
+                  </p>
+                ) : (
+                  <ol className="space-y-3 border-t border-border pt-4">
+                    {execution.updates.map((update) => (
+                      <li key={update.id} className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          <span className="font-medium text-foreground">{update.author}</span>
+                          <Badge variant="outline">{update.state.replace("_", " ")}</Badge>
+                          <span>{new Date(update.at).toLocaleString()}</span>
+                        </div>
+                        <p className="text-sm">{update.body}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </Panel>
+            </Section>
 
             <Section title="Activity">
               <Panel>

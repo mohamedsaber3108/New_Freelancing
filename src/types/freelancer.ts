@@ -286,6 +286,16 @@ export type Reputation = {
   clientSatisfaction: number;
   history: { month: string; score: number }[];
   signals: { label: string; detail: string; tone: "positive" | "watch" }[];
+  reviews: {
+    id: string;
+    client: string;
+    project: string;
+    rating: number;
+    at: string;
+    outcome: string;
+    body: string;
+    reply?: string;
+  }[];
 };
 
 export type GrowthPlan = {
