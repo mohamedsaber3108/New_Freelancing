@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { MobileTabBar } from "@/components/navigation/mobile-tab-bar";
+import { DalelLauncher } from "@/components/dalel/dalel-launcher";
+import { GuidanceDock } from "@/components/onboarding/guidance-dock";
 import { PageTransition } from "@/components/motion/motion-kit";
 import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
@@ -174,6 +176,8 @@ export function AppShell({
           <PageTransition routeKey={pathname}>{children}</PageTransition>
         </main>
       </div>
+      <DalelLauncher />
+      <GuidanceDock />
       <MobileTabBar />
     </div>
   );

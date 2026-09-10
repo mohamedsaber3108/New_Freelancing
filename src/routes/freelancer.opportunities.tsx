@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Bookmark, Check, MessageSquare, Sparkles, X } from "lucide-react";
 
 import { meta } from "@/components/marketing/page-kit";
+import { FirstUseHint } from "@/components/onboarding/first-use-hint";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,12 @@ function OpportunitiesPage() {
         </Button>
       }
     >
+      <FirstUseHint
+        id="freelancer-opportunities"
+        title="These are ranked, not listed"
+        body="Every card explains why it matched you. Accept, save or ignore — the ranking learns from it."
+      />
+
       <div className="flex flex-wrap gap-2">
         {filters.map((item) => (
           <Button

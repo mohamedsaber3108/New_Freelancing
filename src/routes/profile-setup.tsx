@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Circle } from "lucide-react";
 
 import { AsyncState, CardSkeleton } from "@/components/states/state-views";
@@ -8,6 +8,9 @@ import { Progress } from "@/components/ui/progress";
 import { Panel, Text } from "@/design-system/primitives";
 import { AppShell } from "@/layouts/app-shell";
 import { useProfileCompleteness } from "@/hooks/use-auth";
+import { useSession } from "@/hooks/use-session";
+import { roleHome } from "@/navigation/nav-config";
+import { useGuidanceStore } from "@/stores/guidance-store";
 
 export const Route = createFileRoute("/profile-setup")({
   head: () => ({
@@ -25,15 +28,30 @@ export const Route = createFileRoute("/profile-setup")({
 
 function ProfileSetupPage() {
   const query = useProfileCompleteness();
+  const navigate = useNavigate();
+  const { user } = useSession();
+  const startTour = useGuidanceStore((s) => s.startTour);
+  const setChecklistOpen = useGuidanceStore((s) => s.setChecklistOpen);
 
   return (
     <AppShell
       title="Profile setup"
       description="Nothing here is mandatory today. Each step raises how well we can match you."
       actions={
-        <Button asChild variant="outline">
-          <Link to="/workspace">Skip to workspace</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() => {
+              startTour();
+              void navigate({ to: roleHome[user?.role ?? "guest"] });
+            }}
+          >
+            Take the tour
+            <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/workspace">Skip to workspace</Link>
+          </Button>
+        </div>
       }
     >
       <AsyncState query={query} skeleton={<CardSkeleton rows={5} />}>
@@ -80,7 +98,7 @@ function ProfileSetupPage() {
                       <p className="text-sm text-muted-foreground">{task.body}</p>
                     </div>
                     {!task.done ? (
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => setChecklistOpen(true)}>
                         Start
                         <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                       </Button>
