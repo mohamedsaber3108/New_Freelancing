@@ -1,10 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Panel, StatCard } from "@/design-system/primitives";
+import {
+  EMPTY_EXECUTION,
+  useProjectExecutionStore,
+  type StatusUpdate,
+} from "@/stores/project-execution-store";
 import {
   Bullets,
   ConfirmAction,
