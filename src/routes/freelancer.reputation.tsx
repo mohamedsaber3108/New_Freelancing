@@ -89,6 +89,42 @@ function ReputationPage() {
                 </div>
               </Section>
 
+              <Section
+                title="Client feedback"
+                description="What clients wrote after each engagement closed, with the outcome it produced."
+              >
+                <div className="space-y-3">
+                  {data.reviews.map((review) => (
+                    <Panel key={review.id} className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-medium">{review.client}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {review.project} · {review.at}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">{review.outcome}</Badge>
+                          <span
+                            className="text-sm font-medium"
+                            aria-label={`Rated ${review.rating} out of 5`}
+                          >
+                            {review.rating.toFixed(1)} / 5
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{review.body}</p>
+                      {review.reply ? (
+                        <p className="border-s-2 border-border ps-3 text-sm text-muted-foreground">
+                          <span className="font-medium text-foreground">Your reply: </span>
+                          {review.reply}
+                        </p>
+                      ) : null}
+                    </Panel>
+                  ))}
+                </div>
+              </Section>
+
               <KeyValue
                 items={[
                   { label: "Verification level", value: data.verification },
