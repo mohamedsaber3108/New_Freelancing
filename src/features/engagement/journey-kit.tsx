@@ -51,6 +51,7 @@ export function JourneyPage({
         <Container>
           <div className="space-y-8">
             <SectionHeading
+              titleAs="h1"
               eyebrow={eyebrow}
               title={title}
               description={description}

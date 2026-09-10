@@ -106,13 +106,10 @@ function PortfolioPage() {
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {data.results.map((item) => (
                 <Panel key={item.id} className="space-y-3">
-                  <div className="aspect-video overflow-hidden rounded-lg bg-muted">
-                    <img
-                      src={item.cover}
-                      alt={`${item.title} for ${item.client}`}
-                      loading="lazy"
-                      className="size-full object-cover"
-                    />
+                  <div className="bg-grid-fine flex aspect-video items-end overflow-hidden rounded-lg border border-border bg-muted/60 p-4">
+                    <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                      {item.cover}
+                    </span>
                   </div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
