@@ -22,6 +22,7 @@ import {
   Section,
   StatusPill,
 } from "@/features/org/kit";
+import { ProjectMemory } from "@/features/org/project-memory";
 import { useProjectWorkspace } from "@/hooks/use-org";
 import type { OrgPersona } from "@/types/org";
 
@@ -41,6 +42,7 @@ const TABS = [
   "risks",
   "dependencies",
   "activity",
+  "memory",
   "ai-pm",
   "contract",
   "finance",
@@ -63,6 +65,7 @@ const LABELS: Record<(typeof TABS)[number], string> = {
   risks: "Risks",
   dependencies: "Dependencies",
   activity: "Activity",
+  memory: "Project memory",
   "ai-pm": "AI project manager",
   contract: "Contract",
   finance: "Finance",
@@ -425,6 +428,10 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
 
               <TabsContent value="activity" className="pt-4">
                 <BlockView block={{ kind: "timeline", title: "Activity", items: data.activity }} />
+              </TabsContent>
+
+              <TabsContent value="memory" className="pt-4">
+                <ProjectMemory data={data} />
               </TabsContent>
 
               <TabsContent value="ai-pm" className="space-y-6 pt-4">
