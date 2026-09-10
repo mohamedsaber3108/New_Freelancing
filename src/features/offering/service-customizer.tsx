@@ -1,6 +1,9 @@
 /** Customise a productised service and see the price move as you do. */
 import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Check, Clock, Minus, Plus } from "lucide-react";
+
+import { useEngagementStore } from "@/stores/engagement-store";
 
 import { Panel, PriceDisplay, Text } from "@/design-system/primitives";
 import { Badge } from "@/components/ui/badge";
