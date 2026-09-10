@@ -18,6 +18,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <MobileStickyCTA />
+      <DalelLauncher />
+      <GuidanceDock />
       <MarketingFooter />
     </div>
   );

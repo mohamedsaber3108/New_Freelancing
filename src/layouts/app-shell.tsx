@@ -176,6 +176,8 @@ export function AppShell({
           <PageTransition routeKey={pathname}>{children}</PageTransition>
         </main>
       </div>
+      <DalelLauncher />
+      <GuidanceDock />
       <MobileTabBar />
     </div>
   );
