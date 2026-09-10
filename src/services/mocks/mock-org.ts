@@ -902,7 +902,10 @@ const REQUEST_ALIASES: Record<string, string> = {
 
 function workspace(id: string): ProjectWorkspace | undefined {
   const base = WORKSPACES[id];
-  return base;
+  if (base) return base;
+  // A project funded through checkout opens its own day-zero workspace.
+  if (/^(PRJ|prj)[-_]/.test(id)) return kickoffWorkspace(id);
+  return undefined;
 }
 
 const activationWorkspace: ProjectWorkspace = {
