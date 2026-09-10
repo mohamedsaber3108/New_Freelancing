@@ -98,7 +98,7 @@ function ProfileSetupPage() {
                       <p className="text-sm text-muted-foreground">{task.body}</p>
                     </div>
                     {!task.done ? (
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => setChecklistOpen(true)}>
                         Start
                         <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                       </Button>
