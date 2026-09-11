@@ -136,7 +136,16 @@ class TalentProfileSerializer(serializers.ModelSerializer):
                  "summary": p.summary} for p in obj.portfolio.all()]
 
     def get_services(self, obj):
-        return []  # populated when Service domain (M3) links services to providers
+        out = []
+        for svc in obj.services.filter(status="published").prefetch_related("packages")[:12]:
+            pkg = svc.packages.order_by("price_amount").first()
+            out.append({
+                "id": str(svc.uuid), "slug": svc.slug, "title": svc.title,
+                "price": ({"amount": float(pkg.price_amount), "currency": pkg.currency}
+                          if pkg else None),
+                "deliveryDays": pkg.delivery_days if pkg else 0,
+            })
+        return out
 
     def get_workHistory(self, obj):
         return [{"id": str(w.uuid), "title": w.title, "client": w.client, "period": w.period,

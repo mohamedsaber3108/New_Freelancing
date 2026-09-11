@@ -65,6 +65,7 @@ LOCAL_APPS = [
     "apps.organizations",  # organizations, workspaces, memberships, roles
     "apps.skills",         # skill ontology, industry & technology graphs (M2)
     "apps.talent",         # providers, talent profiles, availability/capacity, portfolio, proof (M2)
+    "apps.marketplace",    # services, solutions, teams, experts, catalog (M3)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

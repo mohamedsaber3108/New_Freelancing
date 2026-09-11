@@ -4,10 +4,7 @@ from django.urls import path
 from .catalog_views import (
     ProofOfWorkListView,
     ReviewsListView,
-    ServicesCatalogView,
     SkillsCatalogView,
-    SolutionsCatalogView,
-    TeamsCatalogView,
 )
 from .views import (
     AddProviderSkillView,
@@ -27,10 +24,7 @@ urlpatterns = [
     path("providers/<uuid:provider_id>", ProviderDetailView.as_view(), name="provider-detail"),
     path("reviews", ReviewsListView.as_view(), name="reviews"),
     path("proof-of-work", ProofOfWorkListView.as_view(), name="proof-of-work"),
-    # Catalog (catalogService)
-    path("services", ServicesCatalogView.as_view(), name="catalog-services"),
-    path("solutions", SolutionsCatalogView.as_view(), name="catalog-solutions"),
-    path("teams", TeamsCatalogView.as_view(), name="catalog-teams"),
+    # Catalog (catalogService) — services/solutions/teams now served by apps.marketplace (M3)
     path("skills", SkillsCatalogView.as_view(), name="catalog-skills"),
     # Offerings (offeringService)
     path("offerings/talent/<slug:slug>", TalentProfileView.as_view(), name="offering-talent"),
