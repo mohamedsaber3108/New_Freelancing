@@ -1,0 +1,76 @@
+"""Accounts admin (Unfold)."""
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from unfold.admin import ModelAdmin as UnfoldModelAdmin
+
+from .models import (
+    AccountSettings,
+    LoginEvent,
+    User,
+    UserSession,
+    VerificationCase,
+)
+from .tokens import AuthToken
+
+
+@admin.register(User)
+class UserAdmin(DjangoUserAdmin, UnfoldModelAdmin):
+    ordering = ["-created_at"]
+    list_display = ["email", "name", "role", "status", "email_verified", "is_active", "created_at"]
+    list_filter = ["role", "status", "email_verified", "is_active", "is_staff"]
+    search_fields = ["email", "first_name", "last_name", "name_ar", "uuid"]
+    readonly_fields = ["uuid", "created_at", "updated_at", "last_login", "date_joined"]
+
+    fieldsets = (
+        (None, {"fields": ("email", "password")}),
+        ("Identity", {"fields": ("first_name", "last_name", "name_ar", "avatar", "locale", "timezone")}),
+        ("Platform", {"fields": ("role", "status", "email_verified", "onboarding_complete")}),
+        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups",
+                                    "user_permissions")}),
+        ("Soft delete", {"fields": ("is_deleted", "deleted_at")}),
+        ("Audit", {"fields": ("uuid", "last_login", "date_joined", "created_at", "updated_at")}),
+    )
+    add_fieldsets = (
+        (None, {
+            "classes": ("wide",),
+            "fields": ("email", "password1", "password2", "role", "is_staff", "is_superuser"),
+        }),
+    )
+
+
+@admin.register(UserSession)
+class UserSessionAdmin(UnfoldModelAdmin):
+    list_display = ["user", "device", "ip", "last_active", "revoked_at"]
+    list_filter = ["revoked_at"]
+    search_fields = ["user__email", "ip", "refresh_jti"]
+    readonly_fields = ["uuid", "created_at", "updated_at", "last_active"]
+
+
+@admin.register(LoginEvent)
+class LoginEventAdmin(UnfoldModelAdmin):
+    list_display = ["email", "result", "ip", "created_at"]
+    list_filter = ["result", "created_at"]
+    search_fields = ["email", "ip"]
+    readonly_fields = ["uuid", "created_at", "updated_at"]
+
+
+@admin.register(AccountSettings)
+class AccountSettingsAdmin(UnfoldModelAdmin):
+    list_display = ["user", "visibility", "two_factor_enabled", "deletion_requested_at"]
+    list_filter = ["visibility", "two_factor_enabled"]
+    search_fields = ["user__email"]
+
+
+@admin.register(VerificationCase)
+class VerificationCaseAdmin(UnfoldModelAdmin):
+    list_display = ["user", "tier", "status", "updated_at"]
+    list_filter = ["tier", "status"]
+    search_fields = ["user__email"]
+
+
+@admin.register(AuthToken)
+class AuthTokenAdmin(UnfoldModelAdmin):
+    list_display = ["user", "purpose", "expires_at", "used_at", "created_at"]
+    list_filter = ["purpose"]
+    search_fields = ["user__email"]
+    readonly_fields = ["uuid", "token_hash", "created_at", "updated_at"]

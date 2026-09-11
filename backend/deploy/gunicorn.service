@@ -1,0 +1,21 @@
+# USAM — systemd unit for the Gunicorn web process (staging/first-live).
+# Copy to /etc/systemd/system/usam.service, then: systemctl enable --now usam
+[Unit]
+Description=USAM Gunicorn web
+After=network.target postgresql.service redis-server.service
+
+[Service]
+Type=notify
+User=usam
+Group=usam
+WorkingDirectory=/var/www/usam/backend
+EnvironmentFile=/var/www/usam/backend/.env
+ExecStart=/var/www/usam/backend/.venv/bin/gunicorn config.wsgi:application \
+    --workers 3 --bind 127.0.0.1:8000 --timeout 60 --graceful-timeout 30 \
+    --access-logfile - --error-logfile -
+Restart=always
+RestartSec=3
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target

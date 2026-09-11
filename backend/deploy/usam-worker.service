@@ -1,0 +1,18 @@
+# USAM — systemd unit for the Celery worker (async jobs).
+# Copy to /etc/systemd/system/usam-worker.service, then: systemctl enable --now usam-worker
+[Unit]
+Description=USAM Celery worker
+After=network.target redis-server.service
+
+[Service]
+User=usam
+Group=usam
+WorkingDirectory=/var/www/usam/backend
+EnvironmentFile=/var/www/usam/backend/.env
+ExecStart=/var/www/usam/backend/.venv/bin/celery -A config worker \
+    -Q critical,high,normal,low -l info --concurrency 4
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

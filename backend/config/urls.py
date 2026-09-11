@@ -1,0 +1,34 @@
+"""Root URL configuration for USAM.
+
+All business APIs are versioned under /api/v1/. The admin lives behind a secret,
+env-configured path. Health and OpenAPI are top-level operational endpoints.
+"""
+from django.conf import settings
+from django.contrib import admin
+from django.urls import include, path
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
+
+from apps.core.views import health_live, health_ready
+
+urlpatterns = [
+    path(settings.ADMIN_URL, admin.site.urls),
+    # Operational
+    path("health/", health_ready, name="health"),
+    path("health/live/", health_live, name="health-live"),
+    path("health/ready/", health_ready, name="health-ready"),
+    path("api/v1/health/", health_ready, name="api-health"),
+    path("api/v1/health/live/", health_live, name="api-health-live"),
+    path("api/v1/health/ready/", health_ready, name="api-health-ready"),
+    # OpenAPI / docs
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
+    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
+    # Versioned API
+    path("api/v1/", include("apps.accounts.urls")),
+    path("api/v1/", include("apps.organizations.urls")),
+    path("api/v1/", include("apps.talent.urls")),
+]

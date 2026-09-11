@@ -1,0 +1,42 @@
+# USAM backend — base dependencies (shared across all environments)
+# Pinned for reproducibility. Target runtime: Python 3.12 (works on 3.13/3.14 for dev).
+
+# --- Core framework ---
+Django==5.1.5
+djangorestframework==3.15.2
+
+# --- Auth ---
+djangorestframework-simplejwt==5.3.1          # JWT access/refresh
+django-allauth==65.3.1                         # registration, email verification, password reset, Google OAuth
+cryptography==44.0.0                            # required by allauth Google (JWT verification)
+PyJWT==2.13.0                                   # allauth social JWT handling
+
+# --- API ergonomics ---
+drf-spectacular==0.28.0                        # OpenAPI 3 / Swagger at /api/docs/
+drf-spectacular-sidecar==2024.12.1             # bundled Swagger/Redoc UI assets
+django-filter==24.3                            # list filtering
+django-cors-headers==4.6.0                     # CORS (env whitelist)
+
+# --- Config / env ---
+python-decouple==3.8                           # env var management
+dj-database-url==2.3.0                          # DATABASE_URL parsing
+
+# --- Database driver ---
+psycopg[binary]==3.2.10                         # PostgreSQL 16 driver (psycopg 3); >=3.2.10 for py3.13/3.14 wheels
+
+# --- Async / jobs / cache ---
+celery==5.4.0                                   # background jobs + beat scheduler
+redis==5.2.1                                    # broker + cache + locks
+django-redis==5.4.0                             # Django cache backend on Redis
+
+# --- Image handling (avatars, uploads) ---
+Pillow>=11.1,<13                                 # >=12.3 provides py3.14 wheels; 11.x for py3.12
+
+# --- Static files (prod serving via Gunicorn) ---
+whitenoise==6.8.2
+
+# --- Admin UI theme (USAM Deep Teal, not purple) ---
+django-unfold==0.43.0
+
+# --- Object storage abstraction (S3-ready; local fallback for staging) ---
+django-storages==1.14.4

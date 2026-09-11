@@ -1,0 +1,44 @@
+"""Talent + catalog routes (mounted under /api/v1/)."""
+from django.urls import path
+
+from .catalog_views import (
+    ProofOfWorkListView,
+    ReviewsListView,
+    ServicesCatalogView,
+    SkillsCatalogView,
+    SolutionsCatalogView,
+    TeamsCatalogView,
+)
+from .views import (
+    AddProviderSkillView,
+    FreelancerAvailabilityView,
+    FreelancerCapacityView,
+    FreelancerCaseStudiesView,
+    FreelancerPortfolioView,
+    FreelancerSkillsView,
+    ProviderDetailView,
+    ProviderListView,
+    TalentProfileView,
+)
+
+urlpatterns = [
+    # Public discovery (talentService)
+    path("providers", ProviderListView.as_view(), name="providers"),
+    path("providers/<uuid:provider_id>", ProviderDetailView.as_view(), name="provider-detail"),
+    path("reviews", ReviewsListView.as_view(), name="reviews"),
+    path("proof-of-work", ProofOfWorkListView.as_view(), name="proof-of-work"),
+    # Catalog (catalogService)
+    path("services", ServicesCatalogView.as_view(), name="catalog-services"),
+    path("solutions", SolutionsCatalogView.as_view(), name="catalog-solutions"),
+    path("teams", TeamsCatalogView.as_view(), name="catalog-teams"),
+    path("skills", SkillsCatalogView.as_view(), name="catalog-skills"),
+    # Offerings (offeringService)
+    path("offerings/talent/<slug:slug>", TalentProfileView.as_view(), name="offering-talent"),
+    # Freelancer OS (talent-owned surfaces)
+    path("freelancer/skills", FreelancerSkillsView.as_view(), name="freelancer-skills"),
+    path("freelancer/skills/add", AddProviderSkillView.as_view(), name="freelancer-skill-add"),
+    path("freelancer/portfolio", FreelancerPortfolioView.as_view(), name="freelancer-portfolio"),
+    path("freelancer/case-studies", FreelancerCaseStudiesView.as_view(), name="freelancer-case-studies"),
+    path("freelancer/availability", FreelancerAvailabilityView.as_view(), name="freelancer-availability"),
+    path("freelancer/capacity", FreelancerCapacityView.as_view(), name="freelancer-capacity"),
+]

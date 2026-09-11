@@ -1,0 +1,17 @@
+# USAM — systemd unit for Celery Beat (scheduler: outbox publisher, billing, reconciliation).
+# Copy to /etc/systemd/system/usam-beat.service, then: systemctl enable --now usam-beat
+[Unit]
+Description=USAM Celery beat scheduler
+After=network.target redis-server.service
+
+[Service]
+User=usam
+Group=usam
+WorkingDirectory=/var/www/usam/backend
+EnvironmentFile=/var/www/usam/backend/.env
+ExecStart=/var/www/usam/backend/.venv/bin/celery -A config beat -l info
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

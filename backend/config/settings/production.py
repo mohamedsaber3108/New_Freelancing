@@ -1,0 +1,42 @@
+"""Production settings: DEBUG off, Redis cache, secure cookies, hardened headers."""
+import os
+
+import sentry_sdk
+from decouple import config
+
+from .base import *  # noqa: F401,F403
+from .base import REDIS_URL
+
+DEBUG = False
+
+# Fail fast if a real secret / hosts are not provided in production.
+if config("SECRET_KEY", default="insecure-dev-key-change-me") == "insecure-dev-key-change-me":
+    raise RuntimeError("SECRET_KEY must be set to a real value in production.")
+
+# ── Redis cache in production ────────────────────────────────────────────
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    }
+}
+CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", default=False, cast=bool)
+
+# ── Security hardening ───────────────────────────────────────────────────
+SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# ── Error tracking ───────────────────────────────────────────────────────
+_sentry_dsn = config("SENTRY_DSN", default="")
+if _sentry_dsn:
+    sentry_sdk.init(dsn=_sentry_dsn, traces_sample_rate=0.1, send_default_pii=False,
+                    environment=os.environ.get("USAM_ENV", "production"))

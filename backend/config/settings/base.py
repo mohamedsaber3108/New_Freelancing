@@ -1,0 +1,297 @@
+"""
+USAM — base settings shared across all environments.
+
+This is the production platform foundation (M0), NOT an MVP scaffold. It wires the
+foundations required by USAM_IMPLEMENTATION_PLAN: custom identity, the 14-domain app
+layout, DRF with the frontend-compatible {success,data,message,errors} envelope,
+SimpleJWT + allauth, drf-spectacular, django-filter, CORS, Unfold (Deep Teal), Celery
++ Redis, multi-tenancy/policy/audit/events foundations.
+"""
+from datetime import timedelta
+from pathlib import Path
+
+from decouple import Csv, config
+
+# backend/config/settings/base.py -> BASE_DIR = backend/
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+# ── Core security ────────────────────────────────────────────────────────
+SECRET_KEY = config("SECRET_KEY", default="insecure-dev-key-change-me")
+DEBUG = config("DEBUG", default=False, cast=bool)
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+
+# Secret admin path (never /admin/ in production).
+ADMIN_URL = config("ADMIN_URL", default="admin/")
+
+AUTH_USER_MODEL = "accounts.User"
+
+# ── Applications ─────────────────────────────────────────────────────────
+# Unfold must precede django.contrib.admin.
+DJANGO_APPS = [
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
+    "unfold.contrib.inlines",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",
+]
+
+THIRD_PARTY_APPS = [
+    "rest_framework",
+    "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
+    "django_filters",
+    "corsheaders",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
+    # allauth
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
+]
+
+# USAM domain apps (14-domain modular monolith — foundations start at M0/M1;
+# each app is fleshed out at its milestone). Only apps with real models/migrations
+# are enabled now; the rest are created milestone-by-milestone to avoid empty apps.
+LOCAL_APPS = [
+    "apps.core",           # TimeStampedModel, Money, renderer, exceptions, tenancy, policy, audit, events, idempotency
+    "apps.accounts",       # identity / auth (custom User)
+    "apps.organizations",  # organizations, workspaces, memberships, roles
+    "apps.skills",         # skill ontology, industry & technology graphs (M2)
+    "apps.talent",         # providers, talent profiles, availability/capacity, portfolio, proof (M2)
+]
+
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+
+SITE_ID = 1
+
+# ── Middleware ───────────────────────────────────────────────────────────
+MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # USAM: attach request_id + correlation to every request/log line.
+    "apps.core.middleware.RequestContextMiddleware",
+    # USAM: resolve tenant/workspace context from authenticated identity.
+    "apps.core.middleware.TenantContextMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+# ── Database (PostgreSQL via DATABASE_URL; SQLite dev fallback) ───────────
+_database_url = config("DATABASE_URL", default="")
+if _database_url:
+    import dj_database_url
+
+    DATABASES = {"default": dj_database_url.parse(_database_url, conn_max_age=600)}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ── Password validation ──────────────────────────────────────────────────
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# ── i18n / tz ────────────────────────────────────────────────────────────
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "UTC"
+USE_I18N = True
+USE_TZ = True
+
+# ── Static / media ───────────────────────────────────────────────────────
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+MEDIA_URL = "media/"
+MEDIA_ROOT = config("MEDIA_ROOT", default=str(BASE_DIR / "media"))
+MAX_UPLOAD_SIZE_MB = config("MAX_UPLOAD_SIZE_MB", default=20, cast=int)
+
+# ── DRF ──────────────────────────────────────────────────────────────────
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
+    # USAM: every response wrapped in {success,data,message,errors} (frontend contract).
+    "DEFAULT_RENDERER_CLASSES": ("apps.core.renderers.EnvelopeJSONRenderer",),
+    # USAM: every error also uses the envelope + stable machine codes.
+    "EXCEPTION_HANDLER": "apps.core.exceptions.envelope_exception_handler",
+    # USAM: pagination shape {count,next,previous,results} (frontend contract).
+    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.EnvelopePageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_FILTER_BACKENDS": (
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.OrderingFilter",
+        "rest_framework.filters.SearchFilter",
+    ),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "1000/min"},
+}
+
+# ── SimpleJWT ────────────────────────────────────────────────────────────
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=config("JWT_ACCESS_MIN", default=15, cast=int)),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=config("JWT_REFRESH_DAYS", default=7, cast=int)),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+# ── allauth ──────────────────────────────────────────────────────────────
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_EMAIL_VERIFICATION = "optional"  # M0: optional; M1 enforces per policy
+ACCOUNT_UNIQUE_EMAIL = True
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": config("GOOGLE_CLIENT_ID", default=""),
+            "secret": config("GOOGLE_CLIENT_SECRET", default=""),
+            "key": "",
+        },
+        "SCOPE": ["profile", "email"],
+    }
+}
+
+# ── drf-spectacular ──────────────────────────────────────────────────────
+SPECTACULAR_SETTINGS = {
+    "TITLE": "USAM API",
+    "DESCRIPTION": "AI-powered Talent, Services, Solutions & Outcomes Platform — API v1.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "COMPONENT_SPLIT_REQUEST": True,
+}
+
+# ── CORS ─────────────────────────────────────────────────────────────────
+CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="http://localhost:3000", cast=Csv())
+CORS_ALLOW_CREDENTIALS = True
+
+# ── Cache / Celery / Redis ───────────────────────────────────────────────
+REDIS_URL = config("REDIS_URL", default="redis://localhost:6379/0")
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",  # dev default; Redis in prod
+        "LOCATION": "usam-locmem",
+    }
+}
+CELERY_BROKER_URL = config("CELERY_BROKER_URL", default="redis://localhost:6379/1")
+CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND", default="redis://localhost:6379/2")
+CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", default=True, cast=bool)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_TIME_LIMIT = 300
+CELERY_TASK_DEFAULT_QUEUE = "normal"
+CELERY_TASK_QUEUES_PRIORITIES = ("critical", "high", "normal", "low")
+
+# ── Email ────────────────────────────────────────────────────────────────
+EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = config("EMAIL_HOST", default="")
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = True
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@usam.local")
+
+# ── USAM platform config (foundations) ───────────────────────────────────
+FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000")
+DEFAULT_TENANT_STRATEGY = config("DEFAULT_TENANT_STRATEGY", default="shared_db_tenant_id")
+PAYMENT_PROVIDER = config("PAYMENT_PROVIDER", default="none")
+AI_PROVIDER = config("AI_PROVIDER", default="none")
+
+# ── Unfold admin theme — USAM Deep Teal (NOT purple) ─────────────────────
+UNFOLD = {
+    "SITE_TITLE": "USAM Admin",
+    "SITE_HEADER": "USAM",
+    "SITE_URL": "/",
+    "SITE_ICON": None,
+    "SHOW_HISTORY": True,
+    "COLORS": {
+        # Deep Teal system (#0A3836 anchor). RGB triplets per Unfold spec.
+        "primary": {
+            "50": "236 243 242",
+            "100": "215 229 228",
+            "200": "190 207 207",   # Soft Sage #BECFCF
+            "300": "150 180 178",
+            "400": "90 130 127",
+            "500": "20 99 96",      # #146360
+            "600": "14 74 71",      # #0E4A47
+            "700": "10 56 54",      # #0A3836 Deep Teal
+            "800": "8 45 43",
+            "900": "6 34 33",
+            "950": "4 22 21",
+        },
+    },
+}
+
+# ── Logging (structured; expanded in prod) ───────────────────────────────
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {"format": "[{asctime}] {levelname} {name} {message}", "style": "{"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "verbose"},
+    },
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        "usam": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+    },
+}

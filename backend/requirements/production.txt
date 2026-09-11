@@ -1,0 +1,11 @@
+# USAM backend — production dependencies
+-r base.txt
+
+gunicorn==23.0.0
+
+# Object storage + AWS (S3, SES-ready)
+boto3==1.35.90
+
+# Observability (structured logs + error tracking + tracing)
+sentry-sdk==2.19.2
+python-json-logger==3.2.1

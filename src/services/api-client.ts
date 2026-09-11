@@ -16,7 +16,18 @@ export type RequestOptions = {
   signal?: AbortSignal;
 };
 
-export const API_BASE_URL = "/api";
+/**
+ * Transport selection.
+ * - Default: mock adapter (offline dev, Storybook, tests) — unchanged behavior.
+ * - When VITE_USE_REAL_API === "true" (or a VITE_API_URL is provided), calls the real
+ *   USAM Django backend via http-transport. The public API of this module is unchanged,
+ *   so no UI/hook/service is affected either way.
+ */
+const USE_REAL_API =
+  import.meta.env?.VITE_USE_REAL_API === "true" ||
+  (typeof import.meta.env?.VITE_API_URL === "string" && import.meta.env.VITE_API_URL.length > 0);
+
+export const API_BASE_URL = USE_REAL_API ? "/api/v1" : "/api";
 
 export function isApiError(value: unknown): value is ApiError {
   return typeof value === "object" && value !== null && "code" in value && "status" in value;
@@ -54,11 +65,19 @@ export async function apiList<T>(
   return apiRequest<Paginated<T>>(path, options);
 }
 
-/** Replace this with a real fetch call when the backend is ready. */
+/**
+ * Resolves a request either against the real backend or the mock adapter.
+ * The mock path is preserved verbatim as the default so existing behavior is unchanged
+ * unless the environment explicitly opts into the real API.
+ */
 async function resolveRequest<T>(
   path: string,
   options: RequestOptions,
 ): Promise<ApiEnvelope<T>> {
+  if (USE_REAL_API) {
+    const { realResolveRequest } = await import("./http-transport");
+    return realResolveRequest<T>(path, options);
+  }
   return mockAdapter<T>(path, options);
 }
 

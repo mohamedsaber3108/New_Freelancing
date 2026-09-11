@@ -1,0 +1,9 @@
+# USAM backend — development dependencies
+-r base.txt
+
+# Local WSGI server for parity with prod
+gunicorn==23.0.0
+
+# Dev tooling
+django-extensions==3.2.3
+ipython==8.31.0
