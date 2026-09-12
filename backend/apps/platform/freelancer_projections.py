@@ -145,10 +145,11 @@ def settings(user) -> dict:
 
 
 def agent_reply(user, prompt) -> dict:
+    """Delegate to the AI layer (deterministic by default), returning the AgentMessage shape."""
+    from apps.ai import engines as ai_engines
+
+    msg = ai_engines.reply(user, prompt, surface="freelancer_agent")
     return {
-        "id": uuidlib.uuid4().hex, "role": "assistant",
-        "content": ("I can help with pricing, proposals, matching and growth. "
-                    f"You asked: {prompt[:160]}"),
-        "at": date.today().isoformat(),
+        "id": msg["id"], "role": msg["role"], "content": msg["content"], "at": msg["at"],
         "actions": [],
     }

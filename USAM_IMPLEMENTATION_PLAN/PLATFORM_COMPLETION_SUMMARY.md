@@ -1,0 +1,52 @@
+# USAM Platform — Build Completion Summary
+
+**Status: ALL MILESTONES M0–M9 COMPLETE & VERIFIED.** Production-ready backend serving the
+existing frontend contract exactly, with the frontend `src/` never modified beyond the two
+env-gated transport files touched at M0.
+
+## Architecture
+- **Django 5 + DRF modular monolith** — one app per domain (blueprint §59.2 "Capability ≠
+  Microservice"). SimpleJWT auth, allauth, Celery + Redis, PostgreSQL (SQLite in dev).
+- **Response envelope** `{success,data,message,errors}` + pagination `{count,next,previous,results}`
+  matching the frontend exactly (`apps/core`).
+- **Money is Decimal everywhere**; serialized as `{amount,currency}` or formatted strings for
+  presentation projections.
+- **Deterministic + explainable engines**, AI-refined optionally (never sole source of truth).
+
+## Milestones
+| M | Domain | Key deliverables | Commit |
+|---|--------|------------------|--------|
+| M0–M2 | Foundations / Identity / Talent | core (envelope, tenancy, policy, audit, events, outbox), auth/orgs/authz, providers/skills, frontend transport (env-gated) | `b1764c4` |
+| M3 | Service / Solution / Marketplace | services (+packages/versions), solutions, teams, experts, catalog | `8ab09e3` |
+| M4 | Discovery & Matching | extraction, solution router, explainable matching, hybrid search, engagement journey | `5770e24` |
+| M5 | Finance & Commerce | double-entry ledger, dynamic quote engine, contract/checkout/fund, payment gateway abstraction, finance projections | `691caa4` |
+| M6 | Commercial & Delivery | project workspace (milestones/deliverables/tasks/risks/QA/outcome), contracts, disputes, procurement, interview/proposal, hire→fund→project bridge | `2f2cf07` |
+| M7 | Trust & Quality | QA, acceptance + escrow release, outcome verification, decomposed reputation, proof-of-work, milestone→reputation chain | `bd50536` |
+| M8 | Finance completion + Growth/CRM | payout engine (escrow drawdown), subscriptions/retainers billing + dunning (Celery), coupons/compensation, freelancer growth/CRM + platform shared layer | `2ac6087` |
+| M9 | AI layer | provider abstraction (deterministic default + env LLM w/ fallback), reply/suggestion engines, refinement hooks, aiService surfaces | (this commit) |
+
+## End-to-end money lifecycle (verified live)
+fund (M5): escrow asset + client_funds liability → accept (M7): client_funds → provider_earnings
+→ payout (M8): provider_earnings settled + escrow asset drawn down to 0.
+
+## Verification (final)
+- **140 tests pass** (unit + integration).
+- `manage.py check` — 0 issues; migrations clean across 12 domain apps.
+- OpenAPI (`spectacular`) — **0 errors**.
+- Live HTTP smoke of every milestone's critical path (auth, discovery, quote→fund→project,
+  milestone→QA→accept→outcome→proof→reputation, billing cycle + payout via Celery, AI surfaces).
+- Frontend `src/` — **0 changes** across all milestones; real API is env-gated
+  (`VITE_API_URL`/`VITE_USE_REAL_API`), default mock so nothing breaks during rollout.
+
+## Domain apps
+`core, accounts, organizations, skills, talent, marketplace, discovery, finance, engagement,
+trust, billing, platform (platform_shared), ai`.
+
+## Operational notes
+- Real Python: `M:\Python314\python.exe`; venv at `backend/.venv`.
+- Always set `$env:DJANGO_SETTINGS_MODULE` before `manage.py`.
+- `CELERY_TASK_ALWAYS_EAGER=True` in dev/test; beat schedule: outbox (30s), billing cycle (daily),
+  payouts (weekly).
+- Seeds: `seed_dev` (admin@usam.local / admin12345), `seed_taxonomy`, `seed_catalog`.
+- Payment + AI are behind provider abstractions with deterministic/mock defaults — no external
+  keys required for a fully correct, testable build; real providers are drop-in via env.

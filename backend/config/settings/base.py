@@ -72,6 +72,7 @@ LOCAL_APPS = [
     "apps.trust",          # QA, acceptance, outcome verification, reputation, proof-of-work (M7)
     "apps.billing",        # payouts, subscriptions, retainers, coupons, dunning (M8)
     "apps.platform",       # shared layer + freelancer growth/CRM surfaces (M8)
+    "apps.ai",             # AI layer: provider abstraction + reply/suggestion + refinement (M9)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -261,6 +262,12 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 60.0 * 60 * 24 * 7,  # weekly
     },
 }
+
+# ── AI layer (M9) ──────────────────────────────────────────────────────────
+# Default = deterministic provider: no external key required, fully offline + testable.
+# Set AI_PROVIDER=llm AND AI_API_KEY=... to enable a real LLM (falls back to deterministic).
+AI_PROVIDER = config("AI_PROVIDER", default="deterministic")
+AI_API_KEY = config("AI_API_KEY", default="")
 
 # ── Email ────────────────────────────────────────────────────────────────
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")

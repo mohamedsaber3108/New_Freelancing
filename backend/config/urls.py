@@ -37,4 +37,5 @@ urlpatterns = [
     path("api/v1/", include("apps.engagement.urls")),
     path("api/v1/", include("apps.trust.urls")),
     path("api/v1/", include("apps.platform.urls")),
+    path("api/v1/", include("apps.ai.urls")),
 ]

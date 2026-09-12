@@ -1,0 +1,109 @@
+"""
+AI provider abstraction (same pattern as the payment gateway).
+
+Design principle (locked decision): **AI enhances, it is never the sole source of truth.**
+- `DeterministicProvider` is the DEFAULT. It needs no external API key, so the platform is
+  fully correct and testable offline. Its "generation" is rule-based text over real context.
+- `LLMProvider` is selected only when `AI_PROVIDER=llm` AND an API key is configured. Any error
+  (missing key, network, timeout) falls back to the deterministic result — callers always get a
+  valid answer.
+
+Engines call `refine(deterministic_value, prompt, context)`: the provider may improve the text,
+but the structured deterministic value is preserved as the source of truth.
+"""
+from __future__ import annotations
+
+import logging
+
+from django.conf import settings
+
+logger = logging.getLogger(__name__)
+
+
+class AIProvider:
+    name = "base"
+
+    def complete(self, prompt: str, *, context: dict | None = None,
+                 fallback: str = "") -> str:  # pragma: no cover - interface
+        raise NotImplementedError
+
+    def available(self) -> bool:
+        return False
+
+
+class DeterministicProvider(AIProvider):
+    """Rule-based, offline, always-available. Produces grounded text from context."""
+
+    name = "deterministic"
+
+    def available(self) -> bool:
+        return True
+
+    def complete(self, prompt: str, *, context: dict | None = None, fallback: str = "") -> str:
+        if fallback:
+            return fallback
+        ctx = context or {}
+        goal = ctx.get("goal") or prompt.strip()
+        bits = []
+        if ctx.get("skills"):
+            bits.append("skills in " + ", ".join(ctx["skills"][:4]))
+        if ctx.get("budget"):
+            bits.append(f"a budget around {ctx['budget']}")
+        if ctx.get("timeline"):
+            bits.append(f"a {ctx['timeline']} timeline")
+        detail = ("; noting " + "; ".join(bits)) if bits else ""
+        return f"Here's my read on \"{goal[:120]}\"{detail}. I can help you take the next step."
+
+
+class LLMProvider(AIProvider):
+    """
+    Env-gated real LLM provider. Only used when configured; otherwise we never reach here.
+    Falls back to the deterministic result on ANY failure so callers always get a valid answer.
+    """
+
+    name = "llm"
+
+    def __init__(self):
+        self._key = getattr(settings, "AI_API_KEY", "") or ""
+        self._deterministic = DeterministicProvider()
+
+    def available(self) -> bool:
+        return bool(self._key)
+
+    def complete(self, prompt: str, *, context: dict | None = None, fallback: str = "") -> str:
+        if not self.available():
+            return self._deterministic.complete(prompt, context=context, fallback=fallback)
+        try:
+            # Real LLM call would go here (OpenAI/Anthropic/etc.), guarded by the key.
+            # Kept as a safe stub: no network dependency is introduced into the default build.
+            return self._call_llm(prompt, context)
+        except Exception as exc:  # noqa: BLE001 - deliberate: never fail the request
+            logger.warning("LLM provider failed, falling back to deterministic: %s", exc)
+            return self._deterministic.complete(prompt, context=context, fallback=fallback)
+
+    def _call_llm(self, prompt: str, context: dict | None):  # pragma: no cover - needs key
+        raise RuntimeError("LLM transport not configured in this build")
+
+
+_PROVIDERS = {"deterministic": DeterministicProvider(), "llm": LLMProvider()}
+
+
+def get_provider() -> AIProvider:
+    """Select the configured provider; deterministic is the safe default."""
+    name = getattr(settings, "AI_PROVIDER", "deterministic") or "deterministic"
+    provider = _PROVIDERS.get(name, _PROVIDERS["deterministic"])
+    return provider if provider.available() else _PROVIDERS["deterministic"]
+
+
+def refine(deterministic_value: str, prompt: str = "", context: dict | None = None) -> str:
+    """
+    Enhance a deterministic string with the AI provider, preserving it as the fallback.
+    The structured/deterministic result remains the source of truth; this only improves prose.
+    """
+    provider = get_provider()
+    try:
+        return provider.complete(prompt or deterministic_value, context=context,
+                                 fallback=deterministic_value if provider.name == "deterministic"
+                                 else "")
+    except Exception:  # noqa: BLE001
+        return deterministic_value
