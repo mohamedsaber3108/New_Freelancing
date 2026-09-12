@@ -1,0 +1,310 @@
+"""
+Platform shared-layer + freelancer growth/CRM APIs. All authenticated + ownership-scoped.
+GET and save share paths for prefs/settings/privacy/ai-memory (differentiated by HTTP method).
+"""
+from __future__ import annotations
+
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import serializers as drf
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+# Generic free-form JSON body for settings/save + action POST endpoints.
+_JsonBody = inline_serializer(name="JsonBody", fields={"payload": drf.DictField(required=False)})
+
+from . import freelancer_projections as fp
+from . import projections as pj
+from .models import Conversation, PlatformNotification
+
+
+def _list(results):
+    return {"count": len(results), "next": None, "previous": None, "results": results}
+
+
+# ── platform shared layer ──────────────────────────────────────────────────────
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="Conversation list")})
+class ConversationsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        qs = Conversation.objects.filter(members=request.user)
+        return Response(_list([pj.conversation(c) for c in qs]))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="ConversationThread")})
+class ThreadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, thread_id):
+        c = Conversation.objects.filter(uuid=thread_id, members=request.user).first()
+        if not c:
+            raise NotFound("Conversation not found.")
+        return Response(pj.conversation_thread(c))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="Notification list")})
+class NotificationsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        qs = PlatformNotification.objects.filter(user=request.user, archived=False)
+        return Response(_list([pj.notification(n) for n in qs]))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="Notification")})
+class NotificationUpdateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="Notification")})
+    def post(self, request):
+        data = request.data or {}
+        n = PlatformNotification.objects.filter(uuid=data.get("id"), user=request.user).first()
+        if not n:
+            raise NotFound("Notification not found.")
+        if "read" in data:
+            n.read = bool(data["read"])
+        if "archived" in data:
+            n.archived = bool(data["archived"])
+        n.save(update_fields=["read", "archived", "updated_at"])
+        return Response(pj.notification(n))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="Notifications")})
+class NotificationReadAllView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="Notifications")})
+    def post(self, request):
+        PlatformNotification.objects.filter(user=request.user, read=False).update(read=True)
+        qs = PlatformNotification.objects.filter(user=request.user, archived=False)
+        return Response({"results": [pj.notification(n) for n in qs]})
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="NotificationPreferences")})
+class NotificationPreferencesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.notification_preferences(request.user))
+
+    @extend_schema(request=_JsonBody,
+                   responses={200: OpenApiResponse(description="NotificationPreferences")})
+    def post(self, request):
+        return Response(pj.save_notification_preferences(request.user, request.data or {}))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="CalendarData")})
+class CalendarView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.calendar_data(request.user))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="DocumentsData")})
+class DocumentsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.documents_data(request.user))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="DataRoom")})
+class DataRoomView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.data_room(request.user))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="SupportData")})
+class SupportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.support_data(request.user))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="SupportTicket")})
+class TicketOpenView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="SupportTicket")})
+    def post(self, request):
+        return Response(pj.open_ticket(request.user, request.data or {}))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="ProfileSettings")})
+class ProfileSettingsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.profile_settings(request.user))
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="ProfileSettings")})
+    def post(self, request):
+        return Response(pj.save_profile_settings(request.user, request.data or {}))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="PrivacySettings")})
+class PrivacyView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.privacy_settings(request.user))
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="PrivacySettings")})
+    def post(self, request):
+        return Response(pj.save_privacy_settings(request.user, request.data or {}))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="AIMemorySettings")})
+class AIMemoryView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.ai_memory(request.user))
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="AIMemorySettings")})
+    def post(self, request):
+        return Response(pj.save_ai_memory(request.user, request.data or {}))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="AIMemorySettings")})
+class ForgetMemoryView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="AIMemorySettings")})
+    def post(self, request):
+        return Response(pj.forget_memory(request.user, (request.data or {}).get("id")))
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="SystemStatus")})
+class SystemStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.system_status())
+
+
+# ── freelancer growth / CRM ─────────────────────────────────────────────────────
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerOverview")})
+class FreelancerOverviewView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(fp.overview(request.user))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="Opportunity list")})
+class FreelancerOpportunitiesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(_list(fp.opportunities(request.user)))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="Opportunity")})
+class FreelancerOpportunityActionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="Opportunity")})
+    def post(self, request):
+        data = request.data or {}
+        return Response(fp.opportunity_action(request.user, data.get("id"), data.get("action")))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="MatchPreferences")})
+class MatchPreferencesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(pj.match_preferences(request.user))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="Lead list")})
+class FreelancerLeadsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(_list(fp.leads(request.user)))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="ClientRecord list")})
+class FreelancerClientsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(_list(fp.clients(request.user)))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerAnalytics")})
+class FreelancerAnalyticsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(fp.analytics(request.user))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="GrowthPlan")})
+class FreelancerGrowthView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(fp.growth(request.user))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="LearningPlan")})
+class FreelancerLearningView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(fp.learning(request.user))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="LaunchpadState")})
+class FreelancerLaunchpadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(fp.launchpad(request.user))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerSettings")})
+class FreelancerSettingsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(fp.settings(request.user))
+
+
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="AgentMessage")})
+class FreelancerAgentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="AgentMessage")})
+    def post(self, request):
+        return Response(fp.agent_reply(request.user, (request.data or {}).get("prompt", "")))
+
+
+# ── freelancer retainers (from billing) ──────────────────────────────────────────
+@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="Retainer list")})
+class FreelancerRetainersView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from apps.billing.models import Retainer
+
+        qs = Retainer.objects.filter(provider__owner_user=request.user)
+        results = [{"id": str(r.uuid), "client": r.client_name,
+                    "monthlyValue": float(r.monthly_amount), "currency": r.currency,
+                    "hoursIncluded": r.hours_included, "hoursUsed": r.hours_used,
+                    "deliverables": r.deliverables or [], "overageRate": float(r.overage_rate),
+                    "overageHours": r.overage_hours,
+                    "renewsAt": (r.renews_at.isoformat() if r.renews_at else ""),
+                    "status": ("active" if r.status == "active" else
+                               "paused" if r.status == "paused" else "ending")}
+                   for r in qs]
+        return Response(_list(results))

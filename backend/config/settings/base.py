@@ -70,6 +70,8 @@ LOCAL_APPS = [
     "apps.finance",        # ledger, wallet, quote, contract, checkout, payments, invoices (M5)
     "apps.engagement",     # projects, milestones, deliverables, contracts, disputes, procurement (M6)
     "apps.trust",          # QA, acceptance, outcome verification, reputation, proof-of-work (M7)
+    "apps.billing",        # payouts, subscriptions, retainers, coupons, dunning (M8)
+    "apps.platform",       # shared layer + freelancer growth/CRM surfaces (M8)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -243,6 +245,22 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TASK_DEFAULT_QUEUE = "normal"
 CELERY_TASK_QUEUES_PRIORITIES = ("critical", "high", "normal", "low")
+
+# Scheduled jobs (Celery beat). Recurring billing runs daily; payouts on the weekly cadence.
+CELERY_BEAT_SCHEDULE = {
+    "publish-outbox": {
+        "task": "usam.core.publish_outbox",
+        "schedule": 30.0,  # seconds
+    },
+    "run-billing-cycle": {
+        "task": "usam.billing.run_billing_cycle",
+        "schedule": 60.0 * 60 * 24,  # daily
+    },
+    "process-payouts": {
+        "task": "usam.billing.process_payouts",
+        "schedule": 60.0 * 60 * 24 * 7,  # weekly
+    },
+}
 
 # ── Email ────────────────────────────────────────────────────────────────
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")

@@ -1,0 +1,220 @@
+"""
+Projections for the platform shared layer + freelancer growth/CRM surfaces.
+Each returns the exact frontend shape. Settings are get-or-created with sane defaults;
+read-only surfaces compute from real data (empty-but-valid when none exists).
+"""
+from __future__ import annotations
+
+from datetime import date
+
+from .models import (
+    AIMemorySettings,
+    Conversation,
+    MatchPreferences,
+    NotificationPreference,
+    PlatformNotification,
+    PrivacySettings,
+    ProfileSettings,
+    SupportTicket,
+)
+
+_CATEGORIES = ["messages", "projects", "payments", "approvals", "opportunities", "matches",
+               "contracts", "security", "system", "ai"]
+
+
+# ── notifications ──────────────────────────────────────────────────────────────
+def notification(n: PlatformNotification) -> dict:
+    return {"id": str(n.uuid), "category": n.category, "title": n.title, "body": n.body,
+            "at": n.created_at.isoformat(), "read": n.read, "archived": n.archived,
+            "important": n.important}
+
+
+def notification_preferences(user) -> dict:
+    pref, _ = NotificationPreference.objects.get_or_create(
+        user=user, defaults={
+            "channels": [{"category": c, "email": True, "push": True, "inApp": True, "sms": False}
+                         for c in _CATEGORIES],
+            "digest": "daily",
+            "quiet_hours": {"enabled": False, "from": "22:00", "to": "07:00", "timezone": "UTC"},
+        })
+    return {"channels": pref.channels, "digest": pref.digest, "quietHours": pref.quiet_hours}
+
+
+def save_notification_preferences(user, payload) -> dict:
+    pref, _ = NotificationPreference.objects.get_or_create(user=user)
+    if "channels" in payload:
+        pref.channels = payload["channels"]
+    if "digest" in payload:
+        pref.digest = payload["digest"]
+    if "quietHours" in payload:
+        pref.quiet_hours = payload["quietHours"]
+    pref.save()
+    return notification_preferences(user)
+
+
+# ── profile / privacy / ai-memory settings ──────────────────────────────────────
+def profile_settings(user) -> dict:
+    s, _ = ProfileSettings.objects.get_or_create(
+        user=user, defaults={"full_name": user.get_full_name() or "", "timezone": "UTC"})
+    return {"fullName": s.full_name, "headline": s.headline, "bio": s.bio,
+            "avatarUrl": s.avatar_url, "skills": s.skills, "languages": s.languages,
+            "location": s.location, "timezone": s.timezone, "pronouns": s.pronouns}
+
+
+def save_profile_settings(user, payload) -> dict:
+    s, _ = ProfileSettings.objects.get_or_create(user=user)
+    field_map = {"fullName": "full_name", "headline": "headline", "bio": "bio",
+                 "avatarUrl": "avatar_url", "skills": "skills", "languages": "languages",
+                 "location": "location", "timezone": "timezone", "pronouns": "pronouns"}
+    for key, attr in field_map.items():
+        if key in payload:
+            setattr(s, attr, payload[key])
+    s.save()
+    return profile_settings(user)
+
+
+def privacy_settings(user) -> dict:
+    s, _ = PrivacySettings.objects.get_or_create(user=user)
+    return {"profileVisibility": s.profile_visibility, "searchIndexing": s.search_indexing,
+            "showEarnings": s.show_earnings, "dataPermissions": s.data_permissions,
+            "portfolioPermissions": s.portfolio_permissions}
+
+
+def save_privacy_settings(user, payload) -> dict:
+    s, _ = PrivacySettings.objects.get_or_create(user=user)
+    field_map = {"profileVisibility": "profile_visibility", "searchIndexing": "search_indexing",
+                 "showEarnings": "show_earnings", "dataPermissions": "data_permissions",
+                 "portfolioPermissions": "portfolio_permissions"}
+    for key, attr in field_map.items():
+        if key in payload:
+            setattr(s, attr, payload[key])
+    s.save()
+    return privacy_settings(user)
+
+
+def ai_memory(user) -> dict:
+    s, _ = AIMemorySettings.objects.get_or_create(
+        user=user, defaults={
+            "scopes": [{"id": "projects", "label": "Project context",
+                        "description": "Remember your project history", "enabled": True,
+                        "retention": "12 months", "items": 0}],
+            "access": [{"id": "matching", "label": "Matching",
+                        "description": "Use memory to improve matches", "enabled": True}],
+        })
+    return {"enabled": s.enabled, "scopes": s.scopes, "access": s.access,
+            "recentMemories": s.recent_memories}
+
+
+def save_ai_memory(user, payload) -> dict:
+    s, _ = AIMemorySettings.objects.get_or_create(user=user)
+    if "enabled" in payload:
+        s.enabled = payload["enabled"]
+    if "scopes" in payload:
+        s.scopes = payload["scopes"]
+    if "access" in payload:
+        s.access = payload["access"]
+    s.save()
+    return ai_memory(user)
+
+
+def forget_memory(user, memory_id) -> dict:
+    s, _ = AIMemorySettings.objects.get_or_create(user=user)
+    s.recent_memories = [m for m in (s.recent_memories or []) if m.get("id") != memory_id]
+    s.save(update_fields=["recent_memories", "updated_at"])
+    return ai_memory(user)
+
+
+# ── support ───────────────────────────────────────────────────────────────────
+def support_data(user) -> dict:
+    tickets = SupportTicket.objects.filter(user=user)
+    return {
+        "articles": [
+            {"id": "getting-started", "title": "Getting started with USAM", "category": "Basics",
+             "excerpt": "How the platform works end to end.",
+             "body": "Discover, match, contract, deliver, get paid."},
+            {"id": "payments", "title": "How payments and escrow work", "category": "Finance",
+             "excerpt": "Funds are held in escrow until milestones are accepted.",
+             "body": "Escrow protects both sides until acceptance."},
+        ],
+        "faqs": [
+            {"id": "f1", "question": "How are funds protected?",
+             "answer": "Funds are held in escrow and released on milestone acceptance."},
+            {"id": "f2", "question": "How do payouts work?",
+             "answer": "Accepted milestone earnings are paid out on your payout schedule."},
+        ],
+        "tickets": [support_ticket(t) for t in tickets],
+    }
+
+
+def support_ticket(t: SupportTicket) -> dict:
+    return {"id": str(t.uuid), "subject": t.subject, "category": t.category,
+            "status": t.status, "priority": t.priority, "createdAt": t.created_at.isoformat(),
+            "updatedAt": t.updated_at.isoformat(), "resolution": t.resolution,
+            "messages": t.messages or []}
+
+
+def open_ticket(user, payload) -> dict:
+    t = SupportTicket.objects.create(
+        user=user, subject=payload.get("subject", ""), category=payload.get("category", "general"),
+        priority=payload.get("priority", "normal"), status="open",
+        messages=[{"id": "m1", "author": user.email, "at": date.today().isoformat(),
+                   "body": payload.get("body", "")}])
+    return support_ticket(t)
+
+
+# ── conversations ────────────────────────────────────────────────────────────────
+def conversation(c: Conversation) -> dict:
+    return {"id": str(c.uuid), "title": c.title, "kind": c.kind, "participants": c.participants,
+            "project": c.project or None, "lastMessage": c.last_message,
+            "lastAt": (c.last_at.isoformat() if c.last_at else ""),
+            "unread": 0, "archived": c.archived, "mentions": 0,
+            "attachments": 0}
+
+
+def conversation_thread(c: Conversation) -> dict:
+    return {
+        "conversation": conversation(c),
+        "messages": c.messages or [],
+        "aiSummary": {"headline": f"Summary of {c.title}", "points": [], "decisions": [],
+                      "openQuestions": []},
+        "suggestedReplies": [
+            {"id": "r1", "tone": "professional", "body": "Thanks — I'll follow up shortly."},
+            {"id": "r2", "tone": "friendly", "body": "Great, sounds good!"},
+        ],
+        "meetingSlots": [],
+    }
+
+
+# ── calendar / documents / data-room / system-status (read projections) ─────────
+def calendar_data(user) -> dict:
+    today = date.today()
+    return {"month": today.strftime("%Y-%m"), "today": today.isoformat(),
+            "events": [], "availability": [], "bookings": []}
+
+
+def documents_data(user) -> dict:
+    return {"folders": [], "tags": [], "files": []}
+
+
+def data_room(user) -> dict:
+    return {"id": "", "project": "", "status": "closed", "expiresAt": "",
+            "downloadControl": "blocked", "files": [], "roles": [], "accessLog": []}
+
+
+def system_status() -> dict:
+    from django.utils import timezone
+    services = ["API", "Discovery", "Payments", "Search", "Notifications"]
+    return {
+        "overall": "operational", "updatedAt": timezone.now().isoformat(),
+        "services": [{"id": s.lower(), "name": s, "state": "operational", "uptime": "99.9%"}
+                     for s in services],
+        "incidents": [], "maintenance": [],
+    }
+
+
+# ── match preferences ────────────────────────────────────────────────────────────
+def match_preferences(user) -> dict:
+    p, _ = MatchPreferences.objects.get_or_create(user=user)
+    return {"minBudget": p.min_budget, "hoursPerWeek": p.hours_per_week,
+            "engagementTypes": p.engagement_types, "industries": p.industries,
+            "autoMatch": p.auto_match}

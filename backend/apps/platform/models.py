@@ -1,0 +1,163 @@
+"""
+Platform shared layer + freelancer growth/CRM (blueprint Domains 12, 13 + shared surfaces).
+
+Persisted per-user state: notifications, notification/profile/privacy/AI-memory settings,
+match preferences, support tickets, conversations, CRM leads/clients. Read surfaces
+(calendar/documents/data-room/system-status/growth/learning/launchpad/overview/analytics)
+are computed projections with empty-but-valid defaults when there is no data.
+"""
+from __future__ import annotations
+
+from django.conf import settings
+from django.db import models
+
+from apps.core.models import BaseModel
+
+
+class PlatformNotification(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="platform_notifications")
+    category = models.CharField(max_length=16, default="system")
+    title = models.CharField(max_length=255)
+    body = models.CharField(max_length=1000, blank=True, default="")
+    read = models.BooleanField(default=False)
+    archived = models.BooleanField(default=False)
+    important = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "platform_notification"
+        ordering = ["-created_at"]
+
+
+class NotificationPreference(BaseModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="notification_preference")
+    channels = models.JSONField(default=list, blank=True)   # [NotificationChannelPrefs]
+    digest = models.CharField(max_length=8, default="daily")  # off|daily|weekly
+    quiet_hours = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        db_table = "platform_notification_preference"
+
+
+class ProfileSettings(BaseModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="profile_settings")
+    full_name = models.CharField(max_length=200, blank=True, default="")
+    headline = models.CharField(max_length=255, blank=True, default="")
+    bio = models.TextField(blank=True, default="")
+    avatar_url = models.CharField(max_length=500, blank=True, default="")
+    skills = models.JSONField(default=list, blank=True)
+    languages = models.JSONField(default=list, blank=True)   # [{name,level}]
+    location = models.CharField(max_length=160, blank=True, default="")
+    timezone = models.CharField(max_length=64, default="UTC")
+    pronouns = models.CharField(max_length=40, blank=True, default="")
+
+    class Meta:
+        db_table = "platform_profile_settings"
+
+
+class PrivacySettings(BaseModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="privacy_settings")
+    profile_visibility = models.CharField(max_length=16, default="public")
+    search_indexing = models.BooleanField(default=True)
+    show_earnings = models.BooleanField(default=False)
+    data_permissions = models.JSONField(default=list, blank=True)
+    portfolio_permissions = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        db_table = "platform_privacy_settings"
+
+
+class AIMemorySettings(BaseModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="ai_memory_settings")
+    enabled = models.BooleanField(default=True)
+    scopes = models.JSONField(default=list, blank=True)
+    access = models.JSONField(default=list, blank=True)
+    recent_memories = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        db_table = "platform_ai_memory_settings"
+
+
+class MatchPreferences(BaseModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="match_preferences")
+    min_budget = models.PositiveIntegerField(default=0)
+    hours_per_week = models.PositiveIntegerField(default=20)
+    engagement_types = models.JSONField(default=list, blank=True)
+    industries = models.JSONField(default=list, blank=True)
+    auto_match = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "platform_match_preferences"
+
+
+class SupportTicket(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="support_tickets")
+    subject = models.CharField(max_length=255)
+    category = models.CharField(max_length=64, default="general")
+    priority = models.CharField(max_length=8, default="normal")  # low|normal|high|urgent
+    status = models.CharField(max_length=16, default="open")
+    resolution = models.CharField(max_length=1000, blank=True, default="")
+    messages = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        db_table = "platform_support_ticket"
+        ordering = ["-created_at"]
+
+
+class Conversation(BaseModel):
+    title = models.CharField(max_length=255)
+    kind = models.CharField(max_length=12, default="client")
+    participants = models.JSONField(default=list, blank=True)
+    members = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="conversations",
+                                     blank=True)
+    project = models.CharField(max_length=160, blank=True, default="")
+    last_message = models.CharField(max_length=1000, blank=True, default="")
+    last_at = models.DateTimeField(null=True, blank=True)
+    archived = models.BooleanField(default=False)
+    messages = models.JSONField(default=list, blank=True)  # [ChatMessage-ish]
+
+    class Meta:
+        db_table = "platform_conversation"
+        ordering = ["-last_at", "-created_at"]
+
+
+class Lead(BaseModel):
+    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                   related_name="crm_leads")
+    name = models.CharField(max_length=200)
+    company = models.CharField(max_length=200, blank=True, default="")
+    source = models.CharField(max_length=120, blank=True, default="")
+    stage = models.CharField(max_length=16, default="new")  # new|qualified|proposal|negotiation|won|lost
+    value = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    next_step = models.CharField(max_length=255, blank=True, default="")
+    next_step_at = models.DateField(null=True, blank=True)
+    notes = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        db_table = "platform_lead"
+        ordering = ["-created_at"]
+
+
+class ClientRecord(BaseModel):
+    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                   related_name="crm_clients")
+    name = models.CharField(max_length=200)
+    company = models.CharField(max_length=200, blank=True, default="")
+    since = models.DateField(null=True, blank=True)
+    projects = models.PositiveIntegerField(default=0)
+    lifetime_value = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    last_engagement = models.CharField(max_length=120, blank=True, default="")
+    satisfaction = models.FloatField(default=0)
+    risk = models.CharField(max_length=8, default="low")
+    payment_status = models.CharField(max_length=8, default="current")
+    notes = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        db_table = "platform_client_record"
+        ordering = ["-created_at"]
