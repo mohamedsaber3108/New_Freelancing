@@ -275,6 +275,9 @@ STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
 # Set AI_PROVIDER=llm AND AI_API_KEY=... to enable a real LLM (falls back to deterministic).
 AI_PROVIDER = config("AI_PROVIDER", default="deterministic")
 AI_API_KEY = config("AI_API_KEY", default="")
+AI_BASE_URL = config("AI_BASE_URL", default="https://api.openai.com/v1")  # OpenAI-compatible
+AI_MODEL = config("AI_MODEL", default="gpt-4o-mini")
+AI_TIMEOUT_SECONDS = config("AI_TIMEOUT_SECONDS", default=12, cast=int)
 
 # ── Email ────────────────────────────────────────────────────────────────
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")

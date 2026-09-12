@@ -64,8 +64,12 @@ class LLMProvider(AIProvider):
     name = "llm"
 
     def __init__(self):
-        self._key = getattr(settings, "AI_API_KEY", "") or ""
         self._deterministic = DeterministicProvider()
+
+    @property
+    def _key(self) -> str:
+        # Read at call time so env/override_settings is always respected.
+        return getattr(settings, "AI_API_KEY", "") or ""
 
     def available(self) -> bool:
         return bool(self._key)
@@ -81,8 +85,37 @@ class LLMProvider(AIProvider):
             logger.warning("LLM provider failed, falling back to deterministic: %s", exc)
             return self._deterministic.complete(prompt, context=context, fallback=fallback)
 
-    def _call_llm(self, prompt: str, context: dict | None):  # pragma: no cover - needs key
-        raise RuntimeError("LLM transport not configured in this build")
+    def _call_llm(self, prompt: str, context: dict | None) -> str:
+        """
+        OpenAI-compatible chat-completion call via httpx. Works with OpenAI, Azure OpenAI, and
+        any compatible endpoint (set AI_BASE_URL). Short timeout; the caller wraps this in a
+        try/except that falls back to deterministic output on any failure.
+        """
+        import httpx
+
+        base_url = (getattr(settings, "AI_BASE_URL", "") or "https://api.openai.com/v1").rstrip("/")
+        model = getattr(settings, "AI_MODEL", "") or "gpt-4o-mini"
+        system = ("You are USAM's assistant. Enhance and clarify; be concise and grounded. "
+                  "Never invent facts, prices, or commitments.")
+        ctx = context or {}
+        user_content = prompt if not ctx else f"{prompt}\n\nContext: {ctx}"
+
+        resp = httpx.post(
+            f"{base_url}/chat/completions",
+            headers={"Authorization": f"Bearer {self._key}",
+                     "Content-Type": "application/json"},
+            json={"model": model,
+                  "messages": [{"role": "system", "content": system},
+                               {"role": "user", "content": user_content}],
+                  "temperature": 0.3, "max_tokens": 400},
+            timeout=getattr(settings, "AI_TIMEOUT_SECONDS", 12),
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        content = (data.get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
+        if not content:
+            raise RuntimeError("Empty LLM response")
+        return content
 
 
 _PROVIDERS = {"deterministic": DeterministicProvider(), "llm": LLMProvider()}
@@ -102,8 +135,8 @@ def refine(deterministic_value: str, prompt: str = "", context: dict | None = No
     """
     provider = get_provider()
     try:
-        return provider.complete(prompt or deterministic_value, context=context,
-                                 fallback=deterministic_value if provider.name == "deterministic"
-                                 else "")
+        result = provider.complete(prompt or deterministic_value, context=context,
+                                   fallback=deterministic_value)
+        return result or deterministic_value
     except Exception:  # noqa: BLE001
         return deterministic_value
