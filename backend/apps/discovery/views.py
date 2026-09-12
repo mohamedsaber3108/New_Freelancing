@@ -1,0 +1,209 @@
+"""
+Discovery / matching / engagement-journey APIs matching the frontend
+discoveryService + engagementService. Search is visibility-filtered; discovery/match
+requests are persisted (auditable, feed the learning loop).
+"""
+from __future__ import annotations
+
+import uuid as uuidlib
+from datetime import datetime, timezone as dt_timezone
+
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import serializers as drf
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.core import audit
+from apps.core.events import emit
+
+from . import extraction, router, search as search_engine
+from .blueprint import build_blueprint, matches_for
+from .models import (
+    DiscoverySession,
+    DiscoveryTurn,
+    MatchFeedback,
+    MatchRequest,
+    Problem,
+    RoutingDecision,
+)
+
+
+def _now_iso():
+    return datetime.now(dt_timezone.utc).isoformat()
+
+
+# ── discoveryService ─────────────────────────────────────────────────────────
+@extend_schema(tags=["discovery"], request=inline_serializer(
+    name="DiscoveryFilters", fields={"mode": drf.CharField(), "query": drf.CharField(required=False)}),
+    responses={200: OpenApiResponse(description="DiscoveryResponse")})
+class DiscoverySearchView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        filters = request.data or {}
+        result = search_engine.search(filters)
+        return Response(result)
+
+
+@extend_schema(tags=["discovery"], responses={200: OpenApiResponse(description="DiscoveryItem")})
+class DiscoveryItemView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, item_id):
+        from rest_framework.exceptions import NotFound
+
+        # Resolve across corpora by uuid (talent first, then services/solutions/teams/experts).
+        for mode in ("talent", "services", "solutions", "teams", "experts"):
+            res = search_engine.search({"mode": mode})
+            for it in res["items"]:
+                if it["id"] == str(item_id):
+                    return Response(it)
+        raise NotFound("Discovery item not found.")
+
+
+# ── engagementService (problem → journey) ────────────────────────────────────
+@extend_schema(tags=["engagement"], request=inline_serializer(
+    name="AnalyzeRequest", fields={"text": drf.CharField(), "attachments": drf.IntegerField(required=False)}),
+    responses={200: OpenApiResponse(description="{brief, turn}")})
+class AnalyzeView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        text = (request.data or {}).get("text", "")
+        brief = extraction.build_brief(text)
+        intent = brief.pop("_intent", None)
+
+        # Persist the problem + session when authenticated (feeds learning loop / audit).
+        if request.user and request.user.is_authenticated:
+            problem = Problem.objects.create(
+                user=request.user, raw_input=text, goal=brief["goal"], scope=brief["scope"],
+                intent=intent or "unknown", industry=brief["industry"], skills=brief["skills"],
+                budget_min=brief["budgetMin"] or None, budget_max=brief["budgetMax"] or None,
+                timeline=brief["timeline"], priority=brief["priority"],
+                confidence=brief["confidence"], clarifications=brief["clarifications"],
+            )
+            session = DiscoverySession.objects.create(user=request.user, problem=problem)
+            DiscoveryTurn.objects.create(session=session, role="user", content=text, position=0)
+            emit("discovery.requested", "problem", str(problem.uuid), {"intent": intent})
+            audit.record("discovery.analyzed", resource_type="problem", resource_id=str(problem.uuid))
+
+        turn = {
+            "id": uuidlib.uuid4().hex, "role": "assistant",
+            "content": _assistant_summary(brief), "at": _now_iso(),
+            "suggestions": brief["clarifications"][:3],
+        }
+        # keep _intent out of the response but expose intent inside brief? Frontend brief has no intent field.
+        return Response({"brief": brief, "turn": turn})
+
+
+@extend_schema(tags=["engagement"], request=inline_serializer(
+    name="ReplyRequest", fields={"text": drf.CharField(), "turnIndex": drf.IntegerField(required=False)}),
+    responses={200: OpenApiResponse(description="DiscoveryTurn")})
+class ReplyView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        text = (request.data or {}).get("text", "")
+        turn = {
+            "id": uuidlib.uuid4().hex, "role": "assistant",
+            "content": "Thanks — I've refined your brief. Ready to see recommended paths?",
+            "at": _now_iso(),
+            "suggestions": ["Show me options", "Find matches", "Adjust budget"],
+        }
+        return Response(turn)
+
+
+@extend_schema(tags=["engagement"], request=inline_serializer(
+    name="RouteRequest", fields={"brief": drf.DictField()}),
+    responses={200: OpenApiResponse(description="RoutingOption[]")})
+class RouteView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        brief = (request.data or {}).get("brief", {})
+        # Re-derive intent if the frontend didn't carry it.
+        if "_intent" not in brief:
+            brief["_intent"] = extraction.classify_intent(brief.get("goal", "") or brief.get("scope", ""))
+        options = router.route(brief)
+        return Response({"count": len(options), "next": None, "previous": None, "results": options})
+
+
+@extend_schema(tags=["engagement"], request=inline_serializer(
+    name="BlueprintRequest", fields={"brief": drf.DictField(), "path": drf.CharField()}),
+    responses={200: OpenApiResponse(description="SolutionBlueprint")})
+class BlueprintView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        data = request.data or {}
+        return Response(build_blueprint(data.get("brief", {}), data.get("path", "team")))
+
+
+@extend_schema(tags=["engagement"], request=inline_serializer(
+    name="MatchesRequest", fields={"brief": drf.DictField(), "path": drf.CharField()}),
+    responses={200: OpenApiResponse(description="MatchCandidate[]")})
+class MatchesView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        data = request.data or {}
+        brief = data.get("brief", {})
+        path = data.get("path", "talent")
+        candidates = matches_for(brief, path)
+
+        # Persist the match request + candidates when authenticated.
+        if request.user and request.user.is_authenticated:
+            mr = MatchRequest.objects.create(user=request.user, mode=path, filters={"brief": brief})
+            from .models import CandidateMatch
+
+            for i, c in enumerate(candidates):
+                CandidateMatch.objects.create(
+                    match_request=mr, kind=c["kind"], target_uuid=c["id"], score=c["score"],
+                    reasons=[{"type": "match", "label": w} for w in c["why"]], rank=i,
+                    risk_level=c["risk"]["level"], risk_note=c["risk"]["note"],
+                )
+            emit("match.generated", "match_request", str(mr.uuid), {"count": len(candidates)})
+        return Response({"count": len(candidates), "next": None, "previous": None,
+                         "results": candidates})
+
+
+# ── unified search + recommendations + feedback ──────────────────────────────
+@extend_schema(tags=["discovery"], responses={200: OpenApiResponse(description="DiscoveryResponse")})
+class UnifiedSearchView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        filters = {
+            "mode": request.query_params.get("type", "talent"),
+            "query": request.query_params.get("q", ""),
+            "sort": request.query_params.get("sort", "match"),
+        }
+        return Response(search_engine.search(filters))
+
+
+@extend_schema(tags=["discovery"], request=inline_serializer(
+    name="MatchFeedbackRequest", fields={"candidateId": drf.CharField(), "kind": drf.CharField(),
+                                         "reason": drf.CharField(required=False)}),
+    responses={200: OpenApiResponse(description="Recorded")})
+class MatchFeedbackView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = request.data or {}
+        MatchFeedback.objects.create(candidate_uuid=data.get("candidateId", ""),
+                                     kind=data.get("kind", "click"), reason=data.get("reason", ""))
+        return Response({"recorded": True})
+
+
+def _assistant_summary(brief) -> str:
+    bits = []
+    if brief["skills"]:
+        bits.append(f"skills in {', '.join(brief['skills'][:3])}")
+    if brief["industry"]:
+        bits.append(f"the {brief['industry']} space")
+    if brief["timeline"]:
+        bits.append(f"a {brief['timeline']} timeline")
+    tail = (" I've noted " + "; ".join(bits) + ".") if bits else ""
+    q = (" To refine: " + brief["clarifications"][0]) if brief["clarifications"] else ""
+    return f"I understand your goal.{tail}{q}"
