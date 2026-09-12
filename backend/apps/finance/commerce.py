@@ -174,6 +174,11 @@ def fund_order(payload: dict, user=None) -> dict:
             project=engagement, amount=amount, currency=currency, issued_at=date.today(),
             due_at=date.today() + timedelta(days=7), status="paid",
         )
+        # Spawn the delivery project workspace (hire -> fund -> project -> milestone).
+        from apps.engagement.builders import create_project_from_order
+
+        create_project_from_order(order, provider_name=provider_name, engagement=engagement,
+                                  user=user, project_reference=project_id)
 
     first_ms = order.milestones[0]["name"] if (order and order.milestones) else "Kickoff"
     start = date.today() + timedelta(days=2)

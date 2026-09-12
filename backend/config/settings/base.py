@@ -68,6 +68,7 @@ LOCAL_APPS = [
     "apps.marketplace",    # services, solutions, teams, experts, catalog (M3)
     "apps.discovery",      # discovery, solution router, explainable matching, search (M4)
     "apps.finance",        # ledger, wallet, quote, contract, checkout, payments, invoices (M5)
+    "apps.engagement",     # projects, milestones, deliverables, contracts, disputes, procurement (M6)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

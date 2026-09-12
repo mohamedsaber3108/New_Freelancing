@@ -34,4 +34,5 @@ urlpatterns = [
     path("api/v1/", include("apps.marketplace.urls")),
     path("api/v1/", include("apps.discovery.urls")),
     path("api/v1/", include("apps.finance.urls")),
+    path("api/v1/", include("apps.engagement.urls")),
 ]
