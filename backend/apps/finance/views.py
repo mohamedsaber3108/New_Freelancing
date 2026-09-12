@@ -1,0 +1,133 @@
+"""
+Finance & commerce APIs matching the frontend engagementService (quote/contract/checkout/fund),
+platformService (finance + finance rows) and freelancerService (invoices/earnings/pricing).
+Money is Decimal internally; responses use {amount,currency} or formatted strings per contract.
+"""
+from __future__ import annotations
+
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import serializers as drf
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.core import audit
+from apps.core.events import emit
+
+from . import commerce, pricing, projections
+
+
+def _user(request):
+    return request.user if getattr(request, "user", None) else None
+
+
+# ── engagementService: quote / contract / checkout / fund ────────────────────
+@extend_schema(tags=["finance"], request=inline_serializer(
+    name="QuoteRequest", fields={"base": drf.FloatField(), "currency": drf.CharField(),
+                                 "complexity": drf.FloatField(required=False),
+                                 "rush": drf.BooleanField(required=False),
+                                 "teamSize": drf.IntegerField(required=False),
+                                 "weeks": drf.IntegerField(required=False),
+                                 "taxable": drf.BooleanField(required=False)}),
+    responses={200: OpenApiResponse(description="DynamicQuote")})
+class QuoteView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        return Response(pricing.build_quote(request.data or {}))
+
+
+@extend_schema(tags=["finance"], request=inline_serializer(
+    name="ContractRequest", fields={"quote": drf.DictField(), "providerName": drf.CharField(),
+                                    "engagement": drf.CharField(), "blueprint": drf.DictField()}),
+    responses={200: OpenApiResponse(description="ContractSummary")})
+class ContractView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        result = commerce.build_contract(request.data or {}, user=_user(request))
+        emit("contract.drafted", "contract", result["id"], {"total": result["total"]})
+        return Response(result)
+
+
+@extend_schema(tags=["finance"], request=inline_serializer(
+    name="CheckoutRequest", fields={"contract": drf.DictField(), "quote": drf.DictField()}),
+    responses={200: OpenApiResponse(description="CheckoutSummary")})
+class CheckoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        result = commerce.build_checkout(request.data or {}, user=_user(request))
+        emit("order.created", "order", result["id"], {"total": result["total"]})
+        return Response(result)
+
+
+@extend_schema(tags=["finance"], request=inline_serializer(
+    name="FundRequest", fields={"checkoutId": drf.CharField(), "method": drf.CharField(),
+                                "providerName": drf.CharField(), "engagement": drf.CharField(),
+                                "amount": drf.FloatField(), "currency": drf.CharField()}),
+    responses={200: OpenApiResponse(description="FundingResult")})
+class FundView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        result = commerce.fund_order(request.data or {}, user=_user(request))
+        emit("order.funded", "order", result["reference"], {"amount": result["fundedAmount"]})
+        audit.record("order.funded", resource_type="order", resource_id=result["projectId"])
+        return Response(result)
+
+
+# ── platformService: finance overview + rows ─────────────────────────────────
+@extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="FinanceOverview")})
+class FinanceOverviewView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(projections.finance_overview(request.user))
+
+
+_ROW_KINDS = {"invoices", "payments", "payouts", "refunds", "credits", "history"}
+
+
+@extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="FinanceRow list")})
+class FinanceRowsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, kind):
+        if kind not in _ROW_KINDS:
+            raise NotFound("Unknown finance row kind.")
+        rows = projections.finance_rows(kind, request.user)
+        return Response({"count": len(rows), "next": None, "previous": None, "results": rows})
+
+
+# ── freelancerService: invoices / earnings / pricing ─────────────────────────
+@extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Invoice list")})
+class FreelancerInvoicesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        rows = projections.freelancer_invoices(request.user)
+        return Response({"count": len(rows), "next": None, "previous": None, "results": rows})
+
+
+@extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Earnings")})
+class FreelancerEarningsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(projections.earnings(request.user))
+
+
+@extend_schema(tags=["finance"], request=inline_serializer(
+    name="PricingRequest", fields={"base": drf.FloatField(required=False),
+                                   "complexity": drf.FloatField(required=False),
+                                   "urgency": drf.FloatField(required=False),
+                                   "demand": drf.FloatField(required=False),
+                                   "title": drf.CharField(required=False)}),
+    responses={200: OpenApiResponse(description="PricingIntelligence")})
+class FreelancerPricingView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        return Response(pricing.pricing_intelligence(request.data or {}))
