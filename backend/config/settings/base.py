@@ -263,6 +263,13 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
+# ── Payments ─────────────────────────────────────────────────────────────────
+# Default = mock gateway: no external key, fully offline + testable. Set PAYMENT_GATEWAY=stripe
+# + STRIPE_SECRET_KEY (+ STRIPE_WEBHOOK_SECRET) to enable real Stripe payments.
+PAYMENT_GATEWAY = config("PAYMENT_GATEWAY", default="mock")
+STRIPE_SECRET_KEY = config("STRIPE_SECRET_KEY", default="")
+STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
+
 # ── AI layer (M9) ──────────────────────────────────────────────────────────
 # Default = deterministic provider: no external key required, fully offline + testable.
 # Set AI_PROVIDER=llm AND AI_API_KEY=... to enable a real LLM (falls back to deterministic).

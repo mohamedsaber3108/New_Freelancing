@@ -40,3 +40,9 @@ django-unfold==0.43.0
 
 # --- Object storage abstraction (S3-ready; local fallback for staging) ---
 django-storages==1.14.4
+
+# --- Payments (real gateway; optional — mock gateway is the default, no key required) ---
+stripe==11.4.1                                  # Stripe SDK (used only when PAYMENT_GATEWAY=stripe)
+
+# --- HTTP client (real LLM provider transport; deterministic AI is the default) ---
+httpx==0.28.1                                   # used only when AI_PROVIDER=llm + AI_API_KEY set

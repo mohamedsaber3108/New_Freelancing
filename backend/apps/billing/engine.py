@@ -139,7 +139,7 @@ def _charge(user, amount, currency, *, memo=""):
         reference=_ref("SUB"), method="card", amount=amount, currency=currency,
         status=PaymentStatus.PROCESSING,
     )
-    return gateways.get_gateway("mock").charge(intent)
+    return gateways.get_gateway().charge(intent)
 
 
 def _run(subject_type, subject_id, amount, currency, status, detail=""):

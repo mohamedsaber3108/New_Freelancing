@@ -10,6 +10,7 @@ from .views import (
     FreelancerPricingView,
     FundView,
     QuoteView,
+    StripeWebhookView,
 )
 
 urlpatterns = [
@@ -37,4 +38,6 @@ urlpatterns = [
     path("freelancer/invoices", FreelancerInvoicesView.as_view(), name="freelancer-invoices"),
     path("freelancer/earnings", FreelancerEarningsView.as_view(), name="freelancer-earnings"),
     path("freelancer/pricing", FreelancerPricingView.as_view(), name="freelancer-pricing"),
+    # Stripe webhook (async payment settlement)
+    path("webhooks/stripe", StripeWebhookView.as_view(), name="stripe-webhook"),
 ]

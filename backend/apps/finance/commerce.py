@@ -156,7 +156,7 @@ def fund_order(payload: dict, user=None) -> dict:
         reference=reference, method=method, amount=amount, currency=currency,
         status=PaymentStatus.PROCESSING,
     )
-    gateways.get_gateway("mock").charge(intent)
+    gateways.get_gateway().charge(intent)
 
     # Post escrow to the ledger when we have an authenticated payer.
     if user and user.is_authenticated:

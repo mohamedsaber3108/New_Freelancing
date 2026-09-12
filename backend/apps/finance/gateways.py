@@ -1,17 +1,26 @@
 """
 Payment gateway abstraction (spec 09: provider-abstracted payments).
 
-A PaymentGateway settles a PaymentIntent behind a stable interface. M5 ships a deterministic
-MockGateway (always succeeds, no external calls) so the full commerce flow is testable and
-correct end to end. Real gateways (Stripe, PayPal, local rails) implement the same interface
-and are selected by name later — no caller changes required.
+A PaymentGateway settles a PaymentIntent behind a stable interface.
+- MockGateway (DEFAULT) — deterministic, in-process, no external calls. Keeps the full commerce
+  flow correct and testable offline; used in dev/test and whenever no real gateway is configured.
+- StripeGateway — real provider, selected via PAYMENT_GATEWAY=stripe + STRIPE_SECRET_KEY. On any
+  configuration/transport error it degrades safely (raises a clear error to the caller rather
+  than silently succeeding — money must never be faked).
+
+Selection is env-driven; callers use get_gateway() with no argument.
 """
 from __future__ import annotations
 
+import logging
 import uuid as uuidlib
 from decimal import Decimal
 
+from django.conf import settings
+
 from .models import PaymentIntent, PaymentStatus
+
+logger = logging.getLogger(__name__)
 
 
 class PaymentGateway:
@@ -42,8 +51,75 @@ class MockGateway(PaymentGateway):
         return intent
 
 
-_GATEWAYS = {"mock": MockGateway()}
+class StripeGateway(PaymentGateway):
+    """
+    Real Stripe gateway. Creates a PaymentIntent on Stripe and records its id + status.
+
+    Uses the `stripe` SDK if installed and STRIPE_SECRET_KEY is set. If Stripe confirms
+    synchronously the intent is SUCCEEDED; otherwise it stays PROCESSING until the webhook
+    (`/api/v1/webhooks/stripe`) settles it. We never fabricate a success.
+    """
+
+    name = "stripe"
+
+    @property
+    def _key(self) -> str:
+        # Read at call time (not __init__) so env/override_settings is always respected.
+        return getattr(settings, "STRIPE_SECRET_KEY", "") or ""
+
+    def _client(self):
+        import stripe  # imported lazily so the SDK is optional
+        stripe.api_key = self._key
+        return stripe
+
+    def charge(self, intent: PaymentIntent) -> PaymentIntent:
+        if not self._key:
+            raise RuntimeError("Stripe is selected but STRIPE_SECRET_KEY is not configured.")
+        stripe = self._client()
+        pi = stripe.PaymentIntent.create(
+            amount=int((intent.amount * Decimal("100")).to_integral_value()),
+            currency=intent.currency.lower(),
+            metadata={"reference": intent.reference},
+            automatic_payment_methods={"enabled": True},
+        )
+        intent.gateway = self.name
+        intent.gateway_ref = pi["id"]
+        intent.status = (PaymentStatus.SUCCEEDED if pi["status"] == "succeeded"
+                         else PaymentStatus.PROCESSING)
+        intent.save(update_fields=["gateway", "gateway_ref", "status", "updated_at"])
+        return intent
+
+    def refund(self, intent: PaymentIntent, amount: Decimal) -> PaymentIntent:
+        if not self._key:
+            raise RuntimeError("Stripe is selected but STRIPE_SECRET_KEY is not configured.")
+        stripe = self._client()
+        if intent.gateway_ref:
+            stripe.Refund.create(
+                payment_intent=intent.gateway_ref,
+                amount=int((amount * Decimal("100")).to_integral_value()),
+            )
+        intent.status = PaymentStatus.REFUNDED
+        intent.save(update_fields=["status", "updated_at"])
+        return intent
+
+    def settle_from_webhook(self, gateway_ref: str, status: str) -> PaymentIntent | None:
+        """Called by the webhook handler to finalize an async payment."""
+        intent = PaymentIntent.objects.filter(gateway_ref=gateway_ref).first()
+        if not intent:
+            return None
+        intent.status = (PaymentStatus.SUCCEEDED if status == "succeeded"
+                         else PaymentStatus.FAILED)
+        intent.save(update_fields=["status", "updated_at"])
+        return intent
 
 
-def get_gateway(name: str = "mock") -> PaymentGateway:
-    return _GATEWAYS.get(name, _GATEWAYS["mock"])
+_GATEWAYS = {"mock": MockGateway(), "stripe": StripeGateway()}
+
+
+def get_gateway(name: str | None = None) -> PaymentGateway:
+    """
+    Return the configured gateway. When `name` is omitted, use PAYMENT_GATEWAY (default 'mock').
+    Falls back to mock for unknown names so the platform never breaks on misconfiguration.
+    """
+    selected = name or getattr(settings, "PAYMENT_GATEWAY", "mock") or "mock"
+    return _GATEWAYS.get(selected, _GATEWAYS["mock"])

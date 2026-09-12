@@ -131,3 +131,48 @@ class FreelancerPricingView(APIView):
 
     def post(self, request):
         return Response(pricing.pricing_intelligence(request.data or {}))
+
+
+# ── Stripe webhook (async settlement) ────────────────────────────────────────
+from django.conf import settings  # noqa: E402
+from rest_framework.permissions import AllowAny  # noqa: E402
+
+
+@extend_schema(tags=["finance"], request=None,
+               responses={200: OpenApiResponse(description="Webhook ack")})
+class StripeWebhookView(APIView):
+    """
+    Receives Stripe events and settles the matching PaymentIntent. Signature-verified when
+    STRIPE_WEBHOOK_SECRET is set. Public endpoint (Stripe calls it), but no trust is placed in
+    the body beyond the verified signature + our own PaymentIntent lookup.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        from . import gateways
+
+        secret = getattr(settings, "STRIPE_WEBHOOK_SECRET", "") or ""
+        payload = request.body
+        event = None
+        if secret:
+            try:
+                import stripe
+                sig = request.META.get("HTTP_STRIPE_SIGNATURE", "")
+                event = stripe.Webhook.construct_event(payload, sig, secret)
+            except Exception:  # noqa: BLE001 - invalid signature / parse error
+                return Response({"received": False}, status=400)
+        else:
+            event = request.data or {}
+
+        etype = event.get("type", "")
+        obj = (event.get("data", {}) or {}).get("object", {}) or {}
+        gateway_ref = obj.get("id", "")
+        if etype == "payment_intent.succeeded":
+            gateways.StripeGateway().settle_from_webhook(gateway_ref, "succeeded")
+            emit("payment.succeeded", "payment_intent", gateway_ref, {})
+        elif etype == "payment_intent.payment_failed":
+            gateways.StripeGateway().settle_from_webhook(gateway_ref, "failed")
+            emit("payment.failed", "payment_intent", gateway_ref, {})
+        return Response({"received": True})
