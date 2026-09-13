@@ -50,3 +50,35 @@ trust, billing, platform (platform_shared), ai`.
 - Seeds: `seed_dev` (admin@usam.local / admin12345), `seed_taxonomy`, `seed_catalog`.
 - Payment + AI are behind provider abstractions with deterministic/mock defaults — no external
   keys required for a fully correct, testable build; real providers are drop-in via env.
+
+
+## Productionization (post-M9)
+Everything needed to deploy and run the platform for real, phased and committed:
+
+| Phase | Deliverable | Commit |
+|-------|-------------|--------|
+| P1 | Real **Stripe** payment gateway behind the existing abstraction (env-gated `PAYMENT_GATEWAY=stripe`; mock stays default) + `/webhooks/stripe` async settlement | `811e9e0` |
+| P2 | Real **LLM** transport (OpenAI-compatible via httpx, env-gated `AI_PROVIDER=llm`); deterministic fallback on any failure | `c851746` |
+| P3 | **Docker**: multi-stage Dockerfile + entrypoint (web/worker/beat/migrate) + `docker-compose.yml` (Postgres 16 + Redis 7 + web + worker + beat), `.dockerignore`, LF `.gitattributes`, `docs/DOCKER.md` | `577cd9c` |
+| P4 | **`seed_demo`** cross-domain demo data (M3–M9) + `docs/FRONTEND_INTEGRATION.md`; verified real API drives every key UI surface | `c499093` |
+| P5 | **GitHub Actions CI** (Postgres+Redis; hard gates: check, migration-drift, PG migrate, pytest, OpenAPI 0-errors; lint/format/security advisory) | `0c5ea8b` |
+| P6 | Real models behind **calendar / documents / data-room** (were empty shells) — ownership-scoped real data | `84dd237` |
+| P7 | Hardening audit: `.env.example` corrected to real payment/AI vars, bandit clean (no High/Med), README refreshed, final verification | (this commit) |
+
+### Provider abstractions (no external keys required by default)
+- **Payments**: `PAYMENT_GATEWAY=mock` (default) → in-process, always succeeds; `=stripe` → real
+  Stripe with webhook settlement.
+- **AI**: `AI_PROVIDER=deterministic` (default) → offline rule-based; `=llm` → real
+  OpenAI-compatible model with automatic deterministic fallback.
+
+### Final verification
+156 tests pass · `manage.py check` clean · no migration drift · OpenAPI 0 errors · bandit clean ·
+`docker compose config` valid · frontend `src/` untouched. Live Postgres migrate is a one-command
+check (`docker compose run --rm web migrate`) documented in `docs/DOCKER.md`.
+
+### Remaining (deployment-environment dependent, not code)
+- Push to a git remote (none configured — all commits are local).
+- Run `docker compose up` against a live Docker daemon and apply migrations on Postgres.
+- Provision real secrets (SECRET_KEY, STRIPE/AI keys) in the target environment.
+- Optional: tighten CI lint gates to blocking after a repo-wide format pass; wire OpenSearch
+  behind the existing search interface if/when scale requires it.

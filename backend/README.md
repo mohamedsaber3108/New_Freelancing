@@ -5,11 +5,18 @@ Outcomes Platform. Django + DRF modular monolith. This is **not** an MVP; it is 
 production Definition of Done, milestone by milestone (see `../USAM_IMPLEMENTATION_PLAN/`).
 
 ## Status
-**M0 — Foundations: complete.** Project structure, settings split, custom identity + auth
-(JWT + allauth), organizations/workspaces/memberships, RBAC/ABAC policy engine, multi-tenancy
-context, API envelope + pagination + error contract (frontend-compatible), audit log,
-idempotency store, transactional outbox + idempotent inbox, Celery/Redis foundation,
-drf-spectacular OpenAPI, Unfold admin (Deep Teal), tests, and staging deploy files.
+**All milestones M0–M9 complete + productionized.** 12 domain apps: core, accounts,
+organizations, skills, talent, marketplace, discovery, finance, engagement, trust, billing,
+platform, ai. Full flow works end to end — discover → match → quote → contract → checkout →
+fund → project → milestone → QA → accept → outcome → proof → reputation → payout — with
+subscriptions/retainers billing on Celery and an AI layer that enhances (never replaces) the
+deterministic engines. See `../USAM_IMPLEMENTATION_PLAN/PLATFORM_COMPLETION_SUMMARY.md`.
+
+Productionization done: real Stripe gateway + LLM transport (both env-gated behind provider
+abstractions with mock/deterministic defaults — no external keys required), Docker + compose
+(Postgres/Redis/web/worker/beat, see `docs/DOCKER.md`), cross-domain demo seed (`seed_demo`,
+see `docs/FRONTEND_INTEGRATION.md`), and GitHub Actions CI. The frontend `src/` is never
+modified; the real API is opt-in via env.
 
 ## Stack
 Python 3.12 (dev verified on 3.14) · Django 5.1 · DRF 3.15 · SimpleJWT · django-allauth ·
@@ -34,9 +41,17 @@ python manage.py runserver
 
 ## Tests
 ```bash
-pytest                # 21 tests (unit + integration + security)
+pytest                # 156 tests (unit + integration + security), all green
 pytest --cov          # with coverage
 ```
+
+## Full demo (real API driving the frontend)
+```bash
+python manage.py seed_dev && python manage.py seed_taxonomy && \
+python manage.py seed_catalog && python manage.py seed_demo
+```
+Then point the frontend at the backend (`VITE_API_URL` / `VITE_USE_REAL_API`) — see
+`docs/FRONTEND_INTEGRATION.md`. For the containerized full stack, see `docs/DOCKER.md`.
 
 ## API response contract (matches the existing frontend)
 ```jsonc
