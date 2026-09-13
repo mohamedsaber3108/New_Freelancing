@@ -9,6 +9,7 @@ Billing & Payouts — finance completion (blueprint Domain 9 part 2, spec 09/10)
 The ledger (apps.finance) remains the source of truth for money movement; these models track
 the *scheduling* and *lifecycle* of recurring billing + payouts. All money is Decimal.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -39,17 +40,29 @@ class BillingStatus(models.TextChoices):
 class Subscription(BaseModel):
     """A recurring platform subscription (plan) for a user/org."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True,
-                             blank=True, related_name="subscriptions")
-    organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
-                                     null=True, blank=True, related_name="subscriptions")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="subscriptions",
+    )
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="subscriptions",
+    )
     plan = models.CharField(max_length=64, default="pro")
-    interval = models.CharField(max_length=12, choices=BillingInterval.choices,
-                                default=BillingInterval.MONTHLY)
+    interval = models.CharField(
+        max_length=12, choices=BillingInterval.choices, default=BillingInterval.MONTHLY
+    )
     amount = models.DecimalField(max_digits=12, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default="USD")
-    status = models.CharField(max_length=12, choices=BillingStatus.choices,
-                              default=BillingStatus.ACTIVE)
+    status = models.CharField(
+        max_length=12, choices=BillingStatus.choices, default=BillingStatus.ACTIVE
+    )
     next_bill_at = models.DateField(null=True, blank=True, db_index=True)
     dunning_attempts = models.PositiveIntegerField(default=0)
     coupon_code = models.CharField(max_length=40, blank=True, default="")
@@ -62,10 +75,16 @@ class Subscription(BaseModel):
 class Retainer(BaseModel):
     """A recurring client<->provider retainer with included hours + overage."""
 
-    provider = models.ForeignKey("talent.Provider", on_delete=models.CASCADE, null=True,
-                                 blank=True, related_name="retainers")
-    client_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                                    blank=True, related_name="retainers")
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, null=True, blank=True, related_name="retainers"
+    )
+    client_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="retainers",
+    )
     client_name = models.CharField(max_length=200, blank=True, default="")
     monthly_amount = models.DecimalField(max_digits=12, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default="USD")
@@ -73,8 +92,9 @@ class Retainer(BaseModel):
     hours_used = models.PositiveIntegerField(default=0)
     overage_rate = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO)
     deliverables = models.JSONField(default=list, blank=True)
-    status = models.CharField(max_length=12, choices=BillingStatus.choices,
-                              default=BillingStatus.ACTIVE)
+    status = models.CharField(
+        max_length=12, choices=BillingStatus.choices, default=BillingStatus.ACTIVE
+    )
     next_bill_at = models.DateField(null=True, blank=True, db_index=True)
     renews_at = models.DateField(null=True, blank=True)
 
@@ -93,7 +113,7 @@ class Coupon(BaseModel):
     amount_off = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default="USD")
     active = models.BooleanField(default=True)
-    max_redemptions = models.PositiveIntegerField(default=0)   # 0 = unlimited
+    max_redemptions = models.PositiveIntegerField(default=0)  # 0 = unlimited
     redemptions = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -108,10 +128,15 @@ class Coupon(BaseModel):
 class Compensation(BaseModel):
     """Platform-issued make-good (service credit or refund) for an incident/SLA breach."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True,
-                             blank=True, related_name="compensations")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="compensations",
+    )
     reference = models.CharField(max_length=64, db_index=True)
-    kind = models.CharField(max_length=12, default="credit")   # credit|refund
+    kind = models.CharField(max_length=12, default="credit")  # credit|refund
     amount = models.DecimalField(max_digits=12, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default="USD")
     reason = models.CharField(max_length=255, blank=True, default="")
@@ -137,7 +162,7 @@ class PayoutBatch(BaseModel):
 class BillingInvoiceRun(BaseModel):
     """Audit record of a billing cycle run (subscription or retainer charge)."""
 
-    subject_type = models.CharField(max_length=16)             # subscription|retainer
+    subject_type = models.CharField(max_length=16)  # subscription|retainer
     subject_id = models.CharField(max_length=64, db_index=True)
     reference = models.CharField(max_length=64, db_index=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2, default=ZERO)

@@ -3,6 +3,7 @@ Security center, account settings, onboarding, and verification API views.
 Shapes match the frontend securityService / accountService / onboardingService /
 identityService. Enveloped by the core renderer.
 """
+
 from __future__ import annotations
 
 from django.utils import timezone
@@ -47,26 +48,41 @@ class SecurityOverviewView(APIView):
         connected = []
         try:
             for sa in request.user.socialaccount_set.all():
-                connected.append({"id": str(sa.pk), "provider": sa.provider,
-                                  "label": sa.provider.title(), "connected": True,
-                                  "email": (sa.extra_data or {}).get("email")})
+                connected.append(
+                    {
+                        "id": str(sa.pk),
+                        "provider": sa.provider,
+                        "label": sa.provider.title(),
+                        "connected": True,
+                        "email": (sa.extra_data or {}).get("email"),
+                    }
+                )
         except Exception:  # noqa: BLE001
             pass
-        return Response({
-            "passwordUpdatedAt": (s.password_updated_at or request.user.date_joined).isoformat(),
-            "twoFactorEnabled": s.two_factor_enabled,
-            "sessions": ActiveSessionSerializer(sessions, many=True, context={"request": request}).data,
-            "loginHistory": LoginEventSerializer(history, many=True).data,
-            "connectedAccounts": connected,
-            "apiKeys": [],  # API key management lands with the integration framework (later M)
-        })
+        return Response(
+            {
+                "passwordUpdatedAt": (
+                    s.password_updated_at or request.user.date_joined
+                ).isoformat(),
+                "twoFactorEnabled": s.two_factor_enabled,
+                "sessions": ActiveSessionSerializer(
+                    sessions, many=True, context={"request": request}
+                ).data,
+                "loginHistory": LoginEventSerializer(history, many=True).data,
+                "connectedAccounts": connected,
+                "apiKeys": [],  # API key management lands with the integration framework (later M)
+            }
+        )
 
 
-@extend_schema(tags=["security"],
-               request=inline_serializer(name="SecurityChangePassword",
-                                         fields={"currentPassword": drf.CharField(),
-                                                 "password": drf.CharField()}),
-               responses={200: OpenApiResponse(description="Password updated")})
+@extend_schema(
+    tags=["security"],
+    request=inline_serializer(
+        name="SecurityChangePassword",
+        fields={"currentPassword": drf.CharField(), "password": drf.CharField()},
+    ),
+    responses={200: OpenApiResponse(description="Password updated")},
+)
 class SecurityChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -74,31 +90,39 @@ class SecurityChangePasswordView(APIView):
         current = request.data.get("currentPassword", "")
         new = request.data.get("password", "")
         if not request.user.check_password(current):
-            return Response({"currentPassword": ["Current password is incorrect."]},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"currentPassword": ["Current password is incorrect."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if len(new) < 8:
-            return Response({"password": ["Password must be at least 8 characters."]},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"password": ["Password must be at least 8 characters."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         request.user.set_password(new)
         request.user.save(update_fields=["password"])
         s = _settings_for(request.user)
         s.password_updated_at = timezone.now()
         s.save(update_fields=["password_updated_at", "updated_at"])
-        audit.record("security.password.changed", resource_type="user",
-                     resource_id=str(request.user.uuid))
+        audit.record(
+            "security.password.changed", resource_type="user", resource_id=str(request.user.uuid)
+        )
         return Response({"updatedAt": s.password_updated_at.isoformat()})
 
 
-@extend_schema(tags=["security"],
-               request=inline_serializer(name="RevokeSession", fields={"id": drf.CharField()}),
-               responses={200: OpenApiResponse(description="Session revoked")})
+@extend_schema(
+    tags=["security"],
+    request=inline_serializer(name="RevokeSession", fields={"id": drf.CharField()}),
+    responses={200: OpenApiResponse(description="Session revoked")},
+)
 class RevokeSessionView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
         sid = request.data.get("id")
-        session = UserSession.objects.filter(user=request.user, uuid=sid,
-                                             revoked_at__isnull=True).first()
+        session = UserSession.objects.filter(
+            user=request.user, uuid=sid, revoked_at__isnull=True
+        ).first()
         if session is None:
             return Response({"detail": "Session not found."}, status=status.HTTP_404_NOT_FOUND)
         session.revoked_at = timezone.now()
@@ -108,9 +132,11 @@ class RevokeSessionView(APIView):
         return Response({"id": sid})
 
 
-@extend_schema(tags=["security"], request=None,
-               responses={200: inline_serializer(name="RevokeAll",
-                                                  fields={"revoked": drf.IntegerField()})})
+@extend_schema(
+    tags=["security"],
+    request=None,
+    responses={200: inline_serializer(name="RevokeAll", fields={"revoked": drf.IntegerField()})},
+)
 class SignOutAllView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -124,8 +150,9 @@ class SignOutAllView(APIView):
             count += 1
         # Also blacklist all outstanding refresh tokens for the user.
         _blacklist_all_for_user(request.user)
-        audit.record("security.session.revoked_all", resource_type="user",
-                     resource_id=str(request.user.uuid))
+        audit.record(
+            "security.session.revoked_all", resource_type="user", resource_id=str(request.user.uuid)
+        )
         return Response({"revoked": count})
 
 
@@ -158,8 +185,7 @@ def _blacklist_all_for_user(user) -> None:
 
 
 # ── Account settings ───────────────────────────────────────────────────────
-_VISIBILITY_RESPONSE = inline_serializer(name="Visibility",
-                                         fields={"visibility": drf.CharField()})
+_VISIBILITY_RESPONSE = inline_serializer(name="Visibility", fields={"visibility": drf.CharField()})
 
 
 @extend_schema(tags=["account"], responses={200: _VISIBILITY_RESPONSE})
@@ -174,21 +200,29 @@ class VisibilityView(APIView):
     def post(self, request):
         visibility = request.data.get("visibility")
         if visibility not in ProfileVisibility.values:
-            return Response({"visibility": ["Invalid visibility value."]},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"visibility": ["Invalid visibility value."]}, status=status.HTTP_400_BAD_REQUEST
+            )
         s = _settings_for(request.user)
         s.visibility = visibility
         s.save(update_fields=["visibility", "updated_at"])
-        audit.record("account.visibility.changed", resource_type="user",
-                     resource_id=str(request.user.uuid), after={"visibility": visibility})
+        audit.record(
+            "account.visibility.changed",
+            resource_type="user",
+            resource_id=str(request.user.uuid),
+            after={"visibility": visibility},
+        )
         return Response({"visibility": visibility})
 
 
-_DELETION_RESPONSE = inline_serializer(name="DeletionState", fields={
-    "requestedAt": drf.CharField(allow_null=True),
-    "recoveryDays": drf.IntegerField(),
-    "consequences": drf.ListField(child=drf.CharField()),
-})
+_DELETION_RESPONSE = inline_serializer(
+    name="DeletionState",
+    fields={
+        "requestedAt": drf.CharField(allow_null=True),
+        "recoveryDays": drf.IntegerField(),
+        "consequences": drf.ListField(child=drf.CharField()),
+    },
+)
 
 
 @extend_schema(tags=["account"], responses={200: _DELETION_RESPONSE})
@@ -204,43 +238,62 @@ class DeletionView(APIView):
     @extend_schema(responses={200: _DELETION_RESPONSE})
     def get(self, request):
         s = _settings_for(request.user)
-        return Response({
-            "requestedAt": s.deletion_requested_at.isoformat() if s.deletion_requested_at else None,
-            "recoveryDays": 30,
-            "consequences": self.CONSEQUENCES,
-        })
+        return Response(
+            {
+                "requestedAt": (
+                    s.deletion_requested_at.isoformat() if s.deletion_requested_at else None
+                ),
+                "recoveryDays": 30,
+                "consequences": self.CONSEQUENCES,
+            }
+        )
 
     @extend_schema(
-        request=inline_serializer(name="RequestDeletion",
-                                  fields={"reason": drf.CharField(required=False),
-                                          "confirmation": drf.CharField(required=False)}),
+        request=inline_serializer(
+            name="RequestDeletion",
+            fields={
+                "reason": drf.CharField(required=False),
+                "confirmation": drf.CharField(required=False),
+            },
+        ),
         responses={200: _DELETION_RESPONSE},
     )
     def post(self, request):
         s = _settings_for(request.user)
         s.deletion_requested_at = timezone.now()
         s.save(update_fields=["deletion_requested_at", "updated_at"])
-        audit.record("account.deletion.requested", resource_type="user",
-                     resource_id=str(request.user.uuid),
-                     reason=request.data.get("reason", ""))
-        return Response({
-            "requestedAt": s.deletion_requested_at.isoformat(),
-            "recoveryDays": 30,
-            "consequences": self.CONSEQUENCES,
-        })
+        audit.record(
+            "account.deletion.requested",
+            resource_type="user",
+            resource_id=str(request.user.uuid),
+            reason=request.data.get("reason", ""),
+        )
+        return Response(
+            {
+                "requestedAt": s.deletion_requested_at.isoformat(),
+                "recoveryDays": 30,
+                "consequences": self.CONSEQUENCES,
+            }
+        )
 
 
 # ── Onboarding ─────────────────────────────────────────────────────────────
 @extend_schema(
     tags=["onboarding"],
-    request=inline_serializer(name="OnboardingSubmit",
-                              fields={"intent": drf.CharField(required=False),
-                                      "answers": drf.DictField(required=False)}),
-    responses={200: inline_serializer(name="OnboardingResult", fields={
-        "intent": drf.CharField(allow_null=True),
-        "completeness": drf.IntegerField(),
-        "nextAction": drf.DictField(allow_null=True),
-    })},
+    request=inline_serializer(
+        name="OnboardingSubmit",
+        fields={"intent": drf.CharField(required=False), "answers": drf.DictField(required=False)},
+    ),
+    responses={
+        200: inline_serializer(
+            name="OnboardingResult",
+            fields={
+                "intent": drf.CharField(allow_null=True),
+                "completeness": drf.IntegerField(),
+                "nextAction": drf.DictField(allow_null=True),
+            },
+        )
+    },
 )
 class OnboardingView(APIView):
     permission_classes = [IsAuthenticated]
@@ -249,32 +302,59 @@ class OnboardingView(APIView):
         intent = request.data.get("intent")
         request.user.onboarding_complete = True
         request.user.save(update_fields=["onboarding_complete"])
-        audit.record("onboarding.completed", resource_type="user",
-                     resource_id=str(request.user.uuid))
-        return Response({
-            "intent": intent,
-            "completeness": _completeness_score(request.user),
-            "nextAction": {"label": "Explore USAM", "body": "Start with AI discovery."},
-        })
+        audit.record(
+            "onboarding.completed", resource_type="user", resource_id=str(request.user.uuid)
+        )
+        return Response(
+            {
+                "intent": intent,
+                "completeness": _completeness_score(request.user),
+                "nextAction": {"label": "Explore USAM", "body": "Start with AI discovery."},
+            }
+        )
 
 
-@extend_schema(tags=["onboarding"], responses={200: OpenApiResponse(description="Profile completeness")})
+@extend_schema(
+    tags=["onboarding"], responses={200: OpenApiResponse(description="Profile completeness")}
+)
 class ProfileCompletenessView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         u = request.user
         tasks = [
-            {"id": "profile", "label": "Complete your profile",
-             "body": "Add your name and details.", "weight": 25,
-             "done": bool(u.first_name and u.last_name), "optional": False},
-            {"id": "email", "label": "Verify your email", "body": "Confirm your email address.",
-             "weight": 25, "done": u.email_verified, "optional": False},
-            {"id": "avatar", "label": "Add an avatar", "body": "Upload a profile photo.",
-             "weight": 15, "done": bool(u.avatar), "optional": True},
-            {"id": "org", "label": "Set up your workspace",
-             "body": "Create or join an organization.", "weight": 35,
-             "done": u.organization_id is not None, "optional": False},
+            {
+                "id": "profile",
+                "label": "Complete your profile",
+                "body": "Add your name and details.",
+                "weight": 25,
+                "done": bool(u.first_name and u.last_name),
+                "optional": False,
+            },
+            {
+                "id": "email",
+                "label": "Verify your email",
+                "body": "Confirm your email address.",
+                "weight": 25,
+                "done": u.email_verified,
+                "optional": False,
+            },
+            {
+                "id": "avatar",
+                "label": "Add an avatar",
+                "body": "Upload a profile photo.",
+                "weight": 15,
+                "done": bool(u.avatar),
+                "optional": True,
+            },
+            {
+                "id": "org",
+                "label": "Set up your workspace",
+                "body": "Create or join an organization.",
+                "weight": 35,
+                "done": u.organization_id is not None,
+                "optional": False,
+            },
         ]
         return Response({"score": _completeness_score(u), "tasks": tasks})
 
@@ -293,7 +373,9 @@ def _completeness_score(user) -> int:
 
 
 # ── Verification ───────────────────────────────────────────────────────────
-@extend_schema(tags=["verification"], responses={200: OpenApiResponse(description="Verification items")})
+@extend_schema(
+    tags=["verification"], responses={200: OpenApiResponse(description="Verification items")}
+)
 class VerificationListView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -303,9 +385,11 @@ class VerificationListView(APIView):
         return Response({"count": len(items), "next": None, "previous": None, "results": items})
 
 
-@extend_schema(tags=["verification"],
-               request=inline_serializer(name="SubmitVerification", fields={"id": drf.CharField()}),
-               responses={200: OpenApiResponse(description="Verification item")})
+@extend_schema(
+    tags=["verification"],
+    request=inline_serializer(name="SubmitVerification", fields={"id": drf.CharField()}),
+    responses={200: OpenApiResponse(description="Verification item")},
+)
 class VerificationSubmitView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -314,10 +398,12 @@ class VerificationSubmitView(APIView):
         from .models import VerificationTier
 
         if tier not in VerificationTier.values:
-            return Response({"id": ["Invalid verification tier."]},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"id": ["Invalid verification tier."]}, status=status.HTTP_400_BAD_REQUEST
+            )
         case, _ = VerificationCase.objects.update_or_create(
-            user=request.user, tier=tier,
+            user=request.user,
+            tier=tier,
             defaults={"status": VerificationStatus.PENDING, "note": "Submitted for review."},
         )
         audit.record("verification.submitted", resource_type="verification", resource_id=tier)

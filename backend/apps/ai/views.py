@@ -2,6 +2,7 @@
 AI surface APIs matching the frontend aiService: /ai/messages, /ai/suggestions, /ai/reply.
 All authenticated + per-user scoped. Uses the deterministic provider by default (no key needed).
 """
+
 from __future__ import annotations
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
@@ -33,9 +34,11 @@ class AISuggestionsView(APIView):
         return Response(_list(engines.suggestions(request.user)))
 
 
-@extend_schema(tags=["ai"], request=inline_serializer(
-    name="AIReplyRequest", fields={"prompt": drf.CharField()}),
-    responses={200: OpenApiResponse(description="AIMessage")})
+@extend_schema(
+    tags=["ai"],
+    request=inline_serializer(name="AIReplyRequest", fields={"prompt": drf.CharField()}),
+    responses={200: OpenApiResponse(description="AIMessage")},
+)
 class AIReplyView(APIView):
     permission_classes = [IsAuthenticated]
 

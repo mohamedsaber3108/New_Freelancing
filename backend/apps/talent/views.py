@@ -3,6 +3,7 @@ Talent APIs: public provider discovery, talent profile detail, and the freelance
 skills/portfolio/case-studies/availability/capacity surfaces. Public discovery is
 visibility-filtered (only publicly discoverable providers). Writes route through policy.
 """
+
 from __future__ import annotations
 
 from django_filters.rest_framework import DjangoFilterBackend
@@ -21,14 +22,12 @@ from apps.core.events import emit
 from . import capacity as cap
 from . import scoring
 from .models import (
-    Availability,
     AvailabilityPlan,
     CaseStudy,
     PortfolioItem,
+    ProfileVisibility,
     Provider,
     ProviderSkill,
-    ProfileVisibility,
-    SkillEvidence,
 )
 from .serializers import (
     AvailabilityPlanSerializer,
@@ -94,9 +93,12 @@ class TalentProfileView(APIView):
     def get(self, request, slug):
         from rest_framework.exceptions import NotFound
 
-        provider = _discoverable().filter(slug=slug).prefetch_related(
-            "case_studies", "portfolio", "work_history", "availability_plan"
-        ).first()
+        provider = (
+            _discoverable()
+            .filter(slug=slug)
+            .prefetch_related("case_studies", "portfolio", "work_history", "availability_plan")
+            .first()
+        )
         if provider is None:
             raise NotFound("Talent profile not found.")
         return Response(TalentProfileSerializer(provider, context={"request": request}).data)
@@ -115,8 +117,11 @@ class FreelancerSkillsView(APIView):
 
     def get(self, request):
         provider = _caller_provider(request.user)
-        skills = provider.provider_skills.select_related("skill").prefetch_related("evidence") \
-            if provider else ProviderSkill.objects.none()
+        skills = (
+            provider.provider_skills.select_related("skill").prefetch_related("evidence")
+            if provider
+            else ProviderSkill.objects.none()
+        )
         data = SkillRecordSerializer(skills, many=True).data
         return Response({"count": len(data), "next": None, "previous": None, "results": data})
 
@@ -161,15 +166,20 @@ class FreelancerAvailabilityView(APIView):
         if provider is None:
             return Response({"detail": "No provider profile."}, status=status.HTTP_404_NOT_FOUND)
         plan, _ = AvailabilityPlan.objects.get_or_create(provider=provider)
-        mapping = {"hoursPerWeek": "hours_per_week", "committedHours": "committed_hours",
-                   "preferredEngagements": "preferred_engagements", "blockedDates": "blocked_dates"}
+        mapping = {
+            "hoursPerWeek": "hours_per_week",
+            "committedHours": "committed_hours",
+            "preferredEngagements": "preferred_engagements",
+            "blockedDates": "blocked_dates",
+        }
         for k, v in request.data.items():
             field = mapping.get(k, k)
             if hasattr(plan, field):
                 setattr(plan, field, v)
         plan.save()
-        audit.record("talent.availability.updated", resource_type="provider",
-                     resource_id=str(provider.uuid))
+        audit.record(
+            "talent.availability.updated", resource_type="provider", resource_id=str(provider.uuid)
+        )
         return Response(AvailabilityPlanSerializer(plan).data)
 
 
@@ -180,31 +190,54 @@ class FreelancerCapacityView(APIView):
     def get(self, request):
         provider = _caller_provider(request.user)
         if provider is None:
-            return Response({"utilisationPct": 0, "overbooked": False, "workload": [],
-                             "forecast": [], "advice": []})
-        workload = [{"project": c.label, "hoursPerWeek": c.hours_per_week,
-                     "until": c.ends_on.isoformat() if c.ends_on else ""}
-                    for c in provider.commitments.all()]
+            return Response(
+                {
+                    "utilisationPct": 0,
+                    "overbooked": False,
+                    "workload": [],
+                    "forecast": [],
+                    "advice": [],
+                }
+            )
+        workload = [
+            {
+                "project": c.label,
+                "hoursPerWeek": c.hours_per_week,
+                "until": c.ends_on.isoformat() if c.ends_on else "",
+            }
+            for c in provider.commitments.all()
+        ]
         util = cap.utilisation_pct(provider)
-        return Response({
-            "utilisationPct": util,
-            "overbooked": cap.committed_hours(provider) > cap.weekly_capacity(provider),
-            "workload": workload,
-            "forecast": [],
-            "advice": (["You are near full capacity."] if util >= 80 else []),
-        })
+        return Response(
+            {
+                "utilisationPct": util,
+                "overbooked": cap.committed_hours(provider) > cap.weekly_capacity(provider),
+                "workload": workload,
+                "forecast": [],
+                "advice": (["You are near full capacity."] if util >= 80 else []),
+            }
+        )
 
 
 def _empty_availability():
-    return {"status": "available", "hoursPerWeek": 40, "committedHours": 0, "timezone": "UTC",
-            "weekly": [], "preferredEngagements": [], "vacations": [], "blockedDates": []}
+    return {
+        "status": "available",
+        "hoursPerWeek": 40,
+        "committedHours": 0,
+        "timezone": "UTC",
+        "weekly": [],
+        "preferredEngagements": [],
+        "vacations": [],
+        "blockedDates": [],
+    }
 
 
 # ── Skill add + evidence (writes; policy-guarded) ────────────────────────────
 @extend_schema(
     tags=["talent"],
-    request=inline_serializer(name="AddSkill",
-                              fields={"name": drf.CharField(), "level": drf.CharField(required=False)}),
+    request=inline_serializer(
+        name="AddSkill", fields={"name": drf.CharField(), "level": drf.CharField(required=False)}
+    ),
     responses={201: SkillRecordSerializer},
 )
 class AddProviderSkillView(APIView):
@@ -221,10 +254,12 @@ class AddProviderSkillView(APIView):
             return Response({"detail": "No provider profile."}, status=status.HTTP_404_NOT_FOUND)
         skill = normalize_skill(request.data.get("name", ""))
         if skill is None:
-            return Response({"name": ["Unknown skill (not in ontology)."]},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"name": ["Unknown skill (not in ontology)."]}, status=status.HTTP_400_BAD_REQUEST
+            )
         ps, _ = ProviderSkill.objects.get_or_create(
-            provider=provider, skill=skill,
+            provider=provider,
+            skill=skill,
             defaults={"level": request.data.get("level", "working")},
         )
         scoring.recompute_provider_skill(ps)

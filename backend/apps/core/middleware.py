@@ -7,6 +7,7 @@ Request-scoped middleware:
   identity (never from a client-supplied tenant id). Tenant enforcement lives in the
   policy engine + tenant-aware querysets; this only *establishes* the context.
 """
+
 from __future__ import annotations
 
 import uuid

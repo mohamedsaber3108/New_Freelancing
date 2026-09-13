@@ -10,6 +10,7 @@ Service & Solution domain + Marketplace catalog (blueprint Domains 2 & 4).
 Historical service/solution definitions used by completed engagements must not mutate →
 ServiceVersion / SolutionVersion snapshots (M6 engagements reference a version).
 """
+
 from __future__ import annotations
 
 from django.db import models
@@ -20,8 +21,9 @@ from apps.core.models import BaseModel
 class ServiceCategory(BaseModel):
     key = models.SlugField(max_length=120, unique=True)
     name = models.CharField(max_length=160, db_index=True)
-    parent = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True,
-                               related_name="children")
+    parent = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="children"
+    )
     kind = models.CharField(max_length=16, default="service")  # service|solution|team
     description = models.TextField(blank=True, default="")
     is_active = models.BooleanField(default=True)
@@ -44,13 +46,15 @@ class ServiceStatus(models.TextChoices):
 
 
 class Service(BaseModel):
-    provider = models.ForeignKey("talent.Provider", on_delete=models.CASCADE,
-                                 related_name="services")
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, related_name="services"
+    )
     slug = models.SlugField(max_length=200, unique=True)
     title = models.CharField(max_length=255)
     title_ar = models.CharField(max_length=255, blank=True, default="")
-    category = models.ForeignKey(ServiceCategory, on_delete=models.SET_NULL, null=True, blank=True,
-                                 related_name="services")
+    category = models.ForeignKey(
+        ServiceCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name="services"
+    )
     summary = models.CharField(max_length=500, blank=True, default="")
     description = models.TextField(blank=True, default="")
     engagement_type = models.CharField(max_length=24, default="service")
@@ -61,10 +65,10 @@ class Service(BaseModel):
     exclusions = models.JSONField(default=list, blank=True)
     acceptance_criteria = models.JSONField(default=list, blank=True)
     skills = models.JSONField(default=list, blank=True)
-    faq = models.JSONField(default=list, blank=True)                 # [{question,answer}]
-    process = models.JSONField(default=list, blank=True)             # [{label,body}]
-    gallery = models.JSONField(default=list, blank=True)             # [{id,caption,tone}]
-    examples = models.JSONField(default=list, blank=True)            # [{id,title,result}]
+    faq = models.JSONField(default=list, blank=True)  # [{question,answer}]
+    process = models.JSONField(default=list, blank=True)  # [{label,body}]
+    gallery = models.JSONField(default=list, blank=True)  # [{id,caption,tone}]
+    examples = models.JSONField(default=list, blank=True)  # [{id,title,result}]
     timeline = models.CharField(max_length=120, blank=True, default="")
 
     # Dynamic-quote customization (spec 09/09-finance uses these later).
@@ -78,8 +82,9 @@ class Service(BaseModel):
     rating = models.FloatField(default=0)
     review_count = models.PositiveIntegerField(default=0)
     version = models.PositiveIntegerField(default=1)
-    status = models.CharField(max_length=16, choices=ServiceStatus.choices,
-                              default=ServiceStatus.DRAFT, db_index=True)
+    status = models.CharField(
+        max_length=16, choices=ServiceStatus.choices, default=ServiceStatus.DRAFT, db_index=True
+    )
 
     # Freelancer OS stats
     views = models.PositiveIntegerField(default=0)
@@ -151,13 +156,19 @@ class ServiceVersion(BaseModel):
 
 # ── Solution ────────────────────────────────────────────────────────────────
 class Solution(BaseModel):
-    owner_provider = models.ForeignKey("talent.Provider", on_delete=models.SET_NULL, null=True,
-                                       blank=True, related_name="solutions")
+    owner_provider = models.ForeignKey(
+        "talent.Provider",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="solutions",
+    )
     slug = models.SlugField(max_length=200, unique=True)
     title = models.CharField(max_length=255)
     title_ar = models.CharField(max_length=255, blank=True, default="")
-    category = models.ForeignKey(ServiceCategory, on_delete=models.SET_NULL, null=True, blank=True,
-                                 related_name="solutions")
+    category = models.ForeignKey(
+        ServiceCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name="solutions"
+    )
     problem = models.TextField(blank=True, default="")
     desired_outcome = models.TextField(blank=True, default="")
     recommendation = models.TextField(blank=True, default="")
@@ -174,13 +185,15 @@ class Solution(BaseModel):
     assumptions = models.JSONField(default=list, blank=True)
     dependencies = models.JSONField(default=list, blank=True)
     acceptance_criteria = models.JSONField(default=list, blank=True)
-    risks = models.JSONField(default=list, blank=True)             # [{label,severity,mitigation}]
+    risks = models.JSONField(default=list, blank=True)  # [{label,severity,mitigation}]
     expected_outcome = models.JSONField(default=list, blank=True)  # [{label,value}]
-    team = models.ForeignKey("Team", on_delete=models.SET_NULL, null=True, blank=True,
-                             related_name="solutions")
+    team = models.ForeignKey(
+        "Team", on_delete=models.SET_NULL, null=True, blank=True, related_name="solutions"
+    )
     version = models.PositiveIntegerField(default=1)
-    status = models.CharField(max_length=16, choices=ServiceStatus.choices,
-                              default=ServiceStatus.DRAFT, db_index=True)
+    status = models.CharField(
+        max_length=16, choices=ServiceStatus.choices, default=ServiceStatus.DRAFT, db_index=True
+    )
 
     class Meta:
         db_table = "marketplace_solution"
@@ -194,9 +207,10 @@ class SolutionComponent(BaseModel):
     """A service included in a solution."""
 
     solution = models.ForeignKey(Solution, on_delete=models.CASCADE, related_name="components")
-    service = models.ForeignKey(Service, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="in_solutions")
-    title = models.CharField(max_length=255)   # denormalized in case service unset
+    service = models.ForeignKey(
+        Service, on_delete=models.SET_NULL, null=True, blank=True, related_name="in_solutions"
+    )
+    title = models.CharField(max_length=255)  # denormalized in case service unset
     price_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     currency = models.CharField(max_length=3, default="USD")
     position = models.PositiveIntegerField(default=0)
@@ -240,8 +254,9 @@ class OutcomeStatus(models.TextChoices):
 
 
 class Outcome(BaseModel):
-    solution = models.ForeignKey(Solution, on_delete=models.SET_NULL, null=True, blank=True,
-                                 related_name="outcomes")
+    solution = models.ForeignKey(
+        Solution, on_delete=models.SET_NULL, null=True, blank=True, related_name="outcomes"
+    )
     label = models.CharField(max_length=255)
     metric = models.CharField(max_length=160, blank=True, default="")
     baseline = models.CharField(max_length=120, blank=True, default="")
@@ -250,8 +265,9 @@ class Outcome(BaseModel):
     measurement_period = models.CharField(max_length=120, blank=True, default="")
     achieved_value = models.CharField(max_length=120, blank=True, default="")
     confidence = models.FloatField(default=0.0)
-    status = models.CharField(max_length=16, choices=OutcomeStatus.choices,
-                              default=OutcomeStatus.DEFINED)
+    status = models.CharField(
+        max_length=16, choices=OutcomeStatus.choices, default=OutcomeStatus.DEFINED
+    )
 
     class Meta:
         db_table = "marketplace_outcome"
@@ -259,8 +275,9 @@ class Outcome(BaseModel):
 
 # ── Team ─────────────────────────────────────────────────────────────────────
 class Team(BaseModel):
-    provider = models.ForeignKey("talent.Provider", on_delete=models.SET_NULL, null=True,
-                                 blank=True, related_name="teams")
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.SET_NULL, null=True, blank=True, related_name="teams"
+    )
     slug = models.SlugField(max_length=200, unique=True)
     name = models.CharField(max_length=200)
     focus = models.CharField(max_length=255, blank=True, default="")
@@ -308,8 +325,9 @@ class TeamMember(BaseModel):
 
 # ── Expert (consultation offering) ───────────────────────────────────────────
 class Expert(BaseModel):
-    provider = models.ForeignKey("talent.Provider", on_delete=models.CASCADE,
-                                 related_name="expert_offerings")
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, related_name="expert_offerings"
+    )
     slug = models.SlugField(max_length=200, unique=True)
     name = models.CharField(max_length=200)
     title = models.CharField(max_length=200, blank=True, default="")
@@ -323,7 +341,7 @@ class Expert(BaseModel):
     timezone = models.CharField(max_length=64, default="UTC")
     about = models.TextField(blank=True, default="")
     focus_areas = models.JSONField(default=list, blank=True)
-    credentials = models.JSONField(default=list, blank=True)      # [{label,detail}]
+    credentials = models.JSONField(default=list, blank=True)  # [{label,detail}]
     pre_call_questions = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
 

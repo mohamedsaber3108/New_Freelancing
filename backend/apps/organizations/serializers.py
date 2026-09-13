@@ -1,4 +1,5 @@
 """Organization/workspace/membership read serializers (M0 foundation)."""
+
 from rest_framework import serializers
 
 from .models import Membership, Organization, Workspace
@@ -34,8 +35,16 @@ class MembershipSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Membership
-        fields = ["id", "organization", "workspace", "role", "status", "is_primary",
-                  "userEmail", "userName"]
+        fields = [
+            "id",
+            "organization",
+            "workspace",
+            "role",
+            "status",
+            "is_primary",
+            "userEmail",
+            "userName",
+        ]
         read_only_fields = fields
 
 

@@ -6,6 +6,7 @@ Money is ALWAYS Decimal (never float). The public representation matches the fro
 Currencies are configuration-driven (validated against the Currency table at higher
 milestones); M0 provides the value object + serialization contract.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

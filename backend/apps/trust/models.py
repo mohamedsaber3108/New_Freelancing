@@ -13,6 +13,7 @@ Trust & Quality domain (blueprint Domain 8, spec 08).
 Reputation optimizes for demonstrated outcomes, not vanity ratings. Scores are decomposed
 and explainable; the AI layer may refine weights later.
 """
+
 from __future__ import annotations
 
 from django.conf import settings
@@ -34,15 +35,26 @@ class QAStatus(models.TextChoices):
 
 
 class QAReview(BaseModel):
-    project = models.ForeignKey("engagement.Project", on_delete=models.CASCADE,
-                                related_name="qa_reviews")
-    milestone = models.ForeignKey("engagement.Milestone", on_delete=models.SET_NULL, null=True,
-                                  blank=True, related_name="qa_reviews")
-    deliverable = models.ForeignKey("engagement.Deliverable", on_delete=models.SET_NULL, null=True,
-                                    blank=True, related_name="qa_reviews")
+    project = models.ForeignKey(
+        "engagement.Project", on_delete=models.CASCADE, related_name="qa_reviews"
+    )
+    milestone = models.ForeignKey(
+        "engagement.Milestone",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="qa_reviews",
+    )
+    deliverable = models.ForeignKey(
+        "engagement.Deliverable",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="qa_reviews",
+    )
     kind = models.CharField(max_length=12, choices=QAKind.choices, default=QAKind.AUTOMATED)
     status = models.CharField(max_length=12, choices=QAStatus.choices, default=QAStatus.PENDING)
-    score = models.FloatField(default=0)          # 0..100
+    score = models.FloatField(default=0)  # 0..100
     checks = models.JSONField(default=list, blank=True)  # [{label,status,detail}]
     reviewer = models.CharField(max_length=200, blank=True, default="")
     notes = models.CharField(max_length=500, blank=True, default="")
@@ -59,10 +71,16 @@ class AcceptanceDecision(models.TextChoices):
 
 
 class Acceptance(BaseModel):
-    milestone = models.ForeignKey("engagement.Milestone", on_delete=models.CASCADE,
-                                  related_name="acceptances")
-    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                                   blank=True, related_name="acceptances")
+    milestone = models.ForeignKey(
+        "engagement.Milestone", on_delete=models.CASCADE, related_name="acceptances"
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="acceptances",
+    )
     decision = models.CharField(max_length=12, choices=AcceptanceDecision.choices)
     note = models.CharField(max_length=500, blank=True, default="")
 
@@ -90,12 +108,20 @@ class IncidentSeverity(models.TextChoices):
 
 
 class Incident(BaseModel):
-    project = models.ForeignKey("engagement.Project", on_delete=models.SET_NULL, null=True,
-                                blank=True, related_name="incidents")
+    project = models.ForeignKey(
+        "engagement.Project",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="incidents",
+    )
     title = models.CharField(max_length=255)
-    severity = models.CharField(max_length=8, choices=IncidentSeverity.choices,
-                                default=IncidentSeverity.LOW)
-    status = models.CharField(max_length=16, default="open")  # open|investigating|escalated|resolved
+    severity = models.CharField(
+        max_length=8, choices=IncidentSeverity.choices, default=IncidentSeverity.LOW
+    )
+    status = models.CharField(
+        max_length=16, default="open"
+    )  # open|investigating|escalated|resolved
     detail = models.TextField(blank=True, default="")
     escalated = models.BooleanField(default=False)
     resolution = models.CharField(max_length=500, blank=True, default="")
@@ -114,16 +140,20 @@ class OutcomeVerificationStatus(models.TextChoices):
 
 
 class OutcomeVerification(BaseModel):
-    project = models.ForeignKey("engagement.Project", on_delete=models.CASCADE,
-                                related_name="outcome_verifications")
+    project = models.ForeignKey(
+        "engagement.Project", on_delete=models.CASCADE, related_name="outcome_verifications"
+    )
     metric = models.CharField(max_length=255)
     baseline = models.CharField(max_length=120, blank=True, default="")
     target = models.CharField(max_length=120, blank=True, default="")
     measured = models.CharField(max_length=120, blank=True, default="")
-    confidence = models.FloatField(default=0)          # 0..1
+    confidence = models.FloatField(default=0)  # 0..1
     benchmark = models.CharField(max_length=255, blank=True, default="")
-    status = models.CharField(max_length=20, choices=OutcomeVerificationStatus.choices,
-                              default=OutcomeVerificationStatus.NOT_STARTED)
+    status = models.CharField(
+        max_length=20,
+        choices=OutcomeVerificationStatus.choices,
+        default=OutcomeVerificationStatus.NOT_STARTED,
+    )
     evidence = models.JSONField(default=list, blank=True)
     verified_by = models.CharField(max_length=200, blank=True, default="")
 
@@ -135,16 +165,29 @@ class OutcomeVerification(BaseModel):
 class Review(BaseModel):
     """Post-engagement review with decomposed criteria (quality/communication/etc.)."""
 
-    project = models.ForeignKey("engagement.Project", on_delete=models.SET_NULL, null=True,
-                                blank=True, related_name="reviews")
-    provider = models.ForeignKey("talent.Provider", on_delete=models.CASCADE, null=True,
-                                 blank=True, related_name="reviews")
-    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                               blank=True, related_name="authored_reviews")
+    project = models.ForeignKey(
+        "engagement.Project",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviews",
+    )
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, null=True, blank=True, related_name="reviews"
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="authored_reviews",
+    )
     author_name = models.CharField(max_length=200, blank=True, default="")
     project_label = models.CharField(max_length=255, blank=True, default="")
-    rating = models.FloatField(default=0)              # overall 1..5
-    criteria = models.JSONField(default=dict, blank=True)  # {quality,communication,reliability,timeline,outcome}
+    rating = models.FloatField(default=0)  # overall 1..5
+    criteria = models.JSONField(
+        default=dict, blank=True
+    )  # {quality,communication,reliability,timeline,outcome}
     outcome = models.CharField(max_length=255, blank=True, default="")
     body = models.TextField(blank=True, default="")
     reply = models.CharField(max_length=1000, blank=True, default="")
@@ -158,9 +201,10 @@ class Review(BaseModel):
 class ReputationSnapshot(BaseModel):
     """A point-in-time decomposed reputation score for a provider."""
 
-    provider = models.ForeignKey("talent.Provider", on_delete=models.CASCADE,
-                                 related_name="reputation_snapshots")
-    score = models.FloatField(default=0)               # 0..100
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, related_name="reputation_snapshots"
+    )
+    score = models.FloatField(default=0)  # 0..100
     level = models.CharField(max_length=32, default="Emerging")
     complexity_adjusted = models.FloatField(default=0)
     client_satisfaction = models.FloatField(default=0)
@@ -175,15 +219,21 @@ class ReputationSnapshot(BaseModel):
 class ProofOfWork(BaseModel):
     """A verifiable, portable record of delivered work (feeds provider proof + portfolio)."""
 
-    provider = models.ForeignKey("talent.Provider", on_delete=models.CASCADE,
-                                 related_name="proofs_of_work")
-    project = models.ForeignKey("engagement.Project", on_delete=models.SET_NULL, null=True,
-                                blank=True, related_name="proofs_of_work")
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, related_name="proofs_of_work"
+    )
+    project = models.ForeignKey(
+        "engagement.Project",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="proofs_of_work",
+    )
     title = models.CharField(max_length=255)
     summary = models.CharField(max_length=500, blank=True, default="")
     outcome = models.CharField(max_length=255, blank=True, default="")
     skills = models.JSONField(default=list, blank=True)
-    metrics = models.JSONField(default=list, blank=True)   # [{metric,value}]
+    metrics = models.JSONField(default=list, blank=True)  # [{metric,value}]
     verified = models.BooleanField(default=True)
     verification_ref = models.CharField(max_length=64, db_index=True)
     year = models.CharField(max_length=8, blank=True, default="")

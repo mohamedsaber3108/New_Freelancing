@@ -16,6 +16,7 @@ Produces the frontend error contract on every failure:
 The frontend `toApiError` maps `errors` -> `fieldErrors` and reads `code`/`status`.
 Stable codes match 04_API_CONTRACT_PLAN / 06_API_CONTRACT_PLAN error catalog.
 """
+
 from __future__ import annotations
 
 import logging

@@ -42,8 +42,14 @@ class LedgerTransactionAdmin(admin.ModelAdmin):
 
 @admin.register(Wallet)
 class WalletAdmin(admin.ModelAdmin):
-    list_display = ("owner_user", "owner_organization", "currency", "available_amount",
-                    "pending_amount", "credits_amount")
+    list_display = (
+        "owner_user",
+        "owner_organization",
+        "currency",
+        "available_amount",
+        "pending_amount",
+        "credits_amount",
+    )
 
 
 @admin.register(Quote)

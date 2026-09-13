@@ -3,6 +3,7 @@ Finance & commerce APIs matching the frontend engagementService (quote/contract/
 platformService (finance + finance rows) and freelancerService (invoices/earnings/pricing).
 Money is Decimal internally; responses use {amount,currency} or formatted strings per contract.
 """
+
 from __future__ import annotations
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
@@ -23,14 +24,22 @@ def _user(request):
 
 
 # ── engagementService: quote / contract / checkout / fund ────────────────────
-@extend_schema(tags=["finance"], request=inline_serializer(
-    name="QuoteRequest", fields={"base": drf.FloatField(), "currency": drf.CharField(),
-                                 "complexity": drf.FloatField(required=False),
-                                 "rush": drf.BooleanField(required=False),
-                                 "teamSize": drf.IntegerField(required=False),
-                                 "weeks": drf.IntegerField(required=False),
-                                 "taxable": drf.BooleanField(required=False)}),
-    responses={200: OpenApiResponse(description="DynamicQuote")})
+@extend_schema(
+    tags=["finance"],
+    request=inline_serializer(
+        name="QuoteRequest",
+        fields={
+            "base": drf.FloatField(),
+            "currency": drf.CharField(),
+            "complexity": drf.FloatField(required=False),
+            "rush": drf.BooleanField(required=False),
+            "teamSize": drf.IntegerField(required=False),
+            "weeks": drf.IntegerField(required=False),
+            "taxable": drf.BooleanField(required=False),
+        },
+    ),
+    responses={200: OpenApiResponse(description="DynamicQuote")},
+)
 class QuoteView(APIView):
     permission_classes = [AllowAny]
 
@@ -38,10 +47,19 @@ class QuoteView(APIView):
         return Response(pricing.build_quote(request.data or {}))
 
 
-@extend_schema(tags=["finance"], request=inline_serializer(
-    name="ContractRequest", fields={"quote": drf.DictField(), "providerName": drf.CharField(),
-                                    "engagement": drf.CharField(), "blueprint": drf.DictField()}),
-    responses={200: OpenApiResponse(description="ContractSummary")})
+@extend_schema(
+    tags=["finance"],
+    request=inline_serializer(
+        name="ContractRequest",
+        fields={
+            "quote": drf.DictField(),
+            "providerName": drf.CharField(),
+            "engagement": drf.CharField(),
+            "blueprint": drf.DictField(),
+        },
+    ),
+    responses={200: OpenApiResponse(description="ContractSummary")},
+)
 class ContractView(APIView):
     permission_classes = [AllowAny]
 
@@ -51,9 +69,13 @@ class ContractView(APIView):
         return Response(result)
 
 
-@extend_schema(tags=["finance"], request=inline_serializer(
-    name="CheckoutRequest", fields={"contract": drf.DictField(), "quote": drf.DictField()}),
-    responses={200: OpenApiResponse(description="CheckoutSummary")})
+@extend_schema(
+    tags=["finance"],
+    request=inline_serializer(
+        name="CheckoutRequest", fields={"contract": drf.DictField(), "quote": drf.DictField()}
+    ),
+    responses={200: OpenApiResponse(description="CheckoutSummary")},
+)
 class CheckoutView(APIView):
     permission_classes = [AllowAny]
 
@@ -63,11 +85,21 @@ class CheckoutView(APIView):
         return Response(result)
 
 
-@extend_schema(tags=["finance"], request=inline_serializer(
-    name="FundRequest", fields={"checkoutId": drf.CharField(), "method": drf.CharField(),
-                                "providerName": drf.CharField(), "engagement": drf.CharField(),
-                                "amount": drf.FloatField(), "currency": drf.CharField()}),
-    responses={200: OpenApiResponse(description="FundingResult")})
+@extend_schema(
+    tags=["finance"],
+    request=inline_serializer(
+        name="FundRequest",
+        fields={
+            "checkoutId": drf.CharField(),
+            "method": drf.CharField(),
+            "providerName": drf.CharField(),
+            "engagement": drf.CharField(),
+            "amount": drf.FloatField(),
+            "currency": drf.CharField(),
+        },
+    ),
+    responses={200: OpenApiResponse(description="FundingResult")},
+)
 class FundView(APIView):
     permission_classes = [AllowAny]
 
@@ -119,13 +151,20 @@ class FreelancerEarningsView(APIView):
         return Response(projections.earnings(request.user))
 
 
-@extend_schema(tags=["finance"], request=inline_serializer(
-    name="PricingRequest", fields={"base": drf.FloatField(required=False),
-                                   "complexity": drf.FloatField(required=False),
-                                   "urgency": drf.FloatField(required=False),
-                                   "demand": drf.FloatField(required=False),
-                                   "title": drf.CharField(required=False)}),
-    responses={200: OpenApiResponse(description="PricingIntelligence")})
+@extend_schema(
+    tags=["finance"],
+    request=inline_serializer(
+        name="PricingRequest",
+        fields={
+            "base": drf.FloatField(required=False),
+            "complexity": drf.FloatField(required=False),
+            "urgency": drf.FloatField(required=False),
+            "demand": drf.FloatField(required=False),
+            "title": drf.CharField(required=False),
+        },
+    ),
+    responses={200: OpenApiResponse(description="PricingIntelligence")},
+)
 class FreelancerPricingView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -138,8 +177,9 @@ from django.conf import settings  # noqa: E402
 from rest_framework.permissions import AllowAny  # noqa: E402
 
 
-@extend_schema(tags=["finance"], request=None,
-               responses={200: OpenApiResponse(description="Webhook ack")})
+@extend_schema(
+    tags=["finance"], request=None, responses={200: OpenApiResponse(description="Webhook ack")}
+)
 class StripeWebhookView(APIView):
     """
     Receives Stripe events and settles the matching PaymentIntent. Signature-verified when
@@ -159,6 +199,7 @@ class StripeWebhookView(APIView):
         if secret:
             try:
                 import stripe
+
                 sig = request.META.get("HTTP_STRIPE_SIGNATURE", "")
                 event = stripe.Webhook.construct_event(payload, sig, secret)
             except Exception:  # noqa: BLE001 - invalid signature / parse error

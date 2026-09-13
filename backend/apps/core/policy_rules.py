@@ -11,6 +11,7 @@ Rule evaluation order (first decisive rule wins; None = fall through):
 
 This module is imported by apps.core.apps.CoreConfig.ready() so rules register at startup.
 """
+
 from __future__ import annotations
 
 from .permissions_catalog import (

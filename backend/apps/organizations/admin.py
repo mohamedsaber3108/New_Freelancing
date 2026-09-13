@@ -1,16 +1,10 @@
 """Organizations admin (Unfold)."""
+
 from django.contrib import admin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 from unfold.admin import TabularInline as UnfoldTabularInline
 
-from .models import (
-    DelegatedAccess,
-    Invitation,
-    Membership,
-    OrgRole,
-    Organization,
-    Workspace,
-)
+from .models import DelegatedAccess, Invitation, Membership, Organization, OrgRole, Workspace
 
 
 class WorkspaceInline(UnfoldTabularInline):

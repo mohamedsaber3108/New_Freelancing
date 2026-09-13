@@ -10,6 +10,7 @@ Design principles:
   gateway (deterministic mock in M5, Stripe/etc. later) settles it behind a stable interface.
 - Quotes/contracts/orders are immutable financial artifacts once accepted.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -28,11 +29,13 @@ class FeeSchedule(BaseModel):
 
     name = models.CharField(max_length=120, default="default")
     platform_fee_pct = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("10.00"))
-    payment_processing_pct = models.DecimalField(max_digits=5, decimal_places=2,
-                                                 default=Decimal("2.90"))
+    payment_processing_pct = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("2.90")
+    )
     tax_pct = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
-    rush_surcharge_pct = models.DecimalField(max_digits=5, decimal_places=2,
-                                             default=Decimal("15.00"))
+    rush_surcharge_pct = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("15.00")
+    )
     currency = models.CharField(max_length=3, default="USD")
     is_active = models.BooleanField(default=True)
 
@@ -60,18 +63,30 @@ class AccountType(models.TextChoices):
 class LedgerAccount(BaseModel):
     """A ledger account. Owner-scoped (user/org) or platform-level (owner null)."""
 
-    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                   null=True, blank=True, related_name="ledger_accounts")
-    owner_organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
-                                           null=True, blank=True, related_name="ledger_accounts")
-    code = models.CharField(max_length=64)                # e.g. wallet, escrow, platform_revenue
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="ledger_accounts",
+    )
+    owner_organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="ledger_accounts",
+    )
+    code = models.CharField(max_length=64)  # e.g. wallet, escrow, platform_revenue
     type = models.CharField(max_length=12, choices=AccountType.choices)
     currency = models.CharField(max_length=3, default="USD")
 
     class Meta:
         db_table = "finance_ledger_account"
-        indexes = [models.Index(fields=["code", "owner_user"]),
-                   models.Index(fields=["code", "owner_organization"])]
+        indexes = [
+            models.Index(fields=["code", "owner_user"]),
+            models.Index(fields=["code", "owner_organization"]),
+        ]
 
     def balance(self) -> Decimal:
         agg = self.entries.aggregate(d=models.Sum("debit"), c=models.Sum("credit"))
@@ -88,7 +103,9 @@ class LedgerTransaction(BaseModel):
 
     reference = models.CharField(max_length=64, db_index=True)
     memo = models.CharField(max_length=255, blank=True, default="")
-    kind = models.CharField(max_length=32, default="generic")  # payment|escrow|payout|fee|refund|credit
+    kind = models.CharField(
+        max_length=32, default="generic"
+    )  # payment|escrow|payout|fee|refund|credit
 
     class Meta:
         db_table = "finance_ledger_transaction"
@@ -96,8 +113,9 @@ class LedgerTransaction(BaseModel):
 
 
 class LedgerEntry(BaseModel):
-    transaction = models.ForeignKey(LedgerTransaction, on_delete=models.CASCADE,
-                                    related_name="entries")
+    transaction = models.ForeignKey(
+        LedgerTransaction, on_delete=models.CASCADE, related_name="entries"
+    )
     account = models.ForeignKey(LedgerAccount, on_delete=models.PROTECT, related_name="entries")
     debit = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     credit = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
@@ -108,10 +126,20 @@ class LedgerEntry(BaseModel):
 
 # ── Wallet ─────────────────────────────────────────────────────────────────────
 class Wallet(BaseModel):
-    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                   null=True, blank=True, related_name="wallets")
-    owner_organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
-                                           null=True, blank=True, related_name="wallets")
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="wallets",
+    )
+    owner_organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="wallets",
+    )
     currency = models.CharField(max_length=3, default="USD")
     available_amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     pending_amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
@@ -123,10 +151,15 @@ class Wallet(BaseModel):
 
 # ── Quote / Contract / Order ────────────────────────────────────────────────
 class Quote(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                             blank=True, related_name="quotes")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="quotes",
+    )
     currency = models.CharField(max_length=3, default="USD")
-    lines = models.JSONField(default=list)                 # [QuoteLine]
+    lines = models.JSONField(default=list)  # [QuoteLine]
     subtotal = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     platform_fee = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     taxes = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
@@ -141,15 +174,16 @@ class Quote(BaseModel):
 
 
 class Contract(BaseModel):
-    quote = models.ForeignKey(Quote, on_delete=models.SET_NULL, null=True, blank=True,
-                              related_name="contracts")
+    quote = models.ForeignKey(
+        Quote, on_delete=models.SET_NULL, null=True, blank=True, related_name="contracts"
+    )
     reference = models.CharField(max_length=64, db_index=True)
     provider_name = models.CharField(max_length=200)
     engagement = models.CharField(max_length=200)
     scope = models.JSONField(default=list)
     deliverables = models.JSONField(default=list)
     timeline = models.CharField(max_length=120, blank=True, default="")
-    milestones = models.JSONField(default=list)            # [{name,amount,due,acceptance}]
+    milestones = models.JSONField(default=list)  # [{name,amount,due,acceptance}]
     payment = models.CharField(max_length=255, blank=True, default="")
     ip = models.CharField(max_length=255, blank=True, default="")
     confidentiality = models.CharField(max_length=255, blank=True, default="")
@@ -176,12 +210,19 @@ class OrderStatus(models.TextChoices):
 class Order(BaseModel):
     """Checkout / order: the funded engagement. Escrow-backed by ledger."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                             blank=True, related_name="orders")
-    contract = models.ForeignKey(Contract, on_delete=models.SET_NULL, null=True, blank=True,
-                                 related_name="orders")
-    quote = models.ForeignKey(Quote, on_delete=models.SET_NULL, null=True, blank=True,
-                              related_name="orders")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    contract = models.ForeignKey(
+        Contract, on_delete=models.SET_NULL, null=True, blank=True, related_name="orders"
+    )
+    quote = models.ForeignKey(
+        Quote, on_delete=models.SET_NULL, null=True, blank=True, related_name="orders"
+    )
     provider_name = models.CharField(max_length=200)
     engagement = models.CharField(max_length=200)
     scope_summary = models.CharField(max_length=500, blank=True, default="")
@@ -191,8 +232,9 @@ class Order(BaseModel):
     platform_fee = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     taxes = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     total = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
-    status = models.CharField(max_length=12, choices=OrderStatus.choices,
-                              default=OrderStatus.PENDING)
+    status = models.CharField(
+        max_length=12, choices=OrderStatus.choices, default=OrderStatus.PENDING
+    )
     project_id = models.CharField(max_length=64, blank=True, default="")
 
     class Meta:
@@ -212,17 +254,24 @@ class PaymentStatus(models.TextChoices):
 class PaymentIntent(BaseModel):
     """Provider-abstracted payment. A gateway settles it behind a stable interface."""
 
-    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payment_intents",
-                              null=True, blank=True)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                             blank=True, related_name="payment_intents")
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, related_name="payment_intents", null=True, blank=True
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payment_intents",
+    )
     reference = models.CharField(max_length=64, db_index=True)
     gateway = models.CharField(max_length=32, default="mock")
     method = models.CharField(max_length=64, default="card")
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default="USD")
-    status = models.CharField(max_length=20, choices=PaymentStatus.choices,
-                              default=PaymentStatus.REQUIRES_PAYMENT)
+    status = models.CharField(
+        max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.REQUIRES_PAYMENT
+    )
     gateway_ref = models.CharField(max_length=120, blank=True, default="")
 
     class Meta:
@@ -245,8 +294,9 @@ class Payout(BaseModel):
 
 class Invoice(BaseModel):
     number = models.CharField(max_length=64, db_index=True)
-    order = models.ForeignKey(Order, on_delete=models.SET_NULL, null=True, blank=True,
-                              related_name="invoices")
+    order = models.ForeignKey(
+        Order, on_delete=models.SET_NULL, null=True, blank=True, related_name="invoices"
+    )
     client = models.CharField(max_length=200, blank=True, default="")
     project = models.CharField(max_length=200, blank=True, default="")
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
@@ -261,8 +311,9 @@ class Invoice(BaseModel):
 
 
 class Refund(BaseModel):
-    payment_intent = models.ForeignKey(PaymentIntent, on_delete=models.SET_NULL, null=True,
-                                       blank=True, related_name="refunds")
+    payment_intent = models.ForeignKey(
+        PaymentIntent, on_delete=models.SET_NULL, null=True, blank=True, related_name="refunds"
+    )
     reference = models.CharField(max_length=64, db_index=True)
     counterparty = models.CharField(max_length=200, blank=True, default="")
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
@@ -276,8 +327,13 @@ class Refund(BaseModel):
 
 
 class Credit(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             null=True, blank=True, related_name="credits")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="credits",
+    )
     reference = models.CharField(max_length=64, db_index=True)
     description = models.CharField(max_length=255, blank=True, default="")
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)

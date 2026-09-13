@@ -1,5 +1,6 @@
 """Serializers for security center, account settings, onboarding, verification —
 output shapes match the frontend types in src/types/auth.ts."""
+
 from __future__ import annotations
 
 from rest_framework import serializers
@@ -52,12 +53,14 @@ class VerificationItemSerializer(serializers.Serializer):
         out = []
         for tier, label, body in VERIFICATION_CATALOG:
             case = cases.get(tier)
-            out.append({
-                "id": tier,
-                "label": label,
-                "body": body,
-                "status": case.status if case else "not_started",
-                "note": (case.note or None) if case else None,
-                "updatedAt": case.updated_at.isoformat() if case else "",
-            })
+            out.append(
+                {
+                    "id": tier,
+                    "label": label,
+                    "body": body,
+                    "status": case.status if case else "not_started",
+                    "note": (case.note or None) if case else None,
+                    "updatedAt": case.updated_at.isoformat() if case else "",
+                }
+            )
         return out

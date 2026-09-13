@@ -7,6 +7,7 @@ layout, DRF with the frontend-compatible {success,data,message,errors} envelope,
 SimpleJWT + allauth, drf-spectacular, django-filter, CORS, Unfold (Deep Teal), Celery
 + Redis, multi-tenancy/policy/audit/events foundations.
 """
+
 from datetime import timedelta
 from pathlib import Path
 
@@ -60,19 +61,19 @@ THIRD_PARTY_APPS = [
 # each app is fleshed out at its milestone). Only apps with real models/migrations
 # are enabled now; the rest are created milestone-by-milestone to avoid empty apps.
 LOCAL_APPS = [
-    "apps.core",           # TimeStampedModel, Money, renderer, exceptions, tenancy, policy, audit, events, idempotency
-    "apps.accounts",       # identity / auth (custom User)
+    "apps.core",  # base models, Money, renderer, exceptions, tenancy, policy, audit, events
+    "apps.accounts",  # identity / auth (custom User)
     "apps.organizations",  # organizations, workspaces, memberships, roles
-    "apps.skills",         # skill ontology, industry & technology graphs (M2)
-    "apps.talent",         # providers, talent profiles, availability/capacity, portfolio, proof (M2)
-    "apps.marketplace",    # services, solutions, teams, experts, catalog (M3)
-    "apps.discovery",      # discovery, solution router, explainable matching, search (M4)
-    "apps.finance",        # ledger, wallet, quote, contract, checkout, payments, invoices (M5)
-    "apps.engagement",     # projects, milestones, deliverables, contracts, disputes, procurement (M6)
-    "apps.trust",          # QA, acceptance, outcome verification, reputation, proof-of-work (M7)
-    "apps.billing",        # payouts, subscriptions, retainers, coupons, dunning (M8)
-    "apps.platform",       # shared layer + freelancer growth/CRM surfaces (M8)
-    "apps.ai",             # AI layer: provider abstraction + reply/suggestion + refinement (M9)
+    "apps.skills",  # skill ontology, industry & technology graphs (M2)
+    "apps.talent",  # providers, talent profiles, availability/capacity, portfolio, proof (M2)
+    "apps.marketplace",  # services, solutions, teams, experts, catalog (M3)
+    "apps.discovery",  # discovery, solution router, explainable matching, search (M4)
+    "apps.finance",  # ledger, wallet, quote, contract, checkout, payments, invoices (M5)
+    "apps.engagement",  # projects, milestones, deliverables, contracts, disputes, procurement (M6)
+    "apps.trust",  # QA, acceptance, outcome verification, reputation, proof-of-work (M7)
+    "apps.billing",  # payouts, subscriptions, retainers, coupons, dunning (M8)
+    "apps.platform",  # shared layer + freelancer growth/CRM surfaces (M8)
+    "apps.ai",  # AI layer: provider abstraction + reply/suggestion + refinement (M9)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -306,12 +307,12 @@ UNFOLD = {
         "primary": {
             "50": "236 243 242",
             "100": "215 229 228",
-            "200": "190 207 207",   # Soft Sage #BECFCF
+            "200": "190 207 207",  # Soft Sage #BECFCF
             "300": "150 180 178",
             "400": "90 130 127",
-            "500": "20 99 96",      # #146360
-            "600": "14 74 71",      # #0E4A47
-            "700": "10 56 54",      # #0A3836 Deep Teal
+            "500": "20 99 96",  # #146360
+            "600": "14 74 71",  # #0E4A47
+            "700": "10 56 54",  # #0A3836 Deep Teal
             "800": "8 45 43",
             "900": "6 34 33",
             "950": "4 22 21",

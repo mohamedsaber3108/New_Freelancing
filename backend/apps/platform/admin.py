@@ -31,5 +31,6 @@ class DataRoomAdmin(admin.ModelAdmin):
     list_filter = ("status", "download_control")
 
 
-admin.site.register([DocumentFolder, PlatformNotification, SupportTicket, Conversation, Lead,
-                     ClientRecord])
+admin.site.register(
+    [DocumentFolder, PlatformNotification, SupportTicket, Conversation, Lead, ClientRecord]
+)

@@ -1,4 +1,5 @@
 """Idempotent marketplace catalog seed: service/solution/team categories (real reference data)."""
+
 from __future__ import annotations
 
 from django.core.management.base import BaseCommand
@@ -37,6 +38,6 @@ class Command(BaseCommand):
             ServiceCategory.objects.update_or_create(
                 key=slugify(name), defaults={"name": name, "kind": kind}
             )
-        self.stdout.write(self.style.SUCCESS(
-            f"Catalog seeded: {ServiceCategory.objects.count()} categories."
-        ))
+        self.stdout.write(
+            self.style.SUCCESS(f"Catalog seeded: {ServiceCategory.objects.count()} categories.")
+        )

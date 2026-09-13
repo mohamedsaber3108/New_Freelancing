@@ -8,8 +8,8 @@ from .views import (
     InterviewView,
     OrgDisputeOpenView,
     OrgDisputesView,
-    OrgIntegrationToggleView,
     OrgIntegrationsView,
+    OrgIntegrationToggleView,
     OrgMemberInviteView,
     OrgMembersView,
     OrgOrgView,
@@ -38,7 +38,11 @@ urlpatterns = [
     path("org/disputes", OrgDisputesView.as_view(), name="org-disputes"),
     path("org/dispute-open", OrgDisputeOpenView.as_view(), name="org-dispute-open"),
     path("org/integrations", OrgIntegrationsView.as_view(), name="org-integrations"),
-    path("org/integrations/toggle", OrgIntegrationToggleView.as_view(), name="org-integrations-toggle"),
+    path(
+        "org/integrations/toggle",
+        OrgIntegrationToggleView.as_view(),
+        name="org-integrations-toggle",
+    ),
     path("org/members", OrgMembersView.as_view(), name="org-members"),
     path("org/members/invite", OrgMemberInviteView.as_view(), name="org-members-invite"),
     path("org/org", OrgOrgView.as_view(), name="org-org"),
@@ -46,13 +50,22 @@ urlpatterns = [
     path("org/sections/<str:persona>/<str:key>", OrgSectionView.as_view(), name="org-section"),
     # platformService contracts
     path("platform/contracts", PlatformContractsView.as_view(), name="platform-contracts"),
-    path("platform/contract/<uuid:contract_id>", PlatformContractDetailView.as_view(),
-         name="platform-contract"),
+    path(
+        "platform/contract/<uuid:contract_id>",
+        PlatformContractDetailView.as_view(),
+        name="platform-contract",
+    ),
     # freelancerService projects / proposals
     path("freelancer/projects", FreelancerProjectsView.as_view(), name="freelancer-projects"),
-    path("freelancer/projects/<uuid:project_id>", FreelancerProjectDetailView.as_view(),
-         name="freelancer-project"),
+    path(
+        "freelancer/projects/<uuid:project_id>",
+        FreelancerProjectDetailView.as_view(),
+        name="freelancer-project",
+    ),
     path("freelancer/proposals", FreelancerProposalsView.as_view(), name="freelancer-proposals"),
-    path("freelancer/proposals/generate", FreelancerGenerateProposalView.as_view(),
-         name="freelancer-proposals-generate"),
+    path(
+        "freelancer/proposals/generate",
+        FreelancerGenerateProposalView.as_view(),
+        name="freelancer-proposals-generate",
+    ),
 ]

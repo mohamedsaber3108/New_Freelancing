@@ -1,4 +1,5 @@
 """Celery application for USAM (async jobs + Beat scheduler foundation)."""
+
 import os
 
 from celery import Celery

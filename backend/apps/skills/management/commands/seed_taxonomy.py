@@ -3,6 +3,7 @@ Idempotent starter taxonomy: canonical skills (+ aliases), industries, technolog
 This is real reference data (not fake users/transactions) — the ontology the matching
 engine and skill-confidence scoring build on. Extend via admin/import over time.
 """
+
 from __future__ import annotations
 
 from django.core.management.base import BaseCommand
@@ -34,8 +35,14 @@ SKILLS = [
 ]
 
 INDUSTRIES = [
-    ("FinTech", False), ("Healthcare", True), ("E-commerce", False), ("SaaS", False),
-    ("Education", False), ("Logistics", False), ("Real Estate", False), ("Gaming", False),
+    ("FinTech", False),
+    ("Healthcare", True),
+    ("E-commerce", False),
+    ("SaaS", False),
+    ("Education", False),
+    ("Logistics", False),
+    ("Real Estate", False),
+    ("Gaming", False),
 ]
 
 TECHNOLOGIES = [
@@ -76,7 +83,9 @@ class Command(BaseCommand):
                 if s:
                     tech.skills.add(s)
 
-        self.stdout.write(self.style.SUCCESS(
-            f"Taxonomy seeded: {Skill.objects.count()} skills, "
-            f"{Industry.objects.count()} industries, {Technology.objects.count()} technologies."
-        ))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Taxonomy seeded: {Skill.objects.count()} skills, "
+                f"{Industry.objects.count()} industries, {Technology.objects.count()} technologies."
+            )
+        )

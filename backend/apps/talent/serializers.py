@@ -5,19 +5,13 @@ Talent serializers producing the exact frontend shapes:
 - Freelancer skill/portfolio/availability/capacity shapes.
 Money is emitted as {amount, currency} (float amount) per the frontend contract.
 """
+
 from __future__ import annotations
 
 from rest_framework import serializers
 
 from . import capacity as cap
-from .models import (
-    AvailabilityPlan,
-    CaseStudy,
-    PortfolioItem,
-    Provider,
-    ProviderSkill,
-    ProofOfWork,
-)
+from .models import AvailabilityPlan, CaseStudy, PortfolioItem, ProofOfWork, Provider, ProviderSkill
 
 
 def _money(amount, currency):
@@ -48,10 +42,31 @@ class ProviderCardSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Provider
-        fields = ["id", "name", "nameAr", "headline", "headlineAr", "type", "avatarUrl",
-                  "location", "timezone", "skills", "rating", "reviewCount", "completedProjects",
-                  "successRate", "hourlyRate", "startingPrice", "availability", "capacityPct",
-                  "verification", "matchScore", "matchReasons", "engagementTypes", "outcomes"]
+        fields = [
+            "id",
+            "name",
+            "nameAr",
+            "headline",
+            "headlineAr",
+            "type",
+            "avatarUrl",
+            "location",
+            "timezone",
+            "skills",
+            "rating",
+            "reviewCount",
+            "completedProjects",
+            "successRate",
+            "hourlyRate",
+            "startingPrice",
+            "availability",
+            "capacityPct",
+            "verification",
+            "matchScore",
+            "matchReasons",
+            "engagementTypes",
+            "outcomes",
+        ]
 
     def get_avatarUrl(self, obj):
         return None
@@ -104,11 +119,36 @@ class TalentProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Provider
-        fields = ["id", "slug", "name", "title", "providerType", "verification", "availability",
-                  "location", "timezone", "languages", "rating", "reviewCount",
-                  "completedProjects", "responseTime", "successRate", "repeatHireRate", "about",
-                  "skills", "verifiedSkills", "caseStudies", "portfolio", "services",
-                  "workHistory", "outcomes", "reviews", "availabilityDetail", "rates", "similar"]
+        fields = [
+            "id",
+            "slug",
+            "name",
+            "title",
+            "providerType",
+            "verification",
+            "availability",
+            "location",
+            "timezone",
+            "languages",
+            "rating",
+            "reviewCount",
+            "completedProjects",
+            "responseTime",
+            "successRate",
+            "repeatHireRate",
+            "about",
+            "skills",
+            "verifiedSkills",
+            "caseStudies",
+            "portfolio",
+            "services",
+            "workHistory",
+            "outcomes",
+            "reviews",
+            "availabilityDetail",
+            "rates",
+            "similar",
+        ]
 
     def get_skills(self, obj):
         return [ps.skill.name for ps in obj.provider_skills.all()]
@@ -118,42 +158,79 @@ class TalentProfileSerializer(serializers.ModelSerializer):
         level_num = {"learning": 1, "working": 2, "strong": 3, "expert": 4}
         for ps in obj.provider_skills.all():
             if ps.is_verified:
-                out.append({"name": ps.skill.name, "level": level_num.get(ps.level, 2),
-                            "verifiedBy": "USAM"})
+                out.append(
+                    {
+                        "name": ps.skill.name,
+                        "level": level_num.get(ps.level, 2),
+                        "verifiedBy": "USAM",
+                    }
+                )
         return out
 
     def get_caseStudies(self, obj):
-        return [{
-            "id": str(c.uuid), "title": c.title, "client": c.client, "industry": c.industry,
-            "problem": c.problem, "context": "", "role": "", "approach": c.approach,
-            "deliverables": [], "technology": [], "result": c.result, "metrics": c.metrics,
-            "evidence": [{"label": p, "type": "document"} for p in (c.proof or [])],
-            "verification": {"status": "self_reported", "verifiedBy": "", "at": ""},
-        } for c in obj.case_studies.all()]
+        return [
+            {
+                "id": str(c.uuid),
+                "title": c.title,
+                "client": c.client,
+                "industry": c.industry,
+                "problem": c.problem,
+                "context": "",
+                "role": "",
+                "approach": c.approach,
+                "deliverables": [],
+                "technology": [],
+                "result": c.result,
+                "metrics": c.metrics,
+                "evidence": [{"label": p, "type": "document"} for p in (c.proof or [])],
+                "verification": {"status": "self_reported", "verifiedBy": "", "at": ""},
+            }
+            for c in obj.case_studies.all()
+        ]
 
     def get_portfolio(self, obj):
-        return [{"id": str(p.uuid), "title": p.title, "category": p.category,
-                 "summary": p.summary} for p in obj.portfolio.all()]
+        return [
+            {"id": str(p.uuid), "title": p.title, "category": p.category, "summary": p.summary}
+            for p in obj.portfolio.all()
+        ]
 
     def get_services(self, obj):
         out = []
         for svc in obj.services.filter(status="published").prefetch_related("packages")[:12]:
             pkg = svc.packages.order_by("price_amount").first()
-            out.append({
-                "id": str(svc.uuid), "slug": svc.slug, "title": svc.title,
-                "price": ({"amount": float(pkg.price_amount), "currency": pkg.currency}
-                          if pkg else None),
-                "deliveryDays": pkg.delivery_days if pkg else 0,
-            })
+            out.append(
+                {
+                    "id": str(svc.uuid),
+                    "slug": svc.slug,
+                    "title": svc.title,
+                    "price": (
+                        {"amount": float(pkg.price_amount), "currency": pkg.currency}
+                        if pkg
+                        else None
+                    ),
+                    "deliveryDays": pkg.delivery_days if pkg else 0,
+                }
+            )
         return out
 
     def get_workHistory(self, obj):
-        return [{"id": str(w.uuid), "title": w.title, "client": w.client, "period": w.period,
-                 "engagement": w.engagement, "outcome": w.outcome, "rating": w.rating}
-                for w in obj.work_history.all()]
+        return [
+            {
+                "id": str(w.uuid),
+                "title": w.title,
+                "client": w.client,
+                "period": w.period,
+                "engagement": w.engagement,
+                "outcome": w.outcome,
+                "rating": w.rating,
+            }
+            for w in obj.work_history.all()
+        ]
 
     def get_outcomes(self, obj):
-        return [{"label": o, "value": ""} if isinstance(o, str) else o for o in (obj.outcomes or [])]
+        return [
+            {"label": o, "value": ""} if isinstance(o, str) else o for o in (obj.outcomes or [])
+        ]
 
     def get_reviews(self, obj):
         return []  # Trust/Reputation domain (M7)
@@ -170,11 +247,21 @@ class TalentProfileSerializer(serializers.ModelSerializer):
     def get_rates(self, obj):
         rates = []
         if obj.hourly_rate_amount is not None:
-            rates.append({"label": "Hourly", "price": _money(obj.hourly_rate_amount, obj.currency),
-                          "note": "per hour"})
+            rates.append(
+                {
+                    "label": "Hourly",
+                    "price": _money(obj.hourly_rate_amount, obj.currency),
+                    "note": "per hour",
+                }
+            )
         if obj.starting_price_amount is not None:
-            rates.append({"label": "Starting", "price": _money(obj.starting_price_amount, obj.currency),
-                          "note": "from"})
+            rates.append(
+                {
+                    "label": "Starting",
+                    "price": _money(obj.starting_price_amount, obj.currency),
+                    "note": "from",
+                }
+            )
         return rates
 
     def get_similar(self, obj):
@@ -207,8 +294,17 @@ class PortfolioItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PortfolioItem
-        fields = ["id", "title", "client", "cover", "summary", "skills", "outcomes",
-                  "verified", "year"]
+        fields = [
+            "id",
+            "title",
+            "client",
+            "cover",
+            "summary",
+            "skills",
+            "outcomes",
+            "verified",
+            "year",
+        ]
 
 
 class CaseStudyFreelancerSerializer(serializers.ModelSerializer):
@@ -216,8 +312,17 @@ class CaseStudyFreelancerSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CaseStudy
-        fields = ["id", "title", "client", "problem", "approach", "result", "metrics",
-                  "proof", "published"]
+        fields = [
+            "id",
+            "title",
+            "client",
+            "problem",
+            "approach",
+            "result",
+            "metrics",
+            "proof",
+            "published",
+        ]
 
 
 class AvailabilityPlanSerializer(serializers.ModelSerializer):
@@ -228,8 +333,16 @@ class AvailabilityPlanSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AvailabilityPlan
-        fields = ["status", "hoursPerWeek", "committedHours", "timezone", "weekly",
-                  "preferredEngagements", "vacations", "blockedDates"]
+        fields = [
+            "status",
+            "hoursPerWeek",
+            "committedHours",
+            "timezone",
+            "weekly",
+            "preferredEngagements",
+            "vacations",
+            "blockedDates",
+        ]
 
 
 class ProofOfWorkSerializer(serializers.ModelSerializer):

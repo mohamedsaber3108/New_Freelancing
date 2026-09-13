@@ -9,9 +9,9 @@ Core abstract + foundation models for USAM.
 
 These implement the M0 foundations required by USAM_IMPLEMENTATION_PLAN files 05/07/08.
 """
+
 import uuid
 
-from django.conf import settings
 from django.db import models
 
 
@@ -136,7 +136,9 @@ class OutboxEvent(UUIDModel, models.Model):
     causation_id = models.CharField(max_length=64, blank=True, default="")
     payload = models.JSONField(default=dict)
     metadata = models.JSONField(default=dict, blank=True)
-    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_PENDING, db_index=True)
+    status = models.CharField(
+        max_length=16, choices=STATUS_CHOICES, default=STATUS_PENDING, db_index=True
+    )
     attempts = models.PositiveIntegerField(default=0)
     available_at = models.DateTimeField(auto_now_add=True, db_index=True)
     published_at = models.DateTimeField(null=True, blank=True)
@@ -163,7 +165,9 @@ class InboxEvent(UUIDModel, models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["event_id", "consumer_name"], name="uq_inbox_event_consumer"),
+            models.UniqueConstraint(
+                fields=["event_id", "consumer_name"], name="uq_inbox_event_consumer"
+            ),
         ]
 
 

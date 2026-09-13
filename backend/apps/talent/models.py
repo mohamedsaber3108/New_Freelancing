@@ -7,6 +7,7 @@ Provider is the shared abstraction across Freelancer/Specialist/Expert/Consultan
 Agency/Company — type changes capabilities, not the graph. A Provider is owned by a User
 (individual) or an Organization (collective); both are supported.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -14,7 +15,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 
-from apps.core.models import BaseModel, TimeStampedModel
+from apps.core.models import BaseModel
 
 
 class ProviderType(models.TextChoices):
@@ -51,10 +52,20 @@ class ProfileVisibility(models.TextChoices):
 
 class Provider(BaseModel):
     # Ownership: individual (user) OR collective (organization). Exactly one is set.
-    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                   null=True, blank=True, related_name="providers")
-    owner_organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
-                                           null=True, blank=True, related_name="providers")
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="providers",
+    )
+    owner_organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="providers",
+    )
 
     provider_type = models.CharField(max_length=16, choices=ProviderType.choices, db_index=True)
     slug = models.SlugField(max_length=180, unique=True)
@@ -78,16 +89,27 @@ class Provider(BaseModel):
     response_time = models.CharField(max_length=64, blank=True, default="")
 
     hourly_rate_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
-    starting_price_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    starting_price_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
     currency = models.CharField(max_length=3, default="USD")
 
-    availability = models.CharField(max_length=16, choices=Availability.choices,
-                                    default=Availability.AVAILABLE, db_index=True)
+    availability = models.CharField(
+        max_length=16, choices=Availability.choices, default=Availability.AVAILABLE, db_index=True
+    )
     capacity_pct = models.PositiveIntegerField(default=0)
-    verification_level = models.CharField(max_length=16, choices=VerificationLevel.choices,
-                                          default=VerificationLevel.UNVERIFIED, db_index=True)
-    visibility = models.CharField(max_length=16, choices=ProfileVisibility.choices,
-                                  default=ProfileVisibility.MARKETPLACE, db_index=True)
+    verification_level = models.CharField(
+        max_length=16,
+        choices=VerificationLevel.choices,
+        default=VerificationLevel.UNVERIFIED,
+        db_index=True,
+    )
+    visibility = models.CharField(
+        max_length=16,
+        choices=ProfileVisibility.choices,
+        default=ProfileVisibility.MARKETPLACE,
+        db_index=True,
+    )
 
     engagement_types = models.JSONField(default=list, blank=True)
     outcomes = models.JSONField(default=list, blank=True)
@@ -106,7 +128,8 @@ class Provider(BaseModel):
     @property
     def is_publicly_discoverable(self) -> bool:
         return self.is_active and self.visibility in (
-            ProfileVisibility.PUBLIC, ProfileVisibility.MARKETPLACE
+            ProfileVisibility.PUBLIC,
+            ProfileVisibility.MARKETPLACE,
         )
 
 
@@ -125,10 +148,12 @@ class ProviderMember(BaseModel):
     """Internal member of a Team/Agency/Company provider (operating model, §31)."""
 
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="members")
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="provider_memberships")
-    role = models.CharField(max_length=20, choices=ProviderMemberRole.choices,
-                            default=ProviderMemberRole.DELIVERY)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="provider_memberships"
+    )
+    role = models.CharField(
+        max_length=20, choices=ProviderMemberRole.choices, default=ProviderMemberRole.DELIVERY
+    )
     title = models.CharField(max_length=160, blank=True, default="")
     revenue_share_pct = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0"))
 
@@ -150,9 +175,11 @@ class ProviderSkill(BaseModel):
     """A provider's claimed skill, with an evidence-weighted confidence + recency."""
 
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="provider_skills")
-    skill = models.ForeignKey("skills.Skill", on_delete=models.CASCADE, related_name="provider_skills")
+    skill = models.ForeignKey(
+        "skills.Skill", on_delete=models.CASCADE, related_name="provider_skills"
+    )
     level = models.CharField(max_length=12, choices=SkillLevel.choices, default=SkillLevel.WORKING)
-    confidence = models.FloatField(default=0.0)   # 0..1 computed from evidence + recency
+    confidence = models.FloatField(default=0.0)  # 0..1 computed from evidence + recency
     last_used = models.DateField(null=True, blank=True)
     demand_index = models.PositiveIntegerField(default=0)
     rate_premium_pct = models.IntegerField(default=0)
@@ -179,12 +206,13 @@ class SkillEvidenceType(models.TextChoices):
 
 
 class SkillEvidence(BaseModel):
-    provider_skill = models.ForeignKey(ProviderSkill, on_delete=models.CASCADE,
-                                       related_name="evidence")
+    provider_skill = models.ForeignKey(
+        ProviderSkill, on_delete=models.CASCADE, related_name="evidence"
+    )
     evidence_type = models.CharField(max_length=16, choices=SkillEvidenceType.choices)
     label = models.CharField(max_length=255)
     url = models.URLField(blank=True, default="")
-    strength = models.FloatField(default=0.5)   # 0..1
+    strength = models.FloatField(default=0.5)  # 0..1
     verified = models.BooleanField(default=False)
     occurred_on = models.DateField(null=True, blank=True)
 
@@ -195,16 +223,18 @@ class SkillEvidence(BaseModel):
 class AvailabilityPlan(BaseModel):
     """Work-capacity availability (distinct from calendar scheduling)."""
 
-    provider = models.OneToOneField(Provider, on_delete=models.CASCADE,
-                                    related_name="availability_plan")
-    status = models.CharField(max_length=16, choices=Availability.choices,
-                              default=Availability.AVAILABLE)
+    provider = models.OneToOneField(
+        Provider, on_delete=models.CASCADE, related_name="availability_plan"
+    )
+    status = models.CharField(
+        max_length=16, choices=Availability.choices, default=Availability.AVAILABLE
+    )
     hours_per_week = models.PositiveIntegerField(default=40)
     committed_hours = models.PositiveIntegerField(default=0)
     timezone = models.CharField(max_length=64, default="UTC")
-    weekly = models.JSONField(default=list, blank=True)          # [{day,hours}]
+    weekly = models.JSONField(default=list, blank=True)  # [{day,hours}]
     preferred_engagements = models.JSONField(default=list, blank=True)
-    vacations = models.JSONField(default=list, blank=True)        # [{from,to,label}]
+    vacations = models.JSONField(default=list, blank=True)  # [{from,to,label}]
     blocked_dates = models.JSONField(default=list, blank=True)
 
     class Meta:
@@ -242,7 +272,7 @@ class PortfolioItem(BaseModel):
     cover = models.CharField(max_length=255, blank=True, default="")
     summary = models.TextField(blank=True, default="")
     skills = models.JSONField(default=list, blank=True)
-    outcomes = models.JSONField(default=list, blank=True)   # [{metric,value}]
+    outcomes = models.JSONField(default=list, blank=True)  # [{metric,value}]
     verified = models.BooleanField(default=False)
     year = models.CharField(max_length=8, blank=True, default="")
 
@@ -259,7 +289,7 @@ class CaseStudy(BaseModel):
     problem = models.TextField(blank=True, default="")
     approach = models.JSONField(default=list, blank=True)
     result = models.TextField(blank=True, default="")
-    metrics = models.JSONField(default=list, blank=True)     # [{metric,value}]
+    metrics = models.JSONField(default=list, blank=True)  # [{metric,value}]
     proof = models.JSONField(default=list, blank=True)
     published = models.BooleanField(default=False)
 
@@ -269,8 +299,10 @@ class CaseStudy(BaseModel):
 
 class ProofOfWork(BaseModel):
     VISIBILITY_CHOICES = [
-        ("public", "Public"), ("private", "Private"),
-        ("anonymized", "Anonymized"), ("client_only", "Client only"),
+        ("public", "Public"),
+        ("private", "Private"),
+        ("anonymized", "Anonymized"),
+        ("client_only", "Client only"),
         ("enterprise_confidential", "Enterprise confidential"),
     ]
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="proof_of_work")

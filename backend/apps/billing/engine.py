@@ -7,6 +7,7 @@ Payout flow (completes the M7 escrow lifecycle):
     Payout draws the earnings down: debit provider_earnings (reduce owed), credit escrow (asset
     leaves platform custody to the provider's bank). This finally reduces the escrow asset.
 """
+
 from __future__ import annotations
 
 import uuid as uuidlib
@@ -52,8 +53,9 @@ def process_payout(provider, *, currency="USD") -> Payout | None:
     provider_user = provider.owner_user
     if not provider_user:
         return None
-    earnings_acct = ledger.get_account("provider_earnings", AccountType.LIABILITY,
-                                       user=provider_user, currency=currency)
+    earnings_acct = ledger.get_account(
+        "provider_earnings", AccountType.LIABILITY, user=provider_user, currency=currency
+    )
     balance = earnings_acct.balance()
     if balance <= 0:
         return None
@@ -61,15 +63,27 @@ def process_payout(provider, *, currency="USD") -> Payout | None:
     escrow = ledger.get_account("escrow", AccountType.ASSET, currency=currency)
     reference = _ref("PO")
     # Debit provider_earnings (settle the liability), credit escrow (asset leaves custody).
-    ledger.post(reference,
-                [(earnings_acct, balance, ZERO), (escrow, ZERO, balance)],
-                kind="payout", memo=f"Payout to {provider.name}")
+    ledger.post(
+        reference,
+        [(earnings_acct, balance, ZERO), (escrow, ZERO, balance)],
+        kind="payout",
+        memo=f"Payout to {provider.name}",
+    )
 
-    payout = Payout.objects.create(provider_name=provider.name, reference=reference,
-                                   amount=balance, currency=currency, method="bank",
-                                   status="paid")
-    emit("payout.processed", "provider", str(provider.uuid),
-         {"amount": str(balance), "reference": reference})
+    payout = Payout.objects.create(
+        provider_name=provider.name,
+        reference=reference,
+        amount=balance,
+        currency=currency,
+        method="bank",
+        status="paid",
+    )
+    emit(
+        "payout.processed",
+        "provider",
+        str(provider.uuid),
+        {"amount": str(balance), "reference": reference},
+    )
     audit.record("payout.processed", resource_type="provider", resource_id=str(provider.uuid))
     return payout
 
@@ -112,7 +126,7 @@ def charge_retainer(ret: Retainer) -> BillingInvoiceRun:
     intent = _charge(ret.client_user, amount, ret.currency, memo=f"Retainer {ret.client_name}")
     if intent.status == "succeeded":
         ret.status = BillingStatus.ACTIVE
-        ret.hours_used = 0                          # reset cycle usage
+        ret.hours_used = 0  # reset cycle usage
         ret.next_bill_at = _next(ret.next_bill_at or date.today(), "monthly")
         ret.renews_at = ret.next_bill_at
         ret.save(update_fields=["status", "hours_used", "next_bill_at", "renews_at", "updated_at"])
@@ -120,11 +134,19 @@ def charge_retainer(ret: Retainer) -> BillingInvoiceRun:
         emit("retainer.charged", "retainer", str(ret.uuid), {"amount": str(amount)})
         # Provider earns the retainer amount (credited to their earnings liability).
         if ret.provider and ret.provider.owner_user:
-            earnings = ledger.get_account("provider_earnings", AccountType.LIABILITY,
-                                          user=ret.provider.owner_user, currency=ret.currency)
+            earnings = ledger.get_account(
+                "provider_earnings",
+                AccountType.LIABILITY,
+                user=ret.provider.owner_user,
+                currency=ret.currency,
+            )
             escrow = ledger.get_account("escrow", AccountType.ASSET, currency=ret.currency)
-            ledger.post(_ref("RTN"), [(escrow, amount, ZERO), (earnings, ZERO, amount)],
-                        kind="retainer", memo="Retainer earnings")
+            ledger.post(
+                _ref("RTN"),
+                [(escrow, amount, ZERO), (earnings, ZERO, amount)],
+                kind="retainer",
+                memo="Retainer earnings",
+            )
     else:
         run = _dun_retainer(ret, amount)
     return run
@@ -136,7 +158,10 @@ def _charge(user, amount, currency, *, memo=""):
 
     intent = PaymentIntent.objects.create(
         user=user if (user and getattr(user, "is_authenticated", True)) else None,
-        reference=_ref("SUB"), method="card", amount=amount, currency=currency,
+        reference=_ref("SUB"),
+        method="card",
+        amount=amount,
+        currency=currency,
         status=PaymentStatus.PROCESSING,
     )
     return gateways.get_gateway().charge(intent)
@@ -144,18 +169,29 @@ def _charge(user, amount, currency, *, memo=""):
 
 def _run(subject_type, subject_id, amount, currency, status, detail=""):
     return BillingInvoiceRun.objects.create(
-        subject_type=subject_type, subject_id=str(subject_id), reference=_ref("BR"),
-        amount=amount, currency=currency, status=status, detail=detail)
+        subject_type=subject_type,
+        subject_id=str(subject_id),
+        reference=_ref("BR"),
+        amount=amount,
+        currency=currency,
+        status=status,
+        detail=detail,
+    )
 
 
 def _dun_subscription(sub, amount):
     sub.dunning_attempts += 1
     sub.status = BillingStatus.PAST_DUE if sub.dunning_attempts < 3 else BillingStatus.CANCELLED
     sub.save(update_fields=["dunning_attempts", "status", "updated_at"])
-    emit("subscription.dunning", "subscription", str(sub.uuid),
-         {"attempt": sub.dunning_attempts, "status": sub.status})
-    return _run("subscription", sub.uuid, amount, sub.currency, "dunning",
-                f"attempt {sub.dunning_attempts}")
+    emit(
+        "subscription.dunning",
+        "subscription",
+        str(sub.uuid),
+        {"attempt": sub.dunning_attempts, "status": sub.status},
+    )
+    return _run(
+        "subscription", sub.uuid, amount, sub.currency, "dunning", f"attempt {sub.dunning_attempts}"
+    )
 
 
 def _dun_retainer(ret, amount):
@@ -167,10 +203,12 @@ def _dun_retainer(ret, amount):
 def run_billing_cycle(today: date | None = None) -> dict:
     """Bill all due subscriptions + retainers. Called by the Celery beat task (and tests)."""
     today = today or date.today()
-    subs = Subscription.objects.filter(status__in=[BillingStatus.ACTIVE, BillingStatus.PAST_DUE],
-                                       next_bill_at__lte=today)
-    rets = Retainer.objects.filter(status__in=[BillingStatus.ACTIVE, BillingStatus.PAST_DUE],
-                                   next_bill_at__lte=today)
+    subs = Subscription.objects.filter(
+        status__in=[BillingStatus.ACTIVE, BillingStatus.PAST_DUE], next_bill_at__lte=today
+    )
+    rets = Retainer.objects.filter(
+        status__in=[BillingStatus.ACTIVE, BillingStatus.PAST_DUE], next_bill_at__lte=today
+    )
     charged = 0
     for sub in subs:
         charge_subscription(sub)
@@ -192,25 +230,45 @@ def process_all_payouts(*, currency="USD") -> PayoutBatch:
         if payout:
             total += payout.amount
             count += 1
-    return PayoutBatch.objects.create(reference=_ref("BATCH"), currency=currency,
-                                      total_amount=total, item_count=count, status="processed")
+    return PayoutBatch.objects.create(
+        reference=_ref("BATCH"),
+        currency=currency,
+        total_amount=total,
+        item_count=count,
+        status="processed",
+    )
 
 
 # ── Refund / credit / coupon / compensation ─────────────────────────────────────
 @transaction.atomic
-def issue_compensation(user, *, amount: Decimal, currency="USD", kind="credit", reason="") \
-        -> Compensation:
+def issue_compensation(
+    user, *, amount: Decimal, currency="USD", kind="credit", reason=""
+) -> Compensation:
     comp = Compensation.objects.create(
         user=user if (user and getattr(user, "is_authenticated", True)) else None,
-        reference=_ref("CMP"), kind=kind, amount=amount, currency=currency, reason=reason)
+        reference=_ref("CMP"),
+        kind=kind,
+        amount=amount,
+        currency=currency,
+        reason=reason,
+    )
     # Credit the user's wallet credits (via a Credit record in finance).
     from apps.finance.models import Credit
 
-    Credit.objects.create(user=comp.user, reference=comp.reference, description=reason or
-                          "Service compensation", amount=amount, currency=currency,
-                          status="available")
-    emit("compensation.issued", "user", str(getattr(user, "id", "")),
-         {"amount": str(amount), "kind": kind})
+    Credit.objects.create(
+        user=comp.user,
+        reference=comp.reference,
+        description=reason or "Service compensation",
+        amount=amount,
+        currency=currency,
+        status="available",
+    )
+    emit(
+        "compensation.issued",
+        "user",
+        str(getattr(user, "id", "")),
+        {"amount": str(amount), "kind": kind},
+    )
     return comp
 
 

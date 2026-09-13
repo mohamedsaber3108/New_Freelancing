@@ -5,6 +5,7 @@ confidence = f(claim, evidence, verification, recency, complexity, outcome).
 This is deterministic and auditable (the AI layer may later refine it, but the base
 signal is engine-computed, not model-guessed).
 """
+
 from __future__ import annotations
 
 from datetime import date
@@ -45,8 +46,11 @@ def compute_confidence(provider_skill) -> float:
     if evidence:
         # Strongest evidence dominates; additional evidence adds diminishing returns.
         contributions = sorted(
-            (_EVIDENCE_WEIGHT.get(e.evidence_type, 0.3) * (0.6 + 0.4 * float(e.strength))
-             * (1.0 if e.verified else 0.7))
+            (
+                _EVIDENCE_WEIGHT.get(e.evidence_type, 0.3)
+                * (0.6 + 0.4 * float(e.strength))
+                * (1.0 if e.verified else 0.7)
+            )
             for e in evidence
         )
         top = contributions[-1]

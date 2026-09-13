@@ -1,10 +1,13 @@
 """
 Serializers for identity/auth — output shapes match the frontend contract exactly.
 
-Frontend `User`     = { id, name, nameAr, email, avatarUrl, role, permissions, locale, organizationId }
-Frontend `Session`  = { user, accessToken, refreshToken, onboardingComplete, emailVerified }
-Frontend register payload: { intent, firstName, lastName, email, password, country, language, acceptTerms }
+Frontend `User`    = { id, name, nameAr, email, avatarUrl, role, permissions, locale,
+                       organizationId }
+Frontend `Session` = { user, accessToken, refreshToken, onboardingComplete, emailVerified }
+Frontend register  = { intent, firstName, lastName, email, password, country, language,
+                       acceptTerms }
 """
+
 from __future__ import annotations
 
 from rest_framework import serializers
@@ -28,12 +31,23 @@ class UserSerializer(serializers.ModelSerializer):
     nameAr = serializers.CharField(source="name_ar", read_only=True)
     avatarUrl = serializers.SerializerMethodField()
     permissions = serializers.ListField(source="permissions_list", read_only=True)
-    organizationId = serializers.CharField(source="organization_id", read_only=True, allow_null=True)
+    organizationId = serializers.CharField(
+        source="organization_id", read_only=True, allow_null=True
+    )
 
     class Meta:
         model = User
-        fields = ["id", "name", "nameAr", "email", "avatarUrl", "role", "permissions",
-                  "locale", "organizationId"]
+        fields = [
+            "id",
+            "name",
+            "nameAr",
+            "email",
+            "avatarUrl",
+            "role",
+            "permissions",
+            "locale",
+            "organizationId",
+        ]
         read_only_fields = fields
 
     def get_avatarUrl(self, obj) -> str | None:

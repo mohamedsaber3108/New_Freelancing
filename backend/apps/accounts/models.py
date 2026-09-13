@@ -10,6 +10,7 @@ this single field.
 Public identifier = UUID. Soft delete supported (never hard-delete users by default).
 Email is the login identifier.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -180,8 +181,9 @@ class ProfileVisibility(models.TextChoices):
 class UserSession(BaseModel):
     """Tracked device/session for the security center (list/revoke)."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="sessions")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sessions"
+    )
     device = models.CharField(max_length=255, blank=True, default="")
     browser = models.CharField(max_length=255, blank=True, default="")
     ip = models.GenericIPAddressField(null=True, blank=True)
@@ -204,8 +206,13 @@ class LoginEvent(BaseModel):
     """Login history row for the security center."""
 
     RESULTS = [("success", "Success"), ("failed", "Failed"), ("blocked", "Blocked")]
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="login_events", null=True, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="login_events",
+        null=True,
+        blank=True,
+    )
     email = models.EmailField(blank=True, default="")
     result = models.CharField(max_length=16, choices=RESULTS, default="success")
     device = models.CharField(max_length=255, blank=True, default="")
@@ -220,10 +227,12 @@ class LoginEvent(BaseModel):
 class AccountSettings(BaseModel):
     """Per-user account settings: visibility, deletion request state."""
 
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                related_name="account_settings")
-    visibility = models.CharField(max_length=16, choices=ProfileVisibility.choices,
-                                  default=ProfileVisibility.MARKETPLACE)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="account_settings"
+    )
+    visibility = models.CharField(
+        max_length=16, choices=ProfileVisibility.choices, default=ProfileVisibility.MARKETPLACE
+    )
     two_factor_enabled = models.BooleanField(default=False)
     password_updated_at = models.DateTimeField(null=True, blank=True)
     deletion_requested_at = models.DateTimeField(null=True, blank=True)
@@ -251,11 +260,13 @@ class VerificationStatus(models.TextChoices):
 class VerificationCase(BaseModel):
     """A user's verification progress per tier (frontend VerificationItem)."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="verification_cases")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="verification_cases"
+    )
     tier = models.CharField(max_length=16, choices=VerificationTier.choices)
-    status = models.CharField(max_length=16, choices=VerificationStatus.choices,
-                              default=VerificationStatus.NOT_STARTED)
+    status = models.CharField(
+        max_length=16, choices=VerificationStatus.choices, default=VerificationStatus.NOT_STARTED
+    )
     note = models.CharField(max_length=512, blank=True, default="")
 
     class Meta:
@@ -263,6 +274,3 @@ class VerificationCase(BaseModel):
         constraints = [
             models.UniqueConstraint(fields=["user", "tier"], name="uq_verification_user_tier"),
         ]
-
-
-

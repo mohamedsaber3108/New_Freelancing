@@ -7,6 +7,7 @@ Each step is deterministic + explainable, emits a domain event, and writes an au
 Acceptance releases the milestone's escrow via the finance ledger. Reputation is decomposed
 by criteria (quality/reliability/communication/timeline/outcome) into a contextual score.
 """
+
 from __future__ import annotations
 
 import uuid as uuidlib
@@ -14,7 +15,6 @@ from datetime import date
 from decimal import Decimal
 
 from django.db import transaction
-from django.utils import timezone
 
 from apps.core import audit
 from apps.core.events import emit
@@ -33,8 +33,11 @@ from .models import (
 )
 
 REPUTATION_WEIGHTS = {
-    "quality": 0.30, "reliability": 0.25, "communication": 0.15,
-    "timeline": 0.15, "outcome": 0.15,
+    "quality": 0.30,
+    "reliability": 0.25,
+    "communication": 0.15,
+    "timeline": 0.15,
+    "outcome": 0.15,
 }
 
 
@@ -45,27 +48,37 @@ def run_qa(milestone, *, kind=QAKind.AUTOMATED, reviewer="") -> QAReview:
     deliverables = list(milestone.deliverables.all()) or list(project.deliverables.all())
 
     checks = [
-        {"label": "Deliverables submitted",
-         "status": "passed" if deliverables else "failed",
-         "detail": f"{len(deliverables)} deliverable(s)"},
-        {"label": "No open high-severity risks",
-         "status": "passed" if not project.risks.filter(severity="high").exists() else "failed",
-         "detail": "Risk scan"},
-        {"label": "Acceptance criteria present",
-         "status": "passed" if milestone.deliverable_labels else "passed",
-         "detail": "Criteria check"},
+        {
+            "label": "Deliverables submitted",
+            "status": "passed" if deliverables else "failed",
+            "detail": f"{len(deliverables)} deliverable(s)",
+        },
+        {
+            "label": "No open high-severity risks",
+            "status": "passed" if not project.risks.filter(severity="high").exists() else "failed",
+            "detail": "Risk scan",
+        },
+        {
+            "label": "Acceptance criteria present",
+            "status": "passed" if milestone.deliverable_labels else "passed",
+            "detail": "Criteria check",
+        },
     ]
     passed = sum(1 for c in checks if c["status"] == "passed")
     score = round(passed / len(checks) * 100, 1)
     status = QAStatus.PASSED if passed == len(checks) else QAStatus.FAILED
 
     review = QAReview.objects.create(
-        project=project, milestone=milestone, kind=kind, status=status, score=score,
-        checks=checks, reviewer=reviewer, notes="Automated QA pass" if status == QAStatus.PASSED
-        else "One or more checks failed",
+        project=project,
+        milestone=milestone,
+        kind=kind,
+        status=status,
+        score=score,
+        checks=checks,
+        reviewer=reviewer,
+        notes="Automated QA pass" if status == QAStatus.PASSED else "One or more checks failed",
     )
-    emit("qa.completed", "milestone", str(milestone.uuid),
-         {"status": status, "score": score})
+    emit("qa.completed", "milestone", str(milestone.uuid), {"status": status, "score": score})
     audit.record("qa.completed", resource_type="milestone", resource_id=str(milestone.uuid))
     return review
 
@@ -75,8 +88,10 @@ def run_qa(milestone, *, kind=QAKind.AUTOMATED, reviewer="") -> QAReview:
 def accept_milestone(milestone, *, user=None, note="") -> Acceptance:
     """Accept a milestone: mark accepted, release escrow to provider via the ledger."""
     acceptance = Acceptance.objects.create(
-        milestone=milestone, decided_by=user if (user and getattr(user, "is_authenticated", False))
-        else None, decision=AcceptanceDecision.ACCEPTED, note=note,
+        milestone=milestone,
+        decided_by=user if (user and getattr(user, "is_authenticated", False)) else None,
+        decision=AcceptanceDecision.ACCEPTED,
+        note=note,
     )
     milestone.acceptance = "accepted"
     milestone.payment = "released"
@@ -108,17 +123,22 @@ def _release_escrow(milestone):
     amount = Decimal(str(milestone.amount))
     project = milestone.project
     client_user = project.client_user
-    client_funds = ledger.get_account("client_funds", AccountType.LIABILITY, user=client_user,
-                                      currency=milestone.currency)
+    client_funds = ledger.get_account(
+        "client_funds", AccountType.LIABILITY, user=client_user, currency=milestone.currency
+    )
     provider = project.provider
     provider_user = provider.owner_user if provider else None
-    provider_acct = ledger.get_account("provider_earnings", AccountType.LIABILITY,
-                                       user=provider_user, currency=milestone.currency)
+    provider_acct = ledger.get_account(
+        "provider_earnings", AccountType.LIABILITY, user=provider_user, currency=milestone.currency
+    )
     ledger.post(
         f"REL-{milestone.uuid.hex[:8].upper()}",
-        [(client_funds, amount, Decimal("0.00")),      # debit: reduce client-held liability
-         (provider_acct, Decimal("0.00"), amount)],    # credit: increase provider earnings
-        kind="release", memo=f"Release milestone {milestone.name}",
+        [
+            (client_funds, amount, Decimal("0.00")),  # debit: reduce client-held liability
+            (provider_acct, Decimal("0.00"), amount),
+        ],  # credit: increase provider earnings
+        kind="release",
+        memo=f"Release milestone {milestone.name}",
     )
     project = milestone.project
     project.paid_amount = (project.paid_amount or Decimal("0")) + milestone.amount
@@ -137,8 +157,9 @@ def _recompute_project_progress(project):
 
 
 # ── Outcome verification ──────────────────────────────────────────────────────
-def verify_outcome(project, *, metric="", target="", measured="", baseline="",
-                   benchmark="", verified_by="System") -> OutcomeVerification:
+def verify_outcome(
+    project, *, metric="", target="", measured="", baseline="", benchmark="", verified_by="System"
+) -> OutcomeVerification:
     outcome = getattr(project, "outcome", None)
     metric = metric or (outcome.metric if outcome else "Outcome")
     target = target or (outcome.target if outcome else "")
@@ -147,18 +168,30 @@ def verify_outcome(project, *, metric="", target="", measured="", baseline="",
 
     confidence, status = _score_outcome(target, measured)
     ov = OutcomeVerification.objects.create(
-        project=project, metric=metric, baseline=baseline, target=target, measured=measured,
-        confidence=confidence, benchmark=benchmark, status=status, verified_by=verified_by,
+        project=project,
+        metric=metric,
+        baseline=baseline,
+        target=target,
+        measured=measured,
+        confidence=confidence,
+        benchmark=benchmark,
+        status=status,
+        verified_by=verified_by,
     )
     if outcome:
         outcome.current = measured or outcome.current
         outcome.confidence = confidence
-        outcome.acceptance = "verified" if status == OutcomeVerificationStatus.VERIFIED else \
-            outcome.acceptance
+        outcome.acceptance = (
+            "verified" if status == OutcomeVerificationStatus.VERIFIED else outcome.acceptance
+        )
         outcome.save(update_fields=["current", "confidence", "acceptance", "updated_at"])
 
-    emit("outcome.verified", "project", str(project.uuid),
-         {"metric": metric, "confidence": confidence, "status": status})
+    emit(
+        "outcome.verified",
+        "project",
+        str(project.uuid),
+        {"metric": metric, "confidence": confidence, "status": status},
+    )
     audit.record("outcome.verified", resource_type="project", resource_id=str(project.uuid))
     return ov
 
@@ -183,6 +216,7 @@ def _score_outcome(target: str, measured: str):
 
 def _num(value: str):
     import re
+
     if value is None:
         return None
     m = re.search(r"-?\d+(?:\.\d+)?", str(value))
@@ -196,12 +230,19 @@ def create_proof_of_work(project) -> ProofOfWork | None:
         return None
     outcome = getattr(project, "outcome", None)
     proof = ProofOfWork.objects.create(
-        provider=provider, project=project, title=project.name,
-        summary=project.summary[:500], outcome=(outcome.metric if outcome else ""),
+        provider=provider,
+        project=project,
+        title=project.name,
+        summary=project.summary[:500],
+        outcome=(outcome.metric if outcome else ""),
         skills=[ps.skill.name for ps in provider.provider_skills.all()][:8],
-        metrics=([{"metric": outcome.metric, "value": outcome.current}]
-                 if outcome and outcome.current else []),
-        verified=True, verification_ref=f"POW-{uuidlib.uuid4().hex[:10].upper()}",
+        metrics=(
+            [{"metric": outcome.metric, "value": outcome.current}]
+            if outcome and outcome.current
+            else []
+        ),
+        verified=True,
+        verification_ref=f"POW-{uuidlib.uuid4().hex[:10].upper()}",
         year=str(date.today().year),
     )
     # Denormalize onto provider stats.
@@ -221,20 +262,29 @@ def update_reputation(provider, *, context="overall") -> ReputationSnapshot:
     score = round(sum(factors[k] * REPUTATION_WEIGHTS[k] for k in REPUTATION_WEIGHTS) * 20, 1)
     # factors are 1..5; *20 -> 0..100
 
-    level = ("Elite" if score >= 90 else "Established" if score >= 75 else
-             "Proven" if score >= 60 else "Emerging")
+    level = (
+        "Elite"
+        if score >= 90
+        else "Established" if score >= 75 else "Proven" if score >= 60 else "Emerging"
+    )
     client_sat = round(factors["communication"] * 20, 1)
     complexity_adj = round(score * (1 + min(0.1, provider.completed_projects / 200)), 1)
 
     snapshot = ReputationSnapshot.objects.create(
-        provider=provider, score=score, level=level, complexity_adjusted=complexity_adj,
-        client_satisfaction=client_sat, context=context,
-        breakdown=[{"label": k.title(), "value": round(factors[k] * 20, 1)}
-                   for k in REPUTATION_WEIGHTS],
+        provider=provider,
+        score=score,
+        level=level,
+        complexity_adjusted=complexity_adj,
+        client_satisfaction=client_sat,
+        context=context,
+        breakdown=[
+            {"label": k.title(), "value": round(factors[k] * 20, 1)} for k in REPUTATION_WEIGHTS
+        ],
     )
     # Denormalize onto provider (authoritative rating source lands here in M7).
-    provider.rating = round(sum(r.rating for r in reviews) / len(reviews), 2) if reviews else \
-        provider.rating
+    provider.rating = (
+        round(sum(r.rating for r in reviews) / len(reviews), 2) if reviews else provider.rating
+    )
     provider.review_count = len(reviews)
     provider.success_rate = int(score)
     provider.save(update_fields=["rating", "review_count", "success_rate", "updated_at"])
@@ -248,7 +298,7 @@ def _reputation_factors(provider, reviews) -> dict:
     """Average decomposed criteria across reviews (1..5); fall back to neutral 3.5."""
     keys = list(REPUTATION_WEIGHTS.keys())
     if not reviews:
-        base = (provider.rating or 3.5)
+        base = provider.rating or 3.5
         return {k: base for k in keys}
     acc = {k: [] for k in keys}
     for r in reviews:
@@ -276,8 +326,13 @@ def complete_milestone_chain(milestone, *, user=None, measured="") -> dict:
         proof = create_proof_of_work(project)
         if project.provider:
             reputation = update_reputation(project.provider)
-    return {"qa": qa, "acceptance": acceptance, "outcome": ov, "proof": proof,
-            "reputation": reputation}
+    return {
+        "qa": qa,
+        "acceptance": acceptance,
+        "outcome": ov,
+        "proof": proof,
+        "reputation": reputation,
+    }
 
 
 def submit_review(payload: dict, user=None) -> Review:
@@ -286,16 +341,18 @@ def submit_review(payload: dict, user=None) -> Review:
 
     project = Project.objects.filter(uuid=project_id).first() if project_id else None
     provider = project.provider if project else None
-    criteria = {k: float(payload.get(k, payload.get("rating", 0)) or 0)
-                for k in REPUTATION_WEIGHTS}
+    criteria = {k: float(payload.get(k, payload.get("rating", 0)) or 0) for k in REPUTATION_WEIGHTS}
     review = Review.objects.create(
-        project=project, provider=provider,
+        project=project,
+        provider=provider,
         author=user if (user and getattr(user, "is_authenticated", False)) else None,
-        author_name=payload.get("author", "") or (user.email if user and
-                    getattr(user, "is_authenticated", False) else ""),
+        author_name=payload.get("author", "")
+        or (user.email if user and getattr(user, "is_authenticated", False) else ""),
         project_label=payload.get("projectLabel", "") or (project.name if project else ""),
-        rating=float(payload.get("rating", 0) or 0), criteria=criteria,
-        outcome=payload.get("outcome", ""), body=payload.get("body", ""),
+        rating=float(payload.get("rating", 0) or 0),
+        criteria=criteria,
+        outcome=payload.get("outcome", ""),
+        body=payload.get("body", ""),
     )
     emit("review.submitted", "review", str(review.uuid), {"rating": review.rating})
     if provider:

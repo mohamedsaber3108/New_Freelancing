@@ -1,4 +1,5 @@
 """Audit helper — append-only recording of sensitive actions."""
+
 from __future__ import annotations
 
 from .context import get_request_id, get_tenant_context

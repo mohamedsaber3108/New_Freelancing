@@ -5,13 +5,16 @@ Uses contextvars so the context is available to services, repositories, events a
 Celery tasks — not just the HTTP layer. This is the M0 foundation for multi-tenancy
 (USAM_IMPLEMENTATION_PLAN 08) and correlation tracing (12).
 """
+
 from __future__ import annotations
 
 import contextvars
 from dataclasses import dataclass
 
 _request_id: contextvars.ContextVar[str] = contextvars.ContextVar("usam_request_id", default="")
-_correlation_id: contextvars.ContextVar[str] = contextvars.ContextVar("usam_correlation_id", default="")
+_correlation_id: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "usam_correlation_id", default=""
+)
 _tenant: contextvars.ContextVar["TenantContext | None"] = contextvars.ContextVar(
     "usam_tenant", default=None
 )

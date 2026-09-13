@@ -6,6 +6,7 @@ relationships (parent/related/prerequisite/substitute). Industries and Technolog
 first-class graph nodes linked to skills. This underpins matching (M4) and evidence-weighted
 confidence (SkillClaim/SkillEvidence live on the provider in apps.talent).
 """
+
 from __future__ import annotations
 
 from django.db import models
@@ -29,8 +30,9 @@ class SkillCluster(BaseModel):
 class Skill(BaseModel):
     key = models.SlugField(max_length=120, unique=True)
     name = models.CharField(max_length=160, db_index=True)
-    cluster = models.ForeignKey(SkillCluster, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="skills")
+    cluster = models.ForeignKey(
+        SkillCluster, on_delete=models.SET_NULL, null=True, blank=True, related_name="skills"
+    )
     category = models.CharField(max_length=120, blank=True, default="")
     is_emerging = models.BooleanField(default=False)
 
@@ -71,8 +73,9 @@ class SkillRelationship(TimeStampedModel):
     class Meta:
         db_table = "skill_relationship"
         constraints = [
-            models.UniqueConstraint(fields=["from_skill", "to_skill", "kind"],
-                                    name="uq_skill_relationship"),
+            models.UniqueConstraint(
+                fields=["from_skill", "to_skill", "kind"], name="uq_skill_relationship"
+            ),
         ]
 
 
@@ -92,7 +95,9 @@ class Industry(BaseModel):
 class Technology(BaseModel):
     key = models.SlugField(max_length=120, unique=True)
     name = models.CharField(max_length=160, db_index=True)
-    category = models.CharField(max_length=120, blank=True, default="")  # language/framework/cloud/db/ai/tool
+    category = models.CharField(
+        max_length=120, blank=True, default=""
+    )  # language/framework/cloud/db/ai/tool
     skills = models.ManyToManyField(Skill, blank=True, related_name="technologies")
 
     class Meta:

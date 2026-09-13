@@ -6,6 +6,7 @@ score (0..100), confidence (0..100, distinct from score), risk, and human-readab
 Optimizes for expected successful outcome (evidence/reliability/availability/fit), not
 keyword overlap. Deterministic + auditable; the AI layer may refine weights later.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -49,27 +50,41 @@ def match_provider(provider, brief: dict) -> MatchResult:
 
     skill_fit, missing = _skill_overlap(required, provider_skills)
 
-    industry_fit = 1.0 if (brief.get("industry") and
-                           provider.industries.filter(name=brief["industry"]).exists()) else 0.5
+    industry_fit = (
+        1.0
+        if (brief.get("industry") and provider.industries.filter(name=brief["industry"]).exists())
+        else 0.5
+    )
 
     # Evidence: verified skills + completed projects proxy.
     verified = sum(1 for ps in provider.provider_skills.all() if ps.is_verified)
     evidence_fit = min(1.0, 0.3 + 0.1 * verified + min(0.4, provider.completed_projects / 100))
 
-    availability_fit = {"available": 1.0, "limited": 0.7, "booked": 0.3,
-                        "unavailable": 0.1}.get(provider.availability, 0.5)
+    availability_fit = {"available": 1.0, "limited": 0.7, "booked": 0.3, "unavailable": 0.1}.get(
+        provider.availability, 0.5
+    )
 
     budget_fit, budget_note = _budget_fit(provider, brief)
 
-    reliability_fit = min(1.0, (provider.success_rate / 100) if provider.success_rate else
-                          (provider.rating / 5 if provider.rating else 0.5))
+    reliability_fit = min(
+        1.0,
+        (
+            (provider.success_rate / 100)
+            if provider.success_rate
+            else (provider.rating / 5 if provider.rating else 0.5)
+        ),
+    )
 
     recency_fit = min(1.0, 0.5 + (0.5 * min(1.0, provider.completed_projects / 50)))
 
     parts = {
-        "skill": skill_fit, "industry": industry_fit, "evidence": evidence_fit,
-        "availability": availability_fit, "budget": budget_fit,
-        "reliability": reliability_fit, "recency": recency_fit,
+        "skill": skill_fit,
+        "industry": industry_fit,
+        "evidence": evidence_fit,
+        "availability": availability_fit,
+        "budget": budget_fit,
+        "reliability": reliability_fit,
+        "recency": recency_fit,
     }
     score = round(sum(parts[k] * WEIGHTS[k] for k in WEIGHTS) * 100, 1)
 
@@ -101,8 +116,11 @@ def _risk(provider, skill_fit, availability_fit, missing) -> tuple[str, str]:
     if skill_fit < 0.4 or availability_fit < 0.4:
         return "high", ("Missing key skills" if skill_fit < 0.4 else "Limited availability")
     if provider.review_count < 3 or missing:
-        return "medium", ("Limited track record" if provider.review_count < 3
-                          else f"Missing: {', '.join(missing[:2])}")
+        return "medium", (
+            "Limited track record"
+            if provider.review_count < 3
+            else f"Missing: {', '.join(missing[:2])}"
+        )
     return "low", "Strong fit with evidence"
 
 
@@ -114,15 +132,23 @@ def _reasons(parts, required, provider_skills, provider, brief, budget_note) -> 
     if parts["industry"] >= 1.0:
         reasons.append({"type": "industry", "label": f"Experience in {brief['industry']}"})
     if provider.completed_projects:
-        reasons.append({"type": "similar_project",
-                        "label": f"{provider.completed_projects} completed projects"})
+        reasons.append(
+            {
+                "type": "similar_project",
+                "label": f"{provider.completed_projects} completed projects",
+            }
+        )
     if parts["availability"] >= 0.9:
         reasons.append({"type": "availability", "label": "Available now"})
     if budget_note in ("under", "within"):
         reasons.append({"type": "budget", "label": f"Fits your budget ({budget_note})"})
     if parts["reliability"] >= 0.9:
-        reasons.append({"type": "reliability",
-                        "label": f"{provider.success_rate or int(provider.rating*20)}% success rate"})
+        reasons.append(
+            {
+                "type": "reliability",
+                "label": f"{provider.success_rate or int(provider.rating*20)}% success rate",
+            }
+        )
     return reasons or [{"type": "experience", "label": "Relevant experience"}]
 
 

@@ -6,6 +6,7 @@ Domain events — transactional outbox helper + idempotent consumer helper.
 the outbox to the bus. Consumers use `already_processed()` / `mark_processed()` to stay
 idempotent (at-least-once delivery). See 07_EVENTS_AND_WORKFLOWS_PLAN.
 """
+
 from __future__ import annotations
 
 from django.db import IntegrityError, transaction

@@ -3,14 +3,11 @@
 All business APIs are versioned under /api/v1/. The admin lives behind a secret,
 env-configured path. Health and OpenAPI are top-level operational endpoints.
 """
+
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
-from drf_spectacular.views import (
-    SpectacularAPIView,
-    SpectacularRedocView,
-    SpectacularSwaggerView,
-)
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
 from apps.core.views import health_live, health_ready
 

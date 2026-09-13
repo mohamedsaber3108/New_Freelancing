@@ -6,6 +6,7 @@ is the in-process consumer registry; later milestones route to Redis/Celery fan-
 an external broker. Runs via Celery Beat (scheduled) and is safe to run concurrently
 (row-locked selection) and repeatedly (idempotent).
 """
+
 from __future__ import annotations
 
 import logging
@@ -48,8 +49,13 @@ def publish_outbox() -> int:
                 _dispatch(event)
                 event.status = OutboxEvent.STATUS_PUBLISHED
                 event.published_at = timezone.now()
-                event.save(update_fields=["status", "published_at", "updated_at"] if hasattr(
-                    event, "updated_at") else ["status", "published_at"])
+                event.save(
+                    update_fields=(
+                        ["status", "published_at", "updated_at"]
+                        if hasattr(event, "updated_at")
+                        else ["status", "published_at"]
+                    )
+                )
                 published += 1
             except Exception as exc:  # noqa: BLE001
                 event.attempts += 1
@@ -66,5 +72,6 @@ def publish_outbox() -> int:
 
 def _dispatch(event: OutboxEvent) -> None:
     """Deliver an event to registered consumers. Expanded in later milestones."""
-    logger.info("event.published %s (%s:%s)", event.event_type, event.aggregate_type,
-                event.aggregate_id)
+    logger.info(
+        "event.published %s (%s:%s)", event.event_type, event.aggregate_type, event.aggregate_id
+    )

@@ -4,6 +4,7 @@ and services/solutions/teams (list shells returning real empty pages until the
 Service & Solution domain lands in M3 — never fabricated data).
 Also reviews / proof-of-work list endpoints used by talentService.
 """
+
 from __future__ import annotations
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema
@@ -13,7 +14,7 @@ from rest_framework.views import APIView
 
 from apps.skills.models import Skill
 
-from .models import ProofOfWork, ProfileVisibility
+from .models import ProfileVisibility, ProofOfWork
 from .serializers import ProofOfWorkSerializer
 
 _PAGE = OpenApiResponse(description="Paginated envelope {count,next,previous,results}")
@@ -82,7 +83,8 @@ class ProofOfWorkListView(APIView):
 
     def get(self, request):
         items = ProofOfWork.objects.filter(
-            visibility="public", verified=True,
+            visibility="public",
+            verified=True,
             provider__visibility__in=[ProfileVisibility.PUBLIC, ProfileVisibility.MARKETPLACE],
         ).select_related("provider")[:100]
         data = ProofOfWorkSerializer(items, many=True).data

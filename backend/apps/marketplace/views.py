@@ -3,12 +3,13 @@ Marketplace APIs: catalog lists (services/solutions/teams), rich offering detail
 (service/solution/team/expert), and freelancer service CRUD. Public reads are
 published/active-filtered. Writes route through the Policy Decision Engine + audit + events.
 """
+
 from __future__ import annotations
 
 from django.db import transaction
 from django.utils.text import slugify
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import filters as drf_filters
 from rest_framework import serializers as drf
 from rest_framework import status
@@ -21,14 +22,7 @@ from apps.core import audit
 from apps.core.events import emit
 from apps.core.policy import is_allowed
 
-from .models import (
-    Expert,
-    Service,
-    ServicePackage,
-    ServiceStatus,
-    Solution,
-    Team,
-)
+from .models import Expert, Service, ServiceStatus, Solution, Team
 from .serializers import (
     ExpertProfileSerializer,
     FreelancerServiceSerializer,
@@ -55,9 +49,11 @@ class ServiceListView(ListAPIView):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Service.objects.none()
-        return Service.objects.filter(status=ServiceStatus.PUBLISHED).select_related(
-            "provider", "category"
-        ).prefetch_related("packages")
+        return (
+            Service.objects.filter(status=ServiceStatus.PUBLISHED)
+            .select_related("provider", "category")
+            .prefetch_related("packages")
+        )
 
 
 @extend_schema(tags=["catalog"], responses={200: SolutionCardSerializer(many=True)})
@@ -72,9 +68,11 @@ class SolutionListView(ListAPIView):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Solution.objects.none()
-        return Solution.objects.filter(status=ServiceStatus.PUBLISHED).select_related(
-            "category"
-        ).prefetch_related("roles")
+        return (
+            Solution.objects.filter(status=ServiceStatus.PUBLISHED)
+            .select_related("category")
+            .prefetch_related("roles")
+        )
 
 
 @extend_schema(tags=["catalog"], responses={200: TeamCardSerializer(many=True)})
@@ -100,9 +98,12 @@ class ServiceOfferingView(APIView):
     def get(self, request, slug):
         from rest_framework.exceptions import NotFound
 
-        svc = Service.objects.filter(slug=slug, status=ServiceStatus.PUBLISHED).select_related(
-            "provider", "category"
-        ).prefetch_related("packages", "addons").first()
+        svc = (
+            Service.objects.filter(slug=slug, status=ServiceStatus.PUBLISHED)
+            .select_related("provider", "category")
+            .prefetch_related("packages", "addons")
+            .first()
+        )
         if svc is None:
             raise NotFound("Service not found.")
         Service.objects.filter(pk=svc.pk).update(views=svc.views + 1)
@@ -116,9 +117,12 @@ class SolutionOfferingView(APIView):
     def get(self, request, slug):
         from rest_framework.exceptions import NotFound
 
-        sol = Solution.objects.filter(slug=slug, status=ServiceStatus.PUBLISHED).select_related(
-            "category", "team"
-        ).prefetch_related("components", "roles", "milestones").first()
+        sol = (
+            Solution.objects.filter(slug=slug, status=ServiceStatus.PUBLISHED)
+            .select_related("category", "team")
+            .prefetch_related("components", "roles", "milestones")
+            .first()
+        )
         if sol is None:
             raise NotFound("Solution not found.")
         return Response(SolutionOfferingSerializer(sol, context={"request": request}).data)
@@ -144,9 +148,11 @@ class ExpertProfileView(APIView):
     def get(self, request, expert_id):
         from rest_framework.exceptions import NotFound
 
-        expert = Expert.objects.filter(uuid=expert_id, is_active=True).prefetch_related(
-            "consultation_types"
-        ).first()
+        expert = (
+            Expert.objects.filter(uuid=expert_id, is_active=True)
+            .prefetch_related("consultation_types")
+            .first()
+        )
         if expert is None:
             raise NotFound("Expert not found.")
         return Response(ExpertProfileSerializer(expert, context={"request": request}).data)
@@ -165,8 +171,11 @@ class FreelancerServicesView(APIView):
 
     def get(self, request):
         provider = _caller_provider(request.user)
-        qs = Service.objects.filter(provider=provider).prefetch_related("packages", "addons") \
-            if provider else Service.objects.none()
+        qs = (
+            Service.objects.filter(provider=provider).prefetch_related("packages", "addons")
+            if provider
+            else Service.objects.none()
+        )
         data = FreelancerServiceSerializer(qs, many=True).data
         return Response({"count": len(data), "next": None, "previous": None, "results": data})
 
@@ -179,7 +188,9 @@ class FreelancerServiceDetailView(APIView):
         from rest_framework.exceptions import NotFound
 
         provider = _caller_provider(request.user)
-        svc = Service.objects.filter(provider=provider, uuid=service_id).first() if provider else None
+        svc = (
+            Service.objects.filter(provider=provider, uuid=service_id).first() if provider else None
+        )
         if svc is None:
             raise NotFound("Service not found.")
         return Response(FreelancerServiceSerializer(svc).data)
@@ -187,12 +198,18 @@ class FreelancerServiceDetailView(APIView):
 
 @extend_schema(
     tags=["marketplace"],
-    request=inline_serializer(name="SaveService", fields={
-        "id": drf.CharField(required=False), "title": drf.CharField(),
-        "description": drf.CharField(required=False), "category": drf.CharField(required=False),
-        "skills": drf.ListField(child=drf.CharField(), required=False),
-        "deliverables": drf.ListField(child=drf.CharField(), required=False),
-        "status": drf.CharField(required=False)}),
+    request=inline_serializer(
+        name="SaveService",
+        fields={
+            "id": drf.CharField(required=False),
+            "title": drf.CharField(),
+            "description": drf.CharField(required=False),
+            "category": drf.CharField(required=False),
+            "skills": drf.ListField(child=drf.CharField(), required=False),
+            "deliverables": drf.ListField(child=drf.CharField(), required=False),
+            "status": drf.CharField(required=False),
+        },
+    ),
     responses={200: FreelancerServiceSerializer},
 )
 class SaveServiceView(APIView):
@@ -236,7 +253,8 @@ class SaveServiceView(APIView):
 
             if svc.status == ServiceStatus.PUBLISHED:
                 ServiceVersion.objects.get_or_create(
-                    service=svc, version=svc.version,
+                    service=svc,
+                    version=svc.version,
                     defaults={"snapshot": FreelancerServiceSerializer(svc).data},
                 )
                 svc.version += 1

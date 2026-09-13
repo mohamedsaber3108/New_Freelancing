@@ -1,15 +1,10 @@
 """Accounts admin (Unfold)."""
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
-from .models import (
-    AccountSettings,
-    LoginEvent,
-    User,
-    UserSession,
-    VerificationCase,
-)
+from .models import AccountSettings, LoginEvent, User, UserSession, VerificationCase
 from .tokens import AuthToken
 
 
@@ -23,18 +18,26 @@ class UserAdmin(DjangoUserAdmin, UnfoldModelAdmin):
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Identity", {"fields": ("first_name", "last_name", "name_ar", "avatar", "locale", "timezone")}),
+        (
+            "Identity",
+            {"fields": ("first_name", "last_name", "name_ar", "avatar", "locale", "timezone")},
+        ),
         ("Platform", {"fields": ("role", "status", "email_verified", "onboarding_complete")}),
-        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups",
-                                    "user_permissions")}),
+        (
+            "Permissions",
+            {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
+        ),
         ("Soft delete", {"fields": ("is_deleted", "deleted_at")}),
         ("Audit", {"fields": ("uuid", "last_login", "date_joined", "created_at", "updated_at")}),
     )
     add_fieldsets = (
-        (None, {
-            "classes": ("wide",),
-            "fields": ("email", "password1", "password2", "role", "is_staff", "is_superuser"),
-        }),
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": ("email", "password1", "password2", "role", "is_staff", "is_superuser"),
+            },
+        ),
     )
 
 

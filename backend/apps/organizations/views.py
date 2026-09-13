@@ -3,6 +3,7 @@
 Tenant isolation: results are always scoped to the authenticated user's memberships —
 never to a client-supplied organization id.
 """
+
 from __future__ import annotations
 
 from drf_spectacular.utils import extend_schema
@@ -36,9 +37,11 @@ class MyOrganizationsView(ListAPIView):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Organization.objects.none()
-        org_ids = Membership.objects.filter(user=self.request.user).exclude(
-            status="removed"
-        ).values_list("organization_id", flat=True)
+        org_ids = (
+            Membership.objects.filter(user=self.request.user)
+            .exclude(status="removed")
+            .values_list("organization_id", flat=True)
+        )
         return Organization.objects.filter(id__in=org_ids).order_by("name")
 
 
@@ -50,9 +53,11 @@ class MyWorkspacesView(ListAPIView):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Workspace.objects.none()
-        org_ids = Membership.objects.filter(user=self.request.user).exclude(
-            status="removed"
-        ).values_list("organization_id", flat=True)
+        org_ids = (
+            Membership.objects.filter(user=self.request.user)
+            .exclude(status="removed")
+            .values_list("organization_id", flat=True)
+        )
         return Workspace.objects.filter(organization_id__in=org_ids, is_active=True).select_related(
             "organization"
         )

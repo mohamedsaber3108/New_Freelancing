@@ -9,6 +9,7 @@ role/permission tables and resource-ownership rules are populated as domains lan
 (M1+), by registering policies. The engine — not scattered `if role == ...` — is the
 single decision authority.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -69,6 +70,11 @@ def _default_decision(request: PolicyRequest) -> Decision:
     return Decision.DENY
 
 
-def is_allowed(actor, action: str, resource=None, tenant: TenantContext | None = None,
-               context: dict | None = None) -> bool:
+def is_allowed(
+    actor,
+    action: str,
+    resource=None,
+    tenant: TenantContext | None = None,
+    context: dict | None = None,
+) -> bool:
     return authorize(PolicyRequest(actor, action, resource, tenant, context)) is Decision.ALLOW

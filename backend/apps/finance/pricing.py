@@ -5,6 +5,7 @@ Deterministic, explainable line-item pricing: base + add-ons + complexity + time
 + team scaling → subtotal, then platform fee + taxes → total. All money is Decimal, rounded
 to cents. Returns the frontend `DynamicQuote` shape.
 """
+
 from __future__ import annotations
 
 import uuid as uuidlib
@@ -20,8 +21,13 @@ def _money(value) -> Decimal:
 
 
 def _line(label, detail, amount, kind):
-    return {"id": uuidlib.uuid4().hex, "label": label, "detail": detail,
-            "amount": float(_money(amount)), "kind": kind}
+    return {
+        "id": uuidlib.uuid4().hex,
+        "label": label,
+        "detail": detail,
+        "amount": float(_money(amount)),
+        "kind": kind,
+    }
 
 
 def build_quote(payload: dict, fee_schedule: FeeSchedule | None = None) -> dict:
@@ -49,8 +55,9 @@ def build_quote(payload: dict, fee_schedule: FeeSchedule | None = None) -> dict:
     if complexity and complexity != Decimal("1"):
         comp_amount = _money(running * (complexity - Decimal("1")))
         if comp_amount != 0:
-            lines.append(_line("Complexity", f"×{complexity} complexity factor",
-                               comp_amount, "complexity"))
+            lines.append(
+                _line("Complexity", f"×{complexity} complexity factor", comp_amount, "complexity")
+            )
             running += comp_amount
 
     # Team scaling: each member beyond the first adds 85% of a base share.
@@ -63,17 +70,19 @@ def build_quote(payload: dict, fee_schedule: FeeSchedule | None = None) -> dict:
     # Rush surcharge on the running subtotal.
     if rush:
         rush_amount = _money(running * (fs.rush_surcharge_pct / Decimal("100")))
-        lines.append(_line("Rush delivery", f"+{fs.rush_surcharge_pct}% expedited",
-                           rush_amount, "timeline"))
+        lines.append(
+            _line("Rush delivery", f"+{fs.rush_surcharge_pct}% expedited", rush_amount, "timeline")
+        )
         running += rush_amount
 
     subtotal = _money(running)
 
     platform_fee = _money(subtotal * (fs.platform_fee_pct / Decimal("100")))
-    lines.append(_line("Platform fee", f"{fs.platform_fee_pct}% service fee",
-                       platform_fee, "fee"))
+    lines.append(_line("Platform fee", f"{fs.platform_fee_pct}% service fee", platform_fee, "fee"))
 
-    taxes = _money((subtotal + platform_fee) * (fs.tax_pct / Decimal("100"))) if taxable else _money(0)
+    taxes = (
+        _money((subtotal + platform_fee) * (fs.tax_pct / Decimal("100"))) if taxable else _money(0)
+    )
     if taxes != 0:
         lines.append(_line("Taxes", f"{fs.tax_pct}% tax", taxes, "tax"))
 
@@ -101,8 +110,11 @@ def _note(rush, team_size, taxable):
         bits.append(f"{team_size}-person team")
     if taxable:
         bits.append("tax included")
-    return ("Quote reflects " + ", ".join(bits) + ".") if bits else \
-        "Transparent line-item pricing. Funds held in escrow until milestones are accepted."
+    return (
+        ("Quote reflects " + ", ".join(bits) + ".")
+        if bits
+        else "Transparent line-item pricing. Funds held in escrow until milestones are accepted."
+    )
 
 
 # ── pricing intelligence (freelancer OS) ─────────────────────────────────────
@@ -130,6 +142,8 @@ def pricing_intelligence(payload: dict) -> dict:
             {"label": "Urgency", "effect": f"×{0.9 + 0.1 * urgency:.2f}"},
             {"label": "Market demand", "effect": f"×{0.9 + 0.1 * demand:.2f}"},
         ],
-        "reasoning": ("Recommended rate balances your base, scope complexity, urgency and "
-                      "current market demand for this skill."),
+        "reasoning": (
+            "Recommended rate balances your base, scope complexity, urgency and "
+            "current market demand for this skill."
+        ),
     }

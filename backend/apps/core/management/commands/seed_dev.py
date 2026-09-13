@@ -4,11 +4,12 @@ Idempotent development seed: a superuser + system org roles.
 Creates NO fake financial transactions and NO fake production users beyond a clearly
 labelled local admin/demo account. Safe to run repeatedly.
 """
+
 from __future__ import annotations
 
-from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
+
 
 class Command(BaseCommand):
     help = "Seed idempotent development data (superuser + full system org roles)."
@@ -16,7 +17,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         from apps.accounts.models import AccountStatus, Role, User
-        from apps.organizations.models import Membership, OrgRole, Organization, Workspace
+        from apps.organizations.models import Membership, Organization, OrgRole, Workspace
 
         admin_email = "admin@usam.local"
         admin, created = User.objects.get_or_create(
@@ -50,12 +51,15 @@ class Command(BaseCommand):
 
         for key, (label, perms) in ORG_SYSTEM_ROLES.items():
             OrgRole.objects.update_or_create(
-                organization=org, key=key,
+                organization=org,
+                key=key,
                 defaults={"label": label, "permissions": perms, "is_system": True},
             )
         owner_role = OrgRole.objects.get(organization=org, key="owner")
         Membership.objects.get_or_create(
-            user=admin, organization=org, workspace=ws,
+            user=admin,
+            organization=org,
+            workspace=ws,
             defaults={"role": owner_role, "status": "active", "is_primary": True},
         )
         self.stdout.write(self.style.SUCCESS("Seed complete."))

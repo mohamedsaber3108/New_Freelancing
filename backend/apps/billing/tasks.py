@@ -5,6 +5,7 @@ Scheduled via Celery beat (registered in config): the billing cycle bills all du
 subscriptions/retainers and applies dunning; payouts process eligible provider balances.
 Runnable synchronously in tests via the underlying engine functions.
 """
+
 from __future__ import annotations
 
 from celery import shared_task
@@ -22,5 +23,8 @@ def run_billing_cycle() -> dict:
 def process_payouts() -> dict:
     """Process payouts for every provider with an eligible earnings balance."""
     batch = engine.process_all_payouts()
-    return {"reference": batch.reference, "total": str(batch.total_amount),
-            "count": batch.item_count}
+    return {
+        "reference": batch.reference,
+        "total": str(batch.total_amount),
+        "count": batch.item_count,
+    }

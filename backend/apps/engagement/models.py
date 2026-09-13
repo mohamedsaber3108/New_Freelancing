@@ -14,6 +14,7 @@ Commercial & Delivery domain (blueprint Domains 6+7, spec 06/07).
 Money that is displayed (finance projections) is formatted string; amounts on delivery
 records are Decimal.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -38,20 +39,31 @@ class RequestStatus(models.TextChoices):
 
 
 class ClientRequest(BaseModel):
-    organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
-                                     null=True, blank=True, related_name="client_requests")
-    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                                   blank=True, related_name="client_requests")
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="client_requests",
+    )
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="client_requests",
+    )
     reference = models.CharField(max_length=64, db_index=True)
     title = models.CharField(max_length=255)
     problem = models.TextField(blank=True, default="")
-    status = models.CharField(max_length=16, choices=RequestStatus.choices,
-                              default=RequestStatus.DRAFT)
+    status = models.CharField(
+        max_length=16, choices=RequestStatus.choices, default=RequestStatus.DRAFT
+    )
     budget = models.CharField(max_length=120, blank=True, default="")
     timeline = models.CharField(max_length=120, blank=True, default="")
     owner_name = models.CharField(max_length=200, blank=True, default="")
 
-    approval = models.JSONField(default=dict, blank=True)   # {required,approver,status,note}
+    approval = models.JSONField(default=dict, blank=True)  # {required,approver,status,note}
     clarifications = models.JSONField(default=list, blank=True)
     recommended_routes = models.JSONField(default=list, blank=True)
     quotes = models.JSONField(default=list, blank=True)
@@ -80,28 +92,44 @@ class ProjectHealth(models.TextChoices):
 
 
 class Project(BaseModel):
-    organization = models.ForeignKey("organizations.Organization", on_delete=models.SET_NULL,
-                                     null=True, blank=True, related_name="projects")
-    client_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                                    blank=True, related_name="client_projects")
-    provider = models.ForeignKey("talent.Provider", on_delete=models.SET_NULL, null=True,
-                                 blank=True, related_name="projects")
-    order = models.ForeignKey("finance.Order", on_delete=models.SET_NULL, null=True, blank=True,
-                              related_name="projects")
-    contract = models.ForeignKey("ContractRecord", on_delete=models.SET_NULL, null=True,
-                                 blank=True, related_name="projects")
-    request = models.ForeignKey(ClientRequest, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="projects")
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="projects",
+    )
+    client_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="client_projects",
+    )
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.SET_NULL, null=True, blank=True, related_name="projects"
+    )
+    order = models.ForeignKey(
+        "finance.Order", on_delete=models.SET_NULL, null=True, blank=True, related_name="projects"
+    )
+    contract = models.ForeignKey(
+        "ContractRecord", on_delete=models.SET_NULL, null=True, blank=True, related_name="projects"
+    )
+    request = models.ForeignKey(
+        ClientRequest, on_delete=models.SET_NULL, null=True, blank=True, related_name="projects"
+    )
 
     reference = models.CharField(max_length=64, db_index=True)
     name = models.CharField(max_length=255)
     client_name = models.CharField(max_length=200, blank=True, default="")
     provider_name = models.CharField(max_length=200, blank=True, default="")
     engagement_type = models.CharField(max_length=64, default="project")
-    state = models.CharField(max_length=16, choices=ProjectState.choices,
-                             default=ProjectState.KICKOFF)
-    health = models.CharField(max_length=12, choices=ProjectHealth.choices,
-                              default=ProjectHealth.HEALTHY)
+    state = models.CharField(
+        max_length=16, choices=ProjectState.choices, default=ProjectState.KICKOFF
+    )
+    health = models.CharField(
+        max_length=12, choices=ProjectHealth.choices, default=ProjectHealth.HEALTHY
+    )
     health_explanation = models.CharField(max_length=500, blank=True, default="")
     progress = models.PositiveIntegerField(default=0)
     summary = models.TextField(blank=True, default="")
@@ -148,10 +176,12 @@ class Milestone(BaseModel):
     progress = models.PositiveIntegerField(default=0)
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default="USD")
-    payment = models.CharField(max_length=12, choices=MilestonePayment.choices,
-                               default=MilestonePayment.UNFUNDED)
-    acceptance = models.CharField(max_length=12, choices=MilestoneAcceptance.choices,
-                                  default=MilestoneAcceptance.PENDING)
+    payment = models.CharField(
+        max_length=12, choices=MilestonePayment.choices, default=MilestonePayment.UNFUNDED
+    )
+    acceptance = models.CharField(
+        max_length=12, choices=MilestoneAcceptance.choices, default=MilestoneAcceptance.PENDING
+    )
     deliverable_labels = models.JSONField(default=list, blank=True)
     position = models.PositiveIntegerField(default=0)
 
@@ -170,12 +200,14 @@ class DeliverableStatus(models.TextChoices):
 
 class Deliverable(BaseModel):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="deliverables")
-    milestone = models.ForeignKey(Milestone, on_delete=models.SET_NULL, null=True, blank=True,
-                                  related_name="deliverables")
+    milestone = models.ForeignKey(
+        Milestone, on_delete=models.SET_NULL, null=True, blank=True, related_name="deliverables"
+    )
     name = models.CharField(max_length=255)
     submitted_at = models.DateTimeField(null=True, blank=True)
-    status = models.CharField(max_length=20, choices=DeliverableStatus.choices,
-                              default=DeliverableStatus.SUBMITTED)
+    status = models.CharField(
+        max_length=20, choices=DeliverableStatus.choices, default=DeliverableStatus.SUBMITTED
+    )
     reviewer = models.CharField(max_length=200, blank=True, default="")
     note = models.CharField(max_length=500, blank=True, default="")
 
@@ -266,12 +298,27 @@ class ProjectOutcome(BaseModel):
 
 # ── Contract (versioned, signed, immutable) ───────────────────────────────────
 class ContractRecord(BaseModel):
-    organization = models.ForeignKey("organizations.Organization", on_delete=models.SET_NULL,
-                                     null=True, blank=True, related_name="contract_records")
-    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                                   blank=True, related_name="contract_records")
-    finance_contract = models.ForeignKey("finance.Contract", on_delete=models.SET_NULL, null=True,
-                                         blank=True, related_name="delivery_contracts")
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contract_records",
+    )
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="contract_records",
+    )
+    finance_contract = models.ForeignKey(
+        "finance.Contract",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="delivery_contracts",
+    )
     reference = models.CharField(max_length=64, db_index=True)
     title = models.CharField(max_length=255)
     counterparty = models.CharField(max_length=200, blank=True, default="")
@@ -297,13 +344,21 @@ class ContractRecord(BaseModel):
 
 # ── Dispute ────────────────────────────────────────────────────────────────────
 class Dispute(BaseModel):
-    project = models.ForeignKey(Project, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="disputes")
-    opened_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                                  blank=True, related_name="disputes")
+    project = models.ForeignKey(
+        Project, on_delete=models.SET_NULL, null=True, blank=True, related_name="disputes"
+    )
+    opened_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="disputes",
+    )
     project_label = models.CharField(max_length=255, blank=True, default="")
     reason = models.TextField(blank=True, default="")
-    status = models.CharField(max_length=12, default="open")  # open|evidence|mediation|escalated|resolved
+    status = models.CharField(
+        max_length=12, default="open"
+    )  # open|evidence|mediation|escalated|resolved
     amount = models.CharField(max_length=120, blank=True, default="")
     evidence = models.JSONField(default=list, blank=True)
     deliverables = models.JSONField(default=list, blank=True)
@@ -318,8 +373,13 @@ class Dispute(BaseModel):
 
 # ── Procurement (enterprise) ──────────────────────────────────────────────────
 class Procurement(BaseModel):
-    organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
-                                     null=True, blank=True, related_name="procurements")
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="procurements",
+    )
     request = models.JSONField(default=dict, blank=True)
     approvals = models.JSONField(default=list, blank=True)
     vendors = models.JSONField(default=list, blank=True)
@@ -335,8 +395,13 @@ class Procurement(BaseModel):
 
 # ── Integration (connected systems) ────────────────────────────────────────────
 class Integration(BaseModel):
-    organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
-                                     null=True, blank=True, related_name="integrations")
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="integrations",
+    )
     external_id = models.CharField(max_length=64, db_index=True)
     name = models.CharField(max_length=160)
     category = models.CharField(max_length=32, default="CRM")

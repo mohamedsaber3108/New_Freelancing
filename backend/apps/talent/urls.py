@@ -1,11 +1,8 @@
 """Talent + catalog routes (mounted under /api/v1/)."""
+
 from django.urls import path
 
-from .catalog_views import (
-    ProofOfWorkListView,
-    ReviewsListView,
-    SkillsCatalogView,
-)
+from .catalog_views import ProofOfWorkListView, ReviewsListView, SkillsCatalogView
 from .views import (
     AddProviderSkillView,
     FreelancerAvailabilityView,
@@ -32,7 +29,15 @@ urlpatterns = [
     path("freelancer/skills", FreelancerSkillsView.as_view(), name="freelancer-skills"),
     path("freelancer/skills/add", AddProviderSkillView.as_view(), name="freelancer-skill-add"),
     path("freelancer/portfolio", FreelancerPortfolioView.as_view(), name="freelancer-portfolio"),
-    path("freelancer/case-studies", FreelancerCaseStudiesView.as_view(), name="freelancer-case-studies"),
-    path("freelancer/availability", FreelancerAvailabilityView.as_view(), name="freelancer-availability"),
+    path(
+        "freelancer/case-studies",
+        FreelancerCaseStudiesView.as_view(),
+        name="freelancer-case-studies",
+    ),
+    path(
+        "freelancer/availability",
+        FreelancerAvailabilityView.as_view(),
+        name="freelancer-availability",
+    ),
     path("freelancer/capacity", FreelancerCapacityView.as_view(), name="freelancer-capacity"),
 ]

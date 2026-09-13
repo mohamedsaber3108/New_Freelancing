@@ -1,4 +1,5 @@
 """Core admin (Unfold) — audit, idempotency, outbox visibility for operators."""
+
 from django.contrib import admin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
@@ -7,7 +8,14 @@ from .models import AuditLog, DeadLetterEvent, IdempotencyKey, InboxEvent, Outbo
 
 @admin.register(AuditLog)
 class AuditLogAdmin(UnfoldModelAdmin):
-    list_display = ["action", "actor_type", "actor_id", "resource_type", "resource_id", "created_at"]
+    list_display = [
+        "action",
+        "actor_type",
+        "actor_id",
+        "resource_type",
+        "resource_id",
+        "created_at",
+    ]
     list_filter = ["actor_type", "action", "created_at"]
     search_fields = ["action", "actor_id", "resource_id", "request_id"]
     ordering = ["-created_at"]
@@ -25,7 +33,14 @@ class AuditLogAdmin(UnfoldModelAdmin):
 
 @admin.register(OutboxEvent)
 class OutboxEventAdmin(UnfoldModelAdmin):
-    list_display = ["event_type", "aggregate_type", "aggregate_id", "status", "attempts", "created_at"]
+    list_display = [
+        "event_type",
+        "aggregate_type",
+        "aggregate_id",
+        "status",
+        "attempts",
+        "created_at",
+    ]
     list_filter = ["status", "event_type", "created_at"]
     search_fields = ["event_type", "aggregate_id", "correlation_id"]
     ordering = ["-created_at"]

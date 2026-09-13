@@ -16,6 +16,9 @@ urlpatterns = [
     # freelancerService reputation
     path("freelancer/reputation", ReputationView.as_view(), name="freelancer-reputation"),
     # trust chain: milestone acceptance (QA -> accept -> outcome -> proof -> reputation)
-    path("engagement/milestone-accept", MilestoneAcceptView.as_view(),
-         name="engagement-milestone-accept"),
+    path(
+        "engagement/milestone-accept",
+        MilestoneAcceptView.as_view(),
+        name="engagement-milestone-accept",
+    ),
 ]

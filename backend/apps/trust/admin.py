@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from .models import (
+    SLA,
     Acceptance,
     FraudSignal,
     Incident,
@@ -9,7 +10,6 @@ from .models import (
     QAReview,
     ReputationSnapshot,
     Review,
-    SLA,
 )
 
 

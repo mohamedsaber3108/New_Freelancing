@@ -6,6 +6,7 @@ improved by the AI provider. The STRUCTURED data (scores, amounts, reasons, IDs)
 changed — only human-readable summaries. If no provider is configured, the input is returned
 unchanged. This enforces the locked decision: AI enhances, it is never the sole source of truth.
 """
+
 from __future__ import annotations
 
 from . import providers
@@ -16,9 +17,12 @@ def refine_brief(brief: dict) -> dict:
     if not brief:
         return brief
     goal = brief.get("goal", "")
-    context = {"goal": goal, "skills": brief.get("skills", []),
-               "timeline": brief.get("timeline", ""),
-               "budget": brief.get("budgetMax")}
+    context = {
+        "goal": goal,
+        "skills": brief.get("skills", []),
+        "timeline": brief.get("timeline", ""),
+        "budget": brief.get("budgetMax"),
+    }
     # Only refine a summary-style field; never touch structured extraction.
     summary = providers.refine(goal, prompt=f"Summarize the client goal: {goal}", context=context)
     out = dict(brief)
@@ -34,8 +38,10 @@ def refine_match_reasons(candidate: dict) -> dict:
     if not why:
         return candidate
     narrative = providers.refine(
-        "; ".join(why), prompt="Explain why this candidate fits, in one sentence.",
-        context={"goal": candidate.get("headline", "")})
+        "; ".join(why),
+        prompt="Explain why this candidate fits, in one sentence.",
+        context={"goal": candidate.get("headline", "")},
+    )
     out = dict(candidate)
     out["_aiNarrative"] = narrative
     return out
@@ -47,8 +53,10 @@ def refine_pricing_rationale(quote: dict) -> dict:
         return quote
     note = quote.get("note", "")
     rationale = providers.refine(
-        note, prompt="Explain this quote to the client in one friendly sentence.",
-        context={"budget": quote.get("total")})
+        note,
+        prompt="Explain this quote to the client in one friendly sentence.",
+        context={"budget": quote.get("total")},
+    )
     out = dict(quote)
     out["_aiRationale"] = rationale
     return out

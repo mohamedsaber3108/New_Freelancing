@@ -5,6 +5,7 @@ Turns an accepted DynamicQuote into a ContractSummary, then a CheckoutSummary, t
 (records a PaymentIntent, settles via the gateway, posts escrow to the ledger, creates the
 Order + Invoice). Returns the exact frontend shapes.
 """
+
 from __future__ import annotations
 
 import uuid as uuidlib
@@ -12,15 +13,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from . import gateways, ledger
-from .models import (
-    Contract,
-    Invoice,
-    Order,
-    OrderStatus,
-    PaymentIntent,
-    PaymentStatus,
-    Quote,
-)
+from .models import Contract, Invoice, Order, OrderStatus, PaymentIntent, PaymentStatus, Quote
 
 
 def _ref(prefix: str) -> str:
@@ -39,18 +32,23 @@ def _milestones_from_quote(quote_data: dict, blueprint: dict) -> list[dict]:
             pct = Decimal(str(m.get("payoutPct", 0))) / Decimal("100")
             amount = (total * pct).quantize(Decimal("0.01"))
             week_cursor += int(m.get("weeks", 2))
-            milestones.append({
-                "name": m.get("name", "Milestone"),
-                "amount": float(amount),
-                "due": (today + timedelta(weeks=week_cursor)).isoformat(),
-                "acceptance": m.get("acceptance", "Client acceptance required"),
-            })
+            milestones.append(
+                {
+                    "name": m.get("name", "Milestone"),
+                    "amount": float(amount),
+                    "due": (today + timedelta(weeks=week_cursor)).isoformat(),
+                    "acceptance": m.get("acceptance", "Client acceptance required"),
+                }
+            )
     else:
-        milestones.append({
-            "name": "Full delivery", "amount": float(total),
-            "due": (today + timedelta(weeks=4)).isoformat(),
-            "acceptance": "Client acceptance required",
-        })
+        milestones.append(
+            {
+                "name": "Full delivery",
+                "amount": float(total),
+                "due": (today + timedelta(weeks=4)).isoformat(),
+                "acceptance": "Client acceptance required",
+            }
+        )
     return milestones
 
 
@@ -71,27 +69,44 @@ def build_contract(payload: dict, user=None) -> dict:
 
     reference = _ref("CTR")
     contract = Contract.objects.create(
-        quote=quote_obj, reference=reference, provider_name=provider_name, engagement=engagement,
-        scope=scope, deliverables=deliverables,
-        timeline=f"{quote_data.get('weeks', 0)} weeks", milestones=milestones,
+        quote=quote_obj,
+        reference=reference,
+        provider_name=provider_name,
+        engagement=engagement,
+        scope=scope,
+        deliverables=deliverables,
+        timeline=f"{quote_data.get('weeks', 0)} weeks",
+        milestones=milestones,
         payment="Milestone-based, funds held in escrow until acceptance.",
         ip="Client owns all delivered IP upon final payment.",
         confidentiality="Mutual NDA applies for the engagement duration.",
         cancellation="Either party may cancel with 7 days notice; unspent escrow refunded.",
         acceptance="Deliverables accepted within 5 business days or on written approval.",
         change_policy="Scope changes handled via written change orders.",
-        currency=currency, total=total, status="draft",
+        currency=currency,
+        total=total,
+        status="draft",
     )
     return _contract_shape(contract)
 
 
 def _contract_shape(c: Contract) -> dict:
     return {
-        "id": str(c.uuid), "reference": c.reference, "providerName": c.provider_name,
-        "engagement": c.engagement, "scope": c.scope, "deliverables": c.deliverables,
-        "timeline": c.timeline, "milestones": c.milestones, "payment": c.payment,
-        "ip": c.ip, "confidentiality": c.confidentiality, "cancellation": c.cancellation,
-        "acceptance": c.acceptance, "changePolicy": c.change_policy, "currency": c.currency,
+        "id": str(c.uuid),
+        "reference": c.reference,
+        "providerName": c.provider_name,
+        "engagement": c.engagement,
+        "scope": c.scope,
+        "deliverables": c.deliverables,
+        "timeline": c.timeline,
+        "milestones": c.milestones,
+        "payment": c.payment,
+        "ip": c.ip,
+        "confidentiality": c.confidentiality,
+        "cancellation": c.cancellation,
+        "acceptance": c.acceptance,
+        "changePolicy": c.change_policy,
+        "currency": c.currency,
         "total": float(c.total),
     }
 
@@ -115,8 +130,10 @@ def build_checkout(payload: dict, user=None) -> dict:
         provider_name=contract_data.get("providerName", "Provider"),
         engagement=contract_data.get("engagement", "Engagement"),
         scope_summary="; ".join((contract_data.get("scope") or [])[:3]),
-        milestones=[{"name": m["name"], "amount": m["amount"], "due": m["due"]}
-                    for m in contract_data.get("milestones", [])],
+        milestones=[
+            {"name": m["name"], "amount": m["amount"], "due": m["due"]}
+            for m in contract_data.get("milestones", [])
+        ],
         currency=currency,
         subtotal=Decimal(str(quote_data.get("subtotal", 0))),
         platform_fee=Decimal(str(quote_data.get("platformFee", 0))),
@@ -125,11 +142,16 @@ def build_checkout(payload: dict, user=None) -> dict:
         status=OrderStatus.PENDING,
     )
     return {
-        "id": str(order.uuid), "providerName": order.provider_name,
-        "engagement": order.engagement, "scopeSummary": order.scope_summary,
-        "milestones": order.milestones, "currency": order.currency,
-        "subtotal": float(order.subtotal), "platformFee": float(order.platform_fee),
-        "taxes": float(order.taxes), "total": float(order.total),
+        "id": str(order.uuid),
+        "providerName": order.provider_name,
+        "engagement": order.engagement,
+        "scopeSummary": order.scope_summary,
+        "milestones": order.milestones,
+        "currency": order.currency,
+        "subtotal": float(order.subtotal),
+        "platformFee": float(order.platform_fee),
+        "taxes": float(order.taxes),
+        "total": float(order.total),
         "paymentProtection": [
             "Funds held in escrow until you accept each milestone",
             "Dispute resolution with mediation support",
@@ -152,16 +174,25 @@ def fund_order(payload: dict, user=None) -> dict:
     reference = _ref("PAY")
 
     intent = PaymentIntent.objects.create(
-        order=order, user=user if (user and user.is_authenticated) else None,
-        reference=reference, method=method, amount=amount, currency=currency,
+        order=order,
+        user=user if (user and user.is_authenticated) else None,
+        reference=reference,
+        method=method,
+        amount=amount,
+        currency=currency,
         status=PaymentStatus.PROCESSING,
     )
     gateways.get_gateway().charge(intent)
 
     # Post escrow to the ledger when we have an authenticated payer.
     if user and user.is_authenticated:
-        ledger.fund_escrow(reference, payer_user=user, amount=amount, currency=currency,
-                           memo=f"Escrow for {engagement}")
+        ledger.fund_escrow(
+            reference,
+            payer_user=user,
+            amount=amount,
+            currency=currency,
+            memo=f"Escrow for {engagement}",
+        )
 
     project_id = _ref("PRJ")
     if order:
@@ -169,22 +200,37 @@ def fund_order(payload: dict, user=None) -> dict:
         order.project_id = project_id
         order.save(update_fields=["status", "project_id", "updated_at"])
         Invoice.objects.create(
-            number=_ref("INV"), order=order, client=(user.email if user and
-                                                     user.is_authenticated else "Client"),
-            project=engagement, amount=amount, currency=currency, issued_at=date.today(),
-            due_at=date.today() + timedelta(days=7), status="paid",
+            number=_ref("INV"),
+            order=order,
+            client=(user.email if user and user.is_authenticated else "Client"),
+            project=engagement,
+            amount=amount,
+            currency=currency,
+            issued_at=date.today(),
+            due_at=date.today() + timedelta(days=7),
+            status="paid",
         )
         # Spawn the delivery project workspace (hire -> fund -> project -> milestone).
         from apps.engagement.builders import create_project_from_order
 
-        create_project_from_order(order, provider_name=provider_name, engagement=engagement,
-                                  user=user, project_reference=project_id)
+        create_project_from_order(
+            order,
+            provider_name=provider_name,
+            engagement=engagement,
+            user=user,
+            project_reference=project_id,
+        )
 
     first_ms = order.milestones[0]["name"] if (order and order.milestones) else "Kickoff"
     start = date.today() + timedelta(days=2)
     return {
-        "projectId": project_id, "reference": reference, "providerName": provider_name,
-        "engagement": engagement, "fundedAmount": float(amount), "currency": currency,
-        "startDate": start.isoformat(), "firstMilestone": first_ms,
+        "projectId": project_id,
+        "reference": reference,
+        "providerName": provider_name,
+        "engagement": engagement,
+        "fundedAmount": float(amount),
+        "currency": currency,
+        "startDate": start.isoformat(),
+        "firstMilestone": first_ms,
         "nextStep": "Your provider has been notified and will confirm kickoff within 48 hours.",
     }

@@ -11,6 +11,7 @@ Discovery & Matching domain (blueprint Domain 5, spec 07).
 Matching optimizes for expected successful outcome, not keyword overlap. Scores are
 engine-computed and explainable (never an opaque model number in M4).
 """
+
 from __future__ import annotations
 
 from django.conf import settings
@@ -44,8 +45,13 @@ class Priority(models.TextChoices):
 
 
 class Problem(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                             blank=True, related_name="problems")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="problems",
+    )
     organization_id = models.CharField(max_length=64, blank=True, default="", db_index=True)
     workspace_id = models.CharField(max_length=64, blank=True, default="")
 
@@ -64,7 +70,7 @@ class Problem(BaseModel):
     currency = models.CharField(max_length=3, default="USD")
     timeline = models.CharField(max_length=120, blank=True, default="")
     priority = models.CharField(max_length=12, choices=Priority.choices, default=Priority.QUALITY)
-    confidence = models.PositiveIntegerField(default=0)   # 0..100
+    confidence = models.PositiveIntegerField(default=0)  # 0..100
     clarifications = models.JSONField(default=list, blank=True)
 
     class Meta:
@@ -76,8 +82,13 @@ class Problem(BaseModel):
 
 
 class DiscoverySession(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                             blank=True, related_name="discovery_sessions")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="discovery_sessions",
+    )
     problem = models.ForeignKey(Problem, on_delete=models.CASCADE, related_name="sessions")
     status = models.CharField(max_length=24, default="active")
 
@@ -100,8 +111,8 @@ class DiscoveryTurn(BaseModel):
 
 class RoutingDecision(BaseModel):
     problem = models.ForeignKey(Problem, on_delete=models.CASCADE, related_name="routing_decisions")
-    recommended_path = models.CharField(max_length=24)   # RoutePathId
-    options = models.JSONField(default=list)              # [RoutingOption]
+    recommended_path = models.CharField(max_length=24)  # RoutePathId
+    options = models.JSONField(default=list)  # [RoutingOption]
     confidence = models.PositiveIntegerField(default=0)
     reason = models.TextField(blank=True, default="")
 
@@ -110,10 +121,16 @@ class RoutingDecision(BaseModel):
 
 
 class MatchRequest(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
-                             blank=True, related_name="match_requests")
-    problem = models.ForeignKey(Problem, on_delete=models.SET_NULL, null=True, blank=True,
-                                related_name="match_requests")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="match_requests",
+    )
+    problem = models.ForeignKey(
+        Problem, on_delete=models.SET_NULL, null=True, blank=True, related_name="match_requests"
+    )
     mode = models.CharField(max_length=16, default="talent")  # search mode / kind
     filters = models.JSONField(default=dict, blank=True)
     ranking_version = models.CharField(max_length=32, default="v1")
@@ -124,12 +141,13 @@ class MatchRequest(BaseModel):
 
 
 class CandidateMatch(BaseModel):
-    match_request = models.ForeignKey(MatchRequest, on_delete=models.CASCADE,
-                                      related_name="candidates")
-    kind = models.CharField(max_length=16)               # talent|service|solution|team|expert
+    match_request = models.ForeignKey(
+        MatchRequest, on_delete=models.CASCADE, related_name="candidates"
+    )
+    kind = models.CharField(max_length=16)  # talent|service|solution|team|expert
     target_uuid = models.CharField(max_length=64, db_index=True)  # provider/service/... uuid
-    score = models.FloatField(default=0)                 # 0..100
-    confidence = models.FloatField(default=0)            # 0..100
+    score = models.FloatField(default=0)  # 0..100
+    confidence = models.FloatField(default=0)  # 0..100
     risk_level = models.CharField(max_length=12, default="low")
     risk_note = models.CharField(max_length=255, blank=True, default="")
     reasons = models.JSONField(default=list, blank=True)  # [{type,label}]
@@ -153,8 +171,9 @@ class MatchFeedbackKind(models.TextChoices):
 
 
 class MatchFeedback(BaseModel):
-    match_request = models.ForeignKey(MatchRequest, on_delete=models.CASCADE,
-                                      related_name="feedback", null=True, blank=True)
+    match_request = models.ForeignKey(
+        MatchRequest, on_delete=models.CASCADE, related_name="feedback", null=True, blank=True
+    )
     candidate_uuid = models.CharField(max_length=64, db_index=True)
     kind = models.CharField(max_length=20, choices=MatchFeedbackKind.choices)
     reason = models.CharField(max_length=255, blank=True, default="")
@@ -164,8 +183,9 @@ class MatchFeedback(BaseModel):
 
 
 class Recommendation(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="recommendations")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recommendations"
+    )
     context = models.CharField(max_length=64, default="home")
     kind = models.CharField(max_length=16, default="talent")
     target_uuid = models.CharField(max_length=64)

@@ -10,6 +10,7 @@ A PaymentGateway settles a PaymentIntent behind a stable interface.
 
 Selection is env-driven; callers use get_gateway() with no argument.
 """
+
 from __future__ import annotations
 
 import logging
@@ -69,6 +70,7 @@ class StripeGateway(PaymentGateway):
 
     def _client(self):
         import stripe  # imported lazily so the SDK is optional
+
         stripe.api_key = self._key
         return stripe
 
@@ -84,8 +86,9 @@ class StripeGateway(PaymentGateway):
         )
         intent.gateway = self.name
         intent.gateway_ref = pi["id"]
-        intent.status = (PaymentStatus.SUCCEEDED if pi["status"] == "succeeded"
-                         else PaymentStatus.PROCESSING)
+        intent.status = (
+            PaymentStatus.SUCCEEDED if pi["status"] == "succeeded" else PaymentStatus.PROCESSING
+        )
         intent.save(update_fields=["gateway", "gateway_ref", "status", "updated_at"])
         return intent
 
@@ -107,8 +110,7 @@ class StripeGateway(PaymentGateway):
         intent = PaymentIntent.objects.filter(gateway_ref=gateway_ref).first()
         if not intent:
             return None
-        intent.status = (PaymentStatus.SUCCEEDED if status == "succeeded"
-                         else PaymentStatus.FAILED)
+        intent.status = PaymentStatus.SUCCEEDED if status == "succeeded" else PaymentStatus.FAILED
         intent.save(update_fields=["status", "updated_at"])
         return intent
 

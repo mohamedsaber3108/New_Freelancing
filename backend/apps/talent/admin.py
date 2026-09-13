@@ -7,10 +7,10 @@ from .models import (
     CapacityCommitment,
     CaseStudy,
     PortfolioItem,
+    ProofOfWork,
     Provider,
     ProviderMember,
     ProviderSkill,
-    ProofOfWork,
     SkillEvidence,
     WorkHistory,
 )
@@ -30,8 +30,15 @@ class ProviderMemberInline(UnfoldTabularInline):
 
 @admin.register(Provider)
 class ProviderAdmin(UnfoldModelAdmin):
-    list_display = ["name", "provider_type", "verification_level", "availability",
-                    "rating", "visibility", "is_active"]
+    list_display = [
+        "name",
+        "provider_type",
+        "verification_level",
+        "availability",
+        "rating",
+        "visibility",
+        "is_active",
+    ]
     list_filter = ["provider_type", "verification_level", "availability", "visibility", "is_active"]
     search_fields = ["name", "slug", "headline", "uuid"]
     readonly_fields = ["uuid", "created_at", "updated_at"]

@@ -2,6 +2,7 @@
 Platform shared-layer + freelancer growth/CRM APIs. All authenticated + ownership-scoped.
 GET and save share paths for prefs/settings/privacy/ai-memory (differentiated by HTTP method).
 """
+
 from __future__ import annotations
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
@@ -11,12 +12,12 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-# Generic free-form JSON body for settings/save + action POST endpoints.
-_JsonBody = inline_serializer(name="JsonBody", fields={"payload": drf.DictField(required=False)})
-
 from . import freelancer_projections as fp
 from . import projections as pj
 from .models import Conversation, PlatformNotification
+
+# Generic free-form JSON body for settings/save + action POST endpoints.
+_JsonBody = inline_serializer(name="JsonBody", fields={"payload": drf.DictField(required=False)})
 
 
 def _list(results):
@@ -33,7 +34,9 @@ class ConversationsView(APIView):
         return Response(_list([pj.conversation(c) for c in qs]))
 
 
-@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="ConversationThread")})
+@extend_schema(
+    tags=["platform"], responses={200: OpenApiResponse(description="ConversationThread")}
+)
 class ThreadView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -82,15 +85,18 @@ class NotificationReadAllView(APIView):
         return Response({"results": [pj.notification(n) for n in qs]})
 
 
-@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="NotificationPreferences")})
+@extend_schema(
+    tags=["platform"], responses={200: OpenApiResponse(description="NotificationPreferences")}
+)
 class NotificationPreferencesView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         return Response(pj.notification_preferences(request.user))
 
-    @extend_schema(request=_JsonBody,
-                   responses={200: OpenApiResponse(description="NotificationPreferences")})
+    @extend_schema(
+        request=_JsonBody, responses={200: OpenApiResponse(description="NotificationPreferences")}
+    )
     def post(self, request):
         return Response(pj.save_notification_preferences(request.user, request.data or {}))
 
@@ -143,7 +149,9 @@ class ProfileSettingsView(APIView):
     def get(self, request):
         return Response(pj.profile_settings(request.user))
 
-    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="ProfileSettings")})
+    @extend_schema(
+        request=_JsonBody, responses={200: OpenApiResponse(description="ProfileSettings")}
+    )
     def post(self, request):
         return Response(pj.save_profile_settings(request.user, request.data or {}))
 
@@ -155,7 +163,9 @@ class PrivacyView(APIView):
     def get(self, request):
         return Response(pj.privacy_settings(request.user))
 
-    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="PrivacySettings")})
+    @extend_schema(
+        request=_JsonBody, responses={200: OpenApiResponse(description="PrivacySettings")}
+    )
     def post(self, request):
         return Response(pj.save_privacy_settings(request.user, request.data or {}))
 
@@ -167,7 +177,9 @@ class AIMemoryView(APIView):
     def get(self, request):
         return Response(pj.ai_memory(request.user))
 
-    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="AIMemorySettings")})
+    @extend_schema(
+        request=_JsonBody, responses={200: OpenApiResponse(description="AIMemorySettings")}
+    )
     def post(self, request):
         return Response(pj.save_ai_memory(request.user, request.data or {}))
 
@@ -176,7 +188,9 @@ class AIMemoryView(APIView):
 class ForgetMemoryView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="AIMemorySettings")})
+    @extend_schema(
+        request=_JsonBody, responses={200: OpenApiResponse(description="AIMemorySettings")}
+    )
     def post(self, request):
         return Response(pj.forget_memory(request.user, (request.data or {}).get("id")))
 
@@ -190,7 +204,9 @@ class SystemStatusView(APIView):
 
 
 # ── freelancer growth / CRM ─────────────────────────────────────────────────────
-@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerOverview")})
+@extend_schema(
+    tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerOverview")}
+)
 class FreelancerOverviewView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -198,7 +214,9 @@ class FreelancerOverviewView(APIView):
         return Response(fp.overview(request.user))
 
 
-@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="Opportunity list")})
+@extend_schema(
+    tags=["freelancer"], responses={200: OpenApiResponse(description="Opportunity list")}
+)
 class FreelancerOpportunitiesView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -216,7 +234,9 @@ class FreelancerOpportunityActionView(APIView):
         return Response(fp.opportunity_action(request.user, data.get("id"), data.get("action")))
 
 
-@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="MatchPreferences")})
+@extend_schema(
+    tags=["freelancer"], responses={200: OpenApiResponse(description="MatchPreferences")}
+)
 class MatchPreferencesView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -232,7 +252,9 @@ class FreelancerLeadsView(APIView):
         return Response(_list(fp.leads(request.user)))
 
 
-@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="ClientRecord list")})
+@extend_schema(
+    tags=["freelancer"], responses={200: OpenApiResponse(description="ClientRecord list")}
+)
 class FreelancerClientsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -240,7 +262,9 @@ class FreelancerClientsView(APIView):
         return Response(_list(fp.clients(request.user)))
 
 
-@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerAnalytics")})
+@extend_schema(
+    tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerAnalytics")}
+)
 class FreelancerAnalyticsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -272,7 +296,9 @@ class FreelancerLaunchpadView(APIView):
         return Response(fp.launchpad(request.user))
 
 
-@extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerSettings")})
+@extend_schema(
+    tags=["freelancer"], responses={200: OpenApiResponse(description="FreelancerSettings")}
+)
 class FreelancerSettingsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -298,13 +324,24 @@ class FreelancerRetainersView(APIView):
         from apps.billing.models import Retainer
 
         qs = Retainer.objects.filter(provider__owner_user=request.user)
-        results = [{"id": str(r.uuid), "client": r.client_name,
-                    "monthlyValue": float(r.monthly_amount), "currency": r.currency,
-                    "hoursIncluded": r.hours_included, "hoursUsed": r.hours_used,
-                    "deliverables": r.deliverables or [], "overageRate": float(r.overage_rate),
-                    "overageHours": r.overage_hours,
-                    "renewsAt": (r.renews_at.isoformat() if r.renews_at else ""),
-                    "status": ("active" if r.status == "active" else
-                               "paused" if r.status == "paused" else "ending")}
-                   for r in qs]
+        results = [
+            {
+                "id": str(r.uuid),
+                "client": r.client_name,
+                "monthlyValue": float(r.monthly_amount),
+                "currency": r.currency,
+                "hoursIncluded": r.hours_included,
+                "hoursUsed": r.hours_used,
+                "deliverables": r.deliverables or [],
+                "overageRate": float(r.overage_rate),
+                "overageHours": r.overage_hours,
+                "renewsAt": (r.renews_at.isoformat() if r.renews_at else ""),
+                "status": (
+                    "active"
+                    if r.status == "active"
+                    else "paused" if r.status == "paused" else "ending"
+                ),
+            }
+            for r in qs
+        ]
         return Response(_list(results))

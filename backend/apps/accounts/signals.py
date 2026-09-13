@@ -1,4 +1,5 @@
 """Account signals — emit domain events on identity lifecycle changes."""
+
 from __future__ import annotations
 
 from django.db.models.signals import post_save

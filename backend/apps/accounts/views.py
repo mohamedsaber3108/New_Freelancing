@@ -2,6 +2,7 @@
 Identity/auth API views. Response bodies are enveloped by the core renderer, so views
 return plain data. Endpoints conform to the frontend `authService` / `sessionService`.
 """
+
 from __future__ import annotations
 
 from django.conf import settings
@@ -45,7 +46,10 @@ _SESSION_RESPONSE = inline_serializer(
 )
 _TOKEN_PAIR = inline_serializer(
     name="TokenPair",
-    fields={"accessToken": drf_serializers.CharField(), "refreshToken": drf_serializers.CharField()},
+    fields={
+        "accessToken": drf_serializers.CharField(),
+        "refreshToken": drf_serializers.CharField(),
+    },
 )
 
 
@@ -61,8 +65,11 @@ class RegisterView(APIView):
         from .tokens import AuthToken, AuthTokenPurpose
 
         _, raw = AuthToken.issue(user, AuthTokenPurpose.EMAIL_VERIFICATION, ttl_minutes=1440)
-        _send_email(user.email, "Verify your USAM email",
-                    f"Verification token: {raw}\n{settings.FRONTEND_URL}/verify-email?token={raw}")
+        _send_email(
+            user.email,
+            "Verify your USAM email",
+            f"Verification token: {raw}\n{settings.FRONTEND_URL}/verify-email?token={raw}",
+        )
         audit.record("auth.user.registered", resource_type="user", resource_id=str(user.uuid))
         return Response(build_session(user, request), status=status.HTTP_201_CREATED)
 
@@ -86,8 +93,9 @@ class LoginView(APIView):
 
 @extend_schema(
     tags=["auth"],
-    request=inline_serializer(name="LogoutRequest",
-                              fields={"refreshToken": drf_serializers.CharField(required=False)}),
+    request=inline_serializer(
+        name="LogoutRequest", fields={"refreshToken": drf_serializers.CharField(required=False)}
+    ),
     responses={200: OpenApiResponse(description="Logged out")},
 )
 class LogoutView(APIView):
@@ -107,8 +115,9 @@ class LogoutView(APIView):
 
 @extend_schema(
     tags=["auth"],
-    request=inline_serializer(name="RefreshRequest",
-                              fields={"refreshToken": drf_serializers.CharField()}),
+    request=inline_serializer(
+        name="RefreshRequest", fields={"refreshToken": drf_serializers.CharField()}
+    ),
     responses={200: _TOKEN_PAIR},
 )
 class TokenRefreshView(APIView):
@@ -117,20 +126,20 @@ class TokenRefreshView(APIView):
     def post(self, request):
         token = request.data.get("refreshToken") or request.data.get("refresh")
         if not token:
-            return Response({"detail": "refreshToken is required."},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "refreshToken is required."}, status=status.HTTP_400_BAD_REQUEST
+            )
         try:
             refresh = RefreshToken(token)
             access = str(refresh.access_token)
             # ROTATE_REFRESH_TOKENS is on: issue a new refresh, blacklist the old.
             refresh.blacklist()
-            new_refresh = RefreshToken.for_user(
-                User.objects.get(id=refresh["user_id"])
-            )
+            new_refresh = RefreshToken.for_user(User.objects.get(id=refresh["user_id"]))
             return Response({"accessToken": access, "refreshToken": str(new_refresh)})
         except (TokenError, User.DoesNotExist):
-            return Response({"detail": "Invalid or expired refresh token."},
-                            status=status.HTTP_401_UNAUTHORIZED)
+            return Response(
+                {"detail": "Invalid or expired refresh token."}, status=status.HTTP_401_UNAUTHORIZED
+            )
 
 
 @extend_schema(tags=["auth"], request=GoogleAuthSerializer, responses={200: _SESSION_RESPONSE})
@@ -159,13 +168,15 @@ class GoogleAuthView(APIView):
 
         claims = _verify_google_id_token(id_token, client_id)
         if claims is None:
-            return Response({"detail": "Invalid Google token."},
-                            status=status.HTTP_401_UNAUTHORIZED)
+            return Response(
+                {"detail": "Invalid Google token."}, status=status.HTTP_401_UNAUTHORIZED
+            )
 
         email = claims.get("email", "").lower()
         if not email or not claims.get("email_verified", False):
-            return Response({"detail": "Google account email not verified."},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Google account email not verified."}, status=status.HTTP_400_BAD_REQUEST
+            )
 
         from .models import AccountStatus, Role
         from .serializers import INTENT_TO_ROLE
@@ -207,8 +218,11 @@ def _verify_google_id_token(id_token: str, client_id: str) -> dict | None:
         return None
 
 
-@extend_schema(tags=["auth"], request=ForgotPasswordSerializer,
-               responses={200: OpenApiResponse(description="Reset email dispatched (always 200)")})
+@extend_schema(
+    tags=["auth"],
+    request=ForgotPasswordSerializer,
+    responses={200: OpenApiResponse(description="Reset email dispatched (always 200)")},
+)
 class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
 
@@ -222,15 +236,22 @@ class ForgotPasswordView(APIView):
             from .tokens import AuthToken, AuthTokenPurpose
 
             _, raw = AuthToken.issue(user, AuthTokenPurpose.PASSWORD_RESET, ttl_minutes=60)
-            _send_email(user.email, "Reset your USAM password",
-                        f"Reset link token: {raw}\n{settings.FRONTEND_URL}/reset-password?token={raw}")
-            audit.record("auth.password.reset_requested", resource_type="user",
-                         resource_id=str(user.uuid))
+            _send_email(
+                user.email,
+                "Reset your USAM password",
+                f"Reset link token: {raw}\n{settings.FRONTEND_URL}/reset-password?token={raw}",
+            )
+            audit.record(
+                "auth.password.reset_requested", resource_type="user", resource_id=str(user.uuid)
+            )
         return Response({"email": email})
 
 
-@extend_schema(tags=["auth"], request=ResetPasswordSerializer,
-               responses={200: OpenApiResponse(description="Password reset")})
+@extend_schema(
+    tags=["auth"],
+    request=ResetPasswordSerializer,
+    responses={200: OpenApiResponse(description="Password reset")},
+)
 class ResetPasswordView(APIView):
     permission_classes = [AllowAny]
 
@@ -239,20 +260,26 @@ class ResetPasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         from .tokens import AuthToken, AuthTokenPurpose
 
-        user, state = AuthToken.consume(serializer.validated_data["token"],
-                                        AuthTokenPurpose.PASSWORD_RESET)
+        user, state = AuthToken.consume(
+            serializer.validated_data["token"], AuthTokenPurpose.PASSWORD_RESET
+        )
         if state != "verified" or user is None:
-            return Response({"detail": f"Reset token {state}."},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": f"Reset token {state}."}, status=status.HTTP_400_BAD_REQUEST)
         user.set_password(serializer.validated_data["password"])
         user.save(update_fields=["password"])
         audit.record("auth.password.reset", resource_type="user", resource_id=str(user.uuid))
         return Response({"email": user.email})
 
 
-@extend_schema(tags=["auth"], request=VerifyEmailSerializer,
-               responses={200: inline_serializer(name="VerifyEmailResponse",
-                                                  fields={"state": drf_serializers.CharField()})})
+@extend_schema(
+    tags=["auth"],
+    request=VerifyEmailSerializer,
+    responses={
+        200: inline_serializer(
+            name="VerifyEmailResponse", fields={"state": drf_serializers.CharField()}
+        )
+    },
+)
 class VerifyEmailView(APIView):
     permission_classes = [AllowAny]
 
@@ -261,8 +288,9 @@ class VerifyEmailView(APIView):
         serializer.is_valid(raise_exception=True)
         from .tokens import AuthToken, AuthTokenPurpose
 
-        user, state = AuthToken.consume(serializer.validated_data["token"],
-                                        AuthTokenPurpose.EMAIL_VERIFICATION)
+        user, state = AuthToken.consume(
+            serializer.validated_data["token"], AuthTokenPurpose.EMAIL_VERIFICATION
+        )
         if state == "verified" and user is not None:
             user.email_verified = True
             user.save(update_fields=["email_verified"])
@@ -270,8 +298,11 @@ class VerifyEmailView(APIView):
         return Response({"state": state})
 
 
-@extend_schema(tags=["auth"], request=ResendVerificationSerializer,
-               responses={200: OpenApiResponse(description="Verification email dispatched")})
+@extend_schema(
+    tags=["auth"],
+    request=ResendVerificationSerializer,
+    responses={200: OpenApiResponse(description="Verification email dispatched")},
+)
 class ResendVerificationView(APIView):
     permission_classes = [AllowAny]
 
@@ -279,14 +310,18 @@ class ResendVerificationView(APIView):
         serializer = ResendVerificationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"].lower()
-        user = User.objects.filter(email__iexact=email, is_deleted=False,
-                                   email_verified=False).first()
+        user = User.objects.filter(
+            email__iexact=email, is_deleted=False, email_verified=False
+        ).first()
         if user is not None:
             from .tokens import AuthToken, AuthTokenPurpose
 
             _, raw = AuthToken.issue(user, AuthTokenPurpose.EMAIL_VERIFICATION, ttl_minutes=1440)
-            _send_email(user.email, "Verify your USAM email",
-                        f"Verification token: {raw}\n{settings.FRONTEND_URL}/verify-email?token={raw}")
+            _send_email(
+                user.email,
+                "Verify your USAM email",
+                f"Verification token: {raw}\n{settings.FRONTEND_URL}/verify-email?token={raw}",
+            )
         return Response({"email": email})
 
 
@@ -304,7 +339,9 @@ def _record_login(request, email: str, user, result: str) -> None:
 
     try:
         LoginEvent.objects.create(
-            user=user, email=email or "", result=result,
+            user=user,
+            email=email or "",
+            result=result,
             device=request.META.get("HTTP_USER_AGENT", "")[:255],
             ip=request.META.get("REMOTE_ADDR"),
         )
@@ -325,13 +362,18 @@ class MeView(APIView):
         serializer = ProfileUpdateSerializer(request.user, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        audit.record("user.profile.updated", resource_type="user", resource_id=str(request.user.uuid))
+        audit.record(
+            "user.profile.updated", resource_type="user", resource_id=str(request.user.uuid)
+        )
         return Response(UserSerializer(request.user, context={"request": request}).data)
 
     def delete(self, request):
         request.user.soft_delete()
-        audit.record("user.account.deletion_requested", resource_type="user",
-                     resource_id=str(request.user.uuid))
+        audit.record(
+            "user.account.deletion_requested",
+            resource_type="user",
+            resource_id=str(request.user.uuid),
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -348,7 +390,9 @@ class ChangePasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         request.user.set_password(serializer.validated_data["password"])
         request.user.save(update_fields=["password"])
-        audit.record("user.password.changed", resource_type="user", resource_id=str(request.user.uuid))
+        audit.record(
+            "user.password.changed", resource_type="user", resource_id=str(request.user.uuid)
+        )
         return Response({"updated": True})
 
 

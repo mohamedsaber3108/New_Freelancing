@@ -1,4 +1,5 @@
 """Identity/auth routes (mounted under /api/v1/)."""
+
 from django.urls import path
 
 from .account_views import (
@@ -38,7 +39,11 @@ urlpatterns = [
     path("auth/forgot-password", ForgotPasswordView.as_view(), name="auth-forgot-password"),
     path("auth/reset-password", ResetPasswordView.as_view(), name="auth-reset-password"),
     path("auth/verify-email", VerifyEmailView.as_view(), name="auth-verify-email"),
-    path("auth/resend-verification", ResendVerificationView.as_view(), name="auth-resend-verification"),
+    path(
+        "auth/resend-verification",
+        ResendVerificationView.as_view(),
+        name="auth-resend-verification",
+    ),
     # Session + user
     path("session", SessionView.as_view(), name="session"),
     path("users/me", MeView.as_view(), name="users-me"),

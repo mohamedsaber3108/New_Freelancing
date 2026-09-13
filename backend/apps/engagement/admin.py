@@ -60,5 +60,6 @@ class IntegrationAdmin(admin.ModelAdmin):
     list_filter = ("category", "status")
 
 
-admin.site.register([Milestone, Deliverable, ChangeRequest, ProjectRisk, QACheck,
-                     ProjectOutcome, TaskColumn, Task])
+admin.site.register(
+    [Milestone, Deliverable, ChangeRequest, ProjectRisk, QACheck, ProjectOutcome, TaskColumn, Task]
+)

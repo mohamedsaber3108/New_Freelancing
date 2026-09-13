@@ -8,6 +8,7 @@ The frontend `api-client.ts` unwraps exactly this. List endpoints return
 `apiList` expects. Error responses are produced by exceptions.py and are passed through
 unchanged (they are already enveloped).
 """
+
 from __future__ import annotations
 
 from rest_framework.renderers import JSONRenderer

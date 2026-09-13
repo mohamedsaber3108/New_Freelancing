@@ -6,6 +6,7 @@ technology extraction (via the skill ontology), budget/timeline heuristics, prio
 a confidence score. AI may later enhance this, but the base signal is deterministic and
 auditable (spec 07: "AI enhances the process, not the only source of truth").
 """
+
 from __future__ import annotations
 
 import re
@@ -18,7 +19,10 @@ _INTENT_KEYWORDS = [
     (Intent.DIAGNOSE, ["diagnose", "audit", "review our", "assess", "what's wrong"]),
     (Intent.GET_CONSULTATION, ["consult", "advice", "expert opinion", "quick call", "session"]),
     (Intent.FIND_TEAM, ["team", "squad", "several people", "group of"]),
-    (Intent.MANAGED_OUTCOME, ["managed", "handle everything", "end to end", "turnkey", "just deliver"]),
+    (
+        Intent.MANAGED_OUTCOME,
+        ["managed", "handle everything", "end to end", "turnkey", "just deliver"],
+    ),
     (Intent.RETAINER, ["ongoing", "monthly", "retainer", "continuous", "long term", "long-term"]),
     (Intent.BUILD, ["build", "develop", "create", "launch", "mvp", "app", "platform", "website"]),
     (Intent.FIND_SOLUTION, ["solution", "package", "e-commerce", "automation"]),
@@ -106,10 +110,15 @@ def build_brief(text: str) -> dict:
     priority = detect_priority(text)
 
     # Confidence: rewarded for structured signals present.
-    signals = sum([
-        bool(skills), bool(industry), bool(timeline), budget_min is not None,
-        len(text.split()) >= 8,
-    ])
+    signals = sum(
+        [
+            bool(skills),
+            bool(industry),
+            bool(timeline),
+            budget_min is not None,
+            len(text.split()) >= 8,
+        ]
+    )
     confidence = min(95, 40 + signals * 11)
 
     clarifications: list[str] = []
@@ -135,5 +144,5 @@ def build_brief(text: str) -> dict:
         "priority": priority,
         "confidence": confidence,
         "clarifications": clarifications,
-        "_intent": intent,   # internal; stripped before frontend response
+        "_intent": intent,  # internal; stripped before frontend response
     }

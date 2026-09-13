@@ -1,4 +1,5 @@
 """Account permissions — thin bridge to the central Policy Decision Engine."""
+
 from __future__ import annotations
 
 from rest_framework.permissions import BasePermission

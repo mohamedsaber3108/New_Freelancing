@@ -1,19 +1,19 @@
 from django.contrib import admin
 
-from .models import (
-    BillingInvoiceRun,
-    Compensation,
-    Coupon,
-    PayoutBatch,
-    Retainer,
-    Subscription,
-)
+from .models import BillingInvoiceRun, Compensation, Coupon, PayoutBatch, Retainer, Subscription
 
 
 @admin.register(Subscription)
 class SubscriptionAdmin(admin.ModelAdmin):
-    list_display = ("plan", "user", "interval", "amount", "status", "next_bill_at",
-                    "dunning_attempts")
+    list_display = (
+        "plan",
+        "user",
+        "interval",
+        "amount",
+        "status",
+        "next_bill_at",
+        "dunning_attempts",
+    )
     list_filter = ("status", "interval")
 
 

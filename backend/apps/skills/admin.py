@@ -1,14 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
-from .models import (
-    Industry,
-    Skill,
-    SkillAlias,
-    SkillCluster,
-    SkillRelationship,
-    Technology,
-)
+from .models import Industry, Skill, SkillAlias, SkillCluster, SkillRelationship, Technology
 
 
 @admin.register(Skill)

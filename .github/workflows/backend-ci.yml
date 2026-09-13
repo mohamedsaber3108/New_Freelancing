@@ -61,18 +61,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements/test.txt
 
-      # Lint/format are advisory for now (reported, non-blocking) — the correctness gates
-      # below (check, migrations, tests, schema) are the hard failures. Tighten to blocking
-      # once the codebase is fully reformatted.
+      # Lint + format are hard gates: the codebase is fully black/isort/flake8 clean
+      # (config in setup.cfg + pyproject.toml, line length 100, migrations excluded).
       - name: Lint (flake8)
         run: flake8 apps config
-        continue-on-error: true
 
       - name: Format check (black + isort)
         run: |
-          black --check apps config || true
-          isort --check-only apps config || true
-        continue-on-error: true
+          black --check apps config
+          isort --check-only apps config
 
       - name: Django system check
         run: python manage.py check

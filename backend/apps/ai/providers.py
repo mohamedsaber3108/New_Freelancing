@@ -11,6 +11,7 @@ Design principle (locked decision): **AI enhances, it is never the sole source o
 Engines call `refine(deterministic_value, prompt, context)`: the provider may improve the text,
 but the structured deterministic value is preserved as the source of truth.
 """
+
 from __future__ import annotations
 
 import logging
@@ -23,8 +24,9 @@ logger = logging.getLogger(__name__)
 class AIProvider:
     name = "base"
 
-    def complete(self, prompt: str, *, context: dict | None = None,
-                 fallback: str = "") -> str:  # pragma: no cover - interface
+    def complete(
+        self, prompt: str, *, context: dict | None = None, fallback: str = ""
+    ) -> str:  # pragma: no cover - interface
         raise NotImplementedError
 
     def available(self) -> bool:
@@ -52,7 +54,7 @@ class DeterministicProvider(AIProvider):
         if ctx.get("timeline"):
             bits.append(f"a {ctx['timeline']} timeline")
         detail = ("; noting " + "; ".join(bits)) if bits else ""
-        return f"Here's my read on \"{goal[:120]}\"{detail}. I can help you take the next step."
+        return f'Here\'s my read on "{goal[:120]}"{detail}. I can help you take the next step.'
 
 
 class LLMProvider(AIProvider):
@@ -95,19 +97,25 @@ class LLMProvider(AIProvider):
 
         base_url = (getattr(settings, "AI_BASE_URL", "") or "https://api.openai.com/v1").rstrip("/")
         model = getattr(settings, "AI_MODEL", "") or "gpt-4o-mini"
-        system = ("You are USAM's assistant. Enhance and clarify; be concise and grounded. "
-                  "Never invent facts, prices, or commitments.")
+        system = (
+            "You are USAM's assistant. Enhance and clarify; be concise and grounded. "
+            "Never invent facts, prices, or commitments."
+        )
         ctx = context or {}
         user_content = prompt if not ctx else f"{prompt}\n\nContext: {ctx}"
 
         resp = httpx.post(
             f"{base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {self._key}",
-                     "Content-Type": "application/json"},
-            json={"model": model,
-                  "messages": [{"role": "system", "content": system},
-                               {"role": "user", "content": user_content}],
-                  "temperature": 0.3, "max_tokens": 400},
+            headers={"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
+            json={
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user_content},
+                ],
+                "temperature": 0.3,
+                "max_tokens": 400,
+            },
             timeout=getattr(settings, "AI_TIMEOUT_SECONDS", 12),
         )
         resp.raise_for_status()
@@ -135,8 +143,9 @@ def refine(deterministic_value: str, prompt: str = "", context: dict | None = No
     """
     provider = get_provider()
     try:
-        result = provider.complete(prompt or deterministic_value, context=context,
-                                   fallback=deterministic_value)
+        result = provider.complete(
+            prompt or deterministic_value, context=context, fallback=deterministic_value
+        )
         return result or deterministic_value
     except Exception:  # noqa: BLE001
         return deterministic_value

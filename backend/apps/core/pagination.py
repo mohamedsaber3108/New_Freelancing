@@ -8,6 +8,7 @@ Combined with the EnvelopeJSONRenderer, a list endpoint returns:
 
 which the frontend `apiList` -> `apiRequest<Paginated<T>>` expects.
 """
+
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 

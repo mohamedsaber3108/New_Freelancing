@@ -4,6 +4,7 @@ Capacity / availability-state derivation (blueprint §32).
 Derives AVAILABLE / TENTATIVE / COMMITTED / FULLY_BOOKED from committed hours vs the
 provider's weekly capacity, and prevents silent overbooking when a new commitment is added.
 """
+
 from __future__ import annotations
 
 AVAILABLE = "available"

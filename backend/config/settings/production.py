@@ -1,4 +1,5 @@
 """Production settings: DEBUG off, Redis cache, secure cookies, hardened headers."""
+
 import os
 
 import sentry_sdk
@@ -38,5 +39,9 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # ── Error tracking ───────────────────────────────────────────────────────
 _sentry_dsn = config("SENTRY_DSN", default="")
 if _sentry_dsn:
-    sentry_sdk.init(dsn=_sentry_dsn, traces_sample_rate=0.1, send_default_pii=False,
-                    environment=os.environ.get("USAM_ENV", "production"))
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        traces_sample_rate=0.1,
+        send_default_pii=False,
+        environment=os.environ.get("USAM_ENV", "production"),
+    )

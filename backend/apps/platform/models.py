@@ -6,6 +6,7 @@ match preferences, support tickets, conversations, CRM leads/clients. Read surfa
 (calendar/documents/data-room/system-status/growth/learning/launchpad/overview/analytics)
 are computed projections with empty-but-valid defaults when there is no data.
 """
+
 from __future__ import annotations
 
 from django.conf import settings
@@ -15,8 +16,9 @@ from apps.core.models import BaseModel
 
 
 class PlatformNotification(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="platform_notifications")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="platform_notifications"
+    )
     category = models.CharField(max_length=16, default="system")
     title = models.CharField(max_length=255)
     body = models.CharField(max_length=1000, blank=True, default="")
@@ -30,9 +32,10 @@ class PlatformNotification(BaseModel):
 
 
 class NotificationPreference(BaseModel):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                related_name="notification_preference")
-    channels = models.JSONField(default=list, blank=True)   # [NotificationChannelPrefs]
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notification_preference"
+    )
+    channels = models.JSONField(default=list, blank=True)  # [NotificationChannelPrefs]
     digest = models.CharField(max_length=8, default="daily")  # off|daily|weekly
     quiet_hours = models.JSONField(default=dict, blank=True)
 
@@ -41,14 +44,15 @@ class NotificationPreference(BaseModel):
 
 
 class ProfileSettings(BaseModel):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                related_name="profile_settings")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile_settings"
+    )
     full_name = models.CharField(max_length=200, blank=True, default="")
     headline = models.CharField(max_length=255, blank=True, default="")
     bio = models.TextField(blank=True, default="")
     avatar_url = models.CharField(max_length=500, blank=True, default="")
     skills = models.JSONField(default=list, blank=True)
-    languages = models.JSONField(default=list, blank=True)   # [{name,level}]
+    languages = models.JSONField(default=list, blank=True)  # [{name,level}]
     location = models.CharField(max_length=160, blank=True, default="")
     timezone = models.CharField(max_length=64, default="UTC")
     pronouns = models.CharField(max_length=40, blank=True, default="")
@@ -58,8 +62,9 @@ class ProfileSettings(BaseModel):
 
 
 class PrivacySettings(BaseModel):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                related_name="privacy_settings")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="privacy_settings"
+    )
     profile_visibility = models.CharField(max_length=16, default="public")
     search_indexing = models.BooleanField(default=True)
     show_earnings = models.BooleanField(default=False)
@@ -71,8 +76,9 @@ class PrivacySettings(BaseModel):
 
 
 class AIMemorySettings(BaseModel):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                related_name="ai_memory_settings")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ai_memory_settings"
+    )
     enabled = models.BooleanField(default=True)
     scopes = models.JSONField(default=list, blank=True)
     access = models.JSONField(default=list, blank=True)
@@ -83,8 +89,9 @@ class AIMemorySettings(BaseModel):
 
 
 class MatchPreferences(BaseModel):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                related_name="match_preferences")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="match_preferences"
+    )
     min_budget = models.PositiveIntegerField(default=0)
     hours_per_week = models.PositiveIntegerField(default=20)
     engagement_types = models.JSONField(default=list, blank=True)
@@ -96,8 +103,9 @@ class MatchPreferences(BaseModel):
 
 
 class SupportTicket(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="support_tickets")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="support_tickets"
+    )
     subject = models.CharField(max_length=255)
     category = models.CharField(max_length=64, default="general")
     priority = models.CharField(max_length=8, default="normal")  # low|normal|high|urgent
@@ -114,8 +122,9 @@ class Conversation(BaseModel):
     title = models.CharField(max_length=255)
     kind = models.CharField(max_length=12, default="client")
     participants = models.JSONField(default=list, blank=True)
-    members = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="conversations",
-                                     blank=True)
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, related_name="conversations", blank=True
+    )
     project = models.CharField(max_length=160, blank=True, default="")
     last_message = models.CharField(max_length=1000, blank=True, default="")
     last_at = models.DateTimeField(null=True, blank=True)
@@ -128,12 +137,15 @@ class Conversation(BaseModel):
 
 
 class Lead(BaseModel):
-    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                   related_name="crm_leads")
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="crm_leads"
+    )
     name = models.CharField(max_length=200)
     company = models.CharField(max_length=200, blank=True, default="")
     source = models.CharField(max_length=120, blank=True, default="")
-    stage = models.CharField(max_length=16, default="new")  # new|qualified|proposal|negotiation|won|lost
+    stage = models.CharField(
+        max_length=16, default="new"
+    )  # new|qualified|proposal|negotiation|won|lost
     value = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     next_step = models.CharField(max_length=255, blank=True, default="")
     next_step_at = models.DateField(null=True, blank=True)
@@ -145,8 +157,9 @@ class Lead(BaseModel):
 
 
 class ClientRecord(BaseModel):
-    owner_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                                   related_name="crm_clients")
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="crm_clients"
+    )
     name = models.CharField(max_length=200)
     company = models.CharField(max_length=200, blank=True, default="")
     since = models.DateField(null=True, blank=True)
@@ -165,12 +178,15 @@ class ClientRecord(BaseModel):
 
 # ── Calendar / Documents / Data room (P6: real models behind M8 surfaces) ──────
 class CalendarEvent(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="calendar_events")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="calendar_events"
+    )
     title = models.CharField(max_length=255)
-    kind = models.CharField(max_length=16, default="meeting")  # meeting|deadline|milestone|booking|availability|event
+    kind = models.CharField(
+        max_length=16, default="meeting"
+    )  # meeting|deadline|milestone|booking|availability|event
     date = models.DateField()
-    start = models.CharField(max_length=8, blank=True, default="")   # "09:00"
+    start = models.CharField(max_length=8, blank=True, default="")  # "09:00"
     end = models.CharField(max_length=8, blank=True, default="")
     project = models.CharField(max_length=160, blank=True, default="")
     attendees = models.JSONField(default=list, blank=True)
@@ -183,8 +199,9 @@ class CalendarEvent(BaseModel):
 
 
 class DocumentFolder(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="document_folders")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="document_folders"
+    )
     name = models.CharField(max_length=160)
 
     class Meta:
@@ -193,10 +210,12 @@ class DocumentFolder(BaseModel):
 
 
 class Document(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="documents")
-    folder = models.ForeignKey(DocumentFolder, on_delete=models.SET_NULL, null=True, blank=True,
-                               related_name="documents")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="documents"
+    )
+    folder = models.ForeignKey(
+        DocumentFolder, on_delete=models.SET_NULL, null=True, blank=True, related_name="documents"
+    )
     name = models.CharField(max_length=255)
     doc_type = models.CharField(max_length=32, default="file")
     size = models.CharField(max_length=32, blank=True, default="")
@@ -214,14 +233,17 @@ class Document(BaseModel):
 
 
 class DataRoom(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="data_rooms")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="data_rooms"
+    )
     project = models.CharField(max_length=200, blank=True, default="")
     status = models.CharField(max_length=12, default="active")  # active|expiring|closed
     expires_at = models.DateField(null=True, blank=True)
-    download_control = models.CharField(max_length=12, default="watermarked")  # blocked|watermarked|allowed
-    files = models.JSONField(default=list, blank=True)     # [{id,name,classification,size}]
-    roles = models.JSONField(default=list, blank=True)     # [{role,access,members}]
+    download_control = models.CharField(
+        max_length=12, default="watermarked"
+    )  # blocked|watermarked|allowed
+    files = models.JSONField(default=list, blank=True)  # [{id,name,classification,size}]
+    roles = models.JSONField(default=list, blank=True)  # [{role,access,members}]
     access_log = models.JSONField(default=list, blank=True)
 
     class Meta:
