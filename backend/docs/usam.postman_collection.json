@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "USAM API",
+    "description": "USAM backend — auth + key endpoints per domain. Set {{base}} and run Login first; the access token is captured into {{token}} automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "refresh", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const d = pm.response.json().data || {};",
+                  "if (d.accessToken) pm.collectionVariables.set('token', d.accessToken);",
+                  "if (d.refreshToken) pm.collectionVariables.set('refresh', d.refreshToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base}}/auth/login", "host": ["{{base}}"], "path": ["auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"demo.client@usam.local\",\n  \"password\": \"demo12345\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base}}/auth/refresh", "host": ["{{base}}"], "path": ["auth", "refresh"] },
+            "body": { "mode": "raw", "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}" }
+          }
+        },
+        {
+          "name": "Session (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base}}/session", "host": ["{{base}}"], "path": ["session"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Discovery",
+      "item": [
+        { "name": "Providers", "request": { "method": "GET", "url": { "raw": "{{base}}/providers", "host": ["{{base}}"], "path": ["providers"] } } },
+        { "name": "Services", "request": { "method": "GET", "url": { "raw": "{{base}}/services", "host": ["{{base}}"], "path": ["services"] } } },
+        {
+          "name": "Search",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base}}/discovery/search", "host": ["{{base}}"], "path": ["discovery", "search"] },
+            "body": { "mode": "raw", "raw": "{\n  \"mode\": \"talent\",\n  \"query\": \"react\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Engagement",
+      "item": [
+        {
+          "name": "Analyze",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base}}/engagement/analyze", "host": ["{{base}}"], "path": ["engagement", "analyze"] },
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Build a React fintech dashboard in 6 weeks, budget $20000\",\n  \"attachments\": 0\n}" }
+          }
+        },
+        {
+          "name": "Quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base}}/engagement/quote", "host": ["{{base}}"], "path": ["engagement", "quote"] },
+            "body": { "mode": "raw", "raw": "{\n  \"base\": 6000,\n  \"currency\": \"USD\",\n  \"weeks\": 8\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delivery",
+      "item": [
+        { "name": "Org projects", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{base}}/org/projects", "host": ["{{base}}"], "path": ["org", "projects"] } } },
+        { "name": "Contracts", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{base}}/platform/contracts", "host": ["{{base}}"], "path": ["platform", "contracts"] } } }
+      ]
+    },
+    {
+      "name": "Trust",
+      "item": [
+        { "name": "Trust profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{base}}/platform/trust", "host": ["{{base}}"], "path": ["platform", "trust"] } } }
+      ]
+    },
+    {
+      "name": "Finance",
+      "item": [
+        { "name": "Finance overview", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{base}}/platform/finance", "host": ["{{base}}"], "path": ["platform", "finance"] } } }
+      ]
+    },
+    {
+      "name": "Freelancer OS",
+      "item": [
+        { "name": "Overview", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{base}}/freelancer/overview", "host": ["{{base}}"], "path": ["freelancer", "overview"] } } },
+        { "name": "Reputation", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{base}}/freelancer/reputation", "host": ["{{base}}"], "path": ["freelancer", "reputation"] } } }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "Reply",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base}}/ai/reply", "host": ["{{base}}"], "path": ["ai", "reply"] },
+            "body": { "mode": "raw", "raw": "{\n  \"prompt\": \"How should I price my project?\"\n}" }
+          }
+        },
+        { "name": "Suggestions", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{base}}/ai/suggestions", "host": ["{{base}}"], "path": ["ai", "suggestions"] } } }
+      ]
+    }
+  ]
+}

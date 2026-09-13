@@ -1,0 +1,213 @@
+### USAM API — manual verification collection (VS Code "REST Client" format)
+### Usage: install the REST Client extension, run "login" first, then any request.
+### The @token variable is captured from the login response (data.accessToken).
+
+@host = http://127.0.0.1:8000
+@base = {{host}}/api/v1
+
+### ── Health ────────────────────────────────────────────────────────────────
+GET {{host}}/health/ready/
+
+### ── Auth: login (run this first) ──────────────────────────────────────────
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "demo.client@usam.local", "password": "demo12345" }
+
+### capture the access token from the login response
+@token = {{login.response.body.data.accessToken}}
+@refresh = {{login.response.body.data.refreshToken}}
+
+### ── Auth: refresh ──────────────────────────────────────────────────────────
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{ "refresh": "{{refresh}}" }
+
+### ── Session / me ───────────────────────────────────────────────────────────
+GET {{base}}/session
+Authorization: Bearer {{token}}
+
+### ── Discovery: public catalog ─────────────────────────────────────────────
+GET {{base}}/providers
+
+###
+GET {{base}}/services
+
+###
+GET {{base}}/solutions
+
+###
+GET {{base}}/teams
+
+### ── Discovery: search ──────────────────────────────────────────────────────
+POST {{base}}/discovery/search
+Content-Type: application/json
+
+{ "mode": "talent", "query": "react" }
+
+### ── Engagement journey: analyze ────────────────────────────────────────────
+# @name analyze
+POST {{base}}/engagement/analyze
+Content-Type: application/json
+
+{ "text": "Build a React fintech dashboard in 6 weeks, budget $20000", "attachments": 0 }
+
+### route (paste a brief; or reuse analyze output)
+POST {{base}}/engagement/route
+Content-Type: application/json
+
+{ "brief": { "goal": "build a fintech app", "skills": ["React"], "budgetMax": 24000 } }
+
+### blueprint
+POST {{base}}/engagement/blueprint
+Content-Type: application/json
+
+{ "brief": { "goal": "Build a fintech platform", "skills": ["React","Node.js"],
+             "budgetMin": 20000, "budgetMax": 60000, "currency": "USD" }, "path": "team" }
+
+### matches
+POST {{base}}/engagement/matches
+Content-Type: application/json
+
+{ "brief": { "goal": "React work", "skills": ["React","Node.js"], "budgetMax": 20000 },
+  "path": "talent" }
+
+### interview kit
+POST {{base}}/engagement/interview
+Content-Type: application/json
+
+{ "candidate": { "id": "c1", "name": "Ada" },
+  "brief": { "goal": "Build API", "skills": ["Python","Django"] } }
+
+### proposal draft
+POST {{base}}/engagement/proposal
+Content-Type: application/json
+
+{ "candidate": { "id": "c1", "name": "Ada", "indicativePrice": 12000 },
+  "brief": { "goal": "Build API", "skills": ["Python"], "currency": "USD" },
+  "blueprint": { "scope": ["Build"], "deliverables": ["Ship"], "weeks": 8,
+                 "milestones": [{ "name": "P1", "weeks": 4 }], "budget": { "high": 15000 } } }
+
+### ── Commerce: quote -> contract -> checkout -> fund ───────────────────────
+# @name quote
+POST {{base}}/engagement/quote
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "base": 6000, "currency": "USD", "weeks": 8, "teamSize": 2, "rush": true,
+  "addons": [{ "id": "a", "label": "QA", "detail": "", "amount": 600 }] }
+
+### contract (uses the quote response body)
+# @name contract
+POST {{base}}/engagement/contract
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "quote": {{quote.response.body.data}}, "providerName": "Ada Dev", "engagement": "Build",
+  "blueprint": { "scope": ["Build"], "deliverables": ["Ship"],
+                 "milestones": [{ "name": "P1", "weeks": 4, "payoutPct": 50, "acceptance": "ok" },
+                                { "name": "P2", "weeks": 4, "payoutPct": 50, "acceptance": "ok" }] } }
+
+### checkout
+# @name checkout
+POST {{base}}/engagement/checkout
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "contract": {{contract.response.body.data}}, "quote": {{quote.response.body.data}} }
+
+### fund (spawns a delivery project)
+POST {{base}}/engagement/fund
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "checkoutId": "{{checkout.response.body.data.id}}", "method": "card",
+  "providerName": "Ada Dev", "engagement": "Build",
+  "amount": {{quote.response.body.data.total}}, "currency": "USD" }
+
+### ── Delivery: org projects / contracts ─────────────────────────────────────
+GET {{base}}/org/projects
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/platform/contracts
+Authorization: Bearer {{token}}
+
+### open a dispute
+POST {{base}}/org/dispute-open
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "project": "PASTE-PROJECT-UUID", "reason": "Deliverable not accepted" }
+
+### ── Trust: accept a milestone (QA -> accept -> outcome -> proof -> reputation)
+POST {{base}}/engagement/milestone-accept
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "milestoneId": "PASTE-MILESTONE-UUID", "measured": "3.2%" }
+
+### trust profile
+GET {{base}}/platform/trust
+Authorization: Bearer {{token}}
+
+### submit a review
+POST {{base}}/platform/review-submit
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "projectId": "PASTE-PROJECT-UUID", "rating": 5, "quality": 5, "communication": 5,
+  "reliability": 5, "timeline": 4, "outcome": 5, "body": "Excellent." }
+
+### ── Finance surfaces ───────────────────────────────────────────────────────
+GET {{base}}/platform/finance
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/platform/invoices
+Authorization: Bearer {{token}}
+
+### ── Freelancer OS (login as demo.freelancer@usam.local for real data) ──────
+GET {{base}}/freelancer/overview
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/freelancer/reputation
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/freelancer/retainers
+Authorization: Bearer {{token}}
+
+### ── Platform shared layer ──────────────────────────────────────────────────
+GET {{base}}/platform/notifications
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/platform/calendar
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/platform/documents
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/platform/system-status
+Authorization: Bearer {{token}}
+
+### ── AI layer ────────────────────────────────────────────────────────────────
+POST {{base}}/ai/reply
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "prompt": "How should I price my project?" }
+
+###
+GET {{base}}/ai/suggestions
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/ai/messages
+Authorization: Bearer {{token}}
