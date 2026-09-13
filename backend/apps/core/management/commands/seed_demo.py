@@ -208,12 +208,39 @@ class Command(BaseCommand):
                       "renews_at": date.today() + timedelta(days=10)})
 
     def _platform(self, freelancer):
-        from apps.platform.models import ClientRecord, Lead, PlatformNotification
+        from apps.platform.models import (CalendarEvent, ClientRecord, DataRoom, Document,
+                                          DocumentFolder, Lead, PlatformNotification)
 
         PlatformNotification.objects.get_or_create(
             user=freelancer, title="New match available",
             defaults={"category": "matches", "body": "A new opportunity fits your profile.",
                       "important": True})
+
+        CalendarEvent.objects.get_or_create(
+            user=freelancer, title="Kickoff: Checkout rebuild",
+            defaults={"kind": "meeting", "date": date.today() + timedelta(days=2),
+                      "start": "10:00", "end": "10:30", "project": "Checkout rebuild",
+                      "attendees": ["Dana Freelancer", "Chris Client"], "location": "Video"})
+        CalendarEvent.objects.get_or_create(
+            user=freelancer, title="Milestone 2 due",
+            defaults={"kind": "deadline", "date": date.today() + timedelta(days=14),
+                      "project": "Checkout rebuild"})
+
+        folder, _ = DocumentFolder.objects.get_or_create(user=freelancer, name="Contracts")
+        Document.objects.get_or_create(
+            user=freelancer, name="Checkout rebuild — SOW.pdf",
+            defaults={"folder": folder, "doc_type": "pdf", "size": "180 KB",
+                      "tags": ["contract", "sow"], "owner_name": "Dana Freelancer",
+                      "preview_text": "Statement of work for the checkout rebuild."})
+
+        DataRoom.objects.get_or_create(
+            user=freelancer, project="Checkout rebuild",
+            defaults={"status": "active", "expires_at": date.today() + timedelta(days=60),
+                      "download_control": "watermarked",
+                      "files": [{"id": "f1", "name": "Architecture.pdf",
+                                 "classification": "confidential", "size": "2.1 MB"}],
+                      "roles": [{"role": "Client", "access": "view", "members": 2}],
+                      "access_log": []})
         Lead.objects.get_or_create(
             owner_user=freelancer, name="Prospect Co",
             defaults={"company": "Prospect Co", "source": "Referral", "stage": "qualified",

@@ -161,3 +161,69 @@ class ClientRecord(BaseModel):
     class Meta:
         db_table = "platform_client_record"
         ordering = ["-created_at"]
+
+
+# ── Calendar / Documents / Data room (P6: real models behind M8 surfaces) ──────
+class CalendarEvent(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="calendar_events")
+    title = models.CharField(max_length=255)
+    kind = models.CharField(max_length=16, default="meeting")  # meeting|deadline|milestone|booking|availability|event
+    date = models.DateField()
+    start = models.CharField(max_length=8, blank=True, default="")   # "09:00"
+    end = models.CharField(max_length=8, blank=True, default="")
+    project = models.CharField(max_length=160, blank=True, default="")
+    attendees = models.JSONField(default=list, blank=True)
+    location = models.CharField(max_length=200, blank=True, default="")
+    note = models.CharField(max_length=500, blank=True, default="")
+
+    class Meta:
+        db_table = "platform_calendar_event"
+        ordering = ["date", "start"]
+
+
+class DocumentFolder(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="document_folders")
+    name = models.CharField(max_length=160)
+
+    class Meta:
+        db_table = "platform_document_folder"
+        ordering = ["name"]
+
+
+class Document(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="documents")
+    folder = models.ForeignKey(DocumentFolder, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="documents")
+    name = models.CharField(max_length=255)
+    doc_type = models.CharField(max_length=32, default="file")
+    size = models.CharField(max_length=32, blank=True, default="")
+    tags = models.JSONField(default=list, blank=True)
+    owner_name = models.CharField(max_length=200, blank=True, default="")
+    versions = models.JSONField(default=list, blank=True)
+    permissions = models.JSONField(default=list, blank=True)
+    activity = models.JSONField(default=list, blank=True)
+    restricted = models.BooleanField(default=False)
+    preview_text = models.CharField(max_length=1000, blank=True, default="")
+
+    class Meta:
+        db_table = "platform_document"
+        ordering = ["-updated_at"]
+
+
+class DataRoom(BaseModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="data_rooms")
+    project = models.CharField(max_length=200, blank=True, default="")
+    status = models.CharField(max_length=12, default="active")  # active|expiring|closed
+    expires_at = models.DateField(null=True, blank=True)
+    download_control = models.CharField(max_length=12, default="watermarked")  # blocked|watermarked|allowed
+    files = models.JSONField(default=list, blank=True)     # [{id,name,classification,size}]
+    roles = models.JSONField(default=list, blank=True)     # [{role,access,members}]
+    access_log = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        db_table = "platform_data_room"
+        ordering = ["-created_at"]

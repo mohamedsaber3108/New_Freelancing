@@ -187,18 +187,50 @@ def conversation_thread(c: Conversation) -> dict:
 
 # ── calendar / documents / data-room / system-status (read projections) ─────────
 def calendar_data(user) -> dict:
+    from .models import CalendarEvent
+
     today = date.today()
-    return {"month": today.strftime("%Y-%m"), "today": today.isoformat(),
-            "events": [], "availability": [], "bookings": []}
+    events = CalendarEvent.objects.filter(user=user)
+    return {
+        "month": today.strftime("%Y-%m"), "today": today.isoformat(),
+        "events": [{"id": str(e.uuid), "title": e.title, "kind": e.kind,
+                    "date": e.date.isoformat(), "start": e.start, "end": e.end,
+                    "project": e.project or None, "attendees": e.attendees or [],
+                    "location": e.location, "note": e.note} for e in events],
+        "availability": [], "bookings": [],
+    }
 
 
 def documents_data(user) -> dict:
-    return {"folders": [], "tags": [], "files": []}
+    from .models import Document, DocumentFolder
+
+    folders = DocumentFolder.objects.filter(user=user)
+    files = Document.objects.filter(user=user).select_related("folder")
+    all_tags = sorted({t for f in files for t in (f.tags or [])})
+    return {
+        "folders": [{"id": str(fo.uuid), "name": fo.name, "count": fo.documents.count()}
+                    for fo in folders],
+        "tags": all_tags,
+        "files": [{"id": str(f.uuid), "name": f.name,
+                   "folder": (f.folder.name if f.folder else ""), "type": f.doc_type,
+                   "size": f.size, "tags": f.tags or [], "owner": f.owner_name,
+                   "updatedAt": f.updated_at.isoformat(), "versions": f.versions or [],
+                   "permissions": f.permissions or [], "activity": f.activity or [],
+                   "restricted": f.restricted, "previewText": f.preview_text} for f in files],
+    }
 
 
 def data_room(user) -> dict:
-    return {"id": "", "project": "", "status": "closed", "expiresAt": "",
-            "downloadControl": "blocked", "files": [], "roles": [], "accessLog": []}
+    from .models import DataRoom
+
+    dr = DataRoom.objects.filter(user=user).first()
+    if not dr:
+        return {"id": "", "project": "", "status": "closed", "expiresAt": "",
+                "downloadControl": "blocked", "files": [], "roles": [], "accessLog": []}
+    return {"id": str(dr.uuid), "project": dr.project, "status": dr.status,
+            "expiresAt": (dr.expires_at.isoformat() if dr.expires_at else ""),
+            "downloadControl": dr.download_control, "files": dr.files or [],
+            "roles": dr.roles or [], "accessLog": dr.access_log or []}
 
 
 def system_status() -> dict:
