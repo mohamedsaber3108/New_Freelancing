@@ -82,3 +82,30 @@ check (`docker compose run --rm web migrate`) documented in `docs/DOCKER.md`.
 - Provision real secrets (SECRET_KEY, STRIPE/AI keys) in the target environment.
 - Optional: tighten CI lint gates to blocking after a repo-wide format pass; wire OpenSearch
   behind the existing search interface if/when scale requires it.
+
+
+## Go-live validation (executed)
+The full stack was built and run for real, not just described:
+- **Docker images built** and `docker compose up` brought up **db (Postgres 16) + redis (7) +
+  web (gunicorn, production settings) + celery worker + beat** — all healthy.
+- **All migrations applied cleanly on real PostgreSQL 16** (`docker compose run --rm web migrate`),
+  every domain app — the authoritative deploy-readiness proof.
+- **Live HTTP smoke against the containerized production API** (`:8000`, `DEBUG=False`): health
+  ready 200, OpenAPI schema 200, JWT login returns `data.accessToken`, public catalog serves
+  seeded data, commerce quote computes ($6,600), org projects returns the funded project, AI
+  reply works with the deterministic provider (no key). Stack then torn down cleanly.
+- **Endpoint audit**: all **96/96** frontend service endpoints resolve to a backend route
+  (140 API routes total). The one gap found — `/freelancer/availability/save` — was fixed
+  (`5d450ea`), so the frontend can switch to the real API with zero 404s.
+
+## Code quality
+Full **black + isort + flake8 clean (0 violations)** across `apps` + `config`
+(`pyproject.toml` + `setup.cfg`, line length 100, migrations excluded); CI lint/format are now
+**blocking hard gates**. 156 tests pass; `check` clean; no migration drift; OpenAPI 0 errors;
+bandit clean.
+
+## Genuinely remaining (external only)
+- **Git remote**: none configured — all commits are local. Add one and push:
+  `git remote add origin <url> && git push -u origin main`.
+- **Provision real secrets** in the target environment: `SECRET_KEY`, and (optional) Stripe/AI
+  keys — the stack runs fully without them via the mock/deterministic defaults.
