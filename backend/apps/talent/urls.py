@@ -39,5 +39,11 @@ urlpatterns = [
         FreelancerAvailabilityView.as_view(),
         name="freelancer-availability",
     ),
+    # Frontend freelancerService.saveAvailability POSTs to the explicit /save path.
+    path(
+        "freelancer/availability/save",
+        FreelancerAvailabilityView.as_view(),
+        name="freelancer-availability-save",
+    ),
     path("freelancer/capacity", FreelancerCapacityView.as_view(), name="freelancer-capacity"),
 ]
