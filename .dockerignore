@@ -1,0 +1,13 @@
+node_modules/
+.output/
+dist/
+backend/
+.git/
+.github/
+*.log
+.env
+.env.*
+!.env.example
+.vscode/
+.kiro/
+USAM_IMPLEMENTATION_PLAN/

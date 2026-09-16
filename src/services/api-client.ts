@@ -24,8 +24,9 @@ export type RequestOptions = {
  *   so no UI/hook/service is affected either way.
  */
 const USE_REAL_API =
-  import.meta.env?.VITE_USE_REAL_API === "true" ||
-  (typeof import.meta.env?.VITE_API_URL === "string" && import.meta.env.VITE_API_URL.length > 0);
+  import.meta.env?.["VITE_USE_REAL_API"] === "true" ||
+  (typeof import.meta.env?.["VITE_API_URL"] === "string" &&
+    import.meta.env["VITE_API_URL"].length > 0);
 
 export const API_BASE_URL = USE_REAL_API ? "/api/v1" : "/api";
 

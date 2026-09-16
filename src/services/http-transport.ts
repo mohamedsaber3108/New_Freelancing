@@ -19,7 +19,7 @@ import type { ApiEnvelope, ApiError } from "@/types";
 import { useAuthStore } from "@/stores/auth-store";
 import type { RequestOptions } from "./api-client";
 
-const RAW_BASE = (import.meta.env?.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+const RAW_BASE = (import.meta.env?.["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 /** Versioned API root. When VITE_API_URL is unset we use a relative /api/v1 (same-origin/proxy). */
 export const REAL_API_BASE = `${RAW_BASE}/api/v1`;
 
@@ -88,13 +88,13 @@ async function rawFetch<T>(
   if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
   if (isMutation(method)) headers["Idempotency-Key"] = requestId();
 
-  return fetch(buildUrl(path, options.query), {
-    method,
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    signal: options.signal,
-    credentials: "include",
-  });
+  // Build RequestInit conditionally: with exactOptionalPropertyTypes, optional fields must be
+  // omitted rather than set to `undefined`.
+  const init: RequestInit = { method, headers, credentials: "include" };
+  if (options.body !== undefined) init.body = JSON.stringify(options.body);
+  if (options.signal) init.signal = options.signal;
+
+  return fetch(buildUrl(path, options.query), init);
 }
 
 /** Attempt a one-time refresh-token rotation. Returns the new access token or null. */
