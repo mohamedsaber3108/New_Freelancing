@@ -2,13 +2,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo } from "reac
 import type { ReactNode } from "react";
 
 import { messages, type Locale, type MessageKey } from "./messages";
+import { phrasesAr } from "./phrases";
 import { usePreferencesStore } from "@/stores/preferences-store";
 
 type I18nValue = {
   locale: Locale;
   dir: "ltr" | "rtl";
   isRtl: boolean;
+  /** Typed keyed lookup (messages.ts) for app chrome. */
   t: (key: MessageKey, fallback?: string) => string;
+  /** Source-string lookup (phrases.ts): translate by the English text itself. Safe fallback. */
+  tr: (english: string | undefined) => string;
   setLocale: (locale: Locale) => void;
   formatMoney: (amount: number, currency: string) => string;
   formatDate: (iso: string) => string;
@@ -33,12 +37,23 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [locale],
   );
 
+  const tr = useCallback(
+    (english: string | undefined) => {
+      if (!english) return english ?? "";
+      if (locale !== "ar") return english;
+      const normalized = english.replace(/\s+/g, " ").trim();
+      return phrasesAr[english] ?? phrasesAr[normalized] ?? english;
+    },
+    [locale],
+  );
+
   const value = useMemo<I18nValue>(
     () => ({
       locale,
       dir,
       isRtl: dir === "rtl",
       t,
+      tr,
       setLocale,
       formatMoney: (amount, currency) =>
         new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
@@ -54,7 +69,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         }).format(new Date(iso)),
       formatNumber: (v) => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(v),
     }),
-    [locale, dir, t, setLocale],
+    [locale, dir, t, tr, setLocale],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

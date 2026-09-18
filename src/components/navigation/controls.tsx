@@ -202,8 +202,8 @@ export function WorkspaceSwitcher() {
 export function UserMenu() {
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
-  const { locale } = useI18n();
-  const name = user ? (locale === "ar" ? user.nameAr : user.name) : "Guest";
+  const { locale, tr } = useI18n();
+  const name = user ? (locale === "ar" ? user.nameAr : user.name) : tr("Guest");
 
   return (
     <DropdownMenu>
@@ -219,31 +219,31 @@ export function UserMenu() {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="space-y-0.5">
           <p className="text-sm font-medium">{name}</p>
-          <p className="text-xs font-normal text-muted-foreground">{user?.email ?? "Not signed in"}</p>
+          <p className="text-xs font-normal text-muted-foreground">{user?.email ?? tr("Not signed in")}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link to="/workspace">
             <UserRound className="size-4" aria-hidden />
-            Workspace
+            {tr("Workspace")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/settings">
             <Settings className="size-4" aria-hidden />
-            Settings
+            {tr("Settings")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/settings">
             <ShieldCheck className="size-4" aria-hidden />
-            Security center
+            {tr("Security center")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={signOut} className="text-destructive focus:text-destructive">
           <LogOut className="size-4 rtl:-scale-x-100" aria-hidden />
-          Sign out
+          {tr("Sign out")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

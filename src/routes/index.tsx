@@ -20,6 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/i18n/provider";
 import { caseStudies, journeySteps, solveWays } from "@/features/marketing/content";
 import {
   useProofOfWork,
@@ -71,6 +72,7 @@ const AUDIENCES = [
 ];
 
 function LandingPage() {
+  const { tr } = useI18n();
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const setSeed = useEngagementStore((state) => state.setSeed);
@@ -91,7 +93,7 @@ function LandingPage() {
       <ScrollProgress />
       <MarketingNavbar />
       <a href="#main-content" className="skip-link">
-        Skip to content
+        {tr("Skip to content")}
       </a>
       <main id="main-content" tabIndex={-1} className="flex-1">
         {/* 01 — Hero: one question */}
@@ -102,10 +104,10 @@ function LandingPage() {
               <h1
                 className="text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-6xl"
               >
-                What are you trying to achieve?
+                {tr("What are you trying to achieve?")}
               </h1>
               <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-                Say it in one sentence. Dalel finds the right way to get it done.
+                {tr("Say it in one sentence. Dalel finds the right way to get it done.")}
               </p>
 
               <form
@@ -116,31 +118,31 @@ function LandingPage() {
                 className="mt-9 rounded-lg border border-border bg-background p-3 shadow-soft"
               >
                 <label htmlFor="hero-intent" className="sr-only">
-                  What are you trying to achieve?
+                  {tr("What are you trying to achieve?")}
                 </label>
                 <Textarea
                   id="hero-intent"
                   rows={2}
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="e.g. I need to launch an ecommerce store before Ramadan"
+                  placeholder={tr("e.g. I need to launch an ecommerce store before Ramadan")}
                   className="resize-none border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0"
                 />
                 <div className="flex items-center justify-between gap-2 px-1 pt-1">
                   <div className="flex items-center gap-1 text-muted-foreground">
-                    <Button type="button" variant="ghost" size="icon" aria-label="Attach a file" asChild>
+                    <Button type="button" variant="ghost" size="icon" aria-label={tr("Attach a file")} asChild>
                       <Link to="/discover">
                         <Paperclip className="size-4" aria-hidden />
                       </Link>
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label="Speak instead" asChild>
+                    <Button type="button" variant="ghost" size="icon" aria-label={tr("Speak instead")} asChild>
                       <Link to="/discover">
                         <Mic className="size-4" aria-hidden />
                       </Link>
                     </Button>
                   </div>
                   <Button type="submit">
-                    Start with a problem
+                    {tr("Start with a problem")}
                     <CornerDownLeft className="size-4 rtl:-scale-x-100" aria-hidden />
                   </Button>
                 </div>
@@ -149,13 +151,13 @@ function LandingPage() {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Button asChild variant="ghost" size="sm">
                   <Link to="/talent">
-                    Explore talent
+                    {tr("Explore talent")}
                     <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                   </Link>
                 </Button>
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <DalelMark className="size-3.5 text-primary" tone="brand" />
-                  Guided by Dalel
+                  {tr("Guided by Dalel")}
                 </span>
               </div>
             </div>
@@ -169,8 +171,8 @@ function LandingPage() {
           <Container className="grid gap-8 py-10 sm:grid-cols-3">
             {METRICS.map((metric) => (
               <div key={metric.label}>
-                <p className="text-3xl font-semibold tracking-[-0.03em] tabular-nums">{metric.value}</p>
-                <p className="mt-1.5 text-sm text-muted-foreground">{metric.label}</p>
+                <p className="text-3xl font-semibold tracking-[-0.03em] tabular-nums">{tr(metric.value)}</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">{tr(metric.label)}</p>
               </div>
             ))}
           </Container>
@@ -181,17 +183,17 @@ function LandingPage() {
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-                The new way to get work done
+                {tr("The new way to get work done")}
               </p>
               <h2 className="mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-                You bring the problem. The platform brings the shape.
+                {tr("You bring the problem. The platform brings the shape.")}
               </h2>
               <p className="mt-5 text-muted-foreground">
-                No job post. No spec. No guessing which category you belong in.
+                {tr("No job post. No spec. No guessing which category you belong in.")}
               </p>
               <Button asChild variant="ghost" className="mt-6 -ms-3">
                 <Link to="/how-it-works">
-                  See how it works
+                  {tr("See how it works")}
                   <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                 </Link>
               </Button>
@@ -206,8 +208,8 @@ function LandingPage() {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <p className="font-medium">{step.label}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
+                    <p className="font-medium">{tr(step.label)}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{tr(step.body)}</p>
                   </div>
                 </li>
               ))}
@@ -218,8 +220,8 @@ function LandingPage() {
         {/* 04 — Choose how you want to work */}
         <Section>
           <SectionIntro
-            eyebrow="Choose how you want to work"
-            title="Five ways. Dalel picks, you decide."
+            eyebrow={tr("Choose how you want to work")}
+            title={tr("Five ways. Dalel picks, you decide.")}
           />
           <ul className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-5">
             {solveWays.map((way) => (
@@ -229,8 +231,8 @@ function LandingPage() {
                   className="focus-ring group flex h-full flex-col bg-card p-6 transition-colors hover:bg-accent"
                 >
                   <way.icon className="size-5 text-primary" aria-hidden />
-                  <h3 className="mt-6 text-sm font-semibold">{way.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
+                  <h3 className="mt-6 text-sm font-semibold">{tr(way.title)}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{tr(way.body)}</p>
                 </Link>
               </li>
             ))}
@@ -246,18 +248,19 @@ function LandingPage() {
                 Dalel
               </p>
               <h2 className="mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-                An AI guide that answers “what should I actually do?”
+                {tr("An AI guide that answers “what should I actually do?”")}
               </h2>
               <p className="mt-5 max-w-xl text-muted-foreground">
-                It reads the goal, asks the few things that matter, and comes back with the delivery
-                shape, the budget band, the timeline — and why.
+                {tr(
+                  "It reads the goal, asks the few things that matter, and comes back with the delivery shape, the budget band, the timeline — and why.",
+                )}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild>
-                  <Link to="/dalel">Meet Dalel</Link>
+                  <Link to="/dalel">{tr("Meet Dalel")}</Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link to="/discover">Try it on my problem</Link>
+                  <Link to="/discover">{tr("Try it on my problem")}</Link>
                 </Button>
               </div>
             </div>
@@ -270,9 +273,9 @@ function LandingPage() {
               ].map(([label, text]) => (
                 <li key={label} className="rounded-lg border border-border bg-card px-5 py-4">
                   <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                    {label}
+                    {tr(label)}
                   </p>
-                  <p className="mt-1.5 text-sm">{text}</p>
+                  <p className="mt-1.5 text-sm">{tr(text)}</p>
                 </li>
               ))}
             </ul>
@@ -283,13 +286,13 @@ function LandingPage() {
         <Section id="outcomes">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionIntro
-              eyebrow="Proof of work"
-              title="Real work, evidenced."
-              body="Every accepted milestone files a record you can show anyone — including finance."
+              eyebrow={tr("Proof of work")}
+              title={tr("Real work, evidenced.")}
+              body={tr("Every accepted milestone files a record you can show anyone — including finance.")}
             />
             <Button asChild variant="ghost">
               <Link to="/case-studies">
-                All outcomes
+                {tr("All outcomes")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
@@ -302,10 +305,10 @@ function LandingPage() {
         {/* 07 — Talent */}
         <Section muted id="talent">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro eyebrow="Talent" title="People with proof behind them." />
+            <SectionIntro eyebrow={tr("Talent")} title={tr("People with proof behind them.")} />
             <Button asChild variant="ghost">
               <Link to="/talent">
-                See all talent
+                {tr("See all talent")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
@@ -318,10 +321,10 @@ function LandingPage() {
         {/* 08 — Services */}
         <Section id="services">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro eyebrow="Services" title="Packaged work, priced before you commit." />
+            <SectionIntro eyebrow={tr("Services")} title={tr("Packaged work, priced before you commit.")} />
             <Button asChild variant="ghost">
               <Link to="/services">
-                Browse services
+                {tr("Browse services")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
@@ -334,10 +337,10 @@ function LandingPage() {
         {/* 09 — Solutions */}
         <Section muted id="solutions">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro eyebrow="Solutions" title="Bigger problems, one accountable programme." />
+            <SectionIntro eyebrow={tr("Solutions")} title={tr("Bigger problems, one accountable programme.")} />
             <Button asChild variant="ghost">
               <Link to="/solutions">
-                See solutions
+                {tr("See solutions")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
@@ -350,10 +353,10 @@ function LandingPage() {
         {/* 10 — Teams */}
         <Section>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro eyebrow="Teams" title="Squads composed around one outcome." />
+            <SectionIntro eyebrow={tr("Teams")} title={tr("Squads composed around one outcome.")} />
             <Button asChild variant="ghost">
               <Link to="/teams">
-                See teams
+                {tr("See teams")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
@@ -373,11 +376,11 @@ function LandingPage() {
                 className="focus-ring group grid gap-3 border-b border-border p-8 transition-colors last:border-b-0 hover:bg-accent lg:grid-cols-[12rem_1fr_2rem] lg:items-center lg:gap-8"
               >
                 <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
-                  {audience.eyebrow}
+                  {tr(audience.eyebrow)}
                 </p>
                 <div>
-                  <h3 className="text-xl font-semibold tracking-[-0.02em]">{audience.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{audience.body}</p>
+                  <h3 className="text-xl font-semibold tracking-[-0.02em]">{tr(audience.title)}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{tr(audience.body)}</p>
                 </div>
                 <ArrowRight
                   className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1 rtl:rotate-180"
@@ -391,7 +394,7 @@ function LandingPage() {
         {/* 12 — Trust, as a compact statement row */}
         <Section>
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-            <SectionIntro eyebrow="Trust & quality" title="Protection that runs quietly." />
+            <SectionIntro eyebrow={tr("Trust & quality")} title={tr("Protection that runs quietly.")} />
             <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
               {[
                 ["Verified providers", "Identity, business and enterprise verification tiers."],
@@ -400,8 +403,8 @@ function LandingPage() {
                 ["Evidence, not adjectives", "Reviews weighted by verified delivery."],
               ].map(([term, description]) => (
                 <div key={term} className="border-t border-border pt-4">
-                  <dt className="text-sm font-semibold">{term}</dt>
-                  <dd className="mt-1.5 text-sm text-muted-foreground">{description}</dd>
+                  <dt className="text-sm font-semibold">{tr(term)}</dt>
+                  <dd className="mt-1.5 text-sm text-muted-foreground">{tr(description)}</dd>
                 </div>
               ))}
             </dl>
@@ -411,10 +414,10 @@ function LandingPage() {
         {/* 13 — Outcomes */}
         <Section muted>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro eyebrow="Case studies" title="Results, not testimonials." />
+            <SectionIntro eyebrow={tr("Case studies")} title={tr("Results, not testimonials.")} />
             <Button asChild variant="ghost">
               <Link to="/case-studies">
-                All case studies
+                {tr("All case studies")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
@@ -422,11 +425,11 @@ function LandingPage() {
           <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-3">
             {caseStudies.slice(0, 3).map((study) => (
               <article key={study.slug} className="bg-card p-7">
-                <Badge variant="secondary">{study.sector}</Badge>
-                <h3 className="mt-5 text-base font-semibold tracking-[-0.02em]">{study.title}</h3>
-                <p className="mt-3 text-sm text-muted-foreground">{study.problem}</p>
+                <Badge variant="secondary">{tr(study.sector)}</Badge>
+                <h3 className="mt-5 text-base font-semibold tracking-[-0.02em]">{tr(study.title)}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{tr(study.problem)}</p>
                 <p className="mt-6 text-2xl font-semibold tracking-[-0.02em] text-primary">
-                  {study.metric}
+                  {tr(study.metric)}
                 </p>
               </article>
             ))}
@@ -439,14 +442,14 @@ function LandingPage() {
             <div className="pointer-events-none absolute inset-0 bg-blueprint opacity-40" aria-hidden />
             <Container className="relative py-20 text-center">
               <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
-                What are you trying to solve?
+                {tr("What are you trying to solve?")}
               </h2>
               <p className="mx-auto mt-5 max-w-xl text-primary-foreground/75">
-                One sentence is enough to start. Nothing is committed until you approve it.
+                {tr("One sentence is enough to start. Nothing is committed until you approve it.")}
               </p>
               <div className="mt-9 flex flex-wrap justify-center gap-3">
                 <Button asChild size="lg" variant="secondary">
-                  <Link to="/dalel">Ask Dalel</Link>
+                  <Link to="/dalel">{tr("Ask Dalel")}</Link>
                 </Button>
                 <Button
                   asChild
@@ -454,7 +457,7 @@ function LandingPage() {
                   variant="outline"
                   className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
                 >
-                  <Link to="/explore">Explore the platform</Link>
+                  <Link to="/explore">{tr("Explore the platform")}</Link>
                 </Button>
               </div>
             </Container>

@@ -53,7 +53,7 @@ function useScrolled(threshold = 12) {
  * the marketing CTAs for the user's own workspace entry points.
  */
 export function MarketingNavbar() {
-  const { t } = useI18n();
+  const { t, tr } = useI18n();
   const scrolled = useScrolled();
   const { isAuthenticated, user } = useSession();
 
@@ -95,7 +95,7 @@ export function MarketingNavbar() {
             <>
               <NotificationCenter />
               <Button asChild size="sm" className="hidden sm:inline-flex">
-                <Link to={roleHome[user.role]}>Dashboard</Link>
+                <Link to={roleHome[user.role]}>{tr("Dashboard")}</Link>
               </Button>
               <UserMenu />
             </>
@@ -117,7 +117,7 @@ export function MarketingNavbar() {
 }
 
 function MobileMenu() {
-  const { t } = useI18n();
+  const { t, tr } = useI18n();
   const [open, setOpen] = useState(false);
   const { isAuthenticated, user } = useSession();
   const close = () => setOpen(false);
@@ -134,13 +134,13 @@ function MobileMenu() {
 
         <Button asChild className="mb-3 justify-start gap-2">
           <Link to="/dalel" onClick={close}>
-            Ask Dalel
+            {tr("Ask Dalel")}
           </Link>
         </Button>
         <Button asChild variant="outline" className="mb-5 justify-start gap-2">
           <Link to="/search" onClick={close}>
             <Search className="size-4" aria-hidden />
-            Search the platform
+            {tr("Search the platform")}
           </Link>
         </Button>
 
@@ -150,7 +150,7 @@ function MobileMenu() {
           {isAuthenticated && user ? (
             <Button asChild>
               <Link to={roleHome[user.role]} onClick={close}>
-                Go to dashboard
+                {tr("Go to dashboard")}
               </Link>
             </Button>
           ) : (
