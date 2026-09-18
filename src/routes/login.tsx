@@ -15,6 +15,7 @@ import {
   SubmitButton,
 } from "@/features/auth/form-parts";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
+import { useI18n } from "@/i18n/provider";
 import { useGoogleSignIn, useLogin, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
+  const { tr } = useI18n();
   const login = useLogin();
   const google = useGoogleSignIn();
   const navigate = useNavigate();
@@ -60,9 +62,9 @@ function LoginPage() {
       subtitle="Sign in to pick up your problems, contracts and outcomes."
       footer={
         <p>
-          New here?{" "}
+          {tr("New here?")}{" "}
           <Link to="/register" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
-            Create an account
+            {tr("Create an account")}
           </Link>
         </p>
       }
@@ -70,25 +72,25 @@ function LoginPage() {
       <div className="space-y-5">
         {wasExpired ? (
           <div role="status" className="rounded-lg border border-border bg-muted/50 p-3 text-sm">
-            Your previous session expired for security. Sign in again to continue where you left off.
+            {tr("Your previous session expired for security. Sign in again to continue where you left off.")}
           </div>
         ) : null}
 
         <FormError error={error} />
 
         <form onSubmit={onSubmit} noValidate className="space-y-5">
-          <Field label="Email" htmlFor="email" error={form.formState.errors.email?.message ?? fieldErrors?.["email"]?.[0]}>
+          <Field label={tr("Email")} htmlFor="email" error={form.formState.errors.email?.message ?? fieldErrors?.["email"]?.[0]}>
             <Input
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="you@company.com"
+              placeholder={tr("you@company.com")}
               aria-invalid={Boolean(form.formState.errors.email)}
               {...form.register("email")}
             />
           </Field>
 
-          <Field label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
+          <Field label={tr("Password")} htmlFor="password" error={form.formState.errors.password?.message}>
             <PasswordInput id="password" autoComplete="current-password" {...form.register("password")} />
           </Field>
 
@@ -100,18 +102,18 @@ function LoginPage() {
                 onCheckedChange={(v) => form.setValue("remember", v === true)}
               />
               <Label htmlFor="remember" className="text-sm font-normal">
-                Keep me signed in
+                {tr("Keep me signed in")}
               </Label>
             </div>
             <Link
               to="/forgot-password"
               className="focus-ring text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
-              Forgot password?
+              {tr("Forgot password?")}
             </Link>
           </div>
 
-          <SubmitButton pending={login.isPending}>Sign in</SubmitButton>
+          <SubmitButton pending={login.isPending}>{tr("Sign in")}</SubmitButton>
         </form>
 
         <OrDivider />
@@ -121,9 +123,9 @@ function LoginPage() {
         />
 
         <p className="text-xs text-muted-foreground">
-          Demo hints: any email works. Use password <code>wrongpass</code> for invalid credentials,
-          an email starting with <code>rate@</code> for the rate-limit state, or{" "}
-          <code>new@</code> to land in onboarding.
+          {tr("Demo hints: any email works. Use password")} <code>wrongpass</code>{" "}
+          {tr("for invalid credentials, an email starting with")} <code>rate@</code>{" "}
+          {tr("for the rate-limit state, or")} <code>new@</code> {tr("to land in onboarding.")}
         </p>
       </div>
     </AuthShell>

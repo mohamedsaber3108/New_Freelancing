@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useI18n } from "@/i18n/provider";
 import type { PublicPath } from "@/navigation/nav-config";
 
 const columns: { heading: string; links: { label: string; to: PublicPath }[] }[] = [
@@ -65,6 +66,7 @@ const columns: { heading: string; links: { label: string; to: PublicPath }[] }[]
 ];
 
 export function MarketingFooter() {
+  const { tr } = useI18n();
   return (
     <footer className="border-t border-border bg-surface-2">
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
@@ -72,8 +74,9 @@ export function MarketingFooter() {
           <div>
             <BrandMark />
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              Problem-first work. Describe the outcome you need — we route it to the right way to
-              solve it, and prove it was delivered.
+              {tr(
+                "Problem-first work. Describe the outcome you need — we route it to the right way to solve it, and prove it was delivered.",
+              )}
             </p>
             <div className="mt-4 flex items-center gap-2">
               {[
@@ -94,9 +97,9 @@ export function MarketingFooter() {
           </div>
 
           {columns.map((column) => (
-            <nav key={column.heading} aria-label={column.heading}>
+            <nav key={column.heading} aria-label={tr(column.heading)}>
               <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                {column.heading}
+                {tr(column.heading)}
               </p>
               <ul className="space-y-2">
                 {column.links.map((link) => (
@@ -105,7 +108,7 @@ export function MarketingFooter() {
                       to={link.to}
                       className="focus-ring rounded text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
-                      {link.label}
+                      {tr(link.label)}
                     </Link>
                   </li>
                 ))}
@@ -116,7 +119,7 @@ export function MarketingFooter() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} USAM. All rights reserved.
+            © {new Date().getFullYear()} USAM. {tr("All rights reserved.")}
           </p>
           <div className="flex items-center gap-2">
             <LocaleToggle />

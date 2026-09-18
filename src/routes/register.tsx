@@ -22,6 +22,7 @@ import {
 } from "@/features/auth/form-parts";
 import { countries, registerSchema, type RegisterValues } from "@/features/auth/schemas";
 import { intentOptions } from "@/features/onboarding/config";
+import { useI18n } from "@/i18n/provider";
 import { useRegister, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Intent } from "@/types/auth";
@@ -48,6 +49,7 @@ const intentIcons: Record<Intent, typeof UserRound> = {
 };
 
 function RegisterPage() {
+  const { tr } = useI18n();
   const storedIntent = useAuthStore((s) => s.intent);
   const setIntent = useAuthStore((s) => s.setIntent);
   const [intent, setLocalIntent] = useState<Intent | null>(storedIntent);
@@ -92,9 +94,9 @@ function RegisterPage() {
         width="lg"
         footer={
           <p>
-            Already have an account?{" "}
+            {tr("Already have an account?")}{" "}
             <Link to="/login" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
-              Sign in
+              {tr("Sign in")}
             </Link>
           </p>
         }
@@ -113,8 +115,8 @@ function RegisterPage() {
                 className="focus-ring rounded-lg border border-border bg-card p-5 text-start transition-colors hover:border-primary/50 hover:bg-primary/5"
               >
                 <Icon className="size-5 text-primary" aria-hidden />
-                <p className="mt-4 font-semibold">{option.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{option.body}</p>
+                <p className="mt-4 font-semibold">{tr(option.title)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{tr(option.body)}</p>
               </motion.button>
             );
           })}
@@ -128,12 +130,12 @@ function RegisterPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle={`Setting you up for: ${chosen.title.replace("I ", "").replace("represent ", "")}.`}
+      subtitle={`${tr("Setting you up for")}: ${tr(chosen.title.replace("I ", "").replace("represent ", ""))}.`}
       footer={
         <p>
-          Already have an account?{" "}
+          {tr("Already have an account?")}{" "}
           <Link to="/login" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
-            Sign in
+            {tr("Sign in")}
           </Link>
         </p>
       }
@@ -141,39 +143,39 @@ function RegisterPage() {
       <div className="space-y-5">
         <Button variant="ghost" size="sm" onClick={() => setLocalIntent(null)} className="-ms-2">
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
-          Change what you're here to do
+          {tr("Change what you're here to do")}
         </Button>
 
         <FormError error={error} />
 
         <form onSubmit={onSubmit} noValidate className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="First name" htmlFor="firstName" error={form.formState.errors.firstName?.message}>
+            <Field label={tr("First name")} htmlFor="firstName" error={form.formState.errors.firstName?.message}>
               <Input id="firstName" autoComplete="given-name" {...form.register("firstName")} />
             </Field>
-            <Field label="Last name" htmlFor="lastName" error={form.formState.errors.lastName?.message}>
+            <Field label={tr("Last name")} htmlFor="lastName" error={form.formState.errors.lastName?.message}>
               <Input id="lastName" autoComplete="family-name" {...form.register("lastName")} />
             </Field>
           </div>
 
           <Field
-            label="Work email"
+            label={tr("Work email")}
             htmlFor="email"
             error={form.formState.errors.email?.message ?? fieldErrors?.["email"]?.[0]}
           >
-            <Input id="email" type="email" autoComplete="email" placeholder="you@company.com" {...form.register("email")} />
+            <Input id="email" type="email" autoComplete="email" placeholder={tr("you@company.com")} {...form.register("email")} />
           </Field>
 
-          <Field label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
+          <Field label={tr("Password")} htmlFor="password" error={form.formState.errors.password?.message}>
             <PasswordInput id="password" autoComplete="new-password" {...form.register("password")} />
           </Field>
           <PasswordMeter value={form.watch("password")} />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Country" htmlFor="country" error={form.formState.errors.country?.message}>
+            <Field label={tr("Country")} htmlFor="country" error={form.formState.errors.country?.message}>
               <Select value={form.watch("country")} onValueChange={(v) => form.setValue("country", v, { shouldValidate: true })}>
                 <SelectTrigger id="country">
-                  <SelectValue placeholder="Select country" />
+                  <SelectValue placeholder={tr("Select country")} />
                 </SelectTrigger>
                 <SelectContent>
                   {countries.map((c) => (
@@ -184,7 +186,7 @@ function RegisterPage() {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Language" htmlFor="language" error={form.formState.errors.language?.message}>
+            <Field label={tr("Language")} htmlFor="language" error={form.formState.errors.language?.message}>
               <Select
                 value={form.watch("language")}
                 onValueChange={(v) => form.setValue("language", v as "en" | "ar", { shouldValidate: true })}
@@ -207,13 +209,13 @@ function RegisterPage() {
               onCheckedChange={(v) => form.setValue("acceptTerms", (v === true) as true, { shouldValidate: true })}
             />
             <Label htmlFor="acceptTerms" className="text-sm font-normal leading-relaxed">
-              I agree to the{" "}
+              {tr("I agree to the")}{" "}
               <Link to="/legal/terms" className="text-primary underline-offset-4 hover:underline">
-                terms of service
+                {tr("terms of service")}
               </Link>{" "}
-              and{" "}
+              {tr("and")}{" "}
               <Link to="/legal/privacy" className="text-primary underline-offset-4 hover:underline">
-                privacy notice
+                {tr("privacy notice")}
               </Link>
               .
             </Label>
@@ -224,14 +226,14 @@ function RegisterPage() {
             </p>
           ) : null}
 
-          <SubmitButton pending={register.isPending}>Create account</SubmitButton>
+          <SubmitButton pending={register.isPending}>{tr("Create account")}</SubmitButton>
         </form>
 
         <OrDivider />
-        <GoogleButton label="Sign up with Google" onClick={() => void navigate({ to: "/oauth/google/callback" })} />
+        <GoogleButton label={tr("Sign up with Google")} onClick={() => void navigate({ to: "/oauth/google/callback" })} />
 
         <p className="text-xs text-muted-foreground">
-          Demo hint: an email ending in <code>@example.com</code> shows the “already registered” state.
+          {tr("Demo hint: an email ending in")} <code>@example.com</code> {tr("shows the “already registered” state.")}
         </p>
       </div>
     </AuthShell>

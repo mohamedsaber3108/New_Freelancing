@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { passwordStrength } from "@/features/auth/schemas";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/types";
 
@@ -58,6 +59,7 @@ export function PasswordInput({
         size="icon"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Hide password" : "Show password"}
+        title={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
         className="absolute end-1 top-1/2 size-8 -translate-y-1/2"
       >
@@ -68,6 +70,7 @@ export function PasswordInput({
 }
 
 export function PasswordMeter({ value }: { value: string }) {
+  const { tr } = useI18n();
   const { score, label } = passwordStrength(value);
   return (
     <div className="space-y-1.5" aria-live="polite">
@@ -82,24 +85,25 @@ export function PasswordMeter({ value }: { value: string }) {
           />
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">Password strength: {label}</p>
+      <p className="text-xs text-muted-foreground">{tr("Password strength")}: {tr(label)}</p>
     </div>
   );
 }
 
 /** Non-field server errors (rate limits, bad credentials, outages). */
 export function FormError({ error }: { error: ApiError | null }) {
+  const { tr } = useI18n();
   if (!error) return null;
   const title =
     error.code === "rate_limit"
-      ? "Too many attempts"
+      ? tr("Too many attempts")
       : error.code === "unauthorized"
-        ? "We couldn't sign you in"
+        ? tr("We couldn't sign you in")
         : error.code === "offline"
-          ? "You appear to be offline"
+          ? tr("You appear to be offline")
           : error.code === "conflict"
-            ? "Account already exists"
-            : "Something went wrong";
+            ? tr("Account already exists")
+            : tr("Something went wrong");
   return (
     <Alert variant="destructive" role="alert">
       <AlertTriangle className="size-4" aria-hidden />
@@ -145,6 +149,7 @@ export function GoogleButton({
   pending?: boolean;
   label?: string;
 }) {
+  const { tr } = useI18n();
   return (
     <Button type="button" variant="outline" size="lg" className="w-full" onClick={onClick} disabled={pending}>
       {pending ? (
@@ -157,16 +162,17 @@ export function GoogleButton({
           <path fill="#4285F4" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3 7.8l3.3 2.5A6 6 0 0 1 12 5.9z" />
         </svg>
       )}
-      {label}
+      {tr(label)}
     </Button>
   );
 }
 
 export function OrDivider() {
+  const { tr } = useI18n();
   return (
     <div className="flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-muted-foreground">
       <span className="h-px flex-1 bg-border" />
-      or
+      {tr("or")}
       <span className="h-px flex-1 bg-border" />
     </div>
   );

@@ -375,4 +375,73 @@ export const phrasesAr: Record<string, string> = {
   "One sentence is enough to start. Nothing is committed until you approve it.":
     "جملة واحدة تكفي للبدء. لا شيء يُلتزم به حتى توافق عليه.",
   "Explore the platform": "استكشف المنصة",
+
+  // ── Auth shell / login / register ──────────────────────────────────────────
+  "Problems in. Verified outcomes out.": "ابدأ بمشكلاتك واحصل على نتائج موثّقة.",
+  "One account covers hiring talent, buying services, assembling teams and running managed outcomes — with the same protection behind each of them.":
+    "حساب واحد يغطّي توظيف الكفاءات وشراء الخدمات وتكوين الفِرق وإدارة النتائج — بالحماية نفسها خلف كل منها.",
+  "Escrowed funding released only against accepted work":
+    "تمويل مضمون لا يُصرف إلا مقابل عمل مقبول",
+  "Verified identities, skills and companies": "هويات ومهارات وشركات موثّقة",
+  "Every outcome ends with a proof-of-work record": "كل نتيجة تنتهي بسجلّ يثبت إنجاز العمل",
+  "Demo environment — all data is mocked.": "بيئة تجريبية — جميع البيانات وهمية.",
+  "Sign in to pick up your problems, contracts and outcomes.":
+    "سجّل الدخول لمتابعة مشكلاتك وعقودك ونتائجك.",
+  "New here?": "جديد هنا؟",
+  "Create an account": "إنشاء حساب",
+  "Keep me signed in": "أبقِني مسجّلًا للدخول",
+  "Your previous session expired for security. Sign in again to continue where you left off.":
+    "انتهت جلستك السابقة لأسباب أمنية. سجّل الدخول مجددًا لمتابعة عملك من حيث توقفت.",
+  "you@company.com": "you@company.com",
+  "Demo hints: any email works. Use password": "تلميحات تجريبية: أي بريد يعمل. استخدم كلمة المرور",
+  "for invalid credentials, an email starting with": "لبيانات دخول غير صحيحة، أو بريدًا يبدأ بـ",
+  "for the rate-limit state, or": "لحالة تجاوز الحد، أو",
+  "to land in onboarding.": "للانتقال إلى الإعداد الأولي.",
+
+  // register
+  "What are you here to do?": "ما الذي تريد إنجازه هنا؟",
+  "This sets up your workspace, your matching and what you see first. You can add another workspace later.":
+    "هذا يهيّئ مساحة عملك ومطابقتك وما تراه أولًا. يمكنك إضافة مساحة عمل أخرى لاحقًا.",
+  "Create your account": "أنشئ حسابك",
+  "Setting you up for": "نُهيّئ حسابك من أجل",
+  "Change what you're here to do": "غيّر ما تريد إنجازه هنا",
+  "Work email": "بريد العمل",
+  "Select country": "اختر الدولة",
+  "I agree to the": "أوافق على",
+  "terms of service": "شروط الخدمة",
+  "and": "و",
+  "privacy notice": "إشعار الخصوصية",
+  "Sign up with Google": "إنشاء حساب عبر Google",
+  "Demo hint: an email ending in": "تلميح تجريبي: بريد ينتهي بـ",
+  "shows the “already registered” state.": "يُظهر حالة «مسجّل بالفعل».",
+
+  // form-parts
+  "Password strength": "قوة كلمة المرور",
+  "Weak": "ضعيفة",
+  "Fair": "متوسطة",
+  "Strong": "قوية",
+  "Excellent": "ممتازة",
+  "Too short": "قصيرة جدًا",
+  "Too many attempts": "محاولات كثيرة جدًا",
+  "We couldn't sign you in": "تعذّر تسجيل دخولك",
+  "You appear to be offline": "يبدو أنك غير متصل بالإنترنت",
+  "Account already exists": "الحساب موجود بالفعل",
+  "or": "أو",
+
+  // footer
+  "Marketplace": "السوق",
+  "Who it's for": "لمن هذه المنصة",
+  "Company": "الشركة",
+  "Legal": "الشؤون القانونية",
+  "For clients": "للعملاء",
+  "Status": "الحالة",
+  "About": "من نحن",
+  "Contact": "تواصل معنا",
+  "Terms": "الشروط",
+  "Privacy": "الخصوصية",
+  "Cookies": "ملفات تعريف الارتباط",
+  "Problem-first work. Describe the outcome you need — we route it to the right way to solve it, and prove it was delivered.":
+    "العمل يبدأ من المشكلة. صِف النتيجة التي تريدها — نوجّهها إلى الطريقة الأنسب لحلّها، ونثبت أنها أُنجزت.",
+  "All rights reserved.": "جميع الحقوق محفوظة.",
+  "Currency": "العملة",
 };

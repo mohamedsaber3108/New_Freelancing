@@ -6,6 +6,7 @@ import { UsamLogo } from "@/components/brand/usam-logo";
 import type { ReactNode } from "react";
 
 import { LocaleToggle, ThemeToggle } from "@/components/navigation/controls";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 const assurances = [
@@ -31,6 +32,7 @@ export function AuthShell({
   footer?: ReactNode;
   width?: "md" | "lg";
 }) {
+  const { tr } = useI18n();
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-[1fr_1.05fr]">
       <aside className="relative hidden overflow-hidden border-e border-border bg-muted/40 lg:flex lg:flex-col lg:justify-between lg:p-12">
@@ -43,11 +45,12 @@ export function AuthShell({
         </Link>
         <div className="relative max-w-md">
           <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em]">
-            Problems in. Verified outcomes out.
+            {tr("Problems in. Verified outcomes out.")}
           </h2>
           <p className="mt-4 text-muted-foreground">
-            One account covers hiring talent, buying services, assembling teams and running managed
-            outcomes — with the same protection behind each of them.
+            {tr(
+              "One account covers hiring talent, buying services, assembling teams and running managed outcomes — with the same protection behind each of them.",
+            )}
           </p>
           <ul className="mt-8 space-y-3">
             {assurances.map((item) => (
@@ -55,13 +58,13 @@ export function AuthShell({
                 <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                   <Check className="size-3" aria-hidden />
                 </span>
-                {item}
+                {tr(item)}
               </li>
             ))}
           </ul>
         </div>
         <p className="relative text-xs text-muted-foreground">
-          Demo environment — all data is mocked.
+          {tr("Demo environment — all data is mocked.")}
         </p>
       </aside>
 
@@ -83,8 +86,8 @@ export function AuthShell({
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={cn("w-full", width === "lg" ? "max-w-2xl" : "max-w-md")}
           >
-            <h1 className="text-3xl font-semibold tracking-[-0.03em]">{title}</h1>
-            {subtitle ? <p className="mt-3 text-muted-foreground">{subtitle}</p> : null}
+            <h1 className="text-3xl font-semibold tracking-[-0.03em]">{tr(title)}</h1>
+            {subtitle ? <p className="mt-3 text-muted-foreground">{tr(subtitle)}</p> : null}
             <div className="mt-8">{children}</div>
             {footer ? <div className="mt-8 text-sm text-muted-foreground">{footer}</div> : null}
           </motion.div>
