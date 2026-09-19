@@ -2,6 +2,8 @@ node_modules/
 .output/
 dist/
 backend/
+certs/
+usam-deploy.tgz
 .git/
 .github/
 *.log
