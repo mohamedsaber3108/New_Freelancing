@@ -77,9 +77,25 @@ class Command(BaseCommand):
                 skipped_same += 1
                 continue
 
+            # Choose a semantic_version that does NOT collide with an existing row for this
+            # (document, jurisdiction="", locale="en"). A prior seed may already own `version_tag`
+            # with different (thinner) content; bump with a short content-hash suffix so we create
+            # a NEW immutable version rather than violating the unique constraint.
+            seed_version = version_tag
+            if PolicyVersion.objects.filter(
+                document=doc, semantic_version=seed_version, jurisdiction="", locale="en"
+            ).exists():
+                seed_version = f"{version_tag}+c{new_hash[:8]}"
+            # Still exists (idempotent re-run after a prior content migration)? skip.
+            if PolicyVersion.objects.filter(
+                document=doc, semantic_version=seed_version, jurisdiction="", locale="en"
+            ).exists():
+                skipped_same += 1
+                continue
+
             draft = PolicyVersion.objects.create(
                 document=doc,
-                semantic_version=version_tag,
+                semantic_version=seed_version,
                 locale="en",
                 status=PolicyLifecycle.DRAFT,
                 title=title,

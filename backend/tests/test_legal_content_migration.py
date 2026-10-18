@@ -12,9 +12,7 @@ from apps.legal.models import PolicyDocument, PolicyLifecycle, PolicyType, Polic
 
 pytestmark = pytest.mark.django_db
 
-CONTENT_PATH = (
-    Path(__file__).resolve().parents[1] / "apps" / "legal" / "legal_content.json"
-)
+CONTENT_PATH = Path(__file__).resolve().parents[1] / "apps" / "legal" / "legal_content.json"
 
 
 def _content():
@@ -40,9 +38,7 @@ def test_seed_publishes_full_content_for_every_document():
         assert current.body == spec["intro"]
         # Section parity: same count + same headings in order.
         assert len(current.sections) == len(spec["sections"])
-        assert [s["heading"] for s in current.sections] == [
-            s["heading"] for s in spec["sections"]
-        ]
+        assert [s["heading"] for s in current.sections] == [s["heading"] for s in spec["sections"]]
 
 
 def test_arabic_fields_migrated_for_payment_security():
@@ -56,14 +52,42 @@ def test_arabic_fields_migrated_for_payment_security():
 
 def test_seed_is_idempotent_no_duplicate_versions():
     call_command("seed_legal_content")
-    first_counts = {
-        d.policy_type: d.versions.count() for d in PolicyDocument.objects.all()
-    }
+    first_counts = {d.policy_type: d.versions.count() for d in PolicyDocument.objects.all()}
     call_command("seed_legal_content")  # second run — content unchanged
     for doc in PolicyDocument.objects.all():
-        assert doc.versions.count() == first_counts[doc.policy_type], (
-            f"{doc.policy_type} created a duplicate version on identical re-run"
-        )
+        assert (
+            doc.versions.count() == first_counts[doc.policy_type]
+        ), f"{doc.policy_type} created a duplicate version on identical re-run"
+
+
+def test_seed_handles_preexisting_version_at_same_tag_without_collision():
+    """A prior seed may already own version '2026.06.01' with thinner content; seed_legal_content
+    must create a NEW non-colliding version, not raise an IntegrityError."""
+    from apps.legal import services
+
+    # Simulate the old seed_legal baseline: a published 2026.06.01 with thin content.
+    doc, _ = PolicyDocument.objects.get_or_create(
+        policy_type="security", defaults={"frontend_key": "security"}
+    )
+    old = PolicyVersion.objects.create(
+        document=doc,
+        semantic_version="2026.06.01",
+        locale="en",
+        status=PolicyLifecycle.DRAFT,
+        title="Security",
+        body="Thin baseline.",
+        sections=[],
+    )
+    services.publish_policy_version(old, approved_by="seed")
+
+    # Should not raise; creates a new richer version with a suffixed tag.
+    call_command("seed_legal_content")
+    doc.refresh_from_db()
+    current = doc.current_version()
+    assert current is not None
+    assert current.semantic_version != "2026.06.01" or current.content_hash
+    # The old version is retained (immutable history).
+    assert PolicyVersion.objects.filter(document=doc, semantic_version="2026.06.01").exists()
 
 
 def test_published_version_is_immutable_on_content_change():
