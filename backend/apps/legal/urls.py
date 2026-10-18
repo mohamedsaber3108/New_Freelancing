@@ -2,6 +2,14 @@
 
 from django.urls import path
 
+from .operator_views import (
+    OperatorBreachTransitionView,
+    OperatorPrivacyRequestsView,
+    OperatorPrivacyRequestTransitionView,
+    OperatorProcessorActionView,
+    OperatorProcessorsView,
+    OperatorTransferAssessmentView,
+)
 from .views import (
     AcceptancesView,
     AccountDeletionCancelView,
@@ -96,5 +104,41 @@ urlpatterns = [
         "account/deletion-request/<str:request_id>/cancel",
         AccountDeletionCancelView.as_view(),
         name="account-deletion-cancel",
+    ),
+    # ── Operator / compliance APIs (Phase 15) — IsPrivacyAdmin gated ──────────
+    path(
+        "legal/operator/privacy-requests",
+        OperatorPrivacyRequestsView.as_view(),
+        name="operator-privacy-requests",
+    ),
+    path(
+        "legal/operator/privacy-requests/<str:request_id>/transition",
+        OperatorPrivacyRequestTransitionView.as_view(),
+        name="operator-privacy-request-transition",
+    ),
+    path(
+        "legal/operator/processors",
+        OperatorProcessorsView.as_view(),
+        name="operator-processors",
+    ),
+    path(
+        "legal/operator/processors/<str:processor_id>/<str:action>",
+        OperatorProcessorActionView.as_view(),
+        name="operator-processor-action",
+    ),
+    path(
+        "legal/operator/transfer-assessments/<str:assessment_id>/<str:decision>",
+        OperatorTransferAssessmentView.as_view(),
+        name="operator-transfer-assessment",
+    ),
+    path(
+        "legal/operator/breaches",
+        OperatorBreachTransitionView.as_view(),
+        name="operator-breaches",
+    ),
+    path(
+        "legal/operator/breaches/<str:incident_id>/transition",
+        OperatorBreachTransitionView.as_view(),
+        name="operator-breach-transition",
     ),
 ]

@@ -471,3 +471,81 @@ def cancel_account_deletion(user, request_uuid: str) -> AccountDeletionRequest |
 # Convenience mapping used by the marketing-opt-out privacy request type.
 PRIVACY_REQUEST_TYPES = set(PrivacyRequestType.values)
 PRIVACY_REQUEST_STATUSES = set(PrivacyRequestStatus.values)
+
+
+# ── Privacy-request operator transitions (Phase 15) ──────────────────────────
+# Allowed state machine for an operator advancing a privacy request. Terminal states accept no
+# further transitions. Validated server-side so an operator cannot skip required steps.
+PRIVACY_REQUEST_TRANSITIONS: dict[str, set[str]] = {
+    PrivacyRequestStatus.SUBMITTED: {
+        PrivacyRequestStatus.IDENTITY_CHECK,
+        PrivacyRequestStatus.IN_REVIEW,
+        PrivacyRequestStatus.CANCELLED,
+    },
+    PrivacyRequestStatus.IDENTITY_CHECK: {
+        PrivacyRequestStatus.IN_REVIEW,
+        PrivacyRequestStatus.DENIED_WITH_REASON,
+        PrivacyRequestStatus.CANCELLED,
+    },
+    PrivacyRequestStatus.IN_REVIEW: {
+        PrivacyRequestStatus.DATA_DISCOVERY,
+        PrivacyRequestStatus.LEGAL_REVIEW,
+        PrivacyRequestStatus.DENIED_WITH_REASON,
+        PrivacyRequestStatus.CANCELLED,
+    },
+    PrivacyRequestStatus.DATA_DISCOVERY: {
+        PrivacyRequestStatus.LEGAL_REVIEW,
+        PrivacyRequestStatus.FULFILLMENT,
+    },
+    PrivacyRequestStatus.LEGAL_REVIEW: {
+        PrivacyRequestStatus.FULFILLMENT,
+        PrivacyRequestStatus.DENIED_WITH_REASON,
+    },
+    PrivacyRequestStatus.FULFILLMENT: {
+        PrivacyRequestStatus.COMPLETED,
+        PrivacyRequestStatus.PARTIALLY_FULFILLED,
+    },
+    # Terminal states: no onward transitions.
+    PrivacyRequestStatus.COMPLETED: set(),
+    PrivacyRequestStatus.PARTIALLY_FULFILLED: set(),
+    PrivacyRequestStatus.DENIED_WITH_REASON: set(),
+    PrivacyRequestStatus.CANCELLED: set(),
+}
+
+
+def transition_privacy_request(
+    request: PrivacyRequest, to_status: str, *, actor: str = "", note: str = ""
+) -> PrivacyRequest:
+    """
+    Operator-driven state transition for a privacy request, validated against the allowed state
+    machine. Raises ValueError on an illegal transition. Writes an audit record; never silently
+    jumps states. Deletion/erasure fulfilment itself still runs through the deletion orchestration
+    (never a blind delete here).
+    """
+    current = request.status
+    allowed = PRIVACY_REQUEST_TRANSITIONS.get(current, set())
+    if to_status not in PRIVACY_REQUEST_STATUSES:
+        raise ValueError(f"Unknown status '{to_status}'.")
+    if to_status not in allowed:
+        raise ValueError(f"Illegal transition {current} → {to_status}.")
+
+    with transaction.atomic():
+        request.status = to_status
+        if to_status == PrivacyRequestStatus.IDENTITY_CHECK:
+            request.identity_verified = request.identity_verified
+        request.save(update_fields=["status", "updated_at"])
+        audit.record(
+            "privacy.request.transitioned",
+            resource_type="privacy_request",
+            resource_id=str(request.uuid),
+            before={"status": current},
+            after={"status": to_status},
+            reason=note or f"operator:{actor}",
+        )
+        events.emit(
+            "privacy.request.transitioned",
+            aggregate_type="privacy_request",
+            aggregate_id=str(request.uuid),
+            payload={"from": current, "to": to_status, "actor": actor},
+        )
+    return request
