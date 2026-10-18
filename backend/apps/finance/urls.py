@@ -1,5 +1,14 @@
 from django.urls import path
 
+from .governance_views import (
+    ChargebacksView,
+    ChargebackTransitionView,
+    RefundApproveView,
+    RefundDetailView,
+    RefundExecuteView,
+    RefundRejectView,
+    RefundsView,
+)
 from .views import (
     CheckoutView,
     ContractView,
@@ -52,4 +61,17 @@ urlpatterns = [
     path("freelancer/pricing", FreelancerPricingView.as_view(), name="freelancer-pricing"),
     # Stripe webhook (async payment settlement)
     path("webhooks/stripe", StripeWebhookView.as_view(), name="stripe-webhook"),
+    # Refund workflow (state changes go through governance services, never raw PATCH)
+    path("refunds", RefundsView.as_view(), name="refunds"),
+    path("refunds/<str:refund_id>", RefundDetailView.as_view(), name="refund-detail"),
+    path("refunds/<str:refund_id>/approve", RefundApproveView.as_view(), name="refund-approve"),
+    path("refunds/<str:refund_id>/reject", RefundRejectView.as_view(), name="refund-reject"),
+    path("refunds/<str:refund_id>/execute", RefundExecuteView.as_view(), name="refund-execute"),
+    # Chargebacks (finance admin)
+    path("chargebacks", ChargebacksView.as_view(), name="chargebacks"),
+    path(
+        "chargebacks/<str:chargeback_id>/transition/<str:to_status>",
+        ChargebackTransitionView.as_view(),
+        name="chargeback-transition",
+    ),
 ]

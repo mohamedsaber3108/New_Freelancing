@@ -35,21 +35,61 @@ class PaymentGateway:
 
 
 class MockGateway(PaymentGateway):
-    """Deterministic in-process gateway. Succeeds immediately; assigns a synthetic ref."""
+    """
+    Deterministic in-process gateway for dev/test (spec §17). Behaviour is driven by the intent's
+    reference prefix so tests are fully deterministic (no randomness):
+      - "fail:"   → failed payment
+      - "failrf:" → refund fails
+      everything else → success.
+    Also exposes webhook verify/normalize + payout helpers for the hardened webhook flow.
+    """
 
     name = "mock"
+
+    def _should_fail(self, intent: PaymentIntent) -> bool:
+        return (intent.reference or "").startswith("fail:")
 
     def charge(self, intent: PaymentIntent) -> PaymentIntent:
         intent.gateway = self.name
         intent.gateway_ref = f"mock_{uuidlib.uuid4().hex[:16]}"
-        intent.status = PaymentStatus.SUCCEEDED
+        intent.status = (
+            PaymentStatus.FAILED if self._should_fail(intent) else PaymentStatus.SUCCEEDED
+        )
         intent.save(update_fields=["gateway", "gateway_ref", "status", "updated_at"])
         return intent
 
     def refund(self, intent: PaymentIntent, amount: Decimal) -> PaymentIntent:
+        if (intent.reference or "").startswith("failrf:"):
+            raise RuntimeError("Mock refund failure (deterministic).")
         intent.status = PaymentStatus.REFUNDED
         intent.save(update_fields=["status", "updated_at"])
         return intent
+
+    # ── Extended provider contract (deterministic, no network) ──────────────
+    def get_payment_status(self, gateway_ref: str) -> str:
+        intent = PaymentIntent.objects.filter(gateway_ref=gateway_ref).first()
+        return intent.status if intent else "unknown"
+
+    def verify_webhook(self, headers: dict, body: bytes | str) -> bool:
+        """Deterministic signature check for tests: header 'X-Mock-Signature' must equal 'valid'."""
+        return (headers or {}).get("X-Mock-Signature") == "valid"
+
+    def normalize_webhook(self, payload: dict) -> dict:
+        """Map a provider payload to the canonical shape used by domain services."""
+        return {
+            "event_id": payload.get("id", ""),
+            "event_type": payload.get("type", ""),
+            "amount": payload.get("amount"),
+            "currency": payload.get("currency", ""),
+            "gateway_ref": payload.get("payment_intent", ""),
+        }
+
+    def create_payout(self, reference: str, amount: Decimal, currency: str) -> dict:
+        failed = reference.startswith("failpo:")
+        return {
+            "reference": f"mockpo_{uuidlib.uuid4().hex[:12]}",
+            "status": "failed" if failed else "paid",
+        }
 
 
 class StripeGateway(PaymentGateway):
