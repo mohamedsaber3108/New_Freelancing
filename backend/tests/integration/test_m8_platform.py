@@ -1,4 +1,5 @@
 """M8 integration: platform shared layer + freelancer growth/CRM surface contracts."""
+
 import pytest
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -16,8 +17,12 @@ def _auth(user):
 
 def test_platform_read_surfaces_require_auth(db):
     api = APIClient()
-    for path in ("/api/v1/platform/notifications", "/api/v1/platform/calendar",
-                 "/api/v1/freelancer/overview", "/api/v1/platform/system-status"):
+    for path in (
+        "/api/v1/platform/notifications",
+        "/api/v1/platform/calendar",
+        "/api/v1/freelancer/overview",
+        "/api/v1/platform/system-status",
+    ):
         assert api.get(path).status_code == 401
 
 
@@ -26,8 +31,9 @@ def test_notification_preferences_get_and_save(db):
     api = _auth(user)
     got = api.get("/api/v1/platform/notification-preferences").json()["data"]
     assert "channels" in got and "digest" in got and "quietHours" in got
-    saved = api.post("/api/v1/platform/notification-preferences",
-                     {"digest": "weekly"}, format="json").json()["data"]
+    saved = api.post(
+        "/api/v1/platform/notification-preferences", {"digest": "weekly"}, format="json"
+    ).json()["data"]
     assert saved["digest"] == "weekly"
 
 
@@ -46,13 +52,16 @@ def test_profile_privacy_ai_memory_roundtrip(db):
 
 def test_notifications_flow(db):
     from apps.platform.models import PlatformNotification
+
     user = UserFactory()
-    n = PlatformNotification.objects.create(user=user, category="system", title="Welcome",
-                                            body="Hi")
+    n = PlatformNotification.objects.create(
+        user=user, category="system", title="Welcome", body="Hi"
+    )
     api = _auth(user)
     assert len(api.get("/api/v1/platform/notifications").json()["data"]["results"]) == 1
-    upd = api.post("/api/v1/platform/notification-update",
-                   {"id": str(n.uuid), "read": True}, format="json").json()["data"]
+    upd = api.post(
+        "/api/v1/platform/notification-update", {"id": str(n.uuid), "read": True}, format="json"
+    ).json()["data"]
     assert upd["read"] is True
     api.post("/api/v1/platform/notification-read-all", {}, format="json")
 
@@ -62,9 +71,11 @@ def test_support_ticket_open(db):
     api = _auth(user)
     data = api.get("/api/v1/platform/support").json()["data"]
     assert "articles" in data and "faqs" in data and "tickets" in data
-    ticket = api.post("/api/v1/platform/ticket-open",
-                      {"subject": "Help", "category": "billing", "priority": "high",
-                       "body": "Question"}, format="json").json()["data"]
+    ticket = api.post(
+        "/api/v1/platform/ticket-open",
+        {"subject": "Help", "category": "billing", "priority": "high", "body": "Question"},
+        format="json",
+    ).json()["data"]
     assert ticket["subject"] == "Help" and ticket["status"] == "open"
 
 
@@ -86,9 +97,16 @@ def test_calendar_documents_dataroom_empty_but_valid(db):
 
 def test_freelancer_overview_and_growth(db):
     from apps.talent.models import Provider
+
     user = UserFactory(role="freelancer")
-    Provider.objects.create(owner_user=user, provider_type="freelancer", slug="ada",
-                            name="Ada Dev", rating=4.8, completed_projects=12)
+    Provider.objects.create(
+        owner_user=user,
+        provider_type="freelancer",
+        slug="ada",
+        name="Ada Dev",
+        rating=4.8,
+        completed_projects=12,
+    )
     api = _auth(user)
     ov = api.get("/api/v1/freelancer/overview").json()["data"]
     for key in ("headline", "metrics", "activeProjects", "availability", "reputationScore"):
@@ -101,6 +119,7 @@ def test_freelancer_overview_and_growth(db):
 
 def test_freelancer_leads_and_clients(db):
     from apps.platform.models import ClientRecord, Lead
+
     user = UserFactory(role="freelancer")
     Lead.objects.create(owner_user=user, name="Prospect", stage="qualified", value=5000)
     ClientRecord.objects.create(owner_user=user, name="Acme", projects=3, lifetime_value=30000)
@@ -112,24 +131,35 @@ def test_freelancer_leads_and_clients(db):
 def test_freelancer_agent_and_opportunity_action(db):
     user = UserFactory(role="freelancer")
     api = _auth(user)
-    msg = api.post("/api/v1/freelancer/agent", {"prompt": "How do I price?"},
-                   format="json").json()["data"]
+    msg = api.post("/api/v1/freelancer/agent", {"prompt": "How do I price?"}, format="json").json()[
+        "data"
+    ]
     assert msg["role"] == "assistant"
-    act = api.post("/api/v1/freelancer/opportunities/action",
-                   {"id": "opp1", "action": "save"}, format="json").json()["data"]
+    act = api.post(
+        "/api/v1/freelancer/opportunities/action", {"id": "opp1", "action": "save"}, format="json"
+    ).json()["data"]
     assert act["status"] == "saved"
 
 
 def test_freelancer_retainers(db):
+    from decimal import Decimal
+
     from apps.billing.models import Retainer
     from apps.talent.models import Provider
-    from decimal import Decimal
+
     user = UserFactory(role="freelancer")
-    provider = Provider.objects.create(owner_user=user, provider_type="freelancer", slug="ada",
-                                       name="Ada Dev")
-    Retainer.objects.create(provider=provider, client_name="Acme",
-                            monthly_amount=Decimal("4000"), hours_included=40, hours_used=42,
-                            overage_rate=Decimal("100"), status="active")
+    provider = Provider.objects.create(
+        owner_user=user, provider_type="freelancer", slug="ada", name="Ada Dev"
+    )
+    Retainer.objects.create(
+        provider=provider,
+        client_name="Acme",
+        monthly_amount=Decimal("4000"),
+        hours_included=40,
+        hours_used=42,
+        overage_rate=Decimal("100"),
+        status="active",
+    )
     rows = _auth(user).get("/api/v1/freelancer/retainers").json()["data"]["results"]
     assert len(rows) == 1
     assert rows[0]["monthlyValue"] == 4000.0

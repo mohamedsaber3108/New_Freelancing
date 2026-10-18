@@ -1,9 +1,10 @@
 """M7 integration: trust profile, reviews, reputation, and the full trust chain
 (milestone -> QA -> accept -> outcome -> proof -> reputation)."""
-import pytest
+
 from datetime import date
 from decimal import Decimal
 
+import pytest
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -22,31 +23,63 @@ def _auth(user):
 def funded_project(db):
     """A project with a provider and one milestone, escrow funded in the ledger."""
     from apps.engagement.models import Deliverable, Milestone, Project, ProjectOutcome
-    from apps.talent.models import Provider
     from apps.finance import ledger
     from apps.finance.models import AccountType
+    from apps.talent.models import Provider
 
     client = UserFactory(role="individual_client")
     provider_user = UserFactory(role="freelancer")
-    provider = Provider.objects.create(owner_user=provider_user, provider_type="freelancer",
-                                       slug="ada", name="Ada Dev", rating=0, review_count=0)
-    project = Project.objects.create(
-        client_user=client, provider=provider, reference="PRJ-T1", name="Trust build",
-        client_name=client.email, provider_name="Ada Dev", engagement_type="project",
-        state="in_progress", health="healthy", progress=50, currency="USD",
-        budget_amount=Decimal("10000"), started_at=date(2026, 8, 1), due_at=date(2026, 10, 1),
+    provider = Provider.objects.create(
+        owner_user=provider_user,
+        provider_type="freelancer",
+        slug="ada",
+        name="Ada Dev",
+        rating=0,
+        review_count=0,
     )
-    m = Milestone.objects.create(project=project, name="Phase 1", amount=Decimal("5000"),
-                                 currency="USD", payment="funded", acceptance="in_review",
-                                 progress=90, position=0)
+    project = Project.objects.create(
+        client_user=client,
+        provider=provider,
+        reference="PRJ-T1",
+        name="Trust build",
+        client_name=client.email,
+        provider_name="Ada Dev",
+        engagement_type="project",
+        state="in_progress",
+        health="healthy",
+        progress=50,
+        currency="USD",
+        budget_amount=Decimal("10000"),
+        started_at=date(2026, 8, 1),
+        due_at=date(2026, 10, 1),
+    )
+    m = Milestone.objects.create(
+        project=project,
+        name="Phase 1",
+        amount=Decimal("5000"),
+        currency="USD",
+        payment="funded",
+        acceptance="in_review",
+        progress=90,
+        position=0,
+    )
     Deliverable.objects.create(project=project, milestone=m, name="Build", status="in_review")
-    ProjectOutcome.objects.create(project=project, metric="Conversion", baseline="2%",
-                                  target="3%", current="3.2%", acceptance="measuring")
+    ProjectOutcome.objects.create(
+        project=project,
+        metric="Conversion",
+        baseline="2%",
+        target="3%",
+        current="3.2%",
+        acceptance="measuring",
+    )
     # Seed escrow so release has funds.
     escrow = ledger.get_account("escrow", AccountType.ASSET)
     liab = ledger.get_account("client_funds", AccountType.LIABILITY, user=client)
-    ledger.post("SEED", [(escrow, Decimal("5000"), Decimal("0")),
-                         (liab, Decimal("0"), Decimal("5000"))], kind="escrow")
+    ledger.post(
+        "SEED",
+        [(escrow, Decimal("5000"), Decimal("0")), (liab, Decimal("0"), Decimal("5000"))],
+        kind="escrow",
+    )
     return client, provider, provider_user, project, m
 
 
@@ -71,13 +104,16 @@ def test_reputation_empty_for_non_provider(db):
 
 def test_milestone_accept_runs_full_chain(funded_project):
     client, provider, provider_user, project, m = funded_project
-    resp = _auth(client).post("/api/v1/engagement/milestone-accept",
-                              {"milestoneId": str(m.uuid), "measured": "3.2%"}, format="json")
+    resp = _auth(client).post(
+        "/api/v1/engagement/milestone-accept",
+        {"milestoneId": str(m.uuid), "measured": "3.2%"},
+        format="json",
+    )
     assert resp.status_code == 200
     data = resp.json()["data"]
     assert data["qa"]["status"] == "passed"
     assert data["accepted"] is True
-    assert data["projectState"] == "accepted"       # only milestone -> project accepted
+    assert data["projectState"] == "accepted"  # only milestone -> project accepted
     assert data["outcome"]["status"] == "verified"  # 3.2% >= 3% target
     assert data["proof"].startswith("POW-")
     assert data["reputation"]["score"] >= 0
@@ -86,6 +122,7 @@ def test_milestone_accept_runs_full_chain(funded_project):
     m.refresh_from_db()
     assert m.acceptance == "accepted" and m.payment == "released"
     from apps.finance import ledger
+
     assert ledger.account_balance("provider_earnings", user=provider_user) == Decimal("5000.00")
     assert provider.proofs_of_work.count() == 1
     assert provider.reputation_snapshots.count() == 1
@@ -94,18 +131,29 @@ def test_milestone_accept_runs_full_chain(funded_project):
 def test_only_client_can_accept(funded_project):
     client, provider, provider_user, project, m = funded_project
     intruder = UserFactory()
-    resp = _auth(intruder).post("/api/v1/engagement/milestone-accept",
-                                {"milestoneId": str(m.uuid)}, format="json")
+    resp = _auth(intruder).post(
+        "/api/v1/engagement/milestone-accept", {"milestoneId": str(m.uuid)}, format="json"
+    )
     assert resp.status_code == 403
 
 
 def test_submit_review_updates_reputation(funded_project):
     client, provider, provider_user, project, m = funded_project
-    resp = _auth(client).post("/api/v1/platform/review-submit",
-                              {"projectId": str(project.uuid), "rating": 5, "quality": 5,
-                               "communication": 4, "reliability": 5, "timeline": 4, "outcome": 5,
-                               "body": "Excellent delivery", "outcome_label": "Shipped"},
-                              format="json")
+    resp = _auth(client).post(
+        "/api/v1/platform/review-submit",
+        {
+            "projectId": str(project.uuid),
+            "rating": 5,
+            "quality": 5,
+            "communication": 4,
+            "reliability": 5,
+            "timeline": 4,
+            "outcome": 5,
+            "body": "Excellent delivery",
+            "outcome_label": "Shipped",
+        },
+        format="json",
+    )
     assert resp.status_code == 200
     assert "id" in resp.json()["data"]
     # Provider reputation now reflects the review.

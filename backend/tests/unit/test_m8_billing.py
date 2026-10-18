@@ -1,4 +1,5 @@
 """M8 unit: payout engine (escrow drawdown), subscription/retainer billing, dunning, coupons."""
+
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -10,19 +11,31 @@ pytestmark = [pytest.mark.unit, pytest.mark.django_db]
 def _provider(user=None):
     from apps.talent.models import Provider
     from tests.factories import UserFactory
+
     u = user or UserFactory(role="freelancer")
-    return Provider.objects.create(owner_user=u, provider_type="freelancer",
-                                   slug=f"p-{u.id}", name="Ada Dev"), u
+    return (
+        Provider.objects.create(
+            owner_user=u, provider_type="freelancer", slug=f"p-{u.id}", name="Ada Dev"
+        ),
+        u,
+    )
 
 
 def _seed_earnings(provider_user, amount):
     """Credit provider_earnings (as milestone acceptance would)."""
     from apps.finance import ledger
     from apps.finance.models import AccountType
+
     escrow = ledger.get_account("escrow", AccountType.ASSET)
     earnings = ledger.get_account("provider_earnings", AccountType.LIABILITY, user=provider_user)
-    ledger.post("SEED", [(escrow, Decimal(str(amount)), Decimal("0")),
-                         (earnings, Decimal("0"), Decimal(str(amount)))], kind="release")
+    ledger.post(
+        "SEED",
+        [
+            (escrow, Decimal(str(amount)), Decimal("0")),
+            (earnings, Decimal("0"), Decimal(str(amount))),
+        ],
+        kind="release",
+    )
 
 
 class TestPayoutEngine:
@@ -43,11 +56,13 @@ class TestPayoutEngine:
 
     def test_no_payout_when_zero_balance(self):
         from apps.billing import engine
+
         provider, user = _provider()
         assert engine.process_payout(provider) is None
 
     def test_process_all_payouts_batch(self):
         from apps.billing import engine
+
         provider, user = _provider()
         _seed_earnings(user, 3000)
         batch = engine.process_all_payouts()
@@ -61,8 +76,13 @@ class TestSubscriptionBilling:
         from apps.billing.models import BillingStatus, Subscription
         from tests.factories import UserFactory
 
-        sub = Subscription.objects.create(user=UserFactory(), plan="pro", interval="monthly",
-                                          amount=Decimal("49.00"), next_bill_at=date.today())
+        sub = Subscription.objects.create(
+            user=UserFactory(),
+            plan="pro",
+            interval="monthly",
+            amount=Decimal("49.00"),
+            next_bill_at=date.today(),
+        )
         run = engine.charge_subscription(sub)
         sub.refresh_from_db()
         assert run.status == "charged"
@@ -75,8 +95,13 @@ class TestSubscriptionBilling:
         from tests.factories import UserFactory
 
         Coupon.objects.create(code="HALF", percent_off=50, active=True)
-        sub = Subscription.objects.create(user=UserFactory(), plan="pro", amount=Decimal("100.00"),
-                                          coupon_code="HALF", next_bill_at=date.today())
+        sub = Subscription.objects.create(
+            user=UserFactory(),
+            plan="pro",
+            amount=Decimal("100.00"),
+            coupon_code="HALF",
+            next_bill_at=date.today(),
+        )
         run = engine.charge_subscription(sub)
         assert run.amount == Decimal("50.00")
 
@@ -89,10 +114,16 @@ class TestRetainerBilling:
         from tests.factories import UserFactory
 
         provider, puser = _provider()
-        ret = Retainer.objects.create(provider=provider, client_user=UserFactory(),
-                                      client_name="Acme", monthly_amount=Decimal("4000.00"),
-                                      hours_included=40, hours_used=45,
-                                      overage_rate=Decimal("100.00"), next_bill_at=date.today())
+        ret = Retainer.objects.create(
+            provider=provider,
+            client_user=UserFactory(),
+            client_name="Acme",
+            monthly_amount=Decimal("4000.00"),
+            hours_included=40,
+            hours_used=45,
+            overage_rate=Decimal("100.00"),
+            next_bill_at=date.today(),
+        )
         run = engine.charge_retainer(ret)
         # monthly 4000 + 5 overage hours * 100 = 4500
         assert run.amount == Decimal("4500.00")
@@ -107,11 +138,16 @@ class TestBillingCycle:
         from apps.billing.models import Retainer, Subscription
         from tests.factories import UserFactory
 
-        Subscription.objects.create(user=UserFactory(), amount=Decimal("29"),
-                                    next_bill_at=date.today() - timedelta(days=1))
+        Subscription.objects.create(
+            user=UserFactory(), amount=Decimal("29"), next_bill_at=date.today() - timedelta(days=1)
+        )
         provider, _ = _provider()
-        Retainer.objects.create(provider=provider, client_user=UserFactory(),
-                                monthly_amount=Decimal("2000"), next_bill_at=date.today())
+        Retainer.objects.create(
+            provider=provider,
+            client_user=UserFactory(),
+            monthly_amount=Decimal("2000"),
+            next_bill_at=date.today(),
+        )
         result = engine.run_billing_cycle()
         assert result["charged"] == 2
 

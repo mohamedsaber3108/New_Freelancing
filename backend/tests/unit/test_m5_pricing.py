@@ -1,4 +1,5 @@
 """M5 unit: dynamic quote engine, ledger double-entry, payment gateway."""
+
 from decimal import Decimal
 
 import pytest
@@ -19,11 +20,14 @@ class TestQuoteEngine:
         assert round(q["subtotal"] + q["platformFee"] + q["taxes"], 2) == q["total"]
 
     def test_addons_and_complexity(self, db):
-        q = pricing.build_quote({
-            "base": 1000, "currency": "USD",
-            "addons": [{"id": "a", "label": "SEO", "detail": "", "amount": 500}],
-            "complexity": 1.5,
-        })
+        q = pricing.build_quote(
+            {
+                "base": 1000,
+                "currency": "USD",
+                "addons": [{"id": "a", "label": "SEO", "detail": "", "amount": 500}],
+                "complexity": 1.5,
+            }
+        )
         kinds = [l["kind"] for l in q["lines"]]
         assert "addon" in kinds and "complexity" in kinds and "fee" in kinds
         # base 1000 + addon 500 = 1500; complexity 1.5 adds 750 => subtotal 2250
@@ -43,16 +47,30 @@ class TestQuoteEngine:
         assert any(l["kind"] == "timeline" for l in rush_q["lines"])
 
     def test_taxable_adds_tax_line(self):
-        fs = FeeSchedule(name="t", platform_fee_pct=Decimal("10"), tax_pct=Decimal("14"),
-                         rush_surcharge_pct=Decimal("15"))
+        fs = FeeSchedule(
+            name="t",
+            platform_fee_pct=Decimal("10"),
+            tax_pct=Decimal("14"),
+            rush_surcharge_pct=Decimal("15"),
+        )
         q = pricing.build_quote({"base": 1000, "currency": "USD", "taxable": True}, fee_schedule=fs)
         assert q["taxes"] > 0
         assert any(l["kind"] == "tax" for l in q["lines"])
 
     def test_quote_shape_matches_contract(self, db):
         q = pricing.build_quote({"base": 500, "currency": "USD"})
-        for key in ("id", "currency", "lines", "subtotal", "platformFee", "taxes", "total",
-                    "weeks", "teamSize", "note"):
+        for key in (
+            "id",
+            "currency",
+            "lines",
+            "subtotal",
+            "platformFee",
+            "taxes",
+            "total",
+            "weeks",
+            "teamSize",
+            "note",
+        ):
             assert key in q
         for line in q["lines"]:
             assert set(line.keys()) == {"id", "label", "detail", "amount", "kind"}
@@ -60,8 +78,9 @@ class TestQuoteEngine:
 
 class TestPricingIntelligence:
     def test_shape(self):
-        p = pricing.pricing_intelligence({"base": 80, "complexity": 1.2, "urgency": 1.5,
-                                          "demand": 2})
+        p = pricing.pricing_intelligence(
+            {"base": 80, "complexity": 1.2, "urgency": 1.5, "demand": 2}
+        )
         for key in ("suggestedRange", "recommended", "marketPercentile", "drivers", "reasoning"):
             assert key in p
         assert p["suggestedRange"]["min"] <= p["suggestedRange"]["max"]
@@ -73,8 +92,11 @@ class TestLedger:
 
         escrow = ledger.get_account("escrow", AccountType.ASSET)
         liab = ledger.get_account("client_funds", AccountType.LIABILITY)
-        txn = ledger.post("TX-1", [(escrow, Decimal("100"), Decimal("0")),
-                                   (liab, Decimal("0"), Decimal("100"))], kind="escrow")
+        txn = ledger.post(
+            "TX-1",
+            [(escrow, Decimal("100"), Decimal("0")), (liab, Decimal("0"), Decimal("100"))],
+            kind="escrow",
+        )
         assert txn.entries.count() == 2
         assert escrow.balance() == Decimal("100")
         assert liab.balance() == Decimal("100")
@@ -85,8 +107,10 @@ class TestLedger:
         escrow = ledger.get_account("escrow", AccountType.ASSET)
         liab = ledger.get_account("client_funds", AccountType.LIABILITY)
         with pytest.raises(ValueError):
-            ledger.post("TX-2", [(escrow, Decimal("100"), Decimal("0")),
-                                 (liab, Decimal("0"), Decimal("90"))])
+            ledger.post(
+                "TX-2",
+                [(escrow, Decimal("100"), Decimal("0")), (liab, Decimal("0"), Decimal("90"))],
+            )
 
 
 class TestGateway:
@@ -94,8 +118,12 @@ class TestGateway:
         from apps.finance.gateways import get_gateway
         from apps.finance.models import PaymentIntent, PaymentStatus
 
-        intent = PaymentIntent.objects.create(reference="PAY-X", amount=Decimal("500"),
-                                              currency="USD", status=PaymentStatus.PROCESSING)
+        intent = PaymentIntent.objects.create(
+            reference="PAY-X",
+            amount=Decimal("500"),
+            currency="USD",
+            status=PaymentStatus.PROCESSING,
+        )
         settled = get_gateway("mock").charge(intent)
         assert settled.status == PaymentStatus.SUCCEEDED
         assert settled.gateway_ref.startswith("mock_")

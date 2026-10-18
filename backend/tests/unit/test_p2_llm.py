@@ -1,4 +1,5 @@
 """P2: real LLM transport (OpenAI-compatible via httpx), env-gated, deterministic fallback."""
+
 import sys
 import types
 
@@ -55,9 +56,9 @@ def test_llm_falls_back_to_deterministic_on_error(monkeypatch):
     monkeypatch.setitem(sys.modules, "httpx", fake)
 
     # complete() must NOT raise — it falls back to deterministic text using the fallback/context.
-    out = providers.get_provider().complete("build an app",
-                                            context={"goal": "build an app"},
-                                            fallback="DETERMINISTIC FALLBACK")
+    out = providers.get_provider().complete(
+        "build an app", context={"goal": "build an app"}, fallback="DETERMINISTIC FALLBACK"
+    )
     assert out == "DETERMINISTIC FALLBACK"
 
 

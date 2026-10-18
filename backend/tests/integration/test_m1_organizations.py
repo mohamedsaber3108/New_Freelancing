@@ -1,6 +1,6 @@
 """M1: org creation, invitations, members, workspace switch, tenant isolation on writes."""
-import pytest
 
+import pytest
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -22,8 +22,11 @@ def _biz_user():
 def test_create_organization(db):
     owner = _biz_user()
     c = _client_for(owner)
-    resp = c.post("/api/v1/organizations/create",
-                  {"name": "Acme", "type": "company", "country": "EG"}, format="json")
+    resp = c.post(
+        "/api/v1/organizations/create",
+        {"name": "Acme", "type": "company", "country": "EG"},
+        format="json",
+    )
     assert resp.status_code == 201
     org = resp.json()["data"]
     assert org["name"] == "Acme"
@@ -35,12 +38,16 @@ def test_create_organization(db):
 def test_invitation_and_accept_flow(db):
     owner = _biz_user()
     oc = _client_for(owner)
-    org = oc.post("/api/v1/organizations/create", {"name": "Beta", "type": "company"},
-                  format="json").json()["data"]
+    org = oc.post(
+        "/api/v1/organizations/create", {"name": "Beta", "type": "company"}, format="json"
+    ).json()["data"]
     # Invite a new member.
     invitee = UserFactory(email="invitee@usam.test")
-    inv = oc.post(f"/api/v1/organizations/{org['id']}/invitations",
-                  {"email": "invitee@usam.test", "role": "member"}, format="json")
+    inv = oc.post(
+        f"/api/v1/organizations/{org['id']}/invitations",
+        {"email": "invitee@usam.test", "role": "member"},
+        format="json",
+    )
     assert inv.status_code == 201
     token = inv.json()["data"]["token"]
     # Invitee accepts.
@@ -49,8 +56,9 @@ def test_invitation_and_accept_flow(db):
     assert acc.status_code == 200
     assert acc.json()["data"]["role"] == "member"
     # Invitee now sees the org.
-    assert any(o["name"] == "Beta"
-               for o in ic.get("/api/v1/organizations").json()["data"]["results"])
+    assert any(
+        o["name"] == "Beta" for o in ic.get("/api/v1/organizations").json()["data"]["results"]
+    )
 
 
 def test_members_list_requires_membership(db):
@@ -67,8 +75,7 @@ def test_workspace_switch(db):
     owner = _biz_user()
     oc = _client_for(owner)
     org = oc.post("/api/v1/organizations/create", {"name": "Delta"}, format="json").json()["data"]
-    ws = oc.post(f"/api/v1/organizations/{org['id']}/workspaces",
-                 {"name": "Design"}, format="json")
+    ws = oc.post(f"/api/v1/organizations/{org['id']}/workspaces", {"name": "Design"}, format="json")
     assert ws.status_code == 201
     ws_id = ws.json()["data"]["id"]
     switched = oc.post(f"/api/v1/workspaces/{ws_id}/switch", {}, format="json")
@@ -79,6 +86,7 @@ def test_workspace_switch(db):
 def test_individual_client_cannot_create_org(db):
     # RBAC: individual_client lacks organization.create.
     client_user = UserFactory(role="individual_client")
-    resp = _client_for(client_user).post("/api/v1/organizations/create",
-                                         {"name": "Nope"}, format="json")
+    resp = _client_for(client_user).post(
+        "/api/v1/organizations/create", {"name": "Nope"}, format="json"
+    )
     assert resp.status_code == 403

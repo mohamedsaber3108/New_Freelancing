@@ -1,9 +1,10 @@
 """factory_boy factories for tests."""
+
 import factory
 from django.contrib.auth import get_user_model
 
 from apps.accounts.models import AccountStatus, Role
-from apps.organizations.models import Membership, OrgRole, Organization, Workspace
+from apps.organizations.models import Membership, Organization, OrgRole, Workspace
 
 User = get_user_model()
 

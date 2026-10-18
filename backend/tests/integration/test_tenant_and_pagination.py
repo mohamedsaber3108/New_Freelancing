@@ -1,4 +1,5 @@
 """Tenant isolation + pagination envelope on list endpoints."""
+
 import pytest
 
 from tests.factories import MembershipFactory, OrganizationFactory, OrgRoleFactory, UserFactory
@@ -7,8 +8,8 @@ pytestmark = [pytest.mark.integration, pytest.mark.security]
 
 
 def _auth(client_factory, user):
-    from rest_framework_simplejwt.tokens import RefreshToken
     from rest_framework.test import APIClient
+    from rest_framework_simplejwt.tokens import RefreshToken
 
     c = APIClient()
     c.credentials(HTTP_AUTHORIZATION=f"Bearer {RefreshToken.for_user(user).access_token}")

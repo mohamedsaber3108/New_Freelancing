@@ -1,4 +1,5 @@
 """M4 unit: intent classification, extraction, solution router, explainable matching."""
+
 import pytest
 
 from apps.discovery import extraction, matching, router
@@ -15,8 +16,10 @@ class TestIntentClassification:
         assert extraction.classify_intent("my checkout is broken, need a fix") == Intent.FIX
 
     def test_consultation_intent(self):
-        assert extraction.classify_intent("I need expert advice on architecture") == \
-            Intent.GET_CONSULTATION
+        assert (
+            extraction.classify_intent("I need expert advice on architecture")
+            == Intent.GET_CONSULTATION
+        )
 
     def test_team_intent(self):
         assert extraction.classify_intent("I need a team to deliver this") == Intent.FIND_TEAM
@@ -39,12 +42,22 @@ class TestExtraction:
 
     def test_priority_speed(self):
         from apps.discovery.models import Priority
+
         assert extraction.detect_priority("need this ASAP urgent") == Priority.SPEED
 
     def test_build_brief_shape(self, db):
         brief = extraction.build_brief("Build a Shopify store in 4 weeks, budget $8000")
-        for key in ("goal", "scope", "skills", "budgetMin", "budgetMax", "currency",
-                    "priority", "confidence", "clarifications"):
+        for key in (
+            "goal",
+            "scope",
+            "skills",
+            "budgetMin",
+            "budgetMax",
+            "currency",
+            "priority",
+            "confidence",
+            "clarifications",
+        ):
             assert key in brief
         assert 0 <= brief["confidence"] <= 100
         assert brief["_intent"] is not None
@@ -58,8 +71,18 @@ class TestSolutionRouter:
         assert options[0]["recommended"] is True
         assert options[0]["fit"] >= options[-1]["fit"]
         for o in options:
-            assert set(o.keys()) == {"id", "title", "summary", "fit", "why", "tradeoffs",
-                                     "estimatedCost", "estimatedWeeks", "bestWhen", "recommended"}
+            assert set(o.keys()) == {
+                "id",
+                "title",
+                "summary",
+                "fit",
+                "why",
+                "tradeoffs",
+                "estimatedCost",
+                "estimatedWeeks",
+                "bestWhen",
+                "recommended",
+            }
             assert len(o["estimatedCost"]) == 2
             assert len(o["estimatedWeeks"]) == 2
 
@@ -76,10 +99,20 @@ def provider_with_skills(db):
     react = Skill.objects.create(key="react", name="React")
     node = Skill.objects.create(key="node", name="Node.js")
     p = Provider.objects.create(
-        owner_user=None, provider_type="freelancer", slug="p1", name="Ada Dev",
-        headline="Senior full-stack", visibility=ProfileVisibility.MARKETPLACE,
-        rating=4.8, review_count=20, completed_projects=40, success_rate=95,
-        repeat_hire_rate=60, availability="available", hourly_rate_amount=80, currency="USD",
+        owner_user=None,
+        provider_type="freelancer",
+        slug="p1",
+        name="Ada Dev",
+        headline="Senior full-stack",
+        visibility=ProfileVisibility.MARKETPLACE,
+        rating=4.8,
+        review_count=20,
+        completed_projects=40,
+        success_rate=95,
+        repeat_hire_rate=60,
+        availability="available",
+        hourly_rate_amount=80,
+        currency="USD",
     )
     ProviderSkill.objects.create(provider=p, skill=react)
     ProviderSkill.objects.create(provider=p, skill=node)
@@ -95,8 +128,15 @@ class TestMatchingEngine:
         assert result.risk_level in ("low", "medium", "high")
         assert isinstance(result.reasons, list) and result.reasons
         for r in result.reasons:
-            assert r["type"] in ("skill", "industry", "similar_project", "availability",
-                                 "budget", "experience", "reliability")
+            assert r["type"] in (
+                "skill",
+                "industry",
+                "similar_project",
+                "availability",
+                "budget",
+                "experience",
+                "reliability",
+            )
 
     def test_full_skill_match_scores_higher_than_partial(self, provider_with_skills):
         full = matching.match_provider(provider_with_skills, {"skills": ["React", "Node.js"]})
@@ -109,11 +149,18 @@ class TestMatchingEngine:
 
     def test_rank_orders_by_score(self, provider_with_skills, db):
         from apps.talent.models import ProfileVisibility, Provider
+
         weak = Provider.objects.create(
-            provider_type="freelancer", slug="p2", name="New Dev",
-            visibility=ProfileVisibility.MARKETPLACE, rating=0, review_count=0,
-            completed_projects=0, availability="booked",
+            provider_type="freelancer",
+            slug="p2",
+            name="New Dev",
+            visibility=ProfileVisibility.MARKETPLACE,
+            rating=0,
+            review_count=0,
+            completed_projects=0,
+            availability="booked",
         )
-        ranked = matching.rank_providers([weak, provider_with_skills],
-                                         {"skills": ["React", "Node.js"]})
+        ranked = matching.rank_providers(
+            [weak, provider_with_skills], {"skills": ["React", "Node.js"]}
+        )
         assert ranked[0][0].id == provider_with_skills.id

@@ -1,4 +1,5 @@
 """M9 unit: AI provider abstraction, deterministic fallback, refinement preserves structure."""
+
 import pytest
 
 from apps.ai import providers, refine
@@ -41,8 +42,11 @@ class TestRefinementHooks:
         assert "_aiSummary" in out
 
     def test_refine_match_reasons_keeps_score(self):
-        candidate = {"score": 82.5, "why": ["Full skill match", "Available now"],
-                     "headline": "Senior dev"}
+        candidate = {
+            "score": 82.5,
+            "why": ["Full skill match", "Available now"],
+            "headline": "Senior dev",
+        }
         out = refine.refine_match_reasons(candidate)
         assert out["score"] == 82.5
         assert out["why"] == ["Full skill match", "Available now"]

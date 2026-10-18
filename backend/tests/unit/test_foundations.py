@@ -1,4 +1,5 @@
 """Unit tests for M0 foundations: Money, events idempotency, policy engine, user model."""
+
 from decimal import Decimal
 
 import pytest
@@ -72,8 +73,7 @@ def test_outbox_emit_writes_pending_event():
 def test_user_soft_delete_and_permissions():
     from apps.accounts.models import Role, User
 
-    u = User.objects.create_user(email="s@usam.test", password="pw12345678",
-                                 role=Role.FREELANCER)
+    u = User.objects.create_user(email="s@usam.test", password="pw12345678", role=Role.FREELANCER)
     assert "project.manage" in u.permissions_list
     u.soft_delete()
     assert u.is_deleted and u.deleted_at and not u.is_active

@@ -1,4 +1,5 @@
 """Health endpoints + envelope shape on a public endpoint."""
+
 import pytest
 
 pytestmark = pytest.mark.integration
