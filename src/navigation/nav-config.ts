@@ -31,6 +31,7 @@ import type { Permission, Role } from "@/types";
 export type PublicPath =
   | "/"
   | "/explore"
+  | "/features"
   | "/search"
   | "/saved"
   | "/talent"
@@ -52,11 +53,23 @@ export type PublicPath =
   | "/contact"
   | "/help"
   | "/blog"
+  | "/legal"
   | "/legal/terms"
   | "/legal/privacy"
   | "/legal/cookies"
   | "/legal/community"
   | "/legal/payments"
+  | "/legal/acceptable-use"
+  | "/legal/ai-data-use"
+  | "/legal/data-rights"
+  | "/legal/security"
+  | "/legal/subprocessors"
+  | "/legal/international-transfers"
+  | "/legal/payments-refunds"
+  | "/legal/payment-security"
+  | "/legal/provider-terms"
+  | "/legal/business-terms"
+  | "/legal/candidate-privacy"
   | "/status";
 
 export type AppPath =

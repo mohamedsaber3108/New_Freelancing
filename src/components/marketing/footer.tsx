@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Github, Linkedin, Twitter } from "lucide-react";
 
 import { BrandMark } from "@/components/marketing/navbar";
+import { CookieSettingsTrigger } from "@/components/consent/cookie-consent";
 import { LocaleToggle } from "@/components/navigation/controls";
 import {
   Select,
@@ -38,6 +39,7 @@ const columns: { heading: string; links: { label: string; to: PublicPath }[] }[]
   {
     heading: "Resources",
     links: [
+      { label: "All features", to: "/features" },
       { label: "Blog", to: "/blog" },
       { label: "Case studies", to: "/case-studies" },
       { label: "Help centre", to: "/help" },
@@ -54,13 +56,16 @@ const columns: { heading: string; links: { label: string; to: PublicPath }[] }[]
     ],
   },
   {
-    heading: "Legal",
+    heading: "Legal & Privacy",
     links: [
-      { label: "Terms", to: "/legal/terms" },
-      { label: "Privacy", to: "/legal/privacy" },
-      { label: "Cookies", to: "/legal/cookies" },
-      { label: "Community", to: "/legal/community" },
-      { label: "Payments", to: "/legal/payments" },
+      { label: "Legal Center", to: "/legal" },
+      { label: "Terms of Service", to: "/legal/terms" },
+      { label: "Privacy Notice", to: "/legal/privacy" },
+      { label: "Cookie Policy", to: "/legal/cookies" },
+      { label: "AI & Data Use", to: "/legal/ai-data-use" },
+      { label: "Payment & Refund Terms", to: "/legal/payments-refunds" },
+      { label: "Security", to: "/legal/security" },
+      { label: "Data Rights", to: "/legal/data-rights" },
     ],
   },
 ];
@@ -112,6 +117,11 @@ export function MarketingFooter() {
                     </Link>
                   </li>
                 ))}
+                {column.heading === "Legal & Privacy" ? (
+                  <li>
+                    <CookieSettingsTrigger className="focus-ring rounded text-start text-sm text-muted-foreground transition-colors hover:text-foreground" />
+                  </li>
+                ) : null}
               </ul>
             </nav>
           ))}
@@ -123,12 +133,12 @@ export function MarketingFooter() {
           </p>
           <div className="flex items-center gap-2">
             <LocaleToggle />
-            <Select defaultValue="USD">
-              <SelectTrigger className="h-9 w-[6.5rem]" aria-label="Currency">
+            <Select defaultValue="EGP">
+              <SelectTrigger className="h-9 w-[6.5rem]" aria-label={tr("Currency")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {["USD", "EGP", "SAR", "AED"].map((c) => (
+                {["EGP", "SAR", "AED", "USD"].map((c) => (
                   <SelectItem key={c} value={c}>
                     {c}
                   </SelectItem>

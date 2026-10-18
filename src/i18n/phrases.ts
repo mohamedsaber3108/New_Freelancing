@@ -444,4 +444,118 @@ export const phrasesAr: Record<string, string> = {
     "العمل يبدأ من المشكلة. صِف النتيجة التي تريدها — نوجّهها إلى الطريقة الأنسب لحلّها، ونثبت أنها أُنجزت.",
   "All rights reserved.": "جميع الحقوق محفوظة.",
   "Currency": "العملة",
+
+  // ── Features catalogue / discovery hub ─────────────────────────────────────
+  "All features": "كل الميزات",
+  "Every capability, by goal": "كل الإمكانات، حسب الهدف",
+  "Platform features": "ميزات المنصة",
+  "Features": "الميزات",
+  "Everything USAM Freelancing can do": "كل ما تستطيع منصة أُسام للعمل الحر فعله",
+  "Grouped by what you're trying to achieve. Open any feature directly — or learn how it works first.":
+    "مُرتّبة حسب ما تحاول تحقيقه. افتح أي ميزة مباشرة — أو تعرّف على طريقة عملها أولًا.",
+  "Not sure where to start?": "لست متأكدًا من أين تبدأ؟",
+  "Describe your goal in one sentence and let Dalel route it to the right way to get it done.":
+    "صِف هدفك في جملة واحدة ودع «دليل» يوجّهه إلى الطريقة الأنسب لإنجازه.",
+  "Open": "افتح",
+  "Coming soon": "قريبًا",
+  "Beta": "تجريبي",
+  "Planned": "مُخطّط له",
+  "Unavailable": "غير متاح",
+
+  // ── Explore page ───────────────────────────────────────────────────────────
+  "Describe what you need to get done.": "صِف ما تحتاج إنجازه.",
+  "No job post, no spec. Tell us the problem and the platform routes it to the delivery shape that fits — an expert, a service, a squad or a managed outcome.":
+    "لا إعلان وظيفة ولا مواصفات. أخبرنا بالمشكلة وتوجّهها المنصة إلى نموذج التسليم الأنسب — خبير أو خدمة أو فريق أو نتيجة مُدارة.",
+  "Browse by category": "التصفّح حسب التصنيف",
+  "See all features": "اطّلع على كل الميزات",
+  "Explore all features": "استكشف كل الميزات",
+
+  // Feature registry notes (translated for AR UI)
+  "General questions are open to everyone; questions about your own work require sign-in.":
+    "الأسئلة العامة متاحة للجميع؛ أما الأسئلة عن عملك الخاص فتتطلب تسجيل الدخول.",
+  "The exact dashboard depends on your role (client, freelancer, business, enterprise).":
+    "تعتمد اللوحة الدقيقة على دورك (عميل، مستقل، شركة، مؤسسة).",
+  "Messaging is tied to projects; a dedicated real-time inbox is still maturing.":
+    "المراسلة مرتبطة بالمشاريع؛ وصندوق وارد لحظي مخصّص لا يزال قيد التطوير.",
+  "Enterprise controls (SSO, SCIM, compliance) vary in depth; confirm readiness per account.":
+    "تتفاوت أدوات المؤسسات (SSO وSCIM والامتثال) في عمقها؛ تحقق من الجاهزية لكل حساب.",
+
+  // ── Cookie consent (CMP) ───────────────────────────────────────────────────
+  "Your privacy choices": "خيارات الخصوصية",
+  "We use necessary technologies to operate and secure USAM. With your permission, we may also use optional analytics or marketing technologies. You can accept optional cookies, reject them, or choose your preferences.":
+    "نستخدم تقنيات ضرورية لتشغيل USAM وتأمينها. وبموافقتك، قد نستخدم أيضًا تقنيات اختيارية للتحليلات أو التسويق. يمكنك قبول الملفات الاختيارية أو رفضها أو تخصيص اختياراتك.",
+  "Accept optional cookies": "قبول الملفات الاختيارية",
+  "Reject optional cookies": "رفض الملفات الاختيارية",
+  "Manage preferences": "إدارة التفضيلات",
+  "Cookie Policy": "سياسة ملفات الارتباط",
+  "Cookie Settings": "إعدادات ملفات الارتباط",
+  "Cookie preferences": "تفضيلات ملفات الارتباط",
+  "Choose which optional technologies USAM may use. Strictly necessary technologies are always on because the service cannot run without them.":
+    "اختر التقنيات الاختيارية التي قد تستخدمها USAM. التقنيات الضرورية تعمل دائمًا لأن الخدمة لا تعمل بدونها.",
+  "Strictly necessary": "ضرورية تمامًا",
+  "Required for core platform operation, authentication, security and essential service functions. These cannot be disabled.":
+    "ضرورية لتشغيل المنصة والمصادقة والأمان والوظائف الأساسية. لا يمكن تعطيلها.",
+  "Functional": "وظيفية",
+  "Marketing": "تسويق",
+  "Helps remember your choices and provide enhanced features. Availability depends on the technologies USAM currently uses.":
+    "تساعد في تذكّر اختياراتك وتوفير ميزات محسّنة. يعتمد توفرها على التقنيات المستخدمة حاليًا في USAM.",
+  "Helps us understand how USAM is used and improve the product. These stay off until you allow them.":
+    "تساعدنا على فهم كيفية استخدام USAM وتحسين المنتج. تبقى متوقفة حتى تسمح بها.",
+  "Used to measure or personalize marketing where USAM enables such technologies. These remain optional.":
+    "تُستخدم لقياس أو تخصيص التسويق عند تفعيل USAM لهذه التقنيات. وتبقى اختيارية.",
+  "Save preferences": "حفظ التفضيلات",
+
+  // ── Signup legal hierarchy ─────────────────────────────────────────────────
+  "By creating an account, you acknowledge that you have read the":
+    "بإنشاء حساب، فإنك تقر بأنك اطّلعت على",
+  ", which explains how USAM processes personal data.":
+    " الذي يوضح كيفية معالجة USAM للبيانات الشخصية.",
+  "Send me product news, offers, and marketing communications. I can unsubscribe at any time.":
+    "أرغب في تلقي أخبار المنتج والعروض والرسائل التسويقية. يمكنني إلغاء الاشتراك في أي وقت.",
+
+  // ── Legal center ───────────────────────────────────────────────────────────
+  "Legal & Privacy": "الشؤون القانونية والخصوصية",
+  "Legal & Privacy Center": "مركز الشؤون القانونية والخصوصية",
+  "Everything about how USAM operates, how we handle your data, and the choices you have — in one place.":
+    "كل ما يتعلق بطريقة عمل USAM وكيفية تعاملنا مع بياناتك والخيارات المتاحة لك — في مكان واحد.",
+  "Legal Center": "المركز القانوني",
+  "Core": "أساسية",
+  "AI & data": "الذكاء الاصطناعي والبيانات",
+  "By audience": "حسب الجمهور",
+  "Review": "مراجعة",
+  "Read": "اقرأ",
+  "Manage your cookie choices": "أدر خيارات ملفات الارتباط",
+  "You can review or change which optional cookies USAM may use at any time.":
+    "يمكنك مراجعة أو تغيير ملفات الارتباط الاختيارية التي قد تستخدمها USAM في أي وقت.",
+
+  // ── Point-of-action notices ────────────────────────────────────────────────
+  "By confirming payment, you agree to the applicable": "بتأكيد الدفع، فإنك توافق على",
+  "Payment, refund & cancellation terms": "شروط الدفع والاسترداد والإلغاء",
+  ". Fees, taxes and any currency conversion are shown before you confirm.":
+    ". تُعرض الرسوم والضرائب وأي تحويل عملة قبل التأكيد.",
+  "How payments are secured": "كيف تُؤمَّن المدفوعات",
+  "Payment and payout information may be processed by approved payment, banking or identity-verification providers. USAM stores provider references rather than raw payment credentials where supported.":
+    "قد تتم معالجة معلومات الدفع والسحب بواسطة مزوّدي دفع أو بنوك أو جهات تحقق معتمدة. تحتفظ USAM بمراجع المزوّد بدلًا من بيانات الدفع الخام حيثما أمكن.",
+  "Payment & card security": "أمان الدفع والبطاقات",
+  "Dalel uses AI to understand your request and recommend options. AI outputs may be imperfect; marketplace facts are checked against USAM systems.":
+    "يستخدم «دليل» الذكاء الاصطناعي لفهم طلبك واقتراح الخيارات. قد لا تكون المخرجات دقيقة دائمًا؛ وتُراجَع حقائق المنصة مقابل أنظمة USAM.",
+  "How USAM uses AI": "كيف تستخدم USAM الذكاء الاصطناعي",
+
+  // ── Legal page chrome (specs 11) ────────────────────────────────────────────
+  "Version": "الإصدار",
+  "Effective date": "تاريخ السريان",
+  "Last updated": "آخر تحديث",
+  "On this page": "في هذه الصفحة",
+  "Draft — requires legal review": "مسودة — تتطلب مراجعة قانونية",
+  "This document is a product-copy draft. Final wording, the responsible legal entity, named providers, retention periods and jurisdiction-specific terms must be confirmed by counsel before publication. It is not legal advice.":
+    "هذه الوثيقة مسودة نصّية للمنتج. يجب أن يؤكّد المستشار القانوني الصياغة النهائية والكيان القانوني المسؤول والمزوّدين المذكورين وفترات الاحتفاظ والشروط الخاصة بكل اختصاص قبل النشر. وهي ليست استشارة قانونية.",
+  "This document is provided for the product preview and is not legal advice.":
+    "هذه الوثيقة مقدّمة لمعاينة المنتج وليست استشارة قانونية.",
+
+  // ── Policy re-acceptance interstitial ───────────────────────────────────────
+  "We've updated our Terms of Service": "لقد حدّثنا شروط الخدمة",
+  "Please review the changes and accept the new version to continue using the features covered by these Terms.":
+    "يرجى مراجعة التغييرات وقبول الإصدار الجديد لمواصلة استخدام الميزات المشمولة بهذه الشروط.",
+  "Read the full Terms of Service": "اقرأ شروط الخدمة كاملة",
+  "Accept and continue": "أوافق وأتابع",
 };

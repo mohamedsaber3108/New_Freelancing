@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 
+import { sanitizeRedirect } from "@/lib/safe-redirect";
 import { toApiError } from "@/services/api-client";
 import {
   accountService,
@@ -24,17 +25,44 @@ export function useServerErrors() {
   return { error, fieldErrors: error?.fieldErrors ?? null, capture, reset };
 }
 
+/**
+ * Post-auth navigation. Honors a validated internal `redirect` return-URL (set by the Master
+ * Ecosystem deep links, e.g. `/login?redirect=/client/projects`) once the user is eligible:
+ * email verified + onboarding complete. Otherwise the verification/onboarding gates take
+ * precedence, and the intended destination is carried forward so the user still lands there.
+ */
 function useAfterAuth() {
   const startSession = useAuthStore((s) => s.startSession);
   const navigate = useNavigate();
   return useCallback(
     (session: Session) => {
       startSession(session);
+
+      // Read the return-URL from the current location's search string, validated to be
+      // an internal, same-origin path (open-redirect safe).
+      const rawRedirect =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("redirect")
+          : null;
+      const safeRedirect = sanitizeRedirect(rawRedirect);
+
+      const redirectSearch = safeRedirect ? { redirect: safeRedirect } : {};
       if (!session.emailVerified) {
-        void navigate({ to: "/verify-email/sent" });
+        // Preserve the destination through verification.
+        void navigate({ to: "/verify-email/sent", search: redirectSearch });
         return;
       }
-      void navigate({ to: session.onboardingComplete ? "/workspace" : "/onboarding" });
+      if (!session.onboardingComplete) {
+        void navigate({ to: "/onboarding", search: redirectSearch });
+        return;
+      }
+      // Eligible: land on the intended destination, else the workspace.
+      // `safeRedirect` is a validated internal path; navigate by href so a path+query is honored.
+      if (safeRedirect) {
+        window.location.assign(safeRedirect);
+        return;
+      }
+      void navigate({ to: "/workspace" });
     },
     [navigate, startSession],
   );

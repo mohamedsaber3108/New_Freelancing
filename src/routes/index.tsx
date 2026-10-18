@@ -155,6 +155,12 @@ function LandingPage() {
                     <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                   </Link>
                 </Button>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/features">
+                    {tr("Explore all features")}
+                    <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+                  </Link>
+                </Button>
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <DalelMark className="size-3.5 text-primary" tone="brand" />
                   {tr("Guided by Dalel")}

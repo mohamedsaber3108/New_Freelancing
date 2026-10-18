@@ -24,7 +24,10 @@ export const registerSchema = z
     password,
     country: z.string().min(1, "Select your country"),
     language: z.enum(["en", "ar"]),
+    // Mandatory contractual acceptance (must be explicitly checked — never pre-checked).
     acceptTerms: z.literal(true, { message: "You must accept the terms to continue" }),
+    // Optional marketing opt-in — separate from Terms, never blocks registration, default off.
+    acceptMarketing: z.boolean(),
   })
   .strict();
 export type RegisterValues = z.infer<typeof registerSchema>;

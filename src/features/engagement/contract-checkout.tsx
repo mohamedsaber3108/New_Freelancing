@@ -4,6 +4,7 @@ import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import { Panel, SectionHeading, Text } from "@/design-system/primitives";
+import { PaymentTermsNotice } from "@/components/legal/point-of-action-notices";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -261,6 +262,7 @@ export function FundingCheckout() {
         <p className="text-xs text-muted-foreground">
           You will see a final confirmation before anything is charged.
         </p>
+        <PaymentTermsNotice className="pt-1" />
       </Panel>
     </div>
   );

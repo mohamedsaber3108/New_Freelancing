@@ -15,6 +15,7 @@ import {
   SubmitButton,
 } from "@/features/auth/form-parts";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
+import { sanitizeRedirect } from "@/lib/safe-redirect";
 import { useI18n } from "@/i18n/provider";
 import { useGoogleSignIn, useLogin, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
@@ -40,6 +41,11 @@ function LoginPage() {
   const navigate = useNavigate();
   const { error, fieldErrors, capture, reset } = useServerErrors();
   const wasExpired = useAuthStore((s) => s.status === "expired");
+  // Carry a validated return-URL (Master Ecosystem deep links) across to register.
+  const redirect = sanitizeRedirect(
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("redirect") : null,
+  );
+  const registerSearch = redirect ? { redirect } : {};
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -63,7 +69,11 @@ function LoginPage() {
       footer={
         <p>
           {tr("New here?")}{" "}
-          <Link to="/register" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
+          <Link
+            to="/register"
+            search={registerSearch}
+            className="focus-ring font-medium text-primary underline-offset-4 hover:underline"
+          >
             {tr("Create an account")}
           </Link>
         </p>

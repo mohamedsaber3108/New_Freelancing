@@ -230,8 +230,8 @@ export function CTABanner({
   );
 }
 
-/** Canonical site origin used for absolute SEO URLs. */
-export const SITE_URL = "https://id-preview--9ef26017-f8a8-4298-9b39-afab913b6396.lovable.app";
+/** Canonical site origin used for absolute SEO URLs (production domain). */
+export const SITE_URL = "https://freelancing-platform.usamif.com";
 
 type MetaOptions = {
   /** Path for canonical + og:url, e.g. "/services". */

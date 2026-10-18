@@ -152,6 +152,70 @@ export async function mockAdapter<T>(
       return envelope(page(mockSkills) as unknown as T);
     case "opportunities":
       return envelope(page(mockOpportunities) as unknown as T);
+    case "legal": {
+      // Minimal mock for the legal/privacy backend so the default (offline) build keeps working.
+      // In production (VITE_USE_REAL_API) these hit the real apps.legal endpoints instead.
+      if (id === "documents") {
+        const type = parts[2];
+        if (type && parts[3] === "current") {
+          return envelope({
+            policyType: type,
+            semanticVersion: "2026.06.01",
+            status: "published",
+            title: type,
+            body: "",
+            reacceptanceRequired: false,
+            materialChange: false,
+            effectiveAt: null,
+          } as unknown as T);
+        }
+        return envelope(page([]) as unknown as T);
+      }
+      if (id === "acceptances") {
+        if (options.method === "POST") {
+          const body = (options.body ?? {}) as { policyType?: string };
+          return envelope({
+            uuid: `acc_${Date.now()}`,
+            policyType: body.policyType ?? "terms_of_service",
+            semanticVersion: "2026.06.01",
+            acceptedAt: new Date().toISOString(),
+          } as unknown as T);
+        }
+        return envelope(page([]) as unknown as T);
+      }
+      return envelope(page([]) as unknown as T);
+    }
+    case "privacy": {
+      // Cookie/marketing/consents/requests mock surface (local store remains the UI source).
+      if (id === "cookie-preferences") {
+        const body = (options.body ?? {}) as Record<string, boolean>;
+        return envelope({
+          functional: body["functional"] ?? false,
+          analytics: body["analytics"] ?? false,
+          marketing: body["marketing"] ?? false,
+          consentVersion: "",
+          decidedAt: options.method === "PUT" ? new Date().toISOString() : null,
+        } as unknown as T);
+      }
+      if (id === "marketing-preferences") {
+        const body = (options.body ?? {}) as Record<string, boolean>;
+        return envelope({
+          email: body["email"] ?? false,
+          sms: body["sms"] ?? false,
+          push: body["push"] ?? false,
+          partner: body["partner"] ?? false,
+          suppressed: false,
+        } as unknown as T);
+      }
+      if (id === "consents" || id === "requests") return envelope(page([]) as unknown as T);
+      if (id === "overview") {
+        return envelope({ consents: [], openRequests: 0 } as unknown as T);
+      }
+      if (id === "export") {
+        return envelope({ uuid: `exp_${Date.now()}`, status: "requested" } as unknown as T);
+      }
+      return envelope(page([]) as unknown as T);
+    }
     case "ai": {
       if (id === "messages") return envelope(page(mockAIMessages) as unknown as T);
       if (id === "suggestions") return envelope(page(mockAISuggestions) as unknown as T);

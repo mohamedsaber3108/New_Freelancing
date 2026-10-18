@@ -12,6 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Panel, Text } from "@/design-system/primitives";
 import { ConfirmAction, KeyValue, Section } from "@/features/org/kit";
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
+import { useConsentStore } from "@/lib/consent/consent-store";
+import { pushMarketingOptIn } from "@/lib/consent/consent-sync";
 import {
   useAIMemory,
   useForgetMemory,
@@ -193,6 +195,8 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
       <AsyncState query={privacy} skeleton={<CardSkeleton rows={5} />}>
         {(data) => (
           <div className="space-y-6">
+            <PrivacyConsentSection />
+
             <Section title="Profile visibility">
               <Panel className="space-y-3">
                 <div className="flex flex-wrap gap-2">
@@ -289,6 +293,103 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
         )}
       </AsyncState>
     </PlatformSurface>
+  );
+}
+
+/**
+ * Cookie + marketing consent controls for the Privacy Center. Cookie preferences reopen the
+ * global CMP dialog (single source of truth); marketing opt-in is bound to the consent store.
+ * Data-rights actions (export/correct/delete-request) are intentionally marked as routed to the
+ * existing flows / pending backend, rather than faking a request pipeline that does not exist yet.
+ */
+function PrivacyConsentSection() {
+  const openPreferences = useConsentStore((s) => s.openPreferences);
+  const choices = useConsentStore((s) => s.choices);
+  const decidedAt = useConsentStore((s) => s.decidedAt);
+  const marketingOptIn = useConsentStore((s) => s.marketingOptIn);
+  const setMarketingOptIn = useConsentStore((s) => s.setMarketingOptIn);
+
+  const activeOptional = decidedAt
+    ? (["functional", "analytics", "marketing"] as const)
+        .filter((c) => choices[c])
+        .map((c) => c.charAt(0).toUpperCase() + c.slice(1))
+    : [];
+
+  return (
+    <>
+      <Section title="Cookie preferences" description="Control optional analytics and marketing technologies.">
+        <Panel className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            {decidedAt
+              ? activeOptional.length > 0
+                ? `Optional cookies allowed: ${activeOptional.join(", ")}.`
+                : "All optional cookies are currently rejected. Only strictly-necessary technologies run."
+              : "You have not set cookie preferences yet. Strictly-necessary technologies run; optional ones stay off until you allow them."}
+          </p>
+          <div>
+            <Button size="sm" variant="outline" onClick={() => openPreferences()}>
+              Manage cookie preferences
+            </Button>
+          </div>
+        </Panel>
+      </Section>
+
+      <Section title="Marketing preferences" description="Marketing messages are optional and separate from essential account, security, project and payment messages.">
+        <Panel>
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span className="text-muted-foreground">
+              Send me product news, offers and marketing communications
+            </span>
+            <Switch
+              checked={marketingOptIn}
+              aria-label="Marketing communications"
+              onCheckedChange={(checked) => {
+                setMarketingOptIn(checked === true);
+                void pushMarketingOptIn(checked === true);
+              }}
+            />
+          </label>
+        </Panel>
+      </Section>
+
+      <Section title="Legal documents" description="The policies that apply to your account.">
+        <Panel className="grid gap-2 sm:grid-cols-2">
+          {[
+            { label: "Legal & Privacy Center", to: "/legal" },
+            { label: "Terms of Service", to: "/legal/terms" },
+            { label: "Privacy Notice", to: "/legal/privacy" },
+            { label: "AI & Data Use", to: "/legal/ai-data-use" },
+            { label: "Your Data Rights", to: "/legal/data-rights" },
+            { label: "Payment & Refund Terms", to: "/legal/payments-refunds" },
+          ].map((doc) => (
+            <a
+              key={doc.to}
+              href={doc.to}
+              className="focus-ring rounded text-sm text-primary underline-offset-4 hover:underline"
+            >
+              {doc.label}
+            </a>
+          ))}
+        </Panel>
+      </Section>
+
+      <Section title="Your data" description="Request a copy of your data or ask us to correct or delete it.">
+        <Panel variant="muted" className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            Data export and formal privacy requests are handled through a secure, identity-verified
+            workflow. This workflow is being connected to the backend; in the meantime, account
+            data export, correction and deletion are available from the Security centre and the
+            Delete account control below.
+          </p>
+          <a
+            href="/legal/data-rights"
+            className="focus-ring inline-block rounded text-sm text-primary underline-offset-4 hover:underline"
+          >
+            Learn about your data rights
+          </a>
+        </Panel>
+      </Section>
+    </>
   );
 }
 

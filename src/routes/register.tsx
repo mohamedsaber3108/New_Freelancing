@@ -22,6 +22,13 @@ import {
 } from "@/features/auth/form-parts";
 import { countries, registerSchema, type RegisterValues } from "@/features/auth/schemas";
 import { intentOptions } from "@/features/onboarding/config";
+import { sanitizeRedirect } from "@/lib/safe-redirect";
+import {
+  PRIVACY_VERSION,
+  TERMS_VERSION,
+  useConsentStore,
+} from "@/lib/consent/consent-store";
+import { legalService, privacyService } from "@/services/legal";
 import { useI18n } from "@/i18n/provider";
 import { useRegister, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
@@ -49,7 +56,15 @@ const intentIcons: Record<Intent, typeof UserRound> = {
 };
 
 function RegisterPage() {
-  const { tr } = useI18n();
+  const { tr, locale } = useI18n();
+  const recordTermsAcceptance = useConsentStore((s) => s.recordTermsAcceptance);
+  const setMarketingOptIn = useConsentStore((s) => s.setMarketingOptIn);
+  const loginSearch = (() => {
+    const r = sanitizeRedirect(
+      typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("redirect") : null,
+    );
+    return r ? { redirect: r } : {};
+  })();
   const storedIntent = useAuthStore((s) => s.intent);
   const setIntent = useAuthStore((s) => s.setIntent);
   const [intent, setLocalIntent] = useState<Intent | null>(storedIntent);
@@ -66,7 +81,10 @@ function RegisterPage() {
       password: "",
       country: "",
       language: "en",
-      acceptTerms: true,
+      // Must be explicitly checked by the user — never pre-checked (dark-pattern).
+      acceptTerms: false as unknown as true,
+      // Optional marketing opt-in, default OFF, never blocks registration.
+      acceptMarketing: false,
     },
     mode: "onBlur",
   });
@@ -76,11 +94,44 @@ function RegisterPage() {
     setIntent(value);
   };
 
+  // Persist the authoritative Terms acceptance + marketing preference to the backend after the
+  // account/session exists. Best-effort so offline/mock builds and transient failures never
+  // block the signup UX (the backend remains the source of truth once reachable).
+  const recordServerAcceptance = async (marketingOptIn: boolean) => {
+    try {
+      await legalService.accept({ policyType: "terms_of_service", method: "signup" });
+      await legalService.accept({
+        policyType: "privacy_policy",
+        method: "signup",
+      });
+    } catch {
+      /* best-effort */
+    }
+    try {
+      await privacyService.setMarketingPreferences({ email: marketingOptIn, push: marketingOptIn });
+    } catch {
+      /* best-effort */
+    }
+  };
+
   const onSubmit = form.handleSubmit(async (values) => {
     if (!intent) return;
     reset();
     try {
+      // Record the exact Terms/Privacy version accepted + the separate marketing choice
+      // locally (evidence-of-interaction). Backend persists the authoritative record.
+      recordTermsAcceptance({
+        termsVersion: TERMS_VERSION,
+        privacyVersion: PRIVACY_VERSION,
+        method: "signup",
+        locale,
+      });
+      setMarketingOptIn(values.acceptMarketing === true);
       await register.mutateAsync({ ...values, intent });
+      // Record the AUTHORITATIVE Terms acceptance on the backend now that the account exists.
+      // The local record above is only a UI cache; the server row is the source of truth.
+      // Best-effort: offline/mock builds no-op gracefully.
+      void recordServerAcceptance(values.acceptMarketing === true);
     } catch (raw) {
       capture(raw);
     }
@@ -95,7 +146,7 @@ function RegisterPage() {
         footer={
           <p>
             {tr("Already have an account?")}{" "}
-            <Link to="/login" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
+            <Link to="/login" search={loginSearch} className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
               {tr("Sign in")}
             </Link>
           </p>
@@ -134,7 +185,7 @@ function RegisterPage() {
       footer={
         <p>
           {tr("Already have an account?")}{" "}
-          <Link to="/login" className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
+          <Link to="/login" search={loginSearch} className="focus-ring font-medium text-primary underline-offset-4 hover:underline">
             {tr("Sign in")}
           </Link>
         </p>
@@ -202,6 +253,7 @@ function RegisterPage() {
             </Field>
           </div>
 
+          {/* Mandatory contractual acceptance — Terms only. Not pre-checked. */}
           <div className="flex items-start gap-3">
             <Checkbox
               id="acceptTerms"
@@ -211,11 +263,7 @@ function RegisterPage() {
             <Label htmlFor="acceptTerms" className="text-sm font-normal leading-relaxed">
               {tr("I agree to the")}{" "}
               <Link to="/legal/terms" className="text-primary underline-offset-4 hover:underline">
-                {tr("terms of service")}
-              </Link>{" "}
-              {tr("and")}{" "}
-              <Link to="/legal/privacy" className="text-primary underline-offset-4 hover:underline">
-                {tr("privacy notice")}
+                {tr("Terms of Service")}
               </Link>
               .
             </Label>
@@ -225,6 +273,30 @@ function RegisterPage() {
               {form.formState.errors.acceptTerms.message}
             </p>
           ) : null}
+
+          {/* Privacy is an acknowledgement (notice), NOT a bundled consent. */}
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {tr("By creating an account, you acknowledge that you have read the")}{" "}
+            <Link to="/legal/privacy" className="text-primary underline-offset-4 hover:underline">
+              {tr("Privacy Notice")}
+            </Link>
+            {tr(", which explains how USAM processes personal data.")}
+          </p>
+
+          {/* Marketing is a separate, optional, unchecked opt-in. Never blocks registration. */}
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="acceptMarketing"
+              checked={form.watch("acceptMarketing")}
+              onCheckedChange={(v) => form.setValue("acceptMarketing", v === true)}
+            />
+            <Label htmlFor="acceptMarketing" className="text-sm font-normal leading-relaxed">
+              {tr(
+                "Send me product news, offers, and marketing communications. I can unsubscribe at any time.",
+              )}{" "}
+              <span className="text-muted-foreground">({tr("Optional")})</span>
+            </Label>
+          </div>
 
           <SubmitButton pending={register.isPending}>{tr("Create account")}</SubmitButton>
         </form>

@@ -30,3 +30,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Deployment artifacts (never commit)
+usam-deploy.tgz
+*.tgz
+*.tar.gz
+
+# Backend terminal-workaround scratch output
+backend/*.txt

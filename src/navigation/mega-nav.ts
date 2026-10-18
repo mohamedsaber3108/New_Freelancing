@@ -14,6 +14,7 @@ import {
   FileSearch,
   Gauge,
   HelpCircle,
+  LayoutGrid,
   LineChart,
   type LucideIcon,
   Newspaper,
@@ -179,6 +180,7 @@ export const megaNav: MegaSection[] = [
       {
         heading: "Learn",
         links: [
+          { label: "All features", description: "Every capability, by goal", icon: LayoutGrid, to: "/features" },
           { label: "How USAM works", description: "Problem to verified outcome", icon: Compass, to: "/how-it-works" },
           { label: "Case studies", description: "Real delivery, real numbers", icon: FileSearch, to: "/case-studies" },
           { label: "Blog", description: "Notes on work and AI", icon: Newspaper, to: "/blog" },

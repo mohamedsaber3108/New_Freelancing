@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, LayoutGrid, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 import { AIComposer } from "@/components/ai/ai-components";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { discoverySteps, solveWays } from "@/features/marketing/content";
 import { useServices, useSolutions, useTalent, useTeams } from "@/hooks/use-platform-data";
+import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 import { fadeUp, stagger } from "@/animations/presets";
 
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/explore")({
 });
 
 function ExplorePage() {
+  const { tr } = useI18n();
   const [problem, setProblem] = useState("");
   const talent = useTalent();
   const services = useServices();
@@ -33,9 +35,11 @@ function ExplorePage() {
   return (
     <PublicShell>
       <PageHero
-        eyebrow="AI discovery"
-        title="Describe what you need to get done."
-        body="No job post, no spec. Tell us the problem and the platform routes it to the delivery shape that fits — an expert, a service, a squad or a managed outcome."
+        eyebrow={tr("AI discovery")}
+        title={tr("Describe what you need to get done.")}
+        body={tr(
+          "No job post, no spec. Tell us the problem and the platform routes it to the delivery shape that fits — an expert, a service, a squad or a managed outcome.",
+        )}
       >
         <div className="mt-10 max-w-3xl">
           <AIComposer key={problem} onSubmit={(value) => setProblem(value)} />
@@ -132,11 +136,17 @@ function ExplorePage() {
             <CatalogSection query={teams} keyOf={(t) => t.id} render={(t) => <TeamCard team={t} />} />
           </TabsContent>
         </Tabs>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild variant="ghost">
             <a href="/categories">
-              Browse by category
+              {tr("Browse by category")}
               <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+            </a>
+          </Button>
+          <Button asChild variant="ghost">
+            <a href="/features">
+              <LayoutGrid className="size-4" aria-hidden />
+              {tr("See all features")}
             </a>
           </Button>
         </div>

@@ -24,6 +24,7 @@ import { Route as DataRoomRouteImport } from './routes/data-room'
 import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as EnterpriseRouteImport } from './routes/enterprise'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as ForBusinessRouteImport } from './routes/for-business'
 import { Route as ForFreelancersRouteImport } from './routes/for-freelancers'
 import { Route as ForbiddenRouteImport } from './routes/forbidden'
@@ -145,10 +146,22 @@ import { Route as FreelancerReputationRouteImport } from './routes/freelancer.re
 import { Route as FreelancerRetainersRouteImport } from './routes/freelancer.retainers'
 import { Route as FreelancerSettingsRouteImport } from './routes/freelancer.settings'
 import { Route as FreelancerSkillsRouteImport } from './routes/freelancer.skills'
+import { Route as LegalIndexRouteImport } from './routes/legal.index'
+import { Route as LegalAcceptableUseRouteImport } from './routes/legal.acceptable-use'
+import { Route as LegalAiDataUseRouteImport } from './routes/legal.ai-data-use'
+import { Route as LegalBusinessTermsRouteImport } from './routes/legal.business-terms'
+import { Route as LegalCandidatePrivacyRouteImport } from './routes/legal.candidate-privacy'
 import { Route as LegalCommunityRouteImport } from './routes/legal.community'
 import { Route as LegalCookiesRouteImport } from './routes/legal.cookies'
+import { Route as LegalDataRightsRouteImport } from './routes/legal.data-rights'
+import { Route as LegalInternationalTransfersRouteImport } from './routes/legal.international-transfers'
+import { Route as LegalPaymentSecurityRouteImport } from './routes/legal.payment-security'
 import { Route as LegalPaymentsRouteImport } from './routes/legal.payments'
+import { Route as LegalPaymentsRefundsRouteImport } from './routes/legal.payments-refunds'
 import { Route as LegalPrivacyRouteImport } from './routes/legal.privacy'
+import { Route as LegalProviderTermsRouteImport } from './routes/legal.provider-terms'
+import { Route as LegalSecurityRouteImport } from './routes/legal.security'
+import { Route as LegalSubprocessorsRouteImport } from './routes/legal.subprocessors'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
@@ -258,6 +271,11 @@ const EnterpriseRoute = EnterpriseRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesRoute = FeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForBusinessRoute = ForBusinessRouteImport.update({
@@ -867,6 +885,31 @@ const FreelancerSkillsRoute = FreelancerSkillsRouteImport.update({
   path: '/skills',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const LegalIndexRoute = LegalIndexRouteImport.update({
+  id: '/legal/',
+  path: '/legal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalAcceptableUseRoute = LegalAcceptableUseRouteImport.update({
+  id: '/legal/acceptable-use',
+  path: '/legal/acceptable-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalAiDataUseRoute = LegalAiDataUseRouteImport.update({
+  id: '/legal/ai-data-use',
+  path: '/legal/ai-data-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalBusinessTermsRoute = LegalBusinessTermsRouteImport.update({
+  id: '/legal/business-terms',
+  path: '/legal/business-terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalCandidatePrivacyRoute = LegalCandidatePrivacyRouteImport.update({
+  id: '/legal/candidate-privacy',
+  path: '/legal/candidate-privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalCommunityRoute = LegalCommunityRouteImport.update({
   id: '/legal/community',
   path: '/legal/community',
@@ -877,14 +920,50 @@ const LegalCookiesRoute = LegalCookiesRouteImport.update({
   path: '/legal/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalDataRightsRoute = LegalDataRightsRouteImport.update({
+  id: '/legal/data-rights',
+  path: '/legal/data-rights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalInternationalTransfersRoute =
+  LegalInternationalTransfersRouteImport.update({
+    id: '/legal/international-transfers',
+    path: '/legal/international-transfers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LegalPaymentSecurityRoute = LegalPaymentSecurityRouteImport.update({
+  id: '/legal/payment-security',
+  path: '/legal/payment-security',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalPaymentsRoute = LegalPaymentsRouteImport.update({
   id: '/legal/payments',
   path: '/legal/payments',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalPaymentsRefundsRoute = LegalPaymentsRefundsRouteImport.update({
+  id: '/legal/payments-refunds',
+  path: '/legal/payments-refunds',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
   id: '/legal/privacy',
   path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalProviderTermsRoute = LegalProviderTermsRouteImport.update({
+  id: '/legal/provider-terms',
+  path: '/legal/provider-terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalSecurityRoute = LegalSecurityRouteImport.update({
+  id: '/legal/security',
+  path: '/legal/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalSubprocessorsRoute = LegalSubprocessorsRouteImport.update({
+  id: '/legal/subprocessors',
+  path: '/legal/subprocessors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalTermsRoute = LegalTermsRouteImport.update({
@@ -1082,6 +1161,7 @@ export interface FileRoutesByFullPath {
   '/documents': typeof DocumentsRoute
   '/enterprise': typeof EnterpriseRouteWithChildren
   '/explore': typeof ExploreRoute
+  '/features': typeof FeaturesRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
   '/forbidden': typeof ForbiddenRoute
@@ -1193,10 +1273,21 @@ export interface FileRoutesByFullPath {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/legal/acceptable-use': typeof LegalAcceptableUseRoute
+  '/legal/ai-data-use': typeof LegalAiDataUseRoute
+  '/legal/business-terms': typeof LegalBusinessTermsRoute
+  '/legal/candidate-privacy': typeof LegalCandidatePrivacyRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/data-rights': typeof LegalDataRightsRoute
+  '/legal/international-transfers': typeof LegalInternationalTransfersRoute
+  '/legal/payment-security': typeof LegalPaymentSecurityRoute
   '/legal/payments': typeof LegalPaymentsRoute
+  '/legal/payments-refunds': typeof LegalPaymentsRefundsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/provider-terms': typeof LegalProviderTermsRoute
+  '/legal/security': typeof LegalSecurityRoute
+  '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
@@ -1218,6 +1309,7 @@ export interface FileRoutesByFullPath {
   '/experts/': typeof ExpertsIndexRoute
   '/finance/': typeof FinanceIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
@@ -1256,6 +1348,7 @@ export interface FileRoutesByTo {
   '/data-room': typeof DataRoomRoute
   '/documents': typeof DocumentsRoute
   '/explore': typeof ExploreRoute
+  '/features': typeof FeaturesRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
   '/forbidden': typeof ForbiddenRoute
@@ -1365,10 +1458,21 @@ export interface FileRoutesByTo {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/legal/acceptable-use': typeof LegalAcceptableUseRoute
+  '/legal/ai-data-use': typeof LegalAiDataUseRoute
+  '/legal/business-terms': typeof LegalBusinessTermsRoute
+  '/legal/candidate-privacy': typeof LegalCandidatePrivacyRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/data-rights': typeof LegalDataRightsRoute
+  '/legal/international-transfers': typeof LegalInternationalTransfersRoute
+  '/legal/payment-security': typeof LegalPaymentSecurityRoute
   '/legal/payments': typeof LegalPaymentsRoute
+  '/legal/payments-refunds': typeof LegalPaymentsRefundsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/provider-terms': typeof LegalProviderTermsRoute
+  '/legal/security': typeof LegalSecurityRoute
+  '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
@@ -1390,6 +1494,7 @@ export interface FileRoutesByTo {
   '/experts': typeof ExpertsIndexRoute
   '/finance': typeof FinanceIndexRoute
   '/freelancer': typeof FreelancerIndexRoute
+  '/legal': typeof LegalIndexRoute
   '/services': typeof ServicesIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/solutions': typeof SolutionsIndexRoute
@@ -1432,6 +1537,7 @@ export interface FileRoutesById {
   '/documents': typeof DocumentsRoute
   '/enterprise': typeof EnterpriseRouteWithChildren
   '/explore': typeof ExploreRoute
+  '/features': typeof FeaturesRoute
   '/for-business': typeof ForBusinessRoute
   '/for-freelancers': typeof ForFreelancersRoute
   '/forbidden': typeof ForbiddenRoute
@@ -1543,10 +1649,21 @@ export interface FileRoutesById {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/legal/acceptable-use': typeof LegalAcceptableUseRoute
+  '/legal/ai-data-use': typeof LegalAiDataUseRoute
+  '/legal/business-terms': typeof LegalBusinessTermsRoute
+  '/legal/candidate-privacy': typeof LegalCandidatePrivacyRoute
   '/legal/community': typeof LegalCommunityRoute
   '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/data-rights': typeof LegalDataRightsRoute
+  '/legal/international-transfers': typeof LegalInternationalTransfersRoute
+  '/legal/payment-security': typeof LegalPaymentSecurityRoute
   '/legal/payments': typeof LegalPaymentsRoute
+  '/legal/payments-refunds': typeof LegalPaymentsRefundsRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/provider-terms': typeof LegalProviderTermsRoute
+  '/legal/security': typeof LegalSecurityRoute
+  '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
@@ -1568,6 +1685,7 @@ export interface FileRoutesById {
   '/experts/': typeof ExpertsIndexRoute
   '/finance/': typeof FinanceIndexRoute
   '/freelancer/': typeof FreelancerIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
@@ -1611,6 +1729,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/enterprise'
     | '/explore'
+    | '/features'
     | '/for-business'
     | '/for-freelancers'
     | '/forbidden'
@@ -1722,10 +1841,21 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/legal/acceptable-use'
+    | '/legal/ai-data-use'
+    | '/legal/business-terms'
+    | '/legal/candidate-privacy'
     | '/legal/community'
     | '/legal/cookies'
+    | '/legal/data-rights'
+    | '/legal/international-transfers'
+    | '/legal/payment-security'
     | '/legal/payments'
+    | '/legal/payments-refunds'
     | '/legal/privacy'
+    | '/legal/provider-terms'
+    | '/legal/security'
+    | '/legal/subprocessors'
     | '/legal/terms'
     | '/services/$slug'
     | '/settings/ai-memory'
@@ -1747,6 +1877,7 @@ export interface FileRouteTypes {
     | '/experts/'
     | '/finance/'
     | '/freelancer/'
+    | '/legal/'
     | '/services/'
     | '/settings/'
     | '/solutions/'
@@ -1785,6 +1916,7 @@ export interface FileRouteTypes {
     | '/data-room'
     | '/documents'
     | '/explore'
+    | '/features'
     | '/for-business'
     | '/for-freelancers'
     | '/forbidden'
@@ -1894,10 +2026,21 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/legal/acceptable-use'
+    | '/legal/ai-data-use'
+    | '/legal/business-terms'
+    | '/legal/candidate-privacy'
     | '/legal/community'
     | '/legal/cookies'
+    | '/legal/data-rights'
+    | '/legal/international-transfers'
+    | '/legal/payment-security'
     | '/legal/payments'
+    | '/legal/payments-refunds'
     | '/legal/privacy'
+    | '/legal/provider-terms'
+    | '/legal/security'
+    | '/legal/subprocessors'
     | '/legal/terms'
     | '/services/$slug'
     | '/settings/ai-memory'
@@ -1919,6 +2062,7 @@ export interface FileRouteTypes {
     | '/experts'
     | '/finance'
     | '/freelancer'
+    | '/legal'
     | '/services'
     | '/settings'
     | '/solutions'
@@ -1960,6 +2104,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/enterprise'
     | '/explore'
+    | '/features'
     | '/for-business'
     | '/for-freelancers'
     | '/forbidden'
@@ -2071,10 +2216,21 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/legal/acceptable-use'
+    | '/legal/ai-data-use'
+    | '/legal/business-terms'
+    | '/legal/candidate-privacy'
     | '/legal/community'
     | '/legal/cookies'
+    | '/legal/data-rights'
+    | '/legal/international-transfers'
+    | '/legal/payment-security'
     | '/legal/payments'
+    | '/legal/payments-refunds'
     | '/legal/privacy'
+    | '/legal/provider-terms'
+    | '/legal/security'
+    | '/legal/subprocessors'
     | '/legal/terms'
     | '/services/$slug'
     | '/settings/ai-memory'
@@ -2096,6 +2252,7 @@ export interface FileRouteTypes {
     | '/experts/'
     | '/finance/'
     | '/freelancer/'
+    | '/legal/'
     | '/services/'
     | '/settings/'
     | '/solutions/'
@@ -2138,6 +2295,7 @@ export interface RootRouteChildren {
   DocumentsRoute: typeof DocumentsRoute
   EnterpriseRoute: typeof EnterpriseRouteWithChildren
   ExploreRoute: typeof ExploreRoute
+  FeaturesRoute: typeof FeaturesRoute
   ForBusinessRoute: typeof ForBusinessRoute
   ForFreelancersRoute: typeof ForFreelancersRoute
   ForbiddenRoute: typeof ForbiddenRoute
@@ -2185,10 +2343,21 @@ export interface RootRouteChildren {
   FinancePaymentsRoute: typeof FinancePaymentsRoute
   FinancePayoutsRoute: typeof FinancePayoutsRoute
   FinanceRefundsRoute: typeof FinanceRefundsRoute
+  LegalAcceptableUseRoute: typeof LegalAcceptableUseRoute
+  LegalAiDataUseRoute: typeof LegalAiDataUseRoute
+  LegalBusinessTermsRoute: typeof LegalBusinessTermsRoute
+  LegalCandidatePrivacyRoute: typeof LegalCandidatePrivacyRoute
   LegalCommunityRoute: typeof LegalCommunityRoute
   LegalCookiesRoute: typeof LegalCookiesRoute
+  LegalDataRightsRoute: typeof LegalDataRightsRoute
+  LegalInternationalTransfersRoute: typeof LegalInternationalTransfersRoute
+  LegalPaymentSecurityRoute: typeof LegalPaymentSecurityRoute
   LegalPaymentsRoute: typeof LegalPaymentsRoute
+  LegalPaymentsRefundsRoute: typeof LegalPaymentsRefundsRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalProviderTermsRoute: typeof LegalProviderTermsRoute
+  LegalSecurityRoute: typeof LegalSecurityRoute
+  LegalSubprocessorsRoute: typeof LegalSubprocessorsRoute
   LegalTermsRoute: typeof LegalTermsRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
@@ -2201,6 +2370,7 @@ export interface RootRouteChildren {
   DiscoverIndexRoute: typeof DiscoverIndexRoute
   ExpertsIndexRoute: typeof ExpertsIndexRoute
   FinanceIndexRoute: typeof FinanceIndexRoute
+  LegalIndexRoute: typeof LegalIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   SolutionsIndexRoute: typeof SolutionsIndexRoute
   TalentIndexRoute: typeof TalentIndexRoute
@@ -2317,6 +2487,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features': {
+      id: '/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/for-business': {
@@ -3166,6 +3343,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerSkillsRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/legal/': {
+      id: '/legal/'
+      path: '/legal'
+      fullPath: '/legal/'
+      preLoaderRoute: typeof LegalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/acceptable-use': {
+      id: '/legal/acceptable-use'
+      path: '/legal/acceptable-use'
+      fullPath: '/legal/acceptable-use'
+      preLoaderRoute: typeof LegalAcceptableUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/ai-data-use': {
+      id: '/legal/ai-data-use'
+      path: '/legal/ai-data-use'
+      fullPath: '/legal/ai-data-use'
+      preLoaderRoute: typeof LegalAiDataUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/business-terms': {
+      id: '/legal/business-terms'
+      path: '/legal/business-terms'
+      fullPath: '/legal/business-terms'
+      preLoaderRoute: typeof LegalBusinessTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/candidate-privacy': {
+      id: '/legal/candidate-privacy'
+      path: '/legal/candidate-privacy'
+      fullPath: '/legal/candidate-privacy'
+      preLoaderRoute: typeof LegalCandidatePrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/community': {
       id: '/legal/community'
       path: '/legal/community'
@@ -3180,6 +3392,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalCookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/data-rights': {
+      id: '/legal/data-rights'
+      path: '/legal/data-rights'
+      fullPath: '/legal/data-rights'
+      preLoaderRoute: typeof LegalDataRightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/international-transfers': {
+      id: '/legal/international-transfers'
+      path: '/legal/international-transfers'
+      fullPath: '/legal/international-transfers'
+      preLoaderRoute: typeof LegalInternationalTransfersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/payment-security': {
+      id: '/legal/payment-security'
+      path: '/legal/payment-security'
+      fullPath: '/legal/payment-security'
+      preLoaderRoute: typeof LegalPaymentSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/payments': {
       id: '/legal/payments'
       path: '/legal/payments'
@@ -3187,11 +3420,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalPaymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/payments-refunds': {
+      id: '/legal/payments-refunds'
+      path: '/legal/payments-refunds'
+      fullPath: '/legal/payments-refunds'
+      preLoaderRoute: typeof LegalPaymentsRefundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/privacy': {
       id: '/legal/privacy'
       path: '/legal/privacy'
       fullPath: '/legal/privacy'
       preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/provider-terms': {
+      id: '/legal/provider-terms'
+      path: '/legal/provider-terms'
+      fullPath: '/legal/provider-terms'
+      preLoaderRoute: typeof LegalProviderTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/security': {
+      id: '/legal/security'
+      path: '/legal/security'
+      fullPath: '/legal/security'
+      preLoaderRoute: typeof LegalSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/subprocessors': {
+      id: '/legal/subprocessors'
+      path: '/legal/subprocessors'
+      fullPath: '/legal/subprocessors'
+      preLoaderRoute: typeof LegalSubprocessorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal/terms': {
@@ -3683,6 +3944,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocumentsRoute: DocumentsRoute,
   EnterpriseRoute: EnterpriseRouteWithChildren,
   ExploreRoute: ExploreRoute,
+  FeaturesRoute: FeaturesRoute,
   ForBusinessRoute: ForBusinessRoute,
   ForFreelancersRoute: ForFreelancersRoute,
   ForbiddenRoute: ForbiddenRoute,
@@ -3730,10 +3992,21 @@ const rootRouteChildren: RootRouteChildren = {
   FinancePaymentsRoute: FinancePaymentsRoute,
   FinancePayoutsRoute: FinancePayoutsRoute,
   FinanceRefundsRoute: FinanceRefundsRoute,
+  LegalAcceptableUseRoute: LegalAcceptableUseRoute,
+  LegalAiDataUseRoute: LegalAiDataUseRoute,
+  LegalBusinessTermsRoute: LegalBusinessTermsRoute,
+  LegalCandidatePrivacyRoute: LegalCandidatePrivacyRoute,
   LegalCommunityRoute: LegalCommunityRoute,
   LegalCookiesRoute: LegalCookiesRoute,
+  LegalDataRightsRoute: LegalDataRightsRoute,
+  LegalInternationalTransfersRoute: LegalInternationalTransfersRoute,
+  LegalPaymentSecurityRoute: LegalPaymentSecurityRoute,
   LegalPaymentsRoute: LegalPaymentsRoute,
+  LegalPaymentsRefundsRoute: LegalPaymentsRefundsRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalProviderTermsRoute: LegalProviderTermsRoute,
+  LegalSecurityRoute: LegalSecurityRoute,
+  LegalSubprocessorsRoute: LegalSubprocessorsRoute,
   LegalTermsRoute: LegalTermsRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
@@ -3746,6 +4019,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverIndexRoute: DiscoverIndexRoute,
   ExpertsIndexRoute: ExpertsIndexRoute,
   FinanceIndexRoute: FinanceIndexRoute,
+  LegalIndexRoute: LegalIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   SolutionsIndexRoute: SolutionsIndexRoute,
   TalentIndexRoute: TalentIndexRoute,

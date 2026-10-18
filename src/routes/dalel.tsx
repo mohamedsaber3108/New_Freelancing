@@ -9,6 +9,7 @@ import { Container, Section, SectionIntro, meta } from "@/components/marketing/p
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { AiUseNotice } from "@/components/legal/point-of-action-notices";
 import { useAnalyzeBrief, useRoutingOptions } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
 import { useEngagementStore } from "@/stores/engagement-store";
@@ -133,6 +134,8 @@ function DalelPage() {
                   </li>
                 ))}
               </ul>
+
+              <AiUseNotice className="mt-4 max-w-xl" />
             </div>
           </div>
         </Container>

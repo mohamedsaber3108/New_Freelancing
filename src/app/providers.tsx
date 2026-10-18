@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 
+import { CookieConsent } from "@/components/consent/cookie-consent";
+import { PolicyReacceptance } from "@/components/consent/policy-reacceptance";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/i18n/provider";
@@ -32,6 +34,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <TooltipProvider delayDuration={200}>
         {children}
         <Toaster position="top-center" richColors />
+        {/* Cookie consent banner + reopenable preferences dialog — mounted once at the root
+            so it covers every surface (marketing, auth, authenticated app). */}
+        <CookieConsent />
+        {/* Terms re-acceptance interstitial — shows when the backend requires reacceptance of
+            the current Terms version for the signed-in user. Never auto-accepts. */}
+        <PolicyReacceptance />
       </TooltipProvider>
     </I18nProvider>
   );
