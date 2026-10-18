@@ -326,16 +326,19 @@ def execute_export(request: DataExportRequest) -> ExportArtifact:
         content = json.dumps(payload, ensure_ascii=False, indent=2)
         checksum = hashlib.sha256(content.encode("utf-8")).hexdigest()
 
-        # Storage: write through the configured storage backend. We store the serialized JSON on
-        # the artifact row's storage_reference as an inline reference when no object store is
-        # configured; a real object-store integration swaps `storage_reference` for a key.
+        # Storage: write through the configured provider (Phase 14). Inline (DB) by default; an
+        # external object store (S3) is used only when configured + credentialed, otherwise we
+        # safely fall back to inline so a valid small export is never blocked.
+        from .export_storage import get_export_storage
+
+        stored = get_export_storage().put(str(request.uuid), payload)
         artifact = ExportArtifact.objects.create(
             request=request,
             content_type="application/json",
             size=len(content.encode("utf-8")),
             checksum=checksum,
-            storage_reference=f"inline:{request.uuid}",
-            payload=payload,
+            storage_reference=stored.storage_reference,
+            payload=stored.inline_payload,
             status="ready",
             expires_at=timezone.now() + timedelta(days=7),
         )
@@ -379,7 +382,10 @@ def download_artifact(user, artifact: ExportArtifact) -> dict:
         resource_type="export_artifact",
         resource_id=str(artifact.uuid),
     )
-    return artifact.payload
+    # Read through the storage provider (inline payload or external object fetch).
+    from .export_storage import get_export_storage
+
+    return get_export_storage().get(artifact)
 
 
 def expire_due_artifacts() -> int:
@@ -387,10 +393,14 @@ def expire_due_artifacts() -> int:
     due = ExportArtifact.objects.filter(
         status__in=["ready", "downloaded"], expires_at__lt=timezone.now()
     )
+    from .export_storage import get_export_storage
+
+    storage = get_export_storage()
     count = 0
     for art in due:
+        storage.delete(art)  # remove external object if any (no-op for inline)
         art.status = "expired"
-        art.payload = {}  # drop the data on expiry
+        art.payload = {}  # drop any inline data on expiry
         art.save(update_fields=["status", "payload", "updated_at"])
         count += 1
     return count
