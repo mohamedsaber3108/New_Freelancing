@@ -667,3 +667,78 @@ class BreachEvent(BaseModel):
     class Meta:
         db_table = "legal_breach_event"
         ordering = ["created_at"]
+
+
+# ── Legal entity configuration (spec 10B §43, Phase 9) ───────────────────────
+class LegalEntityConfig(BaseModel):
+    """
+    Single authoritative source for the real legal/company identity facts that policies and
+    legal pages depend on (entity name, site URL, addresses, contacts, DPO, governing law).
+
+    Enforced as a singleton (`pk`/row guard in the service layer). Every field defaults to
+    EMPTY and is treated as UNSET — a value is NEVER fabricated. `is_published` may only be set
+    true once `missing_required_fields()` is empty, so a policy publication gate can refuse to
+    present content as final while mandatory legal identity is missing.
+    """
+
+    # Identity
+    legal_entity_name = models.CharField(max_length=200, blank=True, default="")
+    trade_name = models.CharField(max_length=200, blank=True, default="")
+    site_name = models.CharField(max_length=120, blank=True, default="")
+    site_url = models.URLField(blank=True, default="")
+    registered_address = models.TextField(blank=True, default="")
+    registration_number = models.CharField(max_length=120, blank=True, default="")
+    tax_vat_id = models.CharField(max_length=120, blank=True, default="")
+    # Contacts
+    legal_contact_email = models.EmailField(blank=True, default="")
+    privacy_contact_email = models.EmailField(blank=True, default="")
+    support_contact_email = models.EmailField(blank=True, default="")
+    dpo_applicable = models.BooleanField(default=False)
+    dpo_name = models.CharField(max_length=200, blank=True, default="")
+    dpo_email = models.EmailField(blank=True, default="")
+    # Jurisdiction
+    governing_law = models.CharField(max_length=120, blank=True, default="")
+    primary_jurisdiction = models.CharField(max_length=8, blank=True, default="")  # ISO alpha-2
+    regulator_name = models.CharField(max_length=200, blank=True, default="")
+    regulator_reference = models.CharField(max_length=200, blank=True, default="")
+    # Publication guard
+    is_published = models.BooleanField(default=False, db_index=True)
+    review_notes = models.TextField(blank=True, default="")
+
+    # Fields that MUST be set before legal content can be presented as final.
+    REQUIRED_FIELDS_FOR_PUBLICATION = (
+        "legal_entity_name",
+        "site_name",
+        "site_url",
+        "registered_address",
+        "legal_contact_email",
+        "privacy_contact_email",
+        "governing_law",
+        "primary_jurisdiction",
+    )
+
+    class Meta:
+        db_table = "legal_entity_config"
+        verbose_name = "Legal entity configuration"
+        verbose_name_plural = "Legal entity configuration"
+
+    def __str__(self) -> str:
+        return self.legal_entity_name or "(unconfigured legal entity)"
+
+    def missing_required_fields(self) -> list[str]:
+        """Required-for-publication fields that are still unset (empty)."""
+        missing = []
+        for f in self.REQUIRED_FIELDS_FOR_PUBLICATION:
+            value = getattr(self, f, "")
+            if value is None or (isinstance(value, str) and value.strip() == ""):
+                missing.append(f)
+        # If a DPO is applicable, its name + email are also required.
+        if self.dpo_applicable:
+            if not (self.dpo_name or "").strip():
+                missing.append("dpo_name")
+            if not (self.dpo_email or "").strip():
+                missing.append("dpo_email")
+        return missing
+
+    def is_config_complete(self) -> bool:
+        return not self.missing_required_fields()

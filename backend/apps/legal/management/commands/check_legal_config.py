@@ -32,15 +32,42 @@ class Command(BaseCommand):
             value = getattr(settings, key, None) or ""
             if not str(value).strip():
                 missing.append(key)
-        if missing:
-            self.stderr.write(
-                self.style.ERROR(
-                    "Legal config incomplete — these mandatory fields are unset: "
-                    + ", ".join(missing)
+
+        # Also inspect the DB-backed LegalEntityConfig (Phase 9 authoritative source).
+        db_missing: list[str] = []
+        db_published = False
+        try:
+            from apps.legal.services import get_legal_entity_config
+
+            config = get_legal_entity_config()
+            db_missing = config.missing_required_fields()
+            db_published = config.is_published
+        except Exception as exc:  # pragma: no cover - defensive, DB may be unavailable
+            self.stderr.write(self.style.WARNING(f"LegalEntityConfig not readable: {exc}"))
+
+        if missing or db_missing:
+            if missing:
+                self.stderr.write(
+                    self.style.ERROR(
+                        "settings legal config incomplete — unset: " + ", ".join(missing)
+                    )
                 )
-            )
+            if db_missing:
+                self.stderr.write(
+                    self.style.ERROR(
+                        "LegalEntityConfig incomplete — unset: " + ", ".join(db_missing)
+                    )
+                )
             self.stderr.write(
                 "Set them from the real company/legal facts before publishing legal content."
             )
             raise SystemExit(1)
+
+        if not db_published:
+            self.stdout.write(
+                self.style.WARNING(
+                    "Legal config fields complete, but LegalEntityConfig.is_published is False — "
+                    "legal content stays review-pending until explicitly published."
+                )
+            )
         self.stdout.write(self.style.SUCCESS("Legal config complete."))

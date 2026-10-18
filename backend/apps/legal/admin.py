@@ -18,6 +18,7 @@ from .models import (
     ExportArtifact,
     Jurisdiction,
     JurisdictionRuleSet,
+    LegalEntityConfig,
     LegalHold,
     MarketingPreference,
     PolicyAcceptance,
@@ -31,6 +32,19 @@ from .models import (
     RetentionRule,
     TransferAssessment,
 )
+
+
+@admin.register(LegalEntityConfig)
+class LegalEntityConfigAdmin(admin.ModelAdmin):
+    """Operator-managed legal identity. Values must be the real verified facts, never guessed."""
+
+    list_display = ("legal_entity_name", "site_name", "primary_jurisdiction", "is_published")
+    readonly_fields = ("content_complete_display",)
+
+    @admin.display(description="Config complete?")
+    def content_complete_display(self, obj):
+        missing = obj.missing_required_fields() if obj else ["(unsaved)"]
+        return "YES" if not missing else "MISSING: " + ", ".join(missing)
 
 
 @admin.register(PolicyDocument)

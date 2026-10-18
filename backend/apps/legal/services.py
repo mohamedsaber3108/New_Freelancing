@@ -24,6 +24,7 @@ from .models import (
     CookiePreference,
     DataExportRequest,
     JurisdictionRuleSet,
+    LegalEntityConfig,
     LegalHold,
     MarketingPreference,
     PolicyAcceptance,
@@ -38,6 +39,38 @@ from .models import (
 
 def content_hash(title: str, body: str) -> str:
     return hashlib.sha256(f"{title}\n\n{body}".encode("utf-8")).hexdigest()
+
+
+# ── Legal entity configuration (Phase 9) ─────────────────────────────────────
+def get_legal_entity_config() -> LegalEntityConfig:
+    """
+    Return the singleton LegalEntityConfig, creating an empty (unconfigured) row if none exists.
+    Values are never fabricated; an unconfigured row simply reports all required fields missing.
+    """
+    config = LegalEntityConfig.objects.order_by("created_at").first()
+    if config is None:
+        config = LegalEntityConfig.objects.create()
+    return config
+
+
+def legal_config_status() -> dict:
+    """Report whether legal identity is complete and, if not, exactly what is missing."""
+    config = get_legal_entity_config()
+    missing = config.missing_required_fields()
+    return {
+        "is_published": config.is_published,
+        "is_config_complete": not missing,
+        "missing_required_fields": missing,
+    }
+
+
+def can_publish_final_legal_content() -> bool:
+    """
+    Publication gate: legal content may only be presented as FINAL when the legal entity config
+    is complete AND explicitly marked published. Otherwise pages keep their review/draft banner.
+    """
+    config = get_legal_entity_config()
+    return config.is_published and config.is_config_complete()
 
 
 # ── Policy versioning ────────────────────────────────────────────────────────
