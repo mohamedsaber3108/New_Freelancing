@@ -1,19 +1,38 @@
 # Release Commit / Deploy Report
 
 **Prompt:** `11E_GIT_COMMIT_DEPLOY_RELEASE_PROMPT.md`
-**Date:** 2026-10-15
+**Date committed:** 2026-10-15
+**Date deployed:** 2026-10-18
 **Repository:** `m:\Freelancing Platform`
 **Branch:** `main`
 **Base commit (HEAD before this release):** `f7adc5d`
+**Deployed commit:** `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2`
+**Live host:** AWS EC2 (`/home/ubuntu/usam`, Docker Compose), `https://freelancing-platform.usamif.com`
 
 ---
 
-## FINAL_RELEASE_STATUS: `COMMITTED_NOT_DEPLOYED`
+## FINAL_RELEASE_STATUS: `DEPLOYED_WITH_KNOWN_BLOCKERS`
 
-Changes were classified, verified against the full test gate, and committed cleanly to the
-local `main` branch. **The release was NOT pushed and NOT deployed**, for the reasons recorded
-under *Blockers* below. Nothing about a deployment or a live verification is claimed here,
-because neither happened in this environment.
+The release was committed, deployed to the live EC2/Docker stack via the established
+tarball → scp → rebuild → migrate path, and verified server-side (health, HTTPS routes,
+migrations, Celery, mock-payment mode, legal API + seed). It is **not** marked
+`DEPLOYED_AND_VERIFIED` because two classes of verification remain open:
+
+1. **Browser-interactive checks not performed** — cookie Accept/Reject/Manage click behaviour,
+   Terms-acceptance click-through, visual Arabic/RTL rendering, and mobile smoke could not be
+   driven from a shell. A manual checklist is provided (§12); these must be done by a human in a
+   browser.
+2. **Legal content carries unfilled placeholders** — published policy versions are the
+   review-pending baseline (`[Your site / company name]`, `[your site URL]`, deadlines/retention
+   durations at `0 = REQUIRES LEGAL REVIEW`). The pages are live and DB-backed but **not legally
+   final** until counsel fills these.
+
+Push to a git remote is still **not done** (no remote exists); deployment is tarball-based and
+did not require it.
+
+> Earlier status in this report's history was `COMMITTED_NOT_DEPLOYED`; it was superseded once
+> the deployment on 2026-10-18 succeeded. The commit/classification/gate sections below (§1–§4)
+> remain accurate as written.
 
 ---
 
@@ -110,88 +129,110 @@ All gates were run against the exact files committed, before committing.
 
 ---
 
-## 5. Push — NOT PERFORMED (blocked)
+## 5. Push — NOT PERFORMED (no remote)
 
-`git remote -v` returns empty and `main` has no upstream (`git rev-parse @{u}` →
-"no upstream configured"). **No git remote is configured in this repository**, so there is
-nowhere to push. A remote was deliberately **not** invented or added.
+`git remote -v` is empty and `main` has no upstream. A full history/config search (all git config
+scopes, reflog, refs, repo files, and the live EC2 host) found **no concrete remote** — only
+placeholder URLs in helper scripts (`scripts/push-to-remote.sh`, `backend/deploy/ec2-setup.sh`:
+`your-org/usam.git`). The live server has **no git clone** either; it is deployed by tarball, not
+`git pull`. No remote was invented or added.
 
-**To push, the user must provide/confirm a remote**, e.g.:
+Deployment did **not** require a push (tarball-based). To push later, the user must provide a real
+remote URL:
 
 ```powershell
 # from PC PowerShell, at m:\Freelancing Platform
 git remote add origin <REMOTE_URL>
-git push -u origin main
+git push -u origin main   # pushes commit c9a0a80 (+ its ancestors)
 ```
 
-Until then, all five commits exist **locally only**.
+All six commits currently exist **locally only**.
 
 ---
 
-## 6. Deploy — NOT PERFORMED
+## 6. Deploy — PERFORMED (2026-10-18)
 
-Because the release was not pushed, and because the deployment target is a remote EC2 host
-reachable only via `scp`/`ssh` from the user's own PC (not from this agent environment),
-**no deployment was performed**. The established deploy path is reproduced here as a runbook
-for the user. Payment mode stays **mock** (no live money) throughout.
+Deployed commit **`c9a0a80`** to the live EC2/Docker stack at `/home/ubuntu/usam` via the
+established tarball path. Operator ran the commands on their PC + the EC2 SSH session; results
+below are **operator-confirmed on the server** (this agent has no direct access to the host, so
+server output was relayed as terminal text and treated as accurate).
 
-### Deploy runbook (run from PC PowerShell — the `PS C:\` window, NOT inside the server)
+### What was done, in order
+1. **Pre-deploy gates (server, read-only):** payment mode `mock` + empty Stripe keys confirmed;
+   `pg_dump` available; disk 21% used; baseline health frontend=200 / backend_ready=200.
+2. **Backup (rollback anchor):** `pg_dump | gzip` → `~/usam-db-backup-20261018-162128.sql.gz`
+   (49K, verified non-empty) **before** any change. Live `docker-compose.yml` + `.env` also backed
+   up (`*.bak-20261018-162128`).
+3. **Code sync:** tarball (~16 MB, built on PC excluding `node_modules/.output/.venv/.git/certs`)
+   scp'd to server, extracted to staging, then `rsync --delete` into the live dir **excluding
+   `.env` and `certs/`**. Live `.env` verified byte-identical to its backup afterwards. Tarball
+   contained a `docker-compose.yml` identical to live; no `.env` in tarball.
+4. **Build:** `docker compose build --no-cache web worker beat frontend` — all four images built;
+   `npm run build` (SSR) succeeded; backend `pip install` + collectstatic succeeded.
+5. **Release:** `docker compose up -d` recreated web/worker/beat/frontend; db/redis/nginx stayed up.
+6. **Migrations:** the backend entrypoint auto-ran `migrate` on startup; the explicit
+   `migrate --noinput` was then a no-op. Exactly the 5 expected migrations applied:
+   `legal 0001/0002/0003`, `finance 0002/0003`. All show `[X]`.
+7. **Seed:** `python manage.py seed_legal` (idempotent `get_or_create`) → **15 policy documents,
+   15 published versions**, EG/SA jurisdiction rule sets, retention rules. Legal-review
+   placeholders preserved (not fabricated).
+8. **Traceability:** `DEPLOYED_SHA` = `c9a0a80…` written to `/home/ubuntu/usam`.
 
-```powershell
-# 1. Build a deploy tarball (exclude heavy/generated/secret paths)
-cd "m:\Freelancing Platform"
-tar --exclude=node_modules --exclude=.output --exclude=backend/.venv `
-    --exclude=.git --exclude=certs -czf usam-deploy.tgz .
-
-# 2. Copy to the server
-scp -i "C:\Users\moham\Desktop\Freelancing_Platform.pem" usam-deploy.tgz ubuntu@<EC2_HOST>:~/
-
-# 3. SSH in  (now you ARE in the server window: prompt shows ubuntu@)
-ssh -i "C:\Users\moham\Desktop\Freelancing_Platform.pem" ubuntu@<EC2_HOST>
-```
-
-Then **inside the server** (`ubuntu@...` prompt):
-
-```bash
-cd ~/usam
-tar -xzf ~/usam-deploy.tgz -C ~/usam
-chmod +x backend/entrypoint.sh
-docker compose build --no-cache frontend
-docker compose up -d
-# apply new DB migrations (legal 0001-0003, finance 0002-0003)
-docker compose exec backend python manage.py migrate
-docker compose restart nginx
-```
-
-> Reminder: `scp`/`ssh` only work from the PC window. The `docker compose` / `tar -x` /
-> `migrate` commands only work inside the server window. Pasting one into the other is the
-> usual failure.
+### Rollback anchor
+If needed: restore `~/usam-db-backup-20261018-162128.sql.gz` into `usam-db-1`, restore
+`docker-compose.yml.bak-20261018-162128` / `.env.bak-20261018-162128`, and rebuild from the prior
+image/commit. (DB data persists in the named `pgdata` volume across image rebuilds.)
 
 ---
 
-## 7. Blockers (production-gating)
+## 7. Post-deploy verification — server-side (PASSED)
 
-1. **No git remote** → cannot push; release is local-only. *Owner: user — provide remote URL.*
-2. **Live deployment not runnable here** → EC2 is reached via `scp`/`ssh` from the user's PC;
-   this environment has no access. *Owner: user — run the runbook above.*
-3. **Browser E2E / accessibility runtime verification NOT executed** → no browser-automation
-   tool is available and the app runs on remote EC2. This is documented honestly in
-   `LEGAL_BROWSER_E2E_REPORT.md` and `LEGAL_PRIVACY_E2E_TEST_REPORT.md` with a manual runbook.
-   **This remains a production blocker** and is not claimed as done.
-4. **Legal-review placeholders** → statutory deadlines/retention durations left at `0` and
-   user-facing "escrow" terminology (`ESCROW_TERMINOLOGY_AUDIT.md`) require counsel sign-off
-   before go-live. Not fabricated.
+All checks run on the live host against commit `c9a0a80`:
+
+| Check | Result |
+|-------|--------|
+| Containers up, restart counts | 7/7 up; **restarts=0** on web/frontend/worker/beat/nginx (no crash-loop) |
+| Backend health | `/health/ready/`=200, `/health/live/`=200 |
+| Public HTTPS routes (14) | `/`, `/features`, `/login`, `/register`, `/legal`, and all 10 `/legal/*` policy pages = **200** |
+| HTTP → HTTPS | `http://` → **301** → `https://` |
+| Celery | `inspect ping` → `OK pong`, 1 node online |
+| Mock payments (running container) | `PAYMENT_GATEWAY=mock`, `STRIPE_SECRET_KEY=`/`STRIPE_WEBHOOK_SECRET=` empty |
+| Backend error log scan | no tracebacks/5xx (only match was a migration *name* containing "exception") |
+| Legal API | `GET /api/v1/legal/documents` = 200; `…/documents/<policy_type>/current` = 200 for `payment_security`, `terms_of_service`, `privacy_policy`, `cookie_policy`, `data_rights` |
+| Legal data seeded | 15 documents / 15 published versions in DB; payment-security served `status: published`, version `2026.06.01` |
+| Placeholder integrity | live payment-security content still contains `[Your site / company name]` — **no fabricated company/DPO data published** |
 
 ---
 
-## 8. Post-deploy verification checklist (for when deploy happens)
+## 8. Open blockers (post-deploy)
 
-- [ ] `https://freelancing-platform.usamif.com` returns HTTP 200.
-- [ ] Legal Center pages render EN + AR (RTL) incl. payment-security intro with placeholders
-      resolved.
-- [ ] Cookie consent CMP appears and persists; policy re-acceptance interstitial triggers on
-      version bump.
-- [ ] Backend `/api` legal + finance governance endpoints respond; migrations applied with no
-      drift (`manage.py makemigrations --check` on server).
-- [ ] Payment gateway confirmed `mock` on the server (`PAYMENT_GATEWAY`), no live credentials.
-- [ ] Browser E2E + accessibility pass (manual, per E2E reports).
+1. **Browser-interactive verification NOT performed** → cookie Accept/Reject/Manage clicks,
+   Terms-acceptance click-through, visual EN/AR RTL rendering, and mobile smoke cannot be driven
+   from a shell. Must be done by a human (see §12). Until then, not claimed as verified.
+2. **Legal content not legally final** → published policies are the review-pending baseline with
+   `[Your site / company name]` / `[your site URL]` and deadlines/retention durations at
+   `0 = REQUIRES LEGAL REVIEW`. Counsel must fill these before go-live. User-facing "escrow"
+   terminology (`ESCROW_TERMINOLOGY_AUDIT.md`) also pending counsel.
+3. **No git remote** → the 6 commits are local-only; push deferred until a remote URL is provided
+   (does not affect the running deployment).
+
+---
+
+## 12. Manual browser verification checklist (human-in-browser required)
+
+Run against `https://freelancing-platform.usamif.com` on desktop + mobile:
+
+- [ ] Home + `/features` load; no console errors.
+- [ ] Cookie consent banner appears on first visit; **Accept**, **Reject**, and **Manage** each
+      persist the choice across reload.
+- [ ] `/legal` index lists policies; each policy page renders content (not an empty shell).
+- [ ] Language switch to Arabic flips layout to **RTL**; legal pages show Arabic title/intro where
+      provided (e.g. payment-security `introAr`).
+- [ ] Signup shows separate Terms / Privacy / marketing choices; acceptance is recorded.
+- [ ] Policy re-acceptance interstitial triggers on a version bump (if testable).
+- [ ] Checkout surfaces point-of-action legal notices; amounts display in **EGP**.
+- [ ] Login + signup succeed against the real backend.
+- [ ] Mobile viewport smoke: nav, legal pages, cookie banner usable.
+
+> Do **not** run destructive deletion/retention flows against real production users — use a staging
+> or approved production test account (per release constraint).
