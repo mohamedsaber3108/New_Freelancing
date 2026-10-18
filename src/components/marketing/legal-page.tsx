@@ -2,25 +2,17 @@ import { PageHero, Section } from "@/components/marketing/page-kit";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 import { legalDocuments } from "@/features/marketing/content";
-
-/** Optional bilingual + versioning fields a legal document may carry. */
-type LegalDocExtras = {
-  requiresLegalReview?: boolean;
-  titleAr?: string;
-  introAr?: string;
-  version?: string;
-  effective?: string;
-};
+import { useLegalDocument } from "@/hooks/use-legal-document";
 
 export function LegalPage({ docKey }: { docKey: keyof typeof legalDocuments }) {
   const { tr, locale } = useI18n();
-  const doc = legalDocuments[docKey];
-  const extras = doc as LegalDocExtras;
-  const requiresLegalReview = extras.requiresLegalReview === true;
+  // Backend is the source of truth; static content is the safe fallback (never an empty page).
+  const { doc, isLoading } = useLegalDocument(docKey);
+  const requiresLegalReview = doc.requiresLegalReview;
 
   // Prefer an explicit Arabic title/intro when provided; otherwise translate via the dictionary.
-  const title = locale === "ar" && extras.titleAr ? extras.titleAr : tr(doc.title);
-  const intro = locale === "ar" && extras.introAr ? extras.introAr : tr(doc.intro);
+  const title = locale === "ar" && doc.titleAr ? doc.titleAr : tr(doc.title);
+  const intro = locale === "ar" && doc.introAr ? doc.introAr : tr(doc.intro);
 
   return (
     <PublicShell>
@@ -41,20 +33,20 @@ export function LegalPage({ docKey }: { docKey: keyof typeof legalDocuments }) {
         ) : null}
         <div className="grid gap-10 lg:grid-cols-[16rem_1fr]">
           <aside>
-            {extras.version ? (
+            {doc.version ? (
               <>
                 <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
                   {tr("Version")}
                 </p>
-                <p className="mt-1 text-sm">{extras.version}</p>
+                <p className="mt-1 text-sm">{doc.version}</p>
               </>
             ) : null}
-            {extras.effective ? (
+            {doc.effective ? (
               <>
                 <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted-foreground">
                   {tr("Effective date")}
                 </p>
-                <p className="mt-1 text-sm">{extras.effective}</p>
+                <p className="mt-1 text-sm">{doc.effective}</p>
               </>
             ) : null}
             <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -73,16 +65,21 @@ export function LegalPage({ docKey }: { docKey: keyof typeof legalDocuments }) {
               ))}
             </nav>
           </aside>
-          <article className="max-w-2xl space-y-8">
-            {doc.sections.map((section) => (
-              <section
-                key={section.heading}
-                id={section.heading.toLowerCase().replace(/\s+/g, "-")}
-              >
-                <h2 className="text-xl font-semibold tracking-[-0.02em]">{tr(section.heading)}</h2>
-                <p className="mt-3 leading-relaxed text-muted-foreground">{tr(section.body)}</p>
-              </section>
-            ))}
+          <article className="max-w-2xl space-y-8" aria-busy={isLoading}>
+            {doc.sections.map((section) => {
+              const heading =
+                locale === "ar" && section.headingAr ? section.headingAr : tr(section.heading);
+              const body = locale === "ar" && section.bodyAr ? section.bodyAr : tr(section.body);
+              return (
+                <section
+                  key={section.heading}
+                  id={section.heading.toLowerCase().replace(/\s+/g, "-")}
+                >
+                  <h2 className="text-xl font-semibold tracking-[-0.02em]">{heading}</h2>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{body}</p>
+                </section>
+              );
+            })}
             <p className="text-sm text-muted-foreground">
               {tr("This document is provided for the product preview and is not legal advice.")}
             </p>

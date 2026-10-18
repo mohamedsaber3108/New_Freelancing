@@ -24,6 +24,9 @@ class PolicyVersionSerializer(serializers.ModelSerializer):
     contentHash = serializers.CharField(source="content_hash")
     effectiveAt = serializers.DateTimeField(source="effective_at")
     publishedAt = serializers.DateTimeField(source="published_at")
+    titleAr = serializers.CharField(source="title_ar")
+    bodyAr = serializers.CharField(source="body_ar")
+    updatedLabel = serializers.CharField(source="updated_label")
 
     class Meta:
         model = PolicyVersion
@@ -36,7 +39,11 @@ class PolicyVersionSerializer(serializers.ModelSerializer):
             "locale",
             "status",
             "title",
+            "titleAr",
             "body",
+            "bodyAr",
+            "sections",
+            "updatedLabel",
             "changeSummary",
             "materialChange",
             "reacceptanceRequired",

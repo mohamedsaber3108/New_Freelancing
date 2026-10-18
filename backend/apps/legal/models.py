@@ -140,7 +140,12 @@ class PolicyVersion(BaseModel):
         max_length=16, choices=PolicyLifecycle.choices, default=PolicyLifecycle.DRAFT, db_index=True
     )
     title = models.CharField(max_length=200, blank=True, default="")
-    body = models.TextField(blank=True, default="")
+    title_ar = models.CharField(max_length=200, blank=True, default="")
+    body = models.TextField(blank=True, default="")  # plain-text/intro fallback
+    body_ar = models.TextField(blank=True, default="")
+    # Structured, ordered sections: [{"heading": str, "body": str, "headingAr"?, "bodyAr"?}, ...]
+    sections = models.JSONField(default=list, blank=True)
+    updated_label = models.CharField(max_length=32, blank=True, default="")  # e.g. "2026-06-01"
     change_summary = models.TextField(blank=True, default="")
     material_change = models.BooleanField(default=False)
     reacceptance_required = models.BooleanField(default=False)
