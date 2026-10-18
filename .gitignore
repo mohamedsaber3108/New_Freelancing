@@ -38,3 +38,8 @@ usam-deploy.tgz
 
 # Backend terminal-workaround scratch output
 backend/*.txt
+
+# Playwright E2E artifacts
+test-results/
+e2e-report/
+playwright/.cache/
