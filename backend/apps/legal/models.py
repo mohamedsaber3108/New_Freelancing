@@ -747,3 +747,40 @@ class LegalEntityConfig(BaseModel):
 
     def is_config_complete(self) -> bool:
         return not self.missing_required_fields()
+
+
+# ── Per-domain deletion execution (spec §20, Phase 13) ───────────────────────
+class DeletionDomainExecution(BaseModel):
+    """
+    Audit record of a single domain's treatment during an account-deletion run. One row per
+    (deletion_request, domain). Makes the per-domain consumer layer idempotent (re-running a
+    deletion skips domains already `done`) and fully auditable (what action ran, how many rows).
+    """
+
+    STATUS = [
+        ("pending", "Pending"),
+        ("done", "Done"),
+        ("blocked", "Blocked"),
+        ("skipped", "Skipped"),
+        ("error", "Error"),
+    ]
+    request = models.ForeignKey(
+        AccountDeletionRequest, on_delete=models.CASCADE, related_name="domain_executions"
+    )
+    domain = models.CharField(max_length=64, db_index=True)
+    action = models.CharField(max_length=32)  # matches DELETION_MATRIX action
+    status = models.CharField(max_length=16, choices=STATUS, default="pending", db_index=True)
+    affected_count = models.PositiveIntegerField(default=0)
+    detail = models.CharField(max_length=255, blank=True, default="")
+
+    class Meta:
+        db_table = "legal_deletion_domain_execution"
+        ordering = ["domain"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["request", "domain"], name="uq_deletion_domain_execution"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.domain}:{self.action}={self.status}"

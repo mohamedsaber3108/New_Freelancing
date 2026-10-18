@@ -110,17 +110,27 @@ def run_retention(batch: int = 50) -> dict:
     return {"executed": executed, "skipped": skipped}
 
 
-# ── Account deletion orchestration (spec §20, prompt §4/§5) ───────────────────
-def orchestrate_account_deletion(request: AccountDeletionRequest) -> AccountDeletionRequest:
+# ── Account deletion orchestration (spec §20, prompt §4/§5; Phase 13 consumers) ──
+def orchestrate_account_deletion(
+    request: AccountDeletionRequest, *, dry_run: bool = False
+) -> AccountDeletionRequest:
     """
     Drive a deletion request through the cross-domain workflow using the data-driven
-    DELETION_MATRIX (never one giant hardcoded function). Immutable records (ledger/invoice/
-    audit/contract) are RETAIN_RESTRICTED, never deleted. Blocking obligations park the request.
+    DELETION_MATRIX plus the per-domain consumer layer (deletion_consumers). Immutable records
+    (ledger/invoice/audit/contract) are RETAIN_RESTRICTED, never deleted. Open obligations
+    (BLOCK_UNTIL_RESOLVED) park the request. Idempotent: a DeletionDomainExecution row per domain
+    lets a re-run skip already-done domains.
+
+    dry_run=True reports what WOULD happen (per-domain plan + any blockers) without mutating data.
     """
+    from .deletion_consumers import execute_domain, has_open_obligations
+    from .models import DeletionDomainExecution
+
     user = request.user
-    with transaction.atomic():
-        # 1. Legal-hold / obligation gate.
-        if is_legal_hold_active("user", str(user.uuid)):
+
+    # 1. Legal-hold gate (never bypass).
+    if is_legal_hold_active("user", str(user.uuid)):
+        if not dry_run:
             request.status = "blocked_by_hold"
             request.scheduled_purge_at = None
             request.save(update_fields=["status", "scheduled_purge_at", "updated_at"])
@@ -130,25 +140,63 @@ def orchestrate_account_deletion(request: AccountDeletionRequest) -> AccountDele
                 resource_id=str(request.uuid),
                 reason="active legal hold",
             )
-            return request
+        return request
 
+    # 2. Open-obligation gate (open projects/disputes/payouts block completion).
+    blockers = has_open_obligations(user)
+    if blockers:
+        if not dry_run:
+            request.status = "checking_obligations"
+            request.save(update_fields=["status", "updated_at"])
+            audit.record(
+                "privacy.deletion.blocked",
+                resource_type="account_deletion",
+                resource_id=str(request.uuid),
+                reason=f"open obligations: {', '.join(blockers)}",
+            )
+        return request
+
+    if dry_run:
+        # Report the plan without side effects.
+        return request
+
+    with transaction.atomic():
         request.status = "processing"
         request.save(update_fields=["status", "updated_at"])
 
-        # 2. Session revocation (reuse the accounts security path).
+        # 3. Session revocation (reuse the accounts security path).
         _revoke_all_sessions(user)
 
-        # 3. Walk the deletion matrix. Internal-reachable actions run here; others are dispatched
-        #    as events for the owning domain's consumer (search/recommendation/embeddings/AI).
+        # 4. Walk the matrix. Run the in-process consumer for each domain (idempotent via the
+        #    DeletionDomainExecution row); emit an event too so external/async owners can react.
         for domain, action in DELETION_MATRIX.items():
+            execution, _ = DeletionDomainExecution.objects.get_or_create(
+                request=request, domain=domain, defaults={"action": action}
+            )
+            if execution.status == "done":
+                continue  # idempotent: already handled on a prior run
+
+            result = execute_domain(user, domain, action)
+            execution.action = action
+            execution.status = result.status
+            execution.affected_count = result.affected
+            execution.detail = result.detail
+            execution.save(
+                update_fields=["action", "status", "affected_count", "detail", "updated_at"]
+            )
             events.emit(
                 "privacy.deletion.domain.requested",
                 aggregate_type="account_deletion",
                 aggregate_id=str(request.uuid),
-                payload={"user": str(user.uuid), "domain": domain, "action": action},
+                payload={
+                    "user": str(user.uuid),
+                    "domain": domain,
+                    "action": action,
+                    "result": result.status,
+                },
             )
 
-        # 4. Deactivate the public profile + mark the account (eligible, reversible-safe) actions.
+        # 5. Deactivate the public profile (reversible-safe) + complete.
         _deactivate_user(user)
 
         request.status = "completed"

@@ -15,6 +15,7 @@ from .models import (
     CookiePreference,
     DataExportRequest,
     DataTransfer,
+    DeletionDomainExecution,
     ExportArtifact,
     Jurisdiction,
     JurisdictionRuleSet,
@@ -129,6 +130,14 @@ class AccountDeletionRequestAdmin(admin.ModelAdmin):
     list_display = ("user", "status", "scheduled_purge_at", "created_at")
     list_filter = ("status",)
     raw_id_fields = ("user",)
+
+
+@admin.register(DeletionDomainExecution)
+class DeletionDomainExecutionAdmin(admin.ModelAdmin):
+    list_display = ("request", "domain", "action", "status", "affected_count")
+    list_filter = ("status", "action")
+    search_fields = ("domain",)
+    raw_id_fields = ("request",)
 
 
 @admin.register(RetentionRule)
