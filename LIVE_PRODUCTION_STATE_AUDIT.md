@@ -88,6 +88,25 @@ counsel (candidate: "Payment Protection" / "Held Funds"). Reported, not changed.
 
 ---
 
+## Legal source-of-truth is SPLIT (added 2026-10-18, Option A decision)
+
+The legal system's source of truth is deliberately split and must not be described as
+"backend source of truth" as a whole:
+
+- **Backend-authoritative:** policy acceptance records, policy version tracking, re-acceptance
+  decisioning, cookie/marketing/consent preferences, privacy requests/export/deletion.
+- **Static frontend (TEMPORARY):** the full policy **text displayed** on `/legal/*` pages renders
+  from `src/features/marketing/content.ts` (`legalDocuments`), NOT from `PolicyVersion.body`.
+
+**Dedicated item — Backend-authoritative legal display content: `BLOCKED_BY_LEGAL_CONTENT`.**
+The backend `PolicyVersion` bodies are thin seeded draft baselines; switching display to the API
+now would regress the richer static pages and surface raw `[Your site / company name]` brackets.
+Prerequisites to switch (all required): full bodies authored · English reviewed · Arabic
+reviewed/certified · placeholders resolved · versions/effective dates finalized · counsel approval.
+See `LIVE_LEGAL_INTEGRATION_MATRIX.md`. No code change made this phase.
+
+---
+
 ## Browser-interactive verification (§11–§14, §20–§24) — PENDING HUMAN
 
 These require a real browser and cannot be driven from a shell. **This agent did not and cannot

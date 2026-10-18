@@ -229,8 +229,17 @@ All checks run on the live host against commit `c9a0a80`:
      before it is relied upon.
    None of these may be replaced with invented values.
 
-3. **No git remote** → the local commits (`c9a0a80` … `f31dc30`) are local-only; push deferred
-   until a remote URL is provided (does not affect the running deployment).
+3. **Backend-authoritative legal display content → `BLOCKED_BY_LEGAL_CONTENT`.** The legal source
+   of truth is **split**: acceptance/version/consent/preference state is backend-authoritative, but
+   the full policy **text shown** on `/legal/*` pages is static frontend content TEMPORARILY
+   (`LEGAL_REVIEW_REQUIRED`). Not switched to the API because the backend `PolicyVersion` bodies are
+   thin draft baselines; switching now would regress the pages and expose placeholder brackets.
+   Prerequisites to switch: full bodies authored · EN reviewed · AR reviewed/certified · placeholders
+   resolved · versions/effective dates finalized · counsel approval. See
+   `LIVE_LEGAL_INTEGRATION_MATRIX.md`. (Decision of record: Option A — no rewire this phase.)
+
+4. **No git remote** → the local commits (`c9a0a80` … latest docs HEAD) are local-only; push
+   deferred until a remote URL is provided (does not affect the running deployment).
 
 ---
 
