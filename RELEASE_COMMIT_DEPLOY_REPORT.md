@@ -6,7 +6,10 @@
 **Repository:** `m:\Freelancing Platform`
 **Branch:** `main`
 **Base commit (HEAD before this release):** `f7adc5d`
-**Deployed commit:** `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2`
+**Deployed commit (executable code):** `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2`
+**Latest local HEAD (docs-only ahead):** `f31dc30059949c7271642c0d14f713350ad8a80f` (`f31dc30`)
+  — commits `e17f962` + `f31dc30` touch only `RELEASE_COMMIT_DEPLOY_REPORT.md` and
+  `LIVE_PRODUCTION_STATE_AUDIT.md`; no executable-code difference from the deployed `c9a0a80`.
 **Live host:** AWS EC2 (`/home/ubuntu/usam`, Docker Compose), `https://freelancing-platform.usamif.com`
 
 ---
@@ -206,15 +209,28 @@ All checks run on the live host against commit `c9a0a80`:
 
 ## 8. Open blockers (post-deploy)
 
-1. **Browser-interactive verification NOT performed** → cookie Accept/Reject/Manage clicks,
-   Terms-acceptance click-through, visual EN/AR RTL rendering, and mobile smoke cannot be driven
-   from a shell. Must be done by a human (see §12). Until then, not claimed as verified.
-2. **Legal content not legally final** → published policies are the review-pending baseline with
-   `[Your site / company name]` / `[your site URL]` and deadlines/retention durations at
-   `0 = REQUIRES LEGAL REVIEW`. Counsel must fill these before go-live. User-facing "escrow"
-   terminology (`ESCROW_TERMINOLOGY_AUDIT.md`) also pending counsel.
-3. **No git remote** → the 6 commits are local-only; push deferred until a remote URL is provided
-   (does not affect the running deployment).
+1. **Browser-interactive verification NOT performed** → cookie Accept/Reject/Manage/withdrawal
+   clicks, signup Terms/Privacy/marketing separation, re-acceptance interstitial, Privacy Center
+   read/write, checkout legal links + EGP display, visual EN/AR RTL, mobile, and keyboard/
+   accessibility smoke cannot be driven from a shell. **This agent cannot run them and will not
+   fabricate results.** Must be done by a human in a browser (see §12). Until then, not verified.
+
+2. **LEGAL BLOCKERS (must be resolved by counsel before public legal go-live):**
+   - **Company / site placeholders** — `[Your site / company name]`, `[your site URL]` in the
+     published policy baseline.
+   - **DPO / legal-entity configuration** — `LEGAL_ENTITY_NAME`, `DPO_NAME`, `DPO_EMAIL`,
+     registered address, commercial registration (frontend registry all `null`; must be filled
+     from verified facts).
+   - **Jurisdiction-specific unresolved values** — EG/SA `privacy_request_deadline_days`,
+     retention `duration_days`, breach clocks left at `0 = REQUIRES LEGAL REVIEW`.
+   - **Escrow terminology review** — user-facing "escrow" wording pending counsel
+     (`ESCROW_TERMINOLOGY_AUDIT.md`); not mass-renamed.
+   - **Certified Arabic legal wording** — Arabic policy copy requires certified legal translation
+     before it is relied upon.
+   None of these may be replaced with invented values.
+
+3. **No git remote** → the local commits (`c9a0a80` … `f31dc30`) are local-only; push deferred
+   until a remote URL is provided (does not affect the running deployment).
 
 ---
 

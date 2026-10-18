@@ -17,10 +17,10 @@
 | | Value |
 |---|---|
 | **CODE_DEPLOYED_SHA** | `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2` (server `DEPLOYED_SHA` file) |
-| **LOCAL_HEAD_SHA** | `e17f9624225f4f95620170120c7420d5f42132e1` |
-| **DOCUMENTATION_ONLY_LOCAL_SHA** | `e17f962` — diff vs `c9a0a80` is **only** `RELEASE_COMMIT_DEPLOY_REPORT.md` (108+/67−). No executable code. |
+| **LOCAL_HEAD_SHA** | `f31dc30059949c7271642c0d14f713350ad8a80f` (`f31dc30`) |
+| **DOCUMENTATION_ONLY_LOCAL_COMMITS** | `e17f962` + `f31dc30` — diff vs `c9a0a80` is **only** `RELEASE_COMMIT_DEPLOY_REPORT.md` and `LIVE_PRODUCTION_STATE_AUDIT.md`. No executable code. |
 | **Branch / working tree** | `main` / **clean** |
-| **LIVE_CODE_MATCHES_RELEASE** | **YES** — all executable code (`backend/`, `src/`, migrations, settings, compose, Dockerfiles) is at `c9a0a80`; the only thing newer locally is a docs file. No code redeploy needed. |
+| **LIVE_CODE_MATCHES_RELEASE** | **YES** — all executable code (`backend/`, `src/`, migrations, settings, compose, Dockerfiles) is at `c9a0a80`; the only commits newer locally are docs. No code redeploy needed. |
 
 The live server is **not** a git repo (tarball deploy); identity is tracked via the `DEPLOYED_SHA`
 marker, which matches the intended executable release.
@@ -85,6 +85,30 @@ User-facing `escrow` wording is live throughout the frontend (nav, checkout, fin
 marketing, feature registry, auth shell, mock data). This matches `ESCROW_TERMINOLOGY_AUDIT.md`,
 which flagged it **LEGAL_REVIEW_REQUIRED** and intentionally did **not** mass-rename it pending
 counsel (candidate: "Payment Protection" / "Held Funds"). Reported, not changed.
+
+---
+
+## Browser-interactive verification (§11–§14, §20–§24) — PENDING HUMAN
+
+These require a real browser and cannot be driven from a shell. **This agent did not and cannot
+run them; no screenshots or pass/fail evidence are fabricated.** The table is to be filled by the
+human operator running the script in `RELEASE_COMMIT_DEPLOY_REPORT.md` §12, against
+`https://freelancing-platform.usamif.com` using a safe test account (no destructive deletion/
+retention on real users).
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Cookie banner first-visit → Accept / Reject / Manage / withdrawal, persists on reload | PENDING | — |
+| Signup: Terms + Privacy + Marketing separated; unchecked by default; cannot register without Terms; can without Marketing; acceptance stored server-side | PENDING | — |
+| Terms re-acceptance interstitial on version bump; new acceptance stored, old retained | PENDING | — |
+| Privacy Center (`/settings/privacy`) read/write: cookie + marketing prefs, requests, history, export request | PENDING | — |
+| Checkout: EGP display; Payment Terms / Refund / Payment Security links; fees/total | PENDING | — |
+| Arabic / RTL: nav, footer, legal, cookie UI, signup, Privacy Center, checkout, Dalel — `dir=rtl`, no clipping, no missing keys | PENDING | — |
+| Mobile width: footer legal links, cookie dialog, signup, legal pages, Privacy Center, checkout | PENDING | — |
+| Accessibility smoke: keyboard nav, focus visibility, cookie-dialog focus trap, Escape, checkbox labels, modal semantics | PENDING | — |
+
+Until every row is PASS, these remain the gate holding `FINAL_RELEASE_STATUS` at
+`DEPLOYED_WITH_KNOWN_BLOCKERS`.
 
 ---
 
