@@ -77,3 +77,24 @@ Backend: `apps/finance/models.py` (governance models appended), `apps/finance/go
 - **Card-data audit CLEAN**, **session replay NOT IN USE** — see `PAYMENT_PROVIDER_SECURITY_AUDIT.md`.
 - Finance governance models all registered in Django admin (`apps/finance/admin.py`).
 - EXTERNAL_BLOCKER unchanged: live provider credentials/webhook secret/FX feed/KYC provider.
+
+
+---
+
+## Phase 14 + 16 update (2026-10-18)
+
+**Export storage abstraction (Phase 14):** `apps/legal/export_storage.py` adds
+`ExportStorageProvider` with `InlineStorageProvider` (DB payload, default, always available) and
+`S3StorageProvider` (object store, key-only, server-side-encrypted). `get_export_storage()` honors
+`settings.EXPORT_STORAGE_BACKEND` but safely falls back to inline when S3 is not configured/
+credentialed, so a valid small export is never blocked. External object-store activation is an
+`EXTERNAL_BLOCKER` (needs real bucket + credentials — never fabricated). Status: `IMPLEMENTED_TESTED`
+(6 tests).
+
+**Payout destination-change safety (Phase 16):** `apps/finance/payout_safety.py` +
+`PayoutDestination` (provider token + masked display only; **no raw bank credentials/IBAN stored**)
++ `PayoutDestinationChange` workflow. A destination change opens a configurable cooldown window
+with notification + audit, is applied only after cooldown + explicit confirmation (activating new /
+deactivating previous), and `payouts_allowed()` blocks payouts while a change is in cooldown
+(anti-takeover redirection). No real money moves — `PAYMENT_GATEWAY` stays `mock`. Status:
+`IMPLEMENTED_TESTED` (7 tests).

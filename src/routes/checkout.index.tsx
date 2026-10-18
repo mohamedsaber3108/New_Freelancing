@@ -8,8 +8,8 @@ import { journeyStep, useEngagementStore } from "@/stores/engagement-store";
 export const Route = createFileRoute("/checkout/")({
   head: () =>
     meta(
-      "Checkout — fund your project into escrow",
-      "Order summary, milestones, platform fee, taxes and payment protection. Funds stay in escrow until you accept each milestone.",
+      "Checkout — fund your project with Payment Protection",
+      "Order summary, milestones, platform fee, taxes and payment protection. Funds are held in protection until you accept each milestone.",
     ),
   component: CheckoutPage,
 });
@@ -22,7 +22,7 @@ function CheckoutPage() {
       step={Math.max(8, journeyStep(state))}
       eyebrow="Checkout"
       title="Fund the project"
-      description="Money goes into escrow, not to the provider. It is released milestone by milestone, only after you accept the work."
+      description="Money is held with Payment Protection, not sent to the provider. It is released milestone by milestone, only after you accept the work."
     >
       <FundingCheckout />
     </JourneyPage>

@@ -66,3 +66,25 @@ performs the concrete action — the policy is NOT buried in one giant function.
   each owning domain must implement its consumer. This is internal follow-up work, not an
   external blocker. `BLOCK_UNTIL_RESOLVED` domains (open projects/disputes/payouts) must be
   resolved before completion; the obligation checks are modeled on the request.
+
+
+---
+
+## Phase 13 update (2026-10-18) — per-domain consumers now execute
+
+The deletion matrix is no longer emit-only. `apps/legal/deletion_consumers.py` provides a
+per-domain consumer registry invoked by `enforcement.orchestrate_account_deletion`:
+
+- In-process consumers implemented: `sessions` (revoke), `marketing_preferences` (delete),
+  `ai_memory` / `ai_conversations` (delete), `saved_items` (delete), `reviews` (anonymize),
+  `identity` (anonymize in place). Domains without an in-process consumer degrade to a skip and
+  are dispatched via the `privacy.deletion.domain.requested` event for async owners.
+- **Blocking gate:** `has_open_obligations()` checks open projects / disputes / pending payouts
+  before completion; a request with open obligations is parked at `checking_obligations`.
+- **Idempotency + audit:** one `DeletionDomainExecution` row per (request, domain) records the
+  action, status and affected count; a re-run skips `done` domains.
+- **Retention preserved:** `RETAIN_RESTRICTED` finance/audit/contract domains are never deleted;
+  active legal holds still block the whole run.
+- **Dry-run:** `orchestrate_account_deletion(request, dry_run=True)` reports the plan with no writes.
+
+Status: `IMPLEMENTED_TESTED` (9 tests). Not run against real production users.

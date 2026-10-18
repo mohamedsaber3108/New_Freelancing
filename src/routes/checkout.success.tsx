@@ -19,7 +19,7 @@ function SuccessPage() {
       step={9}
       eyebrow="Success"
       title="You're funded and ready to start"
-      description="Escrow is live, the provider is notified and the workspace is open."
+      description="Payment Protection is live, the provider is notified and the workspace is open."
     >
       <FundingSuccess />
     </JourneyPage>

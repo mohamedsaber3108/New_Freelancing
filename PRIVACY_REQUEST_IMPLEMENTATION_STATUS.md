@@ -55,3 +55,16 @@ No part is a bare `TODO`; every request type has a working, authorized, audited 
   finance/legal records RETAIN_RESTRICTED. Per-domain erasure consumers remain PARTIAL (events
   emitted + auditable).
 - Operator transitions for privacy requests: still PARTIAL (create + owner-scoped read complete).
+
+
+---
+
+## Phase 15 update (2026-10-18) — operator transition API
+
+Privacy-request operator workflow is now a secure DRF API, not admin-only:
+`POST /api/v1/legal/operator/privacy-requests/{id}/transition` (gated by `IsPrivacyAdmin` /
+`compliance.manage`). Transitions are validated server-side against the
+`PRIVACY_REQUEST_TRANSITIONS` state machine (`services.transition_privacy_request`); illegal jumps
+(e.g. submitted → completed) return 400. Every transition is audited and emits an event. Companion
+operator endpoints added for processors, transfer assessments, and breach incidents. Status:
+`IMPLEMENTED_TESTED` (7 tests, incl. authorization + legal/illegal transitions).

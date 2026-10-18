@@ -10,7 +10,7 @@ import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 const assurances = [
-  "Escrowed funding released only against accepted work",
+  "Protected funding released only against accepted work",
   "Verified identities, skills and companies",
   "Every outcome ends with a proof-of-work record",
 ];

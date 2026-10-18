@@ -48,3 +48,30 @@ If counsel does NOT confirm regulated escrow, replace USER-FACING occurrences wi
 ledger codes/functions unchanged. This is a copy-only change with no financial-logic impact.
 
 **Not done in this pass** because it is a `LEGAL_REVIEW_REQUIRED` decision, not an internal gap.
+
+---
+
+## Phase 18 update (2026-10-18) — conservative neutral-wording pass
+
+A copy-only neutral-wording pass was applied to the **highest-visibility user-facing payment
+surfaces**, using "Payment Protection" / "protected" as the safe neutral product term. **No
+internal ledger account codes, functions, or `kind` values were renamed** (financial logic
+untouched). Final terminology remains **`LEGAL_REVIEW_REQUIRED`** — counsel must confirm whether
+"escrow" is permissible or the neutral term is adopted platform-wide.
+
+**Changed to neutral wording this pass (frontend copy):**
+- `src/routes/checkout.index.tsx` — page title + description ("Payment Protection", "held in protection").
+- `src/routes/checkout.success.tsx` — "Payment Protection is live".
+- `src/features/offering/service-customizer.tsx` — payment/paymentProtection/funding-method copy.
+- `src/features/auth/auth-shell.tsx` — "Protected funding released only against accepted work".
+
+**Intentionally left for the counsel-final pass (lower visibility / data-coupled):**
+- `src/features/platform/finance.tsx` + mock finance projections ("In escrow" labels tied to mock data).
+- `src/navigation/mega-nav.ts`, `src/features/catalog/feature-registry.ts`,
+  `src/features/marketing/content.ts` — catalog/marketing descriptions.
+- Backend response text in `commerce.py` / `pricing.py` / `builders.py` / `projections.py`.
+- All INTERNAL ledger codes/functions (`fund_escrow`, `get_account("escrow")`, `kind="escrow"`) — **keep**.
+
+Rationale: apply the safe neutral term where a user most directly commits money (checkout/funding/
+signup assurance) now; defer the remaining copy to a single pass once counsel fixes the final term,
+to avoid two half-renamed vocabularies.
