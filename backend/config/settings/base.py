@@ -74,6 +74,7 @@ LOCAL_APPS = [
     "apps.billing",  # payouts, subscriptions, retainers, coupons, dunning (M8)
     "apps.platform",  # shared layer + freelancer growth/CRM surfaces (M8)
     "apps.ai",  # AI layer: provider abstraction + reply/suggestion + refinement (M9)
+    "apps.legal",  # legal/privacy/consent/data-governance (policy, consent, cookies, requests)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -263,6 +264,13 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 60.0 * 60 * 24 * 7,  # weekly
     },
 }
+
+# ── Currency ─────────────────────────────────────────────────────────────────
+# Canonical base / default reporting currency. EGP per the USAM financial spec. This is the
+# default for NEW money fields and the reporting currency; it does NOT convert historical
+# transactions (their original transaction currency is preserved).
+BASE_CURRENCY = config("BASE_CURRENCY", default="EGP")
+SUPPORTED_CURRENCIES = config("SUPPORTED_CURRENCIES", default="EGP,SAR,AED,USD,EUR", cast=Csv())
 
 # ── Payments ─────────────────────────────────────────────────────────────────
 # Default = mock gateway: no external key, fully offline + testable. Set PAYMENT_GATEWAY=stripe
