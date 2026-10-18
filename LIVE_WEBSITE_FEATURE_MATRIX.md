@@ -1,9 +1,16 @@
 # USAM — Live Website Feature Matrix
 
-**Date:** 2026-10-18
-**Deployed executable SHA:** `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2`
+**Date:** 2026-10-18 (updated after the gap-closure release)
+**Deployed executable SHA:** `0492079f9714d48f7c5957b04b3e88d5fef2c2ea`
 **Host:** `https://freelancing-platform.usamif.com` (AWS EC2 / Docker Compose)
-**Scope:** user-facing routes/features, repo-vs-live. Audit-only; no code changed this phase.
+**Scope:** user-facing routes/features, repo-vs-live.
+
+> **Release note (2026-10-18):** this release closed the technically-solvable gaps —
+> backend-authoritative legal display (Phase 2), per-domain deletion consumers (Phase 13), export
+> storage abstraction (Phase 14), operator admin APIs (Phase 15), payout destination-change safety
+> (Phase 16), legal-entity config + publication guard (Phase 9), and a Playwright+axe E2E suite
+> (Phase 5, authored — browser execution still runs in CI/local). Legal policy pages now render
+> from the backend `PolicyVersion`; "display source" below is updated to **backend** accordingly.
 
 Status legend: `LIVE_VERIFIED` (runtime over HTTPS) · `LIVE_SERVER_VERIFIED` (on-host) ·
 `LIVE_CODE_ONLY` (wired in deployed code, runtime UX not browser-verified) · `PARTIAL` ·
@@ -26,7 +33,11 @@ Status legend: `LIVE_VERIFIED` (runtime over HTTPS) · `LIVE_SERVER_VERIFIED` (o
 | Register | `/register` | ✓ | 200 | real | ✓ | ✓ | ✓ | code | code | LIVE_VERIFIED |
 | Privacy Center | `/settings/privacy` | ✓ | 200 (shell) | real (401-gated) | auth | ✓ | ✓ | code | code | PARTIAL (interactive flows browser-pending) |
 
-## Legal Center routes (display text = static frontend; see Legal Integration Matrix)
+## Legal Center routes (display text = **backend** `PolicyVersion` as of this release; static = fallback only)
+
+> As of 2026-10-18 the "Display source" column below is superseded: every policy page now renders
+> from the backend published `PolicyVersion` via `useLegalDocument`, with static content as a safe
+> fallback. Content **wording** remains `LEGAL_REVIEW_REQUIRED` per `LIVE_LEGAL_INTEGRATION_MATRIX.md`.
 
 | Policy | Route | Live (HTTP) | Legal Center link | Footer link | Display source | Final status |
 |---|---|---|---|---|---|---|
@@ -67,4 +78,5 @@ Each page shows a visible "Draft — requires legal review" banner where `requir
 |---|---|---|
 | Live payment rail (Stripe/Paymob) | EXTERNAL_BLOCKER | `PAYMENT_GATEWAY=mock` until provider + legal approval |
 | Git remote push | EXTERNAL_BLOCKER | no remote configured; local commits only |
-| Backend-authoritative legal **display** text | BLOCKED_BY_LEGAL_CONTENT | see Legal Integration Matrix |
+| Backend-authoritative legal **display** text | **DONE (LIVE_SERVER_VERIFIED)** — wording still LEGAL_REVIEW_REQUIRED | resolved this release (Phase 2) |
+| External export object storage (S3) | EXTERNAL_BLOCKER | abstraction live (Phase 14); needs real bucket + creds |

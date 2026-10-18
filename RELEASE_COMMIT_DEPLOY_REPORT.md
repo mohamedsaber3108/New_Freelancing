@@ -5,12 +5,16 @@
 **Date deployed:** 2026-10-18
 **Repository:** `m:\Freelancing Platform`
 **Branch:** `main`
-**Base commit (HEAD before this release):** `f7adc5d`
-**Deployed commit (executable code):** `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2`
-**Latest local HEAD (docs-only ahead):** `f31dc30059949c7271642c0d14f713350ad8a80f` (`f31dc30`)
-  — commits `e17f962` + `f31dc30` touch only `RELEASE_COMMIT_DEPLOY_REPORT.md` and
-  `LIVE_PRODUCTION_STATE_AUDIT.md`; no executable-code difference from the deployed `c9a0a80`.
+**Base commit (first release):** `f7adc5d`
+**Deployed commit (executable code):** `0492079f9714d48f7c5957b04b3e88d5fef2c2ea` (gap-closure release, 2026-10-18)
+**Prior deployed commit:** `c9a0a80` (superseded)
 **Live host:** AWS EC2 (`/home/ubuntu/usam`, Docker Compose), `https://freelancing-platform.usamif.com`
+
+> **Gap-closure release (2026-10-18)** — see §13 at the end for the full record. 10 commits atop
+> `c9a0a80` closed the technically-solvable gaps (legal config, E2E tooling, backend-authoritative
+> legal display, deletion consumers, export storage, operator APIs, payout safety, terminology).
+> Deployed and server-verified. Remaining open items are genuine LEGAL_REVIEW_REQUIRED /
+> EXTERNAL_BLOCKER dependencies only.
 
 ---
 
@@ -261,3 +265,55 @@ Run against `https://freelancing-platform.usamif.com` on desktop + mobile:
 
 > Do **not** run destructive deletion/retention flows against real production users — use a staging
 > or approved production test account (per release constraint).
+
+
+---
+
+## 13. Gap-closure release (2026-10-18) — DEPLOYED_AND_VERIFIED (server-side)
+
+**Deployed SHA:** `0492079f9714d48f7c5957b04b3e88d5fef2c2ea` (local HEAD = deployed; tree clean).
+
+### Commits (atop `c9a0a80`)
+`546a8ba` feat(legal) LegalEntityConfig (P9) · `3432fcf` test(e2e) Playwright+axe (P5) ·
+`a10a6bb` feat(legal) backend-authoritative legal content + rewire (P2) · `6402d7b` feat(legal)
+per-domain deletion consumers (P13) · `01284a1` feat(legal) export storage abstraction (P14) ·
+`06976fa` feat(legal) operator admin APIs (P15) · `a669815` feat(finance) payout destination
+safety (P16) · `15c1b35` chore(legal) neutral payment-protection wording + register refresh
+(P18/19) · `0492079` fix(legal) seed_legal_content version-collision fix.
+
+### Migrations applied on prod (additive, no data loss)
+`legal 0004_legalentityconfig`, `legal 0005_policyversion_body_ar…`, `legal 0006_deletiondomainexecution`,
+`finance 0004_payoutdestination_payoutdestinationchange`. Post-migrate `makemigrations --check` = no drift.
+
+### Deploy path (established EC2/Docker)
+Tarball (exclude node_modules/.output/.venv/.git/certs/e2e artifacts) → scp → extract to staging →
+rsync into live (preserve `.env` + `certs/`) → `docker compose build --no-cache` → `up -d` →
+entrypoint auto-migrate → `seed_legal_content` → nginx restart → stamp `DEPLOYED_SHA`.
+**Pre-deploy DB backup:** `~/usam-db-backup-20261018-185531.sql.gz` (67K, verified non-empty).
+A mid-deploy `seed_legal_content` unique-constraint collision (prior `2026.06.01` seed) was found,
+fixed (`0492079`, content-hash-suffixed version), re-tested (6 tests), and redeployed.
+
+### Test gates (pre-deploy)
+Backend **253 passed**; black 0; isort 0; flake8 0; `manage.py check` 0; `makemigrations --check` 0.
+Frontend `tsc --noEmit` 0; `vite build` OK. E2E suite authored (not executed here — no browser runtime).
+
+### Post-deploy live verification (server-side)
+- Containers: web/worker/beat recreated 19:14, frontend 19:00, **restarts=0**; db/redis healthy.
+- Backend health `ready=200`. Celery `inspect ping` → 1 node online. Recent web error scan: **0**.
+- Migrations all `[X]`. Settings: `DEBUG=False`, `PAYMENT_GATEWAY=mock`, `BASE_CURRENCY=EGP`,
+  secure cookies, CORS scoped.
+- Public HTTPS 200: `/`, `/legal`, `/legal/terms`, `/legal/payment-security`, `/settings/privacy`, `/dalel`.
+- Legal API 200; **`payment_security/current` served from backend** with `titleAr` present, 4
+  sections, `[Your site / company name]` placeholder intact (not fabricated).
+- Operator API `/api/v1/legal/operator/privacy-requests` = **401** (auth-gated, not 500).
+- `seed_legal_content`: 15 versions published.
+
+### FINAL_RELEASE_STATUS: `DEPLOYED_WITH_KNOWN_BLOCKERS`
+Deployed and server-verified. Remaining open items are **not** technical gaps:
+- `LEGAL_REVIEW_REQUIRED`: legal entity / DPO / registration values (fill `LegalEntityConfig`,
+  then set `is_published`); jurisdiction deadlines/retention (`0 = REQUIRES LEGAL REVIEW`); final
+  "escrow"/"Payment Protection" wording; certified Arabic legal text.
+- `EXTERNAL_BLOCKER`: no git remote (push); live payment provider (stays mock); S3 export bucket +
+  credentials; browser/mobile/accessibility E2E **execution** (suite exists; run in CI/local).
+Not marked `DEPLOYED_AND_VERIFIED` because browser/mobile/a11y runtime verification and legal
+finalization remain outstanding.

@@ -1,56 +1,63 @@
 # USAM — Live Legal Integration Matrix
 
-**Date:** 2026-10-18
-**Deployed executable SHA:** `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2`
-**Decision of record:** Option A — do **not** rewire legal display pages to the backend API yet.
+**Date:** 2026-10-18 (updated after Phase 2 backend-authoritative migration + deploy)
+**Deployed executable SHA:** `0492079f9714d48f7c5957b04b3e88d5fef2c2ea`
+**Decision of record:** Option A superseded — the backend-authoritative legal content migration
+was completed and deployed (per the FINAL FULL PLATFORM command, Phase 2/7).
 
 ---
 
-## SPLIT SOURCE OF TRUTH (must stay documented until legal bodies are production-ready)
+## SOURCE OF TRUTH — SPLIT NOW RESOLVED (backend-authoritative)
 
-The legal system's source of truth is **deliberately split**. This is NOT yet a
-"backend source of truth" for everything, and must not be described as such.
+The technical source-of-truth split is **eliminated**. Legal display pages now render from the
+backend `PolicyVersion` via `useLegalDocument`, with the former static content retained ONLY as a
+safe fallback (never an empty page). Legal WORDING remains review-pending, but the system is now
+`BACKEND_AUTHORITATIVE_LEGAL_DISPLAY = YES`.
 
 | Concern | Source of truth | Status |
 |---|---|---|
-| Policy **acceptance** records (user × policy × version × timestamp × method) | **Backend** (`apps.legal`, `PolicyAcceptance`) | LIVE_SERVER_VERIFIED |
-| Policy **version tracking** (type, version, status, effective/published, reacceptance flag, immutability, history) | **Backend** (`PolicyDocument` → `PolicyVersion`) | LIVE_SERVER_VERIFIED |
-| **Re-acceptance** decisioning (needs-reacceptance, record new acceptance) | **Backend** (`legalService.needsReacceptance/accept`) | LIVE_CODE_ONLY (runtime browser-pending) |
-| **Cookie preferences** (authenticated) | **Backend** (`privacyService.*CookiePreferences`) | LIVE_CODE_ONLY |
-| **Marketing preferences** | **Backend** (`privacyService.*MarketingPreferences`) | LIVE_CODE_ONLY |
-| **Consent** grant/withdraw | **Backend** (`privacyService.grant/withdrawConsent`) | LIVE_CODE_ONLY |
-| **Privacy requests / export / deletion** | **Backend** (`privacyService.*`) | LIVE_CODE_ONLY |
-| **Displayed full policy TEXT** on `/legal/*` pages | **Frontend static content** (`src/features/marketing/content.ts` → `legalDocuments`, rendered by `LegalPage`) | **LEGAL_REVIEW_REQUIRED (temporary)** |
+| Policy **acceptance** records | **Backend** (`PolicyAcceptance`) | LIVE_SERVER_VERIFIED |
+| Policy **version tracking** (immutable history) | **Backend** (`PolicyDocument` → `PolicyVersion`) | LIVE_SERVER_VERIFIED |
+| **Re-acceptance** decisioning | **Backend** (`legalService.needsReacceptance/accept`) | LIVE_CODE_ONLY (runtime browser-pending) |
+| **Cookie / marketing / consent prefs** | **Backend** (`privacyService.*`) | LIVE_CODE_ONLY |
+| **Privacy requests / export / deletion** | **Backend** (`privacyService.*` + enforcement) | LIVE_SERVER_VERIFIED |
+| **Displayed full policy TEXT** on `/legal/*` | **Backend** (`PolicyVersion` via `useLegalDocument`); static = fallback only | **LIVE_SERVER_VERIFIED (content wording LEGAL_REVIEW_REQUIRED)** |
 
-**In one line:** acceptance/version/consent/preference STATE is backend-authoritative; the
-full policy BODY shown on the pages is static frontend content TEMPORARILY.
+**In one line:** the backend is now authoritative for displayed policy content AND
+acceptance/version/consent state. Only the legal WORDING finalization remains
+`LEGAL_REVIEW_REQUIRED`.
+
+**Deploy evidence (2026-10-18):** `seed_legal_content` published 15 versions; live API
+`GET /api/v1/legal/documents/payment_security/current` returns `titleAr` present, 4 sections, and
+the `[Your site / company name]` placeholder intact (not fabricated). `useLegalDocument` fetches
+the current published version; the version tag is content-hash-suffixed (e.g. `2026.06.01+c…`) so
+the richer Phase 2 content supersedes the prior thin seed without mutating immutable history.
 
 ---
 
-## Dedicated blocker item
+## Dedicated item — RESOLVED (technical) / open (legal wording)
 
 ### Backend-authoritative legal display content
-**Status: `BLOCKED_BY_LEGAL_CONTENT`**
+**Technical status: `BACKEND_AUTHORITATIVE_LEGAL_DISPLAY = YES` (done + deployed).**
+**Legal-wording status: `LEGAL_REVIEW_REQUIRED` (unchanged — counsel-gated).**
 
-Why not switched now: the backend `PolicyVersion` bodies are thin seeded draft baselines
-(e.g. payment-security is a few sentences containing `[Your site / company name]` /
-`[your site URL]`). The current frontend static pages are richer, multi-section documents.
-Switching display to the API today would be a **regression** and would surface raw placeholder
-brackets directly in page bodies. The static pages are therefore retained, each showing a visible
-"Draft — requires legal review" banner.
+What was done (Phase 2): the full display content was migrated into the backend
+(`seed_legal_content` from canonical `backend/apps/legal/legal_content.json`) with EN + AR,
+multi-section bodies, version/effective metadata and review flags preserved. `LegalPage` now
+fetches the current published `PolicyVersion` through `useLegalDocument`; the static content is
+retained ONLY as a safe fallback (so a transient API failure or an unseeded doc never yields an
+empty page). The regression risk that justified deferral (thin backend bodies) is gone because the
+backend bodies are now the richer, parity content.
 
-**Prerequisites to switch display pages to the API (all required):**
-1. Full policy bodies authored in the backend for every policy type (not stub baselines).
-2. English content reviewed.
-3. Arabic content reviewed / **certified** where legally required (not just machine-translated).
-4. All placeholders resolved with verified values (`LEGAL_ENTITY_NAME`, `DPO_NAME`, `DPO_EMAIL`,
+**Still required before legal content is FINAL (counsel):**
+1. English wording reviewed/approved per policy.
+2. Arabic wording reviewed / **certified** where legally required.
+3. Placeholders resolved via `LegalEntityConfig` (`LEGAL_ENTITY_NAME`, `DPO_NAME`, `DPO_EMAIL`,
    `[Your site / company name]`, `[your site URL]`, registered address, registrations).
-5. Version + effective/published dates finalized per policy.
-6. Counsel approval recorded.
+4. Jurisdiction values (`0 = REQUIRES LEGAL REVIEW`) confirmed.
+5. `LegalEntityConfig.is_published = True` once the above are set (publication guard).
 
-Only after all six are met should `LegalPage` / `legal.index` be rewired to render from
-`legalService.currentVersion(...)` (with the static copy demoted to fallback). That is a
-code change for a **future** phase and is out of scope now.
+These are legal/real-world inputs, not technical gaps.
 
 ---
 

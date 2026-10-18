@@ -16,11 +16,11 @@
 
 | | Value |
 |---|---|
-| **CODE_DEPLOYED_SHA** | `c9a0a8029a00e0ba4e109c137dabcfef75d0ede2` (server `DEPLOYED_SHA` file) |
-| **LOCAL_HEAD_SHA** | `f31dc30059949c7271642c0d14f713350ad8a80f` (`f31dc30`) |
-| **DOCUMENTATION_ONLY_LOCAL_COMMITS** | `e17f962` + `f31dc30` — diff vs `c9a0a80` is **only** `RELEASE_COMMIT_DEPLOY_REPORT.md` and `LIVE_PRODUCTION_STATE_AUDIT.md`. No executable code. |
+| **CODE_DEPLOYED_SHA** | `0492079f9714d48f7c5957b04b3e88d5fef2c2ea` (server `DEPLOYED_SHA`; gap-closure release) |
+| **LOCAL_HEAD_SHA** | `0492079f9714d48f7c5957b04b3e88d5fef2c2ea` (`0492079`) |
+| **Prior deployed SHA** | `c9a0a80` (superseded by this release) |
 | **Branch / working tree** | `main` / **clean** |
-| **LIVE_CODE_MATCHES_RELEASE** | **YES** — all executable code (`backend/`, `src/`, migrations, settings, compose, Dockerfiles) is at `c9a0a80`; the only commits newer locally are docs. No code redeploy needed. |
+| **LIVE_CODE_MATCHES_RELEASE** | **YES** — deployed SHA equals local HEAD `0492079`; all executable code live. |
 
 The live server is **not** a git repo (tarball deploy); identity is tracked via the `DEPLOYED_SHA`
 marker, which matches the intended executable release.
@@ -88,22 +88,33 @@ counsel (candidate: "Payment Protection" / "Held Funds"). Reported, not changed.
 
 ---
 
-## Legal source-of-truth is SPLIT (added 2026-10-18, Option A decision)
+## Legal source-of-truth split — RESOLVED (gap-closure release, 2026-10-18)
 
-The legal system's source of truth is deliberately split and must not be described as
-"backend source of truth" as a whole:
+**Superseded:** the previously-documented split is eliminated. Deployed SHA is now
+`0492079f9714d48f7c5957b04b3e88d5fef2c2ea`. The gap-closure release migrated the full legal
+display content into the backend and rewired the pages to render from the published
+`PolicyVersion` (static content kept only as a safe fallback). The backend is now authoritative
+for displayed policy content AND acceptance/version/consent state.
+`BACKEND_AUTHORITATIVE_LEGAL_DISPLAY = YES`. Only the legal **wording** finalization remains
+`LEGAL_REVIEW_REQUIRED` (counsel). See `LIVE_LEGAL_INTEGRATION_MATRIX.md`.
 
-- **Backend-authoritative:** policy acceptance records, policy version tracking, re-acceptance
-  decisioning, cookie/marketing/consent preferences, privacy requests/export/deletion.
-- **Static frontend (TEMPORARY):** the full policy **text displayed** on `/legal/*` pages renders
-  from `src/features/marketing/content.ts` (`legalDocuments`), NOT from `PolicyVersion.body`.
+### What else shipped in this release (all tested + deployed + server-verified)
+- **Phase 9** `LegalEntityConfig` singleton + resolver + publication guard (migration legal 0004).
+- **Phase 5** Playwright + axe E2E suite authored (`e2e/`), scripts wired — browser execution runs
+  in CI/local, NOT in this environment (documented, not fabricated).
+- **Phase 13** per-domain deletion consumers + open-obligation blocking gate + idempotency
+  (`DeletionDomainExecution`, migration legal 0006).
+- **Phase 14** `ExportStorageProvider` (inline default + S3 gated, safe fallback).
+- **Phase 15** operator admin APIs under `/api/v1/legal/operator/` (`IsPrivacyAdmin`, 401-gated live).
+- **Phase 16** payout destination-change safety (cooldown/confirm/guard; no raw bank creds;
+  migration finance 0004).
+- **Phase 18/19** neutral "Payment Protection" wording on key checkout/auth surfaces; registers refreshed.
 
-**Dedicated item — Backend-authoritative legal display content: `BLOCKED_BY_LEGAL_CONTENT`.**
-The backend `PolicyVersion` bodies are thin seeded draft baselines; switching display to the API
-now would regress the richer static pages and surface raw `[Your site / company name]` brackets.
-Prerequisites to switch (all required): full bodies authored · English reviewed · Arabic
-reviewed/certified · placeholders resolved · versions/effective dates finalized · counsel approval.
-See `LIVE_LEGAL_INTEGRATION_MATRIX.md`. No code change made this phase.
+Gates: backend **253 tests passed**, black/isort/flake8/check/makemigrations-check clean; frontend
+tsc + build pass. Deploy verified live: 6+ HTTPS routes 200, legal API 200 with backend content
+(payment_security `titleAr` + 4 sections + placeholder intact), operator API 401, Celery 1 node,
+0 recent log errors, `DEBUG=False` / `PAYMENT_GATEWAY=mock` / `BASE_CURRENCY=EGP`, backend
+containers recreated restarts=0. Pre-deploy DB backup `usam-db-backup-20261018-185531.sql.gz`.
 
 ---
 
