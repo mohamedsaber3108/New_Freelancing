@@ -719,3 +719,71 @@ class ReconciliationMismatch(BaseModel):
     class Meta:
         db_table = "finance_reconciliation_mismatch"
         ordering = ["-created_at"]
+
+
+# ── Payout destination safety (spec §21, Phase 16) ──────────────────────────
+class PayoutDestination(BaseModel):
+    """
+    A provider-tokenized payout destination for a payee. SAFETY: never stores raw bank
+    credentials — only a provider token/reference and masked display metadata (e.g. last4). The
+    actual account/IBAN lives with the payment/payout provider, not in USAM's database.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payout_destinations"
+    )
+    kind = models.CharField(max_length=24, default="bank")  # bank|wallet|card
+    provider_token = models.CharField(max_length=255, blank=True, default="")  # NOT raw details
+    display_mask = models.CharField(max_length=64, blank=True, default="")  # e.g. "•••• 1234"
+    label = models.CharField(max_length=120, blank=True, default="")
+    is_active = models.BooleanField(default=False, db_index=True)
+    verified = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "finance_payout_destination"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.kind}:{self.display_mask or self.label}"
+
+
+class PayoutDestinationChange(BaseModel):
+    """
+    Workflow record for CHANGING a payee's active payout destination (spec §21 safety). A change
+    is never applied immediately: it enters a cooldown window, triggers a notification, requires
+    explicit confirmation, and is fully audited. During cooldown, payouts to the new destination
+    are not permitted. This mitigates account-takeover payout redirection.
+    """
+
+    STATUS = [
+        ("pending", "Pending confirmation"),
+        ("cooldown", "In cooldown"),
+        ("confirmed", "Confirmed / applied"),
+        ("cancelled", "Cancelled"),
+        ("rejected", "Rejected"),
+    ]
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payout_dest_changes"
+    )
+    previous_destination = models.ForeignKey(
+        PayoutDestination,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="changes_from",
+    )
+    new_destination = models.ForeignKey(
+        PayoutDestination, on_delete=models.CASCADE, related_name="changes_to"
+    )
+    status = models.CharField(max_length=16, choices=STATUS, default="pending", db_index=True)
+    cooldown_until = models.DateTimeField(null=True, blank=True)
+    requested_ip = models.GenericIPAddressField(null=True, blank=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    notification_sent = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "finance_payout_destination_change"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"payout-change:{self.user_id}:{self.status}"

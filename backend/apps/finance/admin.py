@@ -11,10 +11,26 @@ from .models import (
     Order,
     PaymentIntent,
     Payout,
+    PayoutDestination,
+    PayoutDestinationChange,
     Quote,
     Refund,
     Wallet,
 )
+
+
+@admin.register(PayoutDestination)
+class PayoutDestinationAdmin(admin.ModelAdmin):
+    list_display = ("user", "kind", "display_mask", "is_active", "verified")
+    list_filter = ("kind", "is_active", "verified")
+    raw_id_fields = ("user",)
+
+
+@admin.register(PayoutDestinationChange)
+class PayoutDestinationChangeAdmin(admin.ModelAdmin):
+    list_display = ("user", "status", "cooldown_until", "confirmed_at", "notification_sent")
+    list_filter = ("status",)
+    raw_id_fields = ("user", "previous_destination", "new_destination")
 
 
 @admin.register(FeeSchedule)
