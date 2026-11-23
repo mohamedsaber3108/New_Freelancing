@@ -33,6 +33,10 @@ export type ExtractedBrief = {
   budgetMin: number;
   budgetMax: number;
   currency: string;
+  /** False when the client has not stated a budget; UI must not show "0 – 0". */
+  budgetKnown?: boolean;
+  /** Fields extraction could not find (e.g. "skills", "budget", "timeline"). */
+  missing?: string[];
   constraints: string[];
   dependencies: string[];
   expectedOutcome: string;

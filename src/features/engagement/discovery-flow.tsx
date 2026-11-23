@@ -447,7 +447,11 @@ export function BriefConfirmation() {
           <KeyValue label="Timeline" value={brief.timeline} />
           <KeyValue
             label="Budget"
-            value={`${money(brief.budgetMin, brief.currency)} – ${money(brief.budgetMax, brief.currency)}`}
+            value={
+              brief.budgetKnown === false || brief.budgetMax <= 0
+                ? "Not specified yet"
+                : `${money(brief.budgetMin, brief.currency)} – ${money(brief.budgetMax, brief.currency)}`
+            }
           />
           <KeyValue
             label="Priority"

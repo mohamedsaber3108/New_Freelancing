@@ -87,9 +87,14 @@ def route(brief: dict) -> list[dict]:
     options: list[dict] = []
     for i, path in enumerate(paths):
         title, summary, cost, weeks, best_when = _PATH_META[path]
-        # Fit: primary path highest; nudge by budget alignment.
-        fit = 92 - i * 12
-        if budget_max and cost[0] > budget_max:
+        # Fit: primary path highest, then adjusted by how much the brief actually tells us.
+        # A brief with no skills and no budget must not look like a "92% fit" (audit FRL-001).
+        fit = 90 - i * 12
+        if not brief.get("skills"):
+            fit -= 12
+        if not budget_max:
+            fit -= 6
+        elif cost[0] > budget_max:
             fit -= 15  # path likely over budget
         fit = max(35, min(98, fit))
         options.append(
@@ -122,6 +127,8 @@ def _why_for(path: str, brief: dict) -> list[str]:
         why.append("Low-commitment way to validate direction")
     if not why:
         why.append("Aligned with your stated goal")
+    if not skills or not brief.get("budgetMax"):
+        why.append("Low-confidence estimate: add the skills and budget to refine it")
     return why
 
 

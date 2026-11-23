@@ -45,3 +45,34 @@ class AIReplyView(APIView):
     def post(self, request):
         prompt = (request.data or {}).get("prompt", "")
         return Response(engines.reply(request.user, prompt))
+
+
+@extend_schema(
+    tags=["ai"],
+    request=inline_serializer(
+        name="ProposalDraftRequest",
+        fields={
+            "project": drf.CharField(),
+            "clientName": drf.CharField(required=False, allow_blank=True),
+        },
+    ),
+    responses={200: OpenApiResponse(description="Requirements analysis, fit and proposal draft")},
+)
+class AIProposalDraftView(APIView):
+    """Freelancer proposal assistant. Drafts only; the freelancer sends it themselves."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from .proposal import build_proposal
+
+        data = request.data or {}
+        project = (data.get("project") or "").strip()
+        if len(project) < 10:
+            return Response(
+                {"detail": "Paste the client's project description (at least 10 characters)."},
+                status=400,
+            )
+        return Response(
+            build_proposal(request.user, project[:8000], (data.get("clientName") or "")[:120])
+        )

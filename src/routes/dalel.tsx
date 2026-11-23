@@ -195,7 +195,12 @@ function DalelPage() {
                     ["Scope", brief.scope],
                     ["Industry", brief.industry],
                     ["Timeline", brief.timeline],
-                    ["Budget band", `${money(brief.budgetMin)} – ${money(brief.budgetMax)} ${brief.currency}`],
+                    [
+                      "Budget band",
+                      brief.budgetKnown === false || brief.budgetMax <= 0
+                        ? "Not specified yet"
+                        : `${money(brief.budgetMin)} – ${money(brief.budgetMax)} ${brief.currency}`,
+                    ],
                     ["Expected outcome", brief.expectedOutcome],
                   ].map(([label, text]) => (
                     <div key={label} className="grid grid-cols-[8rem_1fr] gap-3">
