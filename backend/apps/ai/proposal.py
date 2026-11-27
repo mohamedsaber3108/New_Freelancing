@@ -96,6 +96,8 @@ def _price_range(provider, brief: dict, n_milestones: int) -> dict:
         bmin, bmax = Decimal(str(brief["budgetMin"])), Decimal(str(brief["budgetMax"]))
         if low is None:
             low, high, basis = bmin, bmax, "the client's stated budget"
+            # The amounts are the client's, so the label must be the client's too ("" = not stated).
+            currency = brief.get("currency") or ""
         elif brief.get("currencyKnown") and provider and provider.currency == brief.get("currency"):
             within = not (high < bmin or low > bmax)
             basis += "; within the client's budget" if within else "; outside the client's budget"

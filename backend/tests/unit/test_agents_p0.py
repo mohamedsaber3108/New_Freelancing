@@ -217,6 +217,26 @@ class TestPriceCurrencyGuard:
         basis = data["plan"]["price"]["basis"]
         assert "within" not in basis and "outside" not in basis
 
+    def test_client_budget_fallback_uses_client_currency(self, auth_client, my_provider):
+        my_provider.currency = "EGP"
+        my_provider.hourly_rate_amount = None
+        my_provider.starting_price_amount = None
+        my_provider.save()
+        data = self._post(auth_client, "Build a React dashboard in 4 weeks, budget $2000")
+        price = data["plan"]["price"]
+        assert price["basis"] == "the client's stated budget"
+        assert price["currency"] == "USD"
+
+    def test_client_budget_fallback_without_currency_is_empty(self, auth_client, my_provider):
+        my_provider.currency = "EGP"
+        my_provider.hourly_rate_amount = None
+        my_provider.starting_price_amount = None
+        my_provider.save()
+        data = self._post(auth_client, "Build a React dashboard in 4 weeks, budget 5k")
+        price = data["plan"]["price"]
+        assert price["basis"] == "the client's stated budget"
+        assert price["currency"] == ""
+
     def test_assumptions_are_returned_as_data_and_letter_has_no_price(
         self, auth_client, my_provider
     ):
