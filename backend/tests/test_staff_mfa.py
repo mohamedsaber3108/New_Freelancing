@@ -104,7 +104,29 @@ def test_enrol_cannot_replace_a_confirmed_device(api_client):
     staff = _staff()
     _enrol(api_client, staff)
     again = api_client.post(START, {"email": staff.email, "password": PW}, format="json")
-    assert again.status_code == 409
+    assert again.status_code == 403
+    # With a valid code the answer is the same generic one: enrolment state is not revealed.
+    with_code = api_client.post(START, _cred(staff), format="json")
+    assert with_code.status_code == 403
+    assert with_code.json()["errors"]["code"] == again.json()["errors"]["code"]
+    assert MfaDevice.objects.get(user=staff).confirmed_at is not None
+
+
+@pytest.mark.security
+def test_admin_login_lock_applies_to_mixed_case_username(client, api_client, mfa_on):
+    staff = _staff()
+    secret, _ = _enrol(api_client, staff)
+    login = "/" + settings.ADMIN_URL + "login/"
+    for _ in range(settings.AUTH_LOCKOUT_FAILURES):
+        client.post(login, {"username": staff.email, "password": PW, "otp": "000000"})
+    with mock.patch.object(mfa.time, "time", return_value=time.time() + 30):
+        res = client.post(
+            login,
+            {"username": staff.email.upper(), "password": PW, "otp": _next_code(secret)},
+        )
+    assert "_auth_user_id" not in client.session
+    assert b"Too many failed attempts" in res.content
+    assert b'lang="ar" dir="rtl"' in res.content
 
 
 def _bearer(staff):

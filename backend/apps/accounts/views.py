@@ -474,14 +474,14 @@ class MfaEnrolStartView(APIView):
         user, refused = _enrol_user(request)
         if refused is not None:
             return refused
-        if mfa.has_confirmed_device(user):
-            return Response(mfa_payload("mfa_already_enrolled"), status=status.HTTP_409_CONFLICT)
+        # Code (and step-up, in _enrol_user) first; every failure gives the same answer, so a
+        # password holder cannot learn whether the account is already enrolled.
         refused = _check_enrol_code(request, user)
         if refused is not None:
             return refused
-        secret = mfa.start_enrolment(user)
+        secret = None if mfa.has_confirmed_device(user) else mfa.start_enrolment(user)
         if secret is None:
-            return Response(mfa_payload("mfa_already_enrolled"), status=status.HTTP_409_CONFLICT)
+            return Response(mfa_payload("mfa_enrol_code_invalid"), status=status.HTTP_403_FORBIDDEN)
         audit.record("auth.mfa.enrol_started", resource_type="user", resource_id=str(user.uuid))
         return Response({"secret": secret, "otpauthUri": mfa.otpauth_uri(user.email, secret)})
 

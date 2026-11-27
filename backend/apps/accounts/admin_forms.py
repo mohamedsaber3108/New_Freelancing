@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 
 from apps.core import audit
 
@@ -19,10 +21,20 @@ class MfaAdminAuthenticationForm(AdminAuthenticationForm):
     """
 
     otp = forms.CharField(
-        label="Authenticator code / رمز التحقق",
+        label=mark_safe(  # noqa: S308 - constant markup
+            '<span lang="en" dir="ltr">Authenticator code</span> '
+            '<span lang="ar" dir="rtl">رمز التحقق</span>'
+        ),
         required=False,
         strip=True,
-        widget=forms.TextInput(attrs={"autocomplete": "one-time-code", "inputmode": "numeric"}),
+        widget=forms.TextInput(
+            attrs={
+                "autocomplete": "one-time-code",
+                "inputmode": "numeric",
+                "dir": "ltr",
+                "lang": "en",
+            }
+        ),
     )
 
     def clean(self):
@@ -33,6 +45,10 @@ class MfaAdminAuthenticationForm(AdminAuthenticationForm):
             raise forms.ValidationError(self._both("locked"), code="locked")
         cleaned = super().clean()
         user = self.get_user()
+        if user is not None and lockout.is_locked(user.email):
+            # The typed username may differ from the stored email (case, alias): check both.
+            lockout.record_event(self.request, user.email, user, "blocked")
+            raise forms.ValidationError(self._both("locked"), code="locked")
         if user is None or not mfa.applies_to(user):
             return cleaned
         if not mfa.has_confirmed_device(user):
@@ -48,5 +64,10 @@ class MfaAdminAuthenticationForm(AdminAuthenticationForm):
         return cleaned
 
     @staticmethod
-    def _both(code: str) -> str:
-        return f"{MESSAGES[code]['en']} / {MESSAGES[code]['ar']}"
+    def _both(code: str):
+        """Two separate elements, each with its own language and direction."""
+        return format_html(
+            '<span lang="en" dir="ltr">{}</span> <span lang="ar" dir="rtl">{}</span>',
+            MESSAGES[code]["en"],
+            MESSAGES[code]["ar"],
+        )
