@@ -14,7 +14,7 @@ import { useAnalyzeBrief, useRoutingOptions } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 import { useEngagementStore } from "@/stores/engagement-store";
-import type { ExtractedBrief } from "@/types/engagement";
+import { budgetText, confidenceLabel, type ExtractedBrief } from "@/types/engagement";
 
 export const Route = createFileRoute("/dalel")({
   head: () =>
@@ -201,7 +201,7 @@ function DalelPage() {
                       "Budget band",
                       brief.budgetKnown === false || brief.budgetMax <= 0
                         ? tr("Not specified yet")
-                        : `${money(brief.budgetMin)} – ${money(brief.budgetMax)} ${brief.currency}`,
+                        : budgetText(brief, (n) => Math.round(n).toLocaleString(), tr),
                     ],
                     ["Expected outcome", brief.expectedOutcome],
                   ].map(([label, text]) => (
@@ -248,7 +248,8 @@ function DalelPage() {
                         <p className="font-semibold">{option.title}</p>
                         <div className="flex items-center gap-2">
                           {option.recommended ? <Badge>Recommended</Badge> : null}
-                          <span className="text-xs text-muted-foreground">{option.fit}% fit</span>
+                          <span className="text-xs text-muted-foreground">{tr("Estimated confidence")}: {tr(confidenceLabel(option))}
+                          </span>
                         </div>
                       </div>
                       <p className="mt-2 text-sm text-muted-foreground">{option.summary}</p>

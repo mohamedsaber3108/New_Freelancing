@@ -97,7 +97,7 @@ def proposal_draft(candidate: dict, brief: dict, blueprint: dict) -> dict:
         ],
         "timeline": timeline,
         "price": price,
-        "currency": brief.get("currency", "USD"),
+        "currency": brief.get("currency") or "USD",
         "assumptions": ["Timely stakeholder feedback", "Access to required systems and assets"],
         "exclusions": ["Ongoing maintenance beyond the engagement", "Third-party license costs"],
         "risks": [r.get("risk", "") for r in ((blueprint or {}).get("risks") or [])][:3]

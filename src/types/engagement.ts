@@ -33,6 +33,8 @@ export type ExtractedBrief = {
   budgetMin: number;
   budgetMax: number;
   currency: string;
+  /** False when the client named no currency; the UI shows "currency not stated". */
+  currencyKnown?: boolean;
   /** False when the client has not stated a budget; UI must not show "0 – 0". */
   budgetKnown?: boolean;
   /** Fields extraction could not find (e.g. "skills", "budget", "timeline"). */
@@ -60,6 +62,8 @@ export type RoutingOption = {
   title: string;
   summary: string;
   fit: number;
+  /** Level shown to users instead of a percent: the number is a ranking aid, not a match. */
+  estimatedConfidence?: "low" | "medium" | "high";
   why: string[];
   tradeoffs: string[];
   estimatedCost: [number, number];
@@ -240,3 +244,23 @@ export type FundingResult = {
   firstMilestone: string;
   nextStep: string;
 };
+
+/** "Low" | "Medium" | "High": the level shown instead of a "% fit". */
+export function confidenceLabel(option: Pick<RoutingOption, "fit" | "estimatedConfidence">) {
+  const level = option.estimatedConfidence ?? (option.fit >= 80 ? "high" : option.fit >= 60 ? "medium" : "low");
+  return level === "high" ? "High" : level === "medium" ? "Medium" : "Low";
+}
+
+/** One figure (min == max) reads "about N"; no currency named reads "currency not stated". */
+export function budgetText(
+  brief: Pick<ExtractedBrief, "budgetMin" | "budgetMax" | "currency" | "currencyKnown">,
+  fmt: (value: number) => string,
+  tr: (text: string) => string,
+) {
+  const unit = brief.currencyKnown === false || !brief.currency ? ` (${tr("currency not stated")})` : ` ${brief.currency}`;
+  const amount =
+    brief.budgetMin === brief.budgetMax
+      ? `${tr("about")} ${fmt(brief.budgetMax)}`
+      : `${fmt(brief.budgetMin)} – ${fmt(brief.budgetMax)}`;
+  return amount + unit;
+}

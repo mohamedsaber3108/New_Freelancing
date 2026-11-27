@@ -34,7 +34,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/provider";
 import { useAnalyzeBrief, useBlueprint, useRoutingOptions } from "@/hooks/use-platform-data";
 import { useEngagementStore } from "@/stores/engagement-store";
-import type { BriefPriority, ExtractedBrief, IntakeChannel, RoutePathId } from "@/types/engagement";
+import {
+  budgetText,
+  confidenceLabel,
+  type BriefPriority,
+  type ExtractedBrief,
+  type IntakeChannel,
+  type RoutePathId,
+} from "@/types/engagement";
 
 import { Bullets, KeyValue, money } from "./journey-kit";
 
@@ -452,7 +459,7 @@ export function BriefConfirmation() {
             value={
               brief.budgetKnown === false || brief.budgetMax <= 0
                 ? tr("Not specified yet")
-                : `${money(brief.budgetMin, brief.currency)} – ${money(brief.budgetMax, brief.currency)}`
+                : budgetText(brief, (n) => Math.round(n).toLocaleString(), tr)
             }
           />
           <KeyValue
@@ -498,6 +505,7 @@ export function BriefConfirmation() {
 /* ------------------------------ solution router --------------------------- */
 
 export function SolutionRouter() {
+  const { tr } = useI18n();
   const { brief, path, setPath } = useEngagementStore();
   const query = useRoutingOptions(brief);
 
@@ -535,8 +543,8 @@ export function SolutionRouter() {
                   <Text className="text-sm text-muted-foreground">{option.summary}</Text>
                 </div>
                 <div className="text-end">
-                  <p className="text-xl font-semibold">{option.fit}%</p>
-                  <p className="text-xs text-muted-foreground">fit</p>
+                  <p className="text-xl font-semibold">{tr(confidenceLabel(option))}</p>
+                  <p className="text-xs text-muted-foreground">{tr("Estimated confidence")}</p>
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">

@@ -97,12 +97,17 @@ def route(brief: dict) -> list[dict]:
         elif cost[0] > budget_max:
             fit -= 15  # path likely over budget
         fit = max(35, min(98, fit))
+        # The number is a path position adjusted by missing inputs, not a match percentage.
+        # Show the level, not "N% fit". The number stays only for sorting.
+        known = bool(brief.get("skills")) + bool(budget_max)
+        level = ("low", "medium", "high")[max(0, known - (1 if i else 0))]
         options.append(
             {
                 "id": path,
                 "title": title,
                 "summary": summary,
                 "fit": fit,
+                "estimatedConfidence": level,
                 "why": _why_for(path, brief),
                 "tradeoffs": _tradeoffs_for(path),
                 "estimatedCost": list(cost),

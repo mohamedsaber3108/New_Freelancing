@@ -224,9 +224,18 @@ _PRIORITY_KEYWORDS = [
 # Arabic-Indic and Persian digits → ASCII, so "٥٠٠٠" and "۵۰۰۰" are read as 5000.
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٬", "01234567890123456789,")
 
-# shortcut: any number of 3+ digits counts as money, so a year, phone number or "500 users"
-# can become a budget. Upgrade: require a currency word or symbol next to the number.
-_MONEY_RE = re.compile(r"\$?\s?(\d[\d,]{2,})(?:\s?(?:usd|egp|sar|aed))?", re.IGNORECASE)
+# A number is money only with a currency symbol/word right before or after it ("2026" or a
+# phone number is not). "2,000 إلى 4,000 ريال" counts both: the first number joins the second.
+# shortcut: the currency list is short (USD, EGP, SAR, AED) and the range joiners are a small
+# set. Upgrade: extend both when real briefs show other forms.
+_CUR = r"(?:usd|egp|sar|aed|جنيه|جنية|ج\.م|ريال|درهم|دولار)"
+_NUM = r"\d[\d,]*"
+_MONEY_RE = re.compile(
+    rf"\$\s?({_NUM})"
+    rf"|(?:{_CUR})\s?({_NUM})"
+    rf"|({_NUM})(?:\s?(?:-|–|to|إلى|الى|لحد|و)\s?({_NUM}))?\s?{_CUR}",
+    re.IGNORECASE,
+)
 # "5k", "5 ألف", "٥ آلاف" → 5000
 _THOUSANDS_RE = re.compile(r"(\d+(?:\.\d+)?)\s?(?:k\b|ألف|الف|آلاف|الاف)", re.IGNORECASE)
 
@@ -277,11 +286,12 @@ def normalize(text: str) -> str:
 
 
 def detect_currency(text: str) -> str:
+    """Currency code the client named, or "" when they named none (never guess USD)."""
     low = normalize(text)
     for code, hints in _CURRENCY_HINTS:
         if any(h in low for h in hints):
             return code
-    return "USD"
+    return ""
 
 
 def classify_intent(text: str) -> Intent:
@@ -336,13 +346,15 @@ def extract_budget(text: str) -> tuple[float | None, float | None]:
     matches = [float(m) * 1000 for m in _THOUSANDS_RE.findall(norm)]
     # Remove the "5k"/"5 ألف" spans so their digits are not read again below.
     rest = _THOUSANDS_RE.sub(" ", norm)
-    matches += [float(m.replace(",", "")) for m in _MONEY_RE.findall(rest)]
+    for groups in _MONEY_RE.findall(rest):
+        for g in groups:
+            digits = g.replace(",", "").strip()
+            if digits:
+                matches.append(float(digits))
     if not matches:
         return None, None
     matches.sort()
-    if len(matches) == 1:
-        # Approximate: a single figure is shown as a +/-20% band, not a stated range.
-        return matches[0] * 0.8, matches[0] * 1.2
+    # A single figure stays one figure (min == max); the UI shows "about N", not a band.
     return matches[0], matches[-1]
 
 
@@ -374,6 +386,7 @@ def build_brief(text: str) -> dict:
     budget_min, budget_max = extract_budget(text)
     timeline = extract_timeline(text)
     priority = detect_priority(text)
+    currency = detect_currency(text)
 
     # Confidence: rewarded for structured signals present.
     signals = sum(
@@ -407,7 +420,8 @@ def build_brief(text: str) -> dict:
         "timeline": timeline,
         "budgetMin": float(budget_min) if budget_min is not None else 0,
         "budgetMax": float(budget_max) if budget_max is not None else 0,
-        "currency": detect_currency(text),
+        "currency": currency,
+        "currencyKnown": bool(currency),
         # Explicit flags so the UI shows "not specified yet" instead of "$0 – $0".
         "budgetKnown": budget_min is not None,
         "missing": missing,

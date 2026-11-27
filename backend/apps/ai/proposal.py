@@ -67,28 +67,41 @@ def _freelancer_profile(user):
     return provider, skills, verified
 
 
+# Assumptions behind the price range. Returned as data so the freelancer can see and edit them.
+ASSUMED_HOURS_PER_MILESTONE = {"min": 10, "max": 20}
+ASSUMED_START_PRICE_FACTOR = 1.5
+
+
 def _price_range(provider, brief: dict, n_milestones: int) -> dict:
     """Ground price in the freelancer's own rates, then the client's stated budget."""
-    currency = (provider.currency if provider else None) or brief.get("currency") or "USD"
+    currency = (provider.currency if provider else None) or brief.get("currency") or ""
     basis = "none"
     low = high = None
     if provider and provider.starting_price_amount:
         start = Decimal(provider.starting_price_amount)
-        low, high = start, start * Decimal("1.5")
-        basis = "your starting price"
+        # shortcut: the x1.5 upper bound over the starting price is an assumed factor, not data.
+        # Upgrade: use the freelancer's own past project prices.
+        low, high = start, start * Decimal(str(ASSUMED_START_PRICE_FACTOR))
+        basis = f"your starting price, up to an assumed ×{ASSUMED_START_PRICE_FACTOR} for the upper end"
     elif provider and provider.hourly_rate_amount:
         hourly = Decimal(provider.hourly_rate_amount)
-        low, high = hourly * 10 * n_milestones, hourly * 20 * n_milestones
+        h = ASSUMED_HOURS_PER_MILESTONE
+        low, high = hourly * h["min"] * n_milestones, hourly * h["max"] * n_milestones
         # shortcut: 10-20 hours per milestone is an assumed figure, not data. Upgrade: let the
         # freelancer set hours, or use their history of completed milestones.
-        basis = "your hourly rate × an estimated 10–20 hours per milestone"
+        basis = (
+            f"your hourly rate × an assumed {h['min']}–{h['max']} hours per milestone"
+        )
     if brief.get("budgetKnown") and brief.get("budgetMax"):
         bmin, bmax = Decimal(str(brief["budgetMin"])), Decimal(str(brief["budgetMax"]))
         if low is None:
             low, high, basis = bmin, bmax, "the client's stated budget"
-        else:
+        elif brief.get("currencyKnown") and provider and provider.currency == brief.get("currency"):
             within = not (high < bmin or low > bmax)
             basis += "; within the client's budget" if within else "; outside the client's budget"
+        else:
+            # Never compare amounts in different or unstated currencies (judge ruling).
+            basis += "; the client's budget is in a different or unstated currency, so it is not compared"
     return {
         "currency": currency,
         "min": float(round(low, 0)) if low is not None else None,
@@ -172,7 +185,8 @@ def build_proposal(user, project_text: str, client_name: str = "") -> dict:
             "budgetKnown": brief.get("budgetKnown", False),
             "budgetMin": brief.get("budgetMin", 0),
             "budgetMax": brief.get("budgetMax", 0),
-            "currency": brief.get("currency", "USD"),
+            "currency": brief.get("currency", ""),
+            "currencyKnown": brief.get("currencyKnown", False),
             "missing": brief.get("missing", []),
         },
         "fit": {
@@ -181,7 +195,15 @@ def build_proposal(user, project_text: str, client_name: str = "") -> dict:
             "skillGaps": gaps,
             "verifiedSkills": verified,
         },
-        "plan": {"milestones": milestones, "price": price},
+        "plan": {
+            "milestones": milestones,
+            "price": price,
+            # Assumptions, not data: the freelancer must confirm or edit them before any
+            # number is used. The letter text contains no price.
+            "assumedHoursPerMilestone": dict(ASSUMED_HOURS_PER_MILESTONE),
+            "assumedStartingPriceFactor": ASSUMED_START_PRICE_FACTOR,
+            "assumptionsNote": "Assumptions, not data. Confirm or edit them before using the price.",
+        },
         "questionsForClient": questions,
         "proposal": letter,
         "requiresHumanSend": True,

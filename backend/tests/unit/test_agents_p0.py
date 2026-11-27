@@ -42,7 +42,22 @@ class TestArabicExtraction:
 
     @pytest.mark.parametrize("text", ["جمهور واسع", "مجموعة كبيرة"])
     def test_gm_inside_a_word_is_not_egp(self, text):
-        assert extraction.detect_currency(text) == "USD"
+        assert extraction.detect_currency(text) == ""
+
+    @pytest.mark.parametrize(
+        "text",
+        ["نبدأ في 2026 وكلمني على 01012345678", "we have 500 users and 3000 visits"],
+    )
+    def test_number_without_currency_is_not_money(self, text):
+        assert extraction.extract_budget(text) == (None, None)
+
+    def test_single_figure_is_not_a_band(self):
+        assert extraction.extract_budget("around $10000") == (10000.0, 10000.0)
+
+    def test_budget_without_currency_word_has_unknown_currency(self, db):
+        brief = extraction.build_brief("محتاج لوجو بميزانية 5 ألف")
+        assert brief["budgetKnown"] is True and brief["budgetMax"] == 5000.0
+        assert brief["currencyKnown"] is False and brief["currency"] == ""
 
     def test_unknown_budget_is_flagged(self, db):
         brief = extraction.build_brief("محتاج لوجو لكافيه صغير")
@@ -50,23 +65,23 @@ class TestArabicExtraction:
         assert "budget" in brief["missing"]
 
 
-# (text, intent, budgetMin, budgetMax, currency, timeline). A single figure is a +/-20% band.
+# (text, intent, budgetMin, budgetMax, currency, timeline). A single figure stays one figure; no currency word means currency "".
 ARABIC_BRIEFS = [
     ("محتاج لوجو لكافيه خلال ٣ أسابيع بميزانية ٥٠٠٠ جنيه",
-     Intent.FIND_SERVICE, 4000, 6000, "EGP", "3 weeks"),
+     Intent.FIND_SERVICE, 5000, 5000, "EGP", "3 weeks"),
     ("عايز أعمل متجر إلكتروني من ٥ ألف إلى ٨ ألف جنيه خلال ٢ شهر",
      Intent.BUILD, 5000, 8000, "EGP", "2 months"),
-    ("الموقع مش شغال ومحتاج إصلاح بسرعة", Intent.FIX, 0, 0, "USD", ""),
+    ("الموقع مش شغال ومحتاج إصلاح بسرعة", Intent.FIX, 0, 0, "", ""),
     ("محتاج استشارة في التسويق الرقمي، الميزانية 300 دولار",
-     Intent.GET_CONSULTATION, 240, 360, "USD", ""),
+     Intent.GET_CONSULTATION, 300, 300, "USD", ""),
     ("مطلوب مصمم جرافيك لتصميم بوستر خلال ١٠ أيام بميزانية ١٥٠٠ ج.م",
-     Intent.FIND_SERVICE, 1200, 1800, "EGP", "10 days"),
-    ("عايز فريق تطوير لتطبيق موبايل خلال ٣ شهور", Intent.FIND_TEAM, 0, 0, "USD", "3 months"),
+     Intent.FIND_SERVICE, 1500, 1500, "EGP", "10 days"),
+    ("عايز فريق تطوير لتطبيق موبايل خلال ٣ شهور", Intent.FIND_TEAM, 0, 0, "", "3 months"),
     ("محتاج مطور بايثون بميزانية من 2,000 إلى 4,000 ريال",
      Intent.FIND_TALENT, 2000, 4000, "SAR", ""),
-    ("تدقيق ومراجعة لموقع الشركة، عاجل", Intent.DIAGNOSE, 0, 0, "USD", "ASAP"),
-    ("عايز مجموعة مصممين لجمهور واسع", Intent.FIND_TALENT, 0, 0, "USD", ""),
-    ("محتاج دعم شهري لمتجر بميزانية ٣ ألف دولار", Intent.RETAINER, 2400, 3600, "USD", ""),
+    ("تدقيق ومراجعة لموقع الشركة، عاجل", Intent.DIAGNOSE, 0, 0, "", "ASAP"),
+    ("عايز مجموعة مصممين لجمهور واسع", Intent.FIND_TALENT, 0, 0, "", ""),
+    ("محتاج دعم شهري لمتجر بميزانية ٣ ألف دولار", Intent.RETAINER, 3000, 3000, "USD", ""),
 ]
 
 
@@ -79,9 +94,10 @@ def test_arabic_brief_end_to_end(db, text, intent, bmin, bmax, currency, timelin
     assert brief["currency"] == currency
     assert brief["timeline"] == timeline
     assert brief["budgetKnown"] is bool(bmax)
+    assert brief["currencyKnown"] is bool(currency)
 
 
-class TestRouterFitHonesty:
+class TestRouterConfidence:
     def test_empty_brief_fit_is_lower_than_informed_brief(self):
         empty = router.route({"_intent": Intent.FIND_SERVICE})
         informed = router.route(
@@ -90,6 +106,8 @@ class TestRouterFitHonesty:
         assert empty[0]["fit"] < informed[0]["fit"]
         assert empty[0]["fit"] <= 72
         assert any("Low-confidence" in w for w in empty[0]["why"])
+        assert empty[0]["estimatedConfidence"] == "low"
+        assert informed[0]["estimatedConfidence"] == "high"
 
 
 @pytest.fixture
@@ -167,3 +185,53 @@ class TestProposalDraft:
         )
         assert resp.status_code == 200
         assert _payload(resp)["fit"]["readiness"] == "no_profile"
+
+
+class TestPriceCurrencyGuard:
+    def _post(self, auth_client, text):
+        resp = auth_client.post(reverse("ai-proposal-draft"), {"project": text}, format="json")
+        assert resp.status_code == 200
+        return _payload(resp)
+
+    def test_same_currency_compares(self, auth_client, my_provider):
+        data = self._post(auth_client, "Build a React dashboard in 4 weeks, budget $1000")
+        assert "within the client's budget" in data["plan"]["price"]["basis"]
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Build a React dashboard in 4 weeks, budget 5000 egp",  # provider is USD
+            "Build a React dashboard in 4 weeks, budget 5k",  # currency not stated
+        ],
+    )
+    def test_different_or_unstated_currency_is_not_compared(self, auth_client, my_provider, text):
+        data = self._post(auth_client, text)
+        basis = data["plan"]["price"]["basis"]
+        assert "within" not in basis and "outside" not in basis
+        assert "different or unstated currency" in basis
+
+    def test_provider_egp_vs_usd_brief(self, auth_client, my_provider):
+        my_provider.currency = "EGP"
+        my_provider.save()
+        data = self._post(auth_client, "Build a React dashboard in 4 weeks, budget $2000")
+        basis = data["plan"]["price"]["basis"]
+        assert "within" not in basis and "outside" not in basis
+
+    def test_assumptions_are_returned_as_data_and_letter_has_no_price(
+        self, auth_client, my_provider
+    ):
+        data = self._post(auth_client, "Build a React dashboard in 4 weeks, budget $1000")
+        assert data["plan"]["assumedHoursPerMilestone"] == {"min": 10, "max": 20}
+        assert data["plan"]["assumedStartingPriceFactor"] == 1.5
+        assert data["requirements"]["currencyKnown"] is True
+        price = data["plan"]["price"]
+        assert price["min"] is not None
+        for figure in (price["min"], price["max"]):
+            assert f"{figure:.0f}" not in data["proposal"]
+        assert "price" not in data["proposal"].lower().replace("final price", "")
+
+    def test_starting_price_basis_names_the_assumed_factor(self, auth_client, my_provider):
+        my_provider.starting_price_amount = 100
+        my_provider.save()
+        data = self._post(auth_client, "Build a React dashboard in 4 weeks")
+        assert "assumed ×1.5" in data["plan"]["price"]["basis"]
