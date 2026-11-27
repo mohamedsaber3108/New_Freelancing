@@ -92,9 +92,7 @@ def _price_range(provider, brief: dict, n_milestones: int) -> dict:
         low, high = hourly * h["min"] * n_milestones, hourly * h["max"] * n_milestones
         # shortcut: 10-20 hours per milestone is an assumed figure, not data. Upgrade: let the
         # freelancer set hours, or use their history of completed milestones.
-        basis = (
-            f"your hourly rate × an assumed {h['min']}–{h['max']} hours per milestone"
-        )
+        basis = f"your hourly rate × an assumed {h['min']}–{h['max']} hours per milestone"
     if brief.get("budgetKnown") and brief.get("budgetMax"):
         bmin, bmax = Decimal(str(brief["budgetMin"])), Decimal(str(brief["budgetMax"]))
         if low is None:

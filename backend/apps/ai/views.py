@@ -84,6 +84,4 @@ class AIProposalDraftView(APIView):
                 {"detail": "Paste the client's project description (at least 10 characters)."},
                 status=400,
             )
-        return Response(
-            build_proposal(request.user, project[:8000], (client_name or "")[:120])
-        )
+        return Response(build_proposal(request.user, project[:8000], (client_name or "")[:120]))
