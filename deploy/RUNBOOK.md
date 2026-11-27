@@ -66,6 +66,11 @@ Do not run this on a host that has live data: there, use "Rollback" below.
 EXPECTED_HOSTNAME=<hostname> deploy/deploy.sh <commit-sha>
 ```
 What it does, in order:
+0. Directory check (also in `rollback.sh` and `restore-test.sh`): the compose project name (from the clone
+   directory or `COMPOSE_PROJECT_NAME`) must equal `EXPECTED_COMPOSE_PROJECT` if you set it. If not set,
+   the volume `<project>_pgdata` must already exist. Otherwise the script stops ("Wrong directory"), because a
+   new directory means a new EMPTY database. If `docker volume inspect` fails for any reason other than
+   "No such volume" (daemon down, permission), the script also stops. Nothing is changed.
 1. Host check, `.env` names check, clean-tree check (live-only edits stop the run).
 2. `git fetch`. The commit must be on `origin/main` (`DEPLOY_ALLOW_BRANCH=1` only with owner approval).
 3. Same commit already running and healthy: prints "nothing to do" and exits 0 (`FORCE=1` to redeploy).
@@ -119,5 +124,7 @@ A full sign-in on a restored copy is a manual step (needs a password the script 
 - Dumps are plain 0600 unless `BACKUP_GPG_RECIPIENT` is set, because no key exists yet.
 - Last 14 dumps are kept (`KEEP_BACKUPS`), to bound disk use on a 50 GiB volume. Safety snapshots and
   dumps from failed deploys count too, but the dump named in the last `result=healthy` log line is never deleted.
+  The snapshot just taken is never pruned. `KEEP_BACKUPS` must be a whole number of 1 or more; `0`, a
+  negative number or text stops the script before any dump.
 - Auto code rollback only when the release has no migrations, because old code on a new schema can fail worse.
 - Health is checked in the `web` container, because nginx redirects port 80 to 443 and TLS state is unknown.

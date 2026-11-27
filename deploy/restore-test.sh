@@ -13,6 +13,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 check_host
+check_compose_project
 init_state
 SCRATCH="usam_restore_test"
 DUMP="${1:-$(latest_dump)}"

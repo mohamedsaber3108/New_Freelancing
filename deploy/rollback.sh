@@ -20,6 +20,7 @@ if [ $# -eq 0 ]; then
   echo "Re-run: deploy/rollback.sh <commit-sha>"
   exit 0
 fi
+check_compose_project
 
 DUMP=""; CONFIRM=0; TARGET_ARG=""
 while [ $# -gt 0 ]; do

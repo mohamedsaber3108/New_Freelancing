@@ -38,7 +38,7 @@ IMAGES="$(compose config --images 2>/dev/null | grep -iE '(^|/)postgres([:@]|$)'
 IMAGE="$IMAGES"
 
 VOLUME="${PROJECT}_pgdata"
-if docker volume inspect "$VOLUME" >/dev/null 2>&1; then
+if volume_exists "$VOLUME"; then
   LISTING="$(docker run --rm --pull never -v "$VOLUME:/pgdata:ro" --entrypoint ls "$IMAGE" -A /pgdata 2>/dev/null)" \
     || die "volume $VOLUME exists and could not be listed. Cannot prove it is empty. Nothing was started."
   if printf '%s\n' "$LISTING" | grep -qx 'PG_VERSION'; then

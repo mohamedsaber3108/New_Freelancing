@@ -106,10 +106,40 @@ compose_project_name() {
   echo "$n"
 }
 
+# 0 = volume exists, 1 = docker says "No such volume". Any other docker error (daemon down,
+# permission, ...) is NOT "missing": the script stops (fail closed).
+volume_exists() {
+  local err
+  if err="$(docker volume inspect "$1" 2>&1 >/dev/null)"; then return 0; fi
+  case "$err" in
+    *"No such volume"*) return 1 ;;
+  esac
+  die "docker volume inspect $1 failed (not a 'No such volume' answer): ${err:-no output}. Nothing was changed."
+}
+
+# Wrong-directory guard for a live host. The compose project name derived from the clone
+# directory (or COMPOSE_PROJECT_NAME) must equal EXPECTED_COMPOSE_PROJECT when that is set;
+# otherwise its pgdata volume must already exist. A new directory means a new project and a
+# new EMPTY database, which must never get a deploy, restore or "backup of nothing".
+check_compose_project() {
+  local p
+  p="$(compose_project_name)"
+  if [ -n "${EXPECTED_COMPOSE_PROJECT:-}" ]; then
+    [ "$p" = "$EXPECTED_COMPOSE_PROJECT" ] \
+      || die "compose project is '$p', expected '$EXPECTED_COMPOSE_PROJECT'. Wrong directory? Nothing was changed."
+    return 0
+  fi
+  volume_exists "${p}_pgdata" \
+    || die "compose project '$p' has no volume ${p}_pgdata. Wrong directory? Run from the live clone, or set EXPECTED_COMPOSE_PROJECT=<project>. Nothing was changed."
+}
+
 # pg_dump custom format, checked with pg_restore --list. Prints the file path.
 # BACKUP_GPG_RECIPIENT set -> file is encrypted (.gpg). Unset -> 0600 file in a 0700 dir.
 snapshot_db() {
   local ts out
+  # Checked before pg_dump: 0 or junk would prune the snapshot taken here.
+  case "$KEEP_BACKUPS" in ''|*[!0-9]*) die "KEEP_BACKUPS must be a whole number >= 1 (got '$KEEP_BACKUPS')" ;; esac
+  [ "$KEEP_BACKUPS" -ge 1 ] || die "KEEP_BACKUPS must be >= 1 (got '$KEEP_BACKUPS'). The newest snapshot is never pruned."
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
   out="$BACKUP_DIR/usam-$ts.dump"
   compose exec -T "$DB_SERVICE" pg_dump -U "$DB_USER" -Fc "$DB_NAME" > "$out" \
@@ -123,12 +153,12 @@ snapshot_db() {
     rm -f "$out"
     out="$out.gpg"
   fi
-  # Keep only the newest KEEP_BACKUPS files, but never delete the dump named in the last
-  # healthy deploy log line (the last known-good restore point).
+  # Keep only the newest KEEP_BACKUPS files, but never delete the snapshot just taken ($out)
+  # or the dump named in the last healthy deploy log line (the last known-good restore point).
   local protect
   protect="$(grep 'result=healthy' "$LOG_FILE" 2>/dev/null | grep -o 'snapshot=[^ ]*' | tail -n1 | cut -d= -f2- || true)"
   { ls -1t "$BACKUP_DIR"/usam-* 2>/dev/null | grep -vxF -- "${protect:-/nonexistent}" \
-      | tail -n +"$((KEEP_BACKUPS + 1))" | xargs -r rm -f --; } || true
+      | grep -vxF -- "$out" | tail -n +"$((KEEP_BACKUPS + 1))" | xargs -r rm -f --; } || true
   echo "$out"
 }
 

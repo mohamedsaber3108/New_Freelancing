@@ -17,7 +17,9 @@ cat > "$T/bin/docker" <<'EOF'
 echo "docker $*" >> "$STUB_CALLS"
 case "$*" in
   *"ps --status running"*) [ -e "$STUB_DB_DOWN" ] || echo db; echo web ;;
-  *"volume inspect"*) [ -e "$STUB_VOLUME" ] || exit 1 ;;
+  *"volume inspect"*)
+    if [ -e "$STUB_VOLUME_ERR" ]; then echo "permission denied while trying to connect to the docker daemon" >&2; exit 1; fi
+    [ -e "$STUB_VOLUME" ] || { echo "Error response from daemon: get x: No such volume" >&2; exit 1; } ;;
   *"config --images"*) cat "$STUB_IMAGES" ;;
   *"run --rm"*) cat "$STUB_VOLUME_LIST" ;;
   *pg_dump*) echo "DUMPDATA" ;;
@@ -32,6 +34,8 @@ export PATH="$T/bin:$PATH" STUB_CALLS="$T/calls" STUB_HEALTH_FILE="$T/health"
 export STUB_DB_DOWN="$T/db-down" STUB_RESTORE_FAIL="$T/restore-fail"
 # The fake pgdata volume exists when $STUB_VOLUME exists; its file listing is $STUB_VOLUME_LIST.
 export STUB_VOLUME="$T/volume" STUB_VOLUME_LIST="$T/volume-list"
+export STUB_VOLUME_ERR="$T/volume-err"   # create: `docker volume inspect` fails with a non-"No such volume" error
+touch "$STUB_VOLUME"                      # live host: the project's pgdata volume exists
 export STUB_IMAGES="$T/images"
 printf 'postgres:16-alpine\nredis:7-alpine\n' > "$STUB_IMAGES"
 echo 0 > "$STUB_HEALTH_FILE"; : > "$STUB_CALLS"
@@ -130,6 +134,7 @@ rm -f "$STUB_VOLUME"; printf 'postgres:16-alpine\nredis:7-alpine\n' > "$STUB_IMA
 rm -f "$STUB_DB_DOWN"; : > "$STUB_CALLS"
 if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1; then fail "first-deploy with db running"; else ok "first-deploy refuses when db already runs"; fi
 grep -q "up -d" "$T/calls" && fail "started with db running" || ok "nothing started with db running"
+touch "$STUB_VOLUME"
 # 10. restore failure path (C2): app stays stopped, loud message, safety snapshot named, no rebuild
 touch "$STUB_RESTORE_FAIL"
 : > "$STUB_CALLS"
@@ -141,6 +146,36 @@ grep -q "up -d" "$T/calls" && fail "rebuilt after failed restore" || ok "no rebu
 rm -f "$STUB_RESTORE_FAIL"
 # 11. restore success path
 if "$T/repo/deploy/rollback.sh" --restore "$DUMP" --yes-overwrite-live-db "$SHA1" >"$T/out11" 2>&1; then ok "restore success path"; else fail "restore success path"; cat "$T/out11"; fi
+
+# 13. KEEP_BACKUPS below 1 or not a number is rejected before any dump; the newest snapshot survives KEEP_BACKUPS=1
+BEFORE="$(ls "$T"/state/backups/ | wc -l)"
+: > "$STUB_CALLS"
+for kb in 0 abc -1; do
+  if KEEP_BACKUPS="$kb" FORCE=1 "$D" "$SHA1" >"$T/out13" 2>&1; then fail "KEEP_BACKUPS=$kb accepted"; else ok "KEEP_BACKUPS=$kb rejected"; fi
+  grep -q "KEEP_BACKUPS" "$T/out13" && ok "KEEP_BACKUPS=$kb message names the variable" || fail "KEEP_BACKUPS=$kb message"
+done
+grep -q "pg_dump" "$T/calls" && fail "dump taken despite bad KEEP_BACKUPS" || ok "no dump with bad KEEP_BACKUPS"
+[ "$(ls "$T"/state/backups/ | wc -l)" = "$BEFORE" ] && ok "bad KEEP_BACKUPS deleted nothing" || fail "bad KEEP_BACKUPS deleted files"
+KEEP_BACKUPS=1 FORCE=1 "$D" "$SHA1" >"$T/out13b" 2>&1 || true
+NEWEST="$(grep -o 'Snapshot saved: .*' "$T/out13b" | cut -d' ' -f3-)"
+[ -n "$NEWEST" ] && [ -s "$NEWEST" ] && ok "KEEP_BACKUPS=1 keeps the snapshot just taken" || fail "KEEP_BACKUPS=1 removed the new snapshot"
+# 14. docker volume inspect: "No such volume" = missing, any other error = fail closed
+touch "$STUB_VOLUME_ERR"; : > "$STUB_CALLS"
+if FORCE=1 "$D" "$SHA1" >"$T/out14" 2>&1; then fail "deploy with volume inspect error"; else ok "deploy fails closed on volume inspect error"; fi
+grep -q "volume inspect" "$T/out14" && ok "error names volume inspect" || fail "volume inspect error message"
+if EXPECTED_COMPOSE_PROJECT=repo "$F" >"$T/out14b" 2>&1; then fail "first-deploy with volume inspect error"; else ok "first-deploy fails closed on volume inspect error"; fi
+grep -q "up -d" "$T/calls" && fail "started or built after volume inspect error" || ok "nothing started after volume inspect error"
+rm -f "$STUB_VOLUME_ERR"
+# 15. wrong directory: project name must match EXPECTED_COMPOSE_PROJECT or an existing pgdata volume
+rm -f "$STUB_VOLUME"; : > "$STUB_CALLS"
+if FORCE=1 "$D" "$SHA1" >"$T/out15" 2>&1; then fail "deploy with no pgdata volume"; else ok "deploy refuses when project has no pgdata volume"; fi
+grep -q "Wrong directory" "$T/out15" && ok "refusal says wrong directory" || fail "wrong directory message"
+if "$T/repo/deploy/rollback.sh" "$SHA1" >/dev/null 2>&1; then fail "rollback with no pgdata volume"; else ok "rollback refuses when project has no pgdata volume"; fi
+if "$T/repo/deploy/restore-test.sh" "$DUMP" >/dev/null 2>&1; then fail "restore-test with no pgdata volume"; else ok "restore-test refuses when project has no pgdata volume"; fi
+if EXPECTED_COMPOSE_PROJECT=other FORCE=1 "$D" "$SHA1" >/dev/null 2>&1; then fail "deploy with wrong EXPECTED_COMPOSE_PROJECT"; else ok "deploy refuses a different EXPECTED_COMPOSE_PROJECT"; fi
+grep -q "up -d" "$T/calls" && fail "built from wrong directory" || ok "nothing built from wrong directory"
+if EXPECTED_COMPOSE_PROJECT=repo FORCE=1 "$D" "$SHA1" >/dev/null 2>&1; then ok "matching EXPECTED_COMPOSE_PROJECT is accepted"; else fail "matching EXPECTED_COMPOSE_PROJECT refused"; fi
+touch "$STUB_VOLUME"
 
 # 12. RUNBOOK has the named first-deploy rollback and it never touches a volume
 RB="$SRC/deploy/RUNBOOK.md"

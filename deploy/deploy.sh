@@ -16,6 +16,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 [ $# -eq 1 ] || die "usage: deploy/deploy.sh <commit-sha>"
 check_host
+check_compose_project
 init_state
 check_env_file
 require_clean_tree
