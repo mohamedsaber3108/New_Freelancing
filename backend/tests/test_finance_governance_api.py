@@ -56,7 +56,14 @@ def test_refund_approve_execute_flow_finance_admin(user):
     )
     assert approved.status_code == 200
     assert approved.json()["data"]["amountApproved"] == "100.00"
-    executed = client.post(f"/api/v1/refunds/{case.uuid}/execute", {}, format="json")
+    # Executing a refund moves money: it needs a recent step-up (T5).
+    proof = client.post("/api/v1/auth/step-up", {"password": "testpass12345"}, format="json")
+    executed = client.post(
+        f"/api/v1/refunds/{case.uuid}/execute",
+        {},
+        format="json",
+        HTTP_X_STEP_UP_TOKEN=proof.json()["data"]["stepUpToken"],
+    )
     assert executed.status_code == 200
     assert executed.json()["data"]["status"] == "refunded"
 

@@ -14,6 +14,8 @@ export type RequestOptions = {
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined>;
   signal?: AbortSignal;
+  /** Proof from POST /auth/step-up, sent as X-Step-Up-Token. Set by the transport on the retry. */
+  stepUpToken?: string;
 };
 
 /**
@@ -29,6 +31,9 @@ const USE_REAL_API =
     import.meta.env["VITE_API_URL"].length > 0);
 
 export const API_BASE_URL = USE_REAL_API ? "/api/v1" : "/api";
+
+/** True only when requests are served by the in-browser mock adapter (demo data). */
+export const IS_MOCK_TRANSPORT = !USE_REAL_API;
 
 export function isApiError(value: unknown): value is ApiError {
   return typeof value === "object" && value !== null && "code" in value && "status" in value;
@@ -71,10 +76,7 @@ export async function apiList<T>(
  * The mock path is preserved verbatim as the default so existing behavior is unchanged
  * unless the environment explicitly opts into the real API.
  */
-async function resolveRequest<T>(
-  path: string,
-  options: RequestOptions,
-): Promise<ApiEnvelope<T>> {
+async function resolveRequest<T>(path: string, options: RequestOptions): Promise<ApiEnvelope<T>> {
   if (USE_REAL_API) {
     const { realResolveRequest } = await import("./http-transport");
     return realResolveRequest<T>(path, options);

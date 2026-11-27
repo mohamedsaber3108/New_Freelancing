@@ -11,6 +11,7 @@ SimpleJWT + allauth, drf-spectacular, django-filter, CORS, Unfold (Deep Teal), C
 from datetime import timedelta
 from pathlib import Path
 
+from corsheaders.defaults import default_headers as default_cors_headers
 from decouple import Csv, config
 
 # backend/config/settings/base.py -> BASE_DIR = backend/
@@ -183,8 +184,29 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "1000/min"},
+    # Trusted reverse proxies in front of Django. 0 = ignore X-Forwarded-For, key throttles on
+    # REMOTE_ADDR (a client cannot spoof it). Set to the real proxy count in deploy.
+    "NUM_PROXIES": config("NUM_PROXIES", default=0, cast=int),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min",
+        "user": "1000/min",
+        # T5 stricter per-endpoint scopes (owner may change; see plan DECISIONS).
+        "auth_login": config("THROTTLE_AUTH_LOGIN", default="10/min"),
+        "auth_register": config("THROTTLE_AUTH_REGISTER", default="5/min"),
+        "auth_reset": config("THROTTLE_AUTH_RESET", default="5/min"),
+        "payment": config("THROTTLE_PAYMENT", default="20/min"),
+        "ai_proposal": "20/min",
+        "thread_post": "30/min",
+        # Discovery search (each request scans rows in Python).
+        "search": "30/min",
+    },
 }
+
+# ── Login lockout + step-up (T5) ─────────────────────────────────────────
+AUTH_LOCKOUT_FAILURES = config("AUTH_LOCKOUT_FAILURES", default=5, cast=int)
+AUTH_LOCKOUT_WINDOW_MIN = config("AUTH_LOCKOUT_WINDOW_MIN", default=15, cast=int)
+# How long a password re-auth ("step-up") stays valid for money-moving actions.
+STEP_UP_TTL_SECONDS = config("STEP_UP_TTL_SECONDS", default=300, cast=int)
 
 # ── SimpleJWT ────────────────────────────────────────────────────────────
 SIMPLE_JWT = {
@@ -198,9 +220,15 @@ SIMPLE_JWT = {
 
 # ── allauth ──────────────────────────────────────────────────────────────
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
+    "apps.accounts.backends.LockoutModelBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # custom User has no `username`; avoids a 500 on bad login
+# allauth's system check still reads these two legacy keys; with no username field
+# they must say "email only", or `manage.py check` raises two CRITICALs.
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_AUTHENTICATION_METHOD = "email"
+ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "optional"  # M0: optional; M1 enforces per policy
@@ -231,6 +259,11 @@ SPECTACULAR_SETTINGS = {
 # ── CORS ─────────────────────────────────────────────────────────────────
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="http://localhost:3000", cast=Csv())
 CORS_ALLOW_CREDENTIALS = True
+# Browsers send the step-up proof (T5) in this header on a cross-origin call; the
+# django-cors-headers default list lacks it, so the preflight would reject refund execution.
+CORS_ALLOW_HEADERS = (*default_cors_headers, "x-step-up-token")
+# The UI reads Retry-After on a 429 lockout ("try again in N minutes").
+CORS_EXPOSE_HEADERS = ["Retry-After"]
 
 # ── Cache / Celery / Redis ───────────────────────────────────────────────
 REDIS_URL = config("REDIS_URL", default="redis://localhost:6379/0")

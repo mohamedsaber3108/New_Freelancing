@@ -3,9 +3,10 @@ Concrete policy rules registered with the Policy Decision Engine (apps.core.poli
 
 Rule evaluation order (first decisive rule wins; None = fall through):
 1. Anonymous → DENY (any action).
-2. Platform admin / superuser → ALLOW.
-3. Agent actors → high-impact actions REQUIRE_APPROVAL.
-4. Step-up actions → REQUIRE_STEP_UP unless a recent step-up is present in context.
+2. Step-up actions → REQUIRE_STEP_UP unless a recent step-up is present in context
+   (before the admin allow, so admins and superusers also need it).
+3. Platform admin / superuser → ALLOW.
+4. Agent actors → high-impact actions REQUIRE_APPROVAL.
 5. RBAC: action must be in the actor's effective permission set (platform role +
    org-membership role) → ALLOW, else DENY.
 
@@ -47,6 +48,16 @@ def rule_anonymous_denied(req: PolicyRequest):
 
 
 @register_rule
+def rule_step_up_actions(req: PolicyRequest):
+    """Runs BEFORE the platform-admin allow: step-up applies "regardless of role" (T5)."""
+    if req.action in STEP_UP_ACTIONS:
+        ctx = req.context or {}
+        if not ctx.get("step_up_verified"):
+            return Decision.REQUIRE_STEP_UP
+    return None
+
+
+@register_rule
 def rule_platform_admin_allow(req: PolicyRequest):
     actor = req.actor
     if getattr(actor, "is_superuser", False) or getattr(actor, "role", None) == "platform_admin":
@@ -60,15 +71,6 @@ def rule_agent_high_impact_requires_approval(req: PolicyRequest):
     actor_type = getattr(tenant, "actor_type", "user") if tenant else "user"
     if actor_type == "agent" and req.action in AGENT_APPROVAL_REQUIRED:
         return Decision.REQUIRE_APPROVAL
-    return None
-
-
-@register_rule
-def rule_step_up_actions(req: PolicyRequest):
-    if req.action in STEP_UP_ACTIONS:
-        ctx = req.context or {}
-        if not ctx.get("step_up_verified"):
-            return Decision.REQUIRE_STEP_UP
     return None
 
 

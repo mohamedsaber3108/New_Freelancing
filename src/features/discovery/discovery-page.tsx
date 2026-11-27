@@ -18,6 +18,7 @@ import { countActiveFilters, type MultiFilterKey } from "./filter-config";
 import { DiscoveryFilterDrawer, DiscoveryFilterSidebar } from "./filter-panel";
 import { DiscoveryResultCard } from "./result-card";
 import { DiscoverySearchBar } from "./search-bar";
+import { ShowMore } from "./show-more";
 
 export function DiscoveryExperience({
   mode,
@@ -104,7 +105,11 @@ export function DiscoveryExperience({
 
           <div className="mt-6 flex gap-8">
             <DiscoveryFilterSidebar {...filterProps} />
-            <DiscoveryFilterDrawer {...filterProps} open={drawerOpen} onOpenChange={setDrawerOpen} />
+            <DiscoveryFilterDrawer
+              {...filterProps}
+              open={drawerOpen}
+              onOpenChange={setDrawerOpen}
+            />
 
             <div className="min-w-0 flex-1 space-y-4">
               {query.isFetching && !query.isPending ? (
@@ -151,10 +156,25 @@ export function DiscoveryExperience({
                       </motion.div>
                     ) : null}
 
+                    <ShowMore
+                      key={`${JSON.stringify(filters)}:${query.isPlaceholderData}`}
+                      filters={filters}
+                      first={data}
+                      view={view}
+                      gridClassName={cn(
+                        "grid gap-4",
+                        view === "grid" && "sm:grid-cols-2 2xl:grid-cols-3",
+                        view === "list" && "grid-cols-1",
+                        view === "compact" && "grid-cols-1 gap-2",
+                      )}
+                    />
+
                     {data.fallbacks.length > 0 ? (
                       <Panel className="space-y-4 p-5">
                         <div>
-                          <p className="text-sm font-semibold">No exact match — here is the way forward</p>
+                          <p className="text-sm font-semibold">
+                            No exact match — here is the way forward
+                          </p>
                           <Text className="text-sm text-muted-foreground">
                             Discovery never ends in a dead end. Pick a path and we re-run the match.
                           </Text>
@@ -172,8 +192,7 @@ export function DiscoveryExperience({
                                 size="sm"
                                 className="mt-3"
                                 onClick={() => {
-                                  if (fallback.kind === "budget")
-                                    setNumber("maxPrice", undefined);
+                                  if (fallback.kind === "budget") setNumber("maxPrice", undefined);
                                   else if (fallback.kind === "location")
                                     setFilters((prev) => ({ ...prev, country: [], timezone: [] }));
                                   else if (fallback.kind === "timeline")

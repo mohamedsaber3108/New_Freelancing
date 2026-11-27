@@ -18,6 +18,7 @@ All config is env-driven (`backend/.env`, copied from `.env.example`). Critical 
 | `DATABASE_URL` | `postgres://user:pass@host:5432/db` | required |
 | `REDIS_URL` / `CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND` | Redis endpoints | required |
 | `CORS_ALLOWED_ORIGINS` | frontend origin(s) | required |
+| `NUM_PROXIES` | trusted reverse proxies in front of Django (compose nginx = `1`; default `0` trusts no `X-Forwarded-For`) | set before first deploy, or all users share one throttle bucket |
 | `ADMIN_URL` | secret admin path (never `admin/` in prod) | recommended |
 | `PAYMENT_GATEWAY` | `mock` (default) or `stripe` | set `stripe` + keys to take payments |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Stripe creds | if `stripe` |
