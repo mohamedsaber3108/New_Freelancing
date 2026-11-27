@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from .moderation import ModerationServiceDecisionView, ModerationServiceQueueView
 from .views import (
     ExpertProfileView,
     FreelancerServiceDetailView,
@@ -16,6 +17,17 @@ from .views import (
 )
 
 urlpatterns = [
+    # Staff moderation queue (needs moderation.manage)
+    path(
+        "staff/moderation/services",
+        ModerationServiceQueueView.as_view(),
+        name="moderation-services",
+    ),
+    path(
+        "staff/moderation/services/<uuid:service_id>/decision",
+        ModerationServiceDecisionView.as_view(),
+        name="moderation-service-decision",
+    ),
     # Catalog lists (catalogService)
     path("services", ServiceListView.as_view(), name="services"),
     path("solutions", SolutionListView.as_view(), name="solutions"),

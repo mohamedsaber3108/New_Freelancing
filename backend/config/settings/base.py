@@ -334,6 +334,11 @@ DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@usam.local")
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000")
 DEFAULT_TENANT_STRATEGY = config("DEFAULT_TENANT_STRATEGY", default="shared_db_tenant_id")
 PAYMENT_PROVIDER = config("PAYMENT_PROVIDER", default="none")
+# SV-01: a new or resubmitted service waits for staff approval before it is public.
+# Default "approve first" for everyone; set False only after the owner decides otherwise.
+SERVICE_APPROVAL_REQUIRED = config("SERVICE_APPROVAL_REQUIRED", default=True, cast=bool)
+# SV-01: review time target. Staff queue shows reviewDueAt = submitted + this many hours.
+SERVICE_REVIEW_TARGET_HOURS = config("SERVICE_REVIEW_TARGET_HOURS", default=48, cast=int)
 AI_PROVIDER = config("AI_PROVIDER", default="none")
 
 # ── Unfold admin theme — USAM Deep Teal (NOT purple) ─────────────────────
