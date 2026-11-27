@@ -1,0 +1,81 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      # Prettier formatting is not a gate yet: the code base has about 2,100 format
+      # differences. The lint:ci script turns only that rule off; every other rule blocks.
+      - name: Lint
+        run: npm run lint:ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      # No unit-test runner exists in package.json yet, so there is no test step.
+      # The Playwright specs run in e2e-ci.yml.
+
+      # shortcut: report only. The baseline has 5 critical and 3 high findings (tanstack start,
+      # seroval, source-map-js, zod). Remove continue-on-error once a dependency PR clears them.
+      - name: Dependency audit (production, high and above)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
+  compose-secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Compose must fail when secrets are unset
+        run: |
+          if docker compose -f docker-compose.yml config > /dev/null 2>&1; then
+            echo "docker compose config passed with no secrets: fallback defaults are back"
+            exit 1
+          fi
+
+      - name: Compose passes when secrets are set (dummy values, not real)
+        run: docker compose -f docker-compose.yml config > /dev/null
+        env:
+          SECRET_KEY: ci-dummy-value-not-a-secret
+          POSTGRES_PASSWORD: ci-dummy-value-not-a-secret
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_ENABLE_SUMMARY: "false"

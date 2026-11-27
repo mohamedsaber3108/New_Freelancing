@@ -36,6 +36,7 @@ export function sanitizeRedirect(candidate: unknown): string | null {
   if (value.startsWith("//") || value.startsWith("/\\")) return null;
 
   // Reject control characters and whitespace that could smuggle a scheme.
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose
   if (/[\u0000-\u001f\u007f\s]/.test(value)) return null;
 
   // Reject anything that looks like it carries a scheme (e.g. "/x:https://..").
