@@ -38,7 +38,7 @@ def copy_forward(apps, schema_editor):
                     legacy=d,
                 )
             )
-        Message.objects.bulk_create(rows)
+        Message.objects.bulk_create(rows, batch_size=1000)
     copied = Message.objects.filter(legacy__isnull=False).count()
     if copied != total_json:
         raise RuntimeError(f"message copy mismatch: rows {copied}, json items {total_json}")

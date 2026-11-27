@@ -10,6 +10,7 @@ from rest_framework import serializers as drf
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import freelancer_projections as fp
@@ -47,13 +48,30 @@ class ThreadView(APIView):
             raise NotFound("Conversation not found.")
         return c
 
+    throttle_scope = "thread_post"  # rate is in settings DEFAULT_THROTTLE_RATES; POST only
+
+    def get_throttles(self):
+        throttles = [t() for t in self.throttle_classes]
+        if self.request.method == "POST":
+            throttles.append(ScopedRateThrottle())
+        return throttles
+
     def get(self, request, thread_id):
         c = self._conversation(request, thread_id)
-        return Response(pj.conversation_thread(c, request.user))
+        try:
+            limit = int(request.query_params.get("limit", pj.THREAD_DEFAULT_LIMIT))
+            raw_before = request.query_params.get("before")
+            before = int(raw_before) if raw_before not in (None, "") else None
+        except ValueError:
+            raise ValidationError({"detail": "limit and before must be whole numbers."})
+        limit = max(1, min(limit, pj.THREAD_MAX_LIMIT))
+        return Response(pj.conversation_thread(c, request.user, limit, before))
 
     @extend_schema(request=_JsonBody, responses={201: OpenApiResponse(description="ChatMessage")})
     def post(self, request, thread_id):
         c = self._conversation(request, thread_id)
+        if not isinstance(request.data, dict):  # a JSON list or string body
+            raise ValidationError({"body": "Send a JSON object."})
         body = request.data.get("body")
         if not isinstance(body, str) or not body.strip() or len(body) > 5000:
             raise ValidationError({"body": "Write 1 to 5000 characters."})

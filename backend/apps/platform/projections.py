@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from datetime import date
 
+from django.db import transaction
+
 from .models import (
     AIMemorySettings,
     Conversation,
@@ -291,31 +293,75 @@ def message(m: Message, user=None) -> dict:
     }
 
 
-def thread_messages(c: Conversation, user=None) -> list:
-    # Dual read: the table is the source once it has rows; the JSON column is the fallback.
-    rows = list(c.rows.all())
-    if rows:
-        return [message(m, user) for m in rows]
-    return c.messages or []
+THREAD_DEFAULT_LIMIT = 100
+THREAD_MAX_LIMIT = 200
+
+
+def thread_messages(c: Conversation, user=None, limit=THREAD_DEFAULT_LIMIT, before=None):
+    """Return (messages, page). Newest `limit` rows, oldest first.
+
+    `before` is a row cursor (page.nextBefore of the previous answer): only older rows.
+    Dual read: the table is the source once it has rows; the JSON column is the fallback.
+    shortcut: the JSON fallback is not paged (old data, small); it is copied on first post.
+    """
+    if not c.rows.exists():
+        return c.messages or [], {"hasMore": False, "nextBefore": None}
+    qs = c.rows.order_by("-id")
+    if before is not None:
+        qs = qs.filter(id__lt=before)
+    rows = list(qs[: limit + 1])
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    rows.reverse()
+    page = {"hasMore": has_more, "nextBefore": rows[0].id if has_more and rows else None}
+    return [message(m, user) for m in rows], page
+
+
+def _copy_json_history(c: Conversation) -> None:
+    """Copy this conversation's JSON list into rows once. Same rule as migration 0004."""
+    if c.rows.filter(legacy__isnull=False).exists():
+        return
+    items = c.messages if isinstance(c.messages, list) else []
+    Message.objects.bulk_create(
+        [
+            Message(
+                conversation=c,
+                author=str(d.get("author", ""))[:255],
+                author_role=str(d.get("authorRole", ""))[:64],
+                body=str(d.get("body", "")),
+                legacy=d,
+            )
+            for d in (i if isinstance(i, dict) else {"body": str(i)} for i in items)
+        ],
+        batch_size=1000,
+    )
 
 
 def post_message(c: Conversation, user, body: str) -> dict:
     """Append one message. Caller must have checked that `user` is a member."""
-    m = Message.objects.create(
-        conversation=c,
-        sender=user,
-        author=user.get_full_name() or user.email,
-        author_role=c.kind,
-        body=body,
-    )
-    Conversation.objects.filter(pk=c.pk).update(last_message=body[:1000], last_at=m.created_at)
+    with transaction.atomic():
+        # Lock the conversation so two first posts cannot both copy the JSON history.
+        c = Conversation.objects.select_for_update().get(pk=c.pk)
+        _copy_json_history(c)  # history first, so it keeps its place before the new row
+        m = Message.objects.create(
+            conversation=c,
+            sender=user,
+            author=(user.get_full_name() or "").strip() or "Member",  # never the email
+            author_role=user.role,
+            body=body,
+        )
+        Conversation.objects.filter(pk=c.pk).update(last_message=body[:1000], last_at=m.created_at)
     return message(m, user)
 
 
-def conversation_thread(c: Conversation, user=None) -> dict:
+def conversation_thread(
+    c: Conversation, user=None, limit=THREAD_DEFAULT_LIMIT, before=None
+) -> dict:
+    msgs, page = thread_messages(c, user, limit, before)
     return {
         "conversation": conversation(c),
-        "messages": thread_messages(c, user),
+        "messages": msgs,
+        "page": page,
         "aiSummary": {
             "headline": f"Summary of {c.title}",
             "points": [],

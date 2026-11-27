@@ -84,6 +84,66 @@ def test_empty_or_huge_body_rejected(db):
         assert r.status_code == 400
 
 
+def test_non_object_json_body_is_400_not_500(db):
+    a = UserFactory()
+    c = _convo(a)
+    for payload in (["x"], "text", 5, None):
+        r = _auth(a).post(f"/api/v1/platform/thread/{c.uuid}", payload, format="json")
+        assert r.status_code == 400
+
+
+def test_json_history_kept_in_order_after_first_post(db):
+    a = UserFactory()
+    c = _convo(a, messages=OLD)
+    r = _auth(a).post(f"/api/v1/platform/thread/{c.uuid}", {"body": "new"}, format="json")
+    assert r.status_code == 201
+    got = _auth(a).get(f"/api/v1/platform/thread/{c.uuid}").json()["data"]["messages"]
+    assert [m["body"] for m in got] == ["Hi", "مرحبا", "new"]
+    # a second post does not copy the history again
+    _auth(a).post(f"/api/v1/platform/thread/{c.uuid}", {"body": "again"}, format="json")
+    assert Message.objects.filter(conversation=c).count() == 4
+
+
+def test_author_is_real_role_and_never_the_email(db):
+    a = UserFactory(first_name="", last_name="")
+    c = _convo(a)  # conversation kind is "client"
+    got = _auth(a).post(f"/api/v1/platform/thread/{c.uuid}", {"body": "x"}, format="json").json()
+    m = got["data"] if "data" in got else got
+    assert m["authorRole"] == a.role
+    assert a.email not in m["author"] and m["author"] == "Member"
+
+
+def test_get_returns_last_n_with_cursor(db):
+    a = UserFactory()
+    c = _convo(a)
+    Message.objects.bulk_create([Message(conversation=c, body=f"m{i}") for i in range(5)])
+    url = f"/api/v1/platform/thread/{c.uuid}"
+    first = _auth(a).get(url, {"limit": 2}).json()["data"]
+    assert [m["body"] for m in first["messages"]] == ["m3", "m4"]
+    assert first["page"]["hasMore"] is True
+    older = _auth(a).get(url, {"limit": 2, "before": first["page"]["nextBefore"]}).json()["data"]
+    assert [m["body"] for m in older["messages"]] == ["m1", "m2"]
+    last = _auth(a).get(url, {"limit": 5, "before": older["page"]["nextBefore"]}).json()["data"]
+    assert [m["body"] for m in last["messages"]] == ["m0"]
+    assert last["page"] == {"hasMore": False, "nextBefore": None}
+    assert _auth(a).get(url, {"limit": "x"}).status_code == 400
+
+
+def test_post_is_throttled(db, monkeypatch):
+    from django.core.cache import cache
+    from rest_framework.throttling import ScopedRateThrottle
+
+    cache.clear()
+    monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", {"thread_post": "2/min"})
+    a = UserFactory()
+    c = _convo(a)
+    url = f"/api/v1/platform/thread/{c.uuid}"
+    codes = [_auth(a).post(url, {"body": "x"}, format="json").status_code for _ in range(3)]
+    assert codes == [201, 201, 429]
+    assert _auth(a).get(url).status_code == 200  # reading is not throttled
+    cache.clear()
+
+
 @pytest.fixture
 def migrate(transactional_db):
     def go(target):
