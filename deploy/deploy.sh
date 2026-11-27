@@ -8,6 +8,8 @@
 # (only when the release has no migrations), one line in the deploy log.
 # Environment (all optional except EXPECTED_HOSTNAME): DEPLOY_STATE_DIR, HEALTH_TIMEOUT,
 # BACKUP_GPG_RECIPIENT, PUBLIC_HEALTH_URL, DEPLOY_ALLOW_BRANCH=1, FORCE=1.
+# FIRST_DEPLOY=1 is needed only when no db container is running (real first install).
+# Without it the script refuses, because it cannot take the pre-deploy snapshot.
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -44,8 +46,12 @@ if db_running; then
   say "Pre-deploy snapshot"
   SNAPSHOT="$(snapshot_db)"
   say "Snapshot saved: $SNAPSHOT"
+elif [ "${FIRST_DEPLOY:-0}" = "1" ]; then
+  say "No running database container. FIRST_DEPLOY=1 is set, so no snapshot is taken."
 else
-  say "No running database container (first deploy). No snapshot taken."
+  # Fail closed: a stopped db, or a clone in a different directory (new compose project,
+  # new empty pgdata volume), must never turn into a deploy with no backup.
+  die "the '$DB_SERVICE' container is not running, so no snapshot can be taken. Check: docker compose ps; docker compose config | head -n 3 (project name); docker volume ls | grep pgdata. Only on a real first install, set FIRST_DEPLOY=1."
 fi
 
 say "Building and starting $TARGET"
@@ -64,12 +70,11 @@ if [ "$SCHEMA" = "yes" ]; then
   exit 1
 fi
 echo "FAILED. No migrations in this release. Rolling code back to $PREVIOUS" >&2
-apply_sha "$PREVIOUS"
-if wait_healthy; then
+if apply_sha "$PREVIOUS" && wait_healthy; then
   log_event "rollback sha=$PREVIOUS reason=failed-deploy result=healthy"
   echo "Rolled back to $PREVIOUS and healthy." >&2
 else
   log_event "rollback sha=$PREVIOUS reason=failed-deploy result=FAILED"
-  echo "Rollback is NOT healthy. Check: docker compose logs web" >&2
+  echo "Rollback FAILED (checkout, build or health check). The site may be down. Check: docker compose logs web" >&2
 fi
 exit 1

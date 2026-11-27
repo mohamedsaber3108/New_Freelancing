@@ -112,8 +112,12 @@ snapshot_db() {
     rm -f "$out"
     out="$out.gpg"
   fi
-  # Keep only the newest KEEP_BACKUPS files.
-  ls -1t "$BACKUP_DIR"/usam-* 2>/dev/null | tail -n +"$((KEEP_BACKUPS + 1))" | xargs -r rm -f --
+  # Keep only the newest KEEP_BACKUPS files, but never delete the dump named in the last
+  # healthy deploy log line (the last known-good restore point).
+  local protect
+  protect="$(grep 'result=healthy' "$LOG_FILE" 2>/dev/null | grep -o 'snapshot=[^ ]*' | tail -n1 | cut -d= -f2- || true)"
+  { ls -1t "$BACKUP_DIR"/usam-* 2>/dev/null | grep -vxF -- "${protect:-/nonexistent}" \
+      | tail -n +"$((KEEP_BACKUPS + 1))" | xargs -r rm -f --; } || true
   echo "$out"
 }
 
@@ -138,6 +142,6 @@ schema_change() {
 
 # Check out a commit and rebuild/restart the stack.
 apply_sha() {
-  git -C "$REPO_DIR" checkout --detach "$1"
-  compose up -d --build
+  # && so that a failed checkout never builds the old tree, even when the caller uses `if`.
+  git -C "$REPO_DIR" checkout --detach "$1" && compose up -d --build
 }

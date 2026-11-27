@@ -47,7 +47,22 @@ if [ -n "$DUMP" ]; then
   say "Stopping app services"
   compose stop web worker beat
   say "Loading $DUMP into $DB_NAME"
-  read_dump "$DUMP" | compose exec -T "$DB_SERVICE" pg_restore -U "$DB_USER" -d "$DB_NAME" --clean --if-exists --no-owner
+  # Handle the exit code on purpose: pg_restore can exit non-zero (even on warnings) after
+  # it has already changed the database, and the app is stopped at this point.
+  RESTORE_RC=0
+  read_dump "$DUMP" | compose exec -T "$DB_SERVICE" pg_restore -U "$DB_USER" -d "$DB_NAME" --clean --if-exists --no-owner \
+    || RESTORE_RC=$?
+  if [ "$RESTORE_RC" -ne 0 ]; then
+    log_event "rollback restore=$DUMP safety=$SAFETY result=RESTORE-FAILED rc=$RESTORE_RC"
+    {
+      echo "RESTORE FAILED (exit $RESTORE_RC)."
+      echo "The app (web, worker, beat) is STOPPED. The database state is UNKNOWN (partly restored)."
+      echo "Safety snapshot of the database before this restore: $SAFETY"
+      echo "Next: read the pg_restore errors above. Re-run with the same dump, or restore the safety snapshot:"
+      echo "  deploy/rollback.sh --restore '$SAFETY' --yes-overwrite-live-db $TARGET"
+    } >&2
+    exit 1
+  fi
 fi
 
 say "Checking out $TARGET and rebuilding"

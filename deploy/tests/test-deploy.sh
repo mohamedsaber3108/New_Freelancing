@@ -16,14 +16,17 @@ cat > "$T/bin/docker" <<'EOF'
 #!/usr/bin/env bash
 echo "docker $*" >> "$STUB_CALLS"
 case "$*" in
-  *"ps --status running"*) echo db; echo web ;;
+  *"ps --status running"*) [ -e "$STUB_DB_DOWN" ] || echo db; echo web ;;
   *pg_dump*) echo "DUMPDATA" ;;
+  *pg_restore*--clean*) [ -e "$STUB_RESTORE_FAIL" ] && exit 1 ;;
   *"python -c"*) exit "$(cat "$STUB_HEALTH_FILE")" ;;
 esac
 exit 0
 EOF
 chmod +x "$T/bin/docker"
 export PATH="$T/bin:$PATH" STUB_CALLS="$T/calls" STUB_HEALTH_FILE="$T/health"
+# Flag files: create to make the fake db "not running" / the fake pg_restore fail.
+export STUB_DB_DOWN="$T/db-down" STUB_RESTORE_FAIL="$T/restore-fail"
 echo 0 > "$STUB_HEALTH_FILE"; : > "$STUB_CALLS"
 
 # origin + clone with the deploy scripts committed.
@@ -82,6 +85,27 @@ git -C "$T/repo" checkout -q --detach "$SHA1"
 # 8. restore needs explicit confirmation
 DUMP="$(ls "$T"/state/backups/usam-* | head -n1)"
 if "$T/repo/deploy/rollback.sh" --restore "$DUMP" "$SHA1" >/dev/null 2>&1; then fail "restore without confirm"; else ok "restore needs --yes-overwrite-live-db"; fi
+
+# 9. db container not running -> refuse (C1), nothing built; FIRST_DEPLOY=1 allows it
+echo 0 > "$STUB_HEALTH_FILE"
+touch "$STUB_DB_DOWN"
+: > "$STUB_CALLS"
+if FORCE=1 DEPLOY_ALLOW_BRANCH=1 "$D" "$SHA1" >"$T/out9" 2>&1; then fail "deploys with db not running"; else ok "refuses when db is not running"; fi
+grep -q "FIRST_DEPLOY=1" "$T/out9" && ok "refusal names FIRST_DEPLOY=1" || fail "refusal names FIRST_DEPLOY=1"
+grep -q "up -d" "$T/calls" && fail "built although db was not running" || ok "nothing built when refused"
+if FIRST_DEPLOY=1 FORCE=1 DEPLOY_ALLOW_BRANCH=1 "$D" "$SHA1" >/dev/null 2>&1; then ok "FIRST_DEPLOY=1 allows it"; else fail "FIRST_DEPLOY=1 allows it"; fi
+rm -f "$STUB_DB_DOWN"
+# 10. restore failure path (C2): app stays stopped, loud message, safety snapshot named, no rebuild
+touch "$STUB_RESTORE_FAIL"
+: > "$STUB_CALLS"
+if "$T/repo/deploy/rollback.sh" --restore "$DUMP" --yes-overwrite-live-db "$SHA1" >"$T/out10" 2>&1; then fail "restore failure exits 0"; else ok "restore failure exits non-zero"; fi
+grep -q "STOPPED" "$T/out10" && grep -q "UNKNOWN" "$T/out10" && ok "failure says app stopped, db unknown" || fail "failure message"
+grep -q "Safety snapshot of the database before this restore: .*usam-" "$T/out10" && ok "failure names safety snapshot" || fail "safety snapshot named"
+grep -q "RESTORE-FAILED" "$T/state/deploy.log" && ok "failure logged" || fail "restore failure logged"
+grep -q "up -d" "$T/calls" && fail "rebuilt after failed restore" || ok "no rebuild after failed restore"
+rm -f "$STUB_RESTORE_FAIL"
+# 11. restore success path
+if "$T/repo/deploy/rollback.sh" --restore "$DUMP" --yes-overwrite-live-db "$SHA1" >"$T/out11" 2>&1; then ok "restore success path"; else fail "restore success path"; cat "$T/out11"; fi
 
 [ "$FAILS" -eq 0 ] || { echo "--- test 7 output"; cat "$T/out7"; }
 echo "failures: $FAILS"

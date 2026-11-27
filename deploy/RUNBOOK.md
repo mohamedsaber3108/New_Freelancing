@@ -14,6 +14,15 @@ and the old `backend/deploy/*.sh` (those are for a systemd host and do not fit t
 1. Clone the repo on the server and keep `.env` in the repo root (names only here):
    `SECRET_KEY` (32+ chars), `POSTGRES_PASSWORD`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`.
    The script refuses to run if one is missing. It never prints values.
+   `CORS_ALLOWED_ORIGINS` is required by the script even though `docker-compose.yml` has a default
+   (stricter on purpose: a wrong default would silently block the browser app). Check the live `.env` has it.
+   **Clone into the SAME directory name as the running stack**, or set `COMPOSE_PROJECT_NAME` to the
+   running project's name. Otherwise Docker makes a new project with a new, empty `pgdata` volume and the
+   live data is left behind. Before the first deploy, check both:
+   `docker compose config | head -n 3` (prints the project name) and `docker volume ls | grep pgdata`
+   (the live volume must be the one named `<project>_pgdata`).
+   If no `db` container is running, `deploy.sh` stops and does nothing. Set `FIRST_DEPLOY=1` only on a real
+   first install with no data to lose.
 2. Export the host check value: `export EXPECTED_HOSTNAME="$(hostname)"` once, then put the literal
    hostname in the shell profile of the deploy user. A wrong server stops the script.
 3. Optional, recommended: `BACKUP_GPG_RECIPIENT=<key id>` encrypts dumps. Without it dumps are plain
@@ -31,7 +40,11 @@ What it does, in order:
 2. `git fetch`. The commit must be on `origin/main` (`DEPLOY_ALLOW_BRANCH=1` only with owner approval).
 3. Same commit already running and healthy: prints "nothing to do" and exits 0 (`FORCE=1` to redeploy).
 4. Prints "Schema change: yes/no" (do migration files differ from the running commit).
-5. `pg_dump -Fc` snapshot, checked with `pg_restore --list`. Skipped only if no DB container runs (first deploy).
+5. `pg_dump -Fc` snapshot, checked with `pg_restore --list`. If no DB container runs, the script stops
+   (fail closed). `FIRST_DEPLOY=1` skips the snapshot, for a real first install only.
+   The snapshot covers the database only. The `media` volume (user uploads) is NOT in it.
+   If `BACKUP_GPG_RECIPIENT` is set but gpg fails, the script stops and the PLAIN dump stays on disk
+   (the message gives its path): encrypt or remove it by hand.
 6. `docker compose up -d --build` on the new commit. Migrations run on `web` start (`entrypoint.sh`).
 7. Waits up to 120 s for `/health/ready/` (checked inside the `web` container, so TLS and nginx do not matter).
 8. Appends one line to `deploy.log`: time, user, host, sha, previous sha, schema change, snapshot, result.
@@ -46,6 +59,9 @@ If the health check fails:
 - With data: `deploy/rollback.sh --restore <dump> --yes-overwrite-live-db <previous-sha>`.
   It takes a safety snapshot first, stops `web worker beat`, loads the dump, rebuilds, checks health.
   Anything written after the dump is lost. This needs the owner's go-ahead.
+  If `pg_restore` exits with an error, the script stops: the app stays STOPPED, the database state is
+  unknown, and the message names the safety snapshot. Read the errors, then re-run or restore the safety snapshot.
+  The `media` volume is not part of any snapshot or restore.
 
 ## Restore test (do it before the first live deploy, then after any backup change)
 ```
@@ -71,6 +87,7 @@ A full sign-in on a restored copy is a manual step (needs a password the script 
 - Host check is mandatory (`EXPECTED_HOSTNAME`), because the server is not confirmed.
 - Only commits on `origin/main` deploy, because reviewed code is the only code that should ship.
 - Dumps are plain 0600 unless `BACKUP_GPG_RECIPIENT` is set, because no key exists yet.
-- Last 14 dumps are kept (`KEEP_BACKUPS`), to bound disk use on a 50 GiB volume.
+- Last 14 dumps are kept (`KEEP_BACKUPS`), to bound disk use on a 50 GiB volume. Safety snapshots and
+  dumps from failed deploys count too, but the dump named in the last `result=healthy` log line is never deleted.
 - Auto code rollback only when the release has no migrations, because old code on a new schema can fail worse.
 - Health is checked in the `web` container, because nginx redirects port 80 to 443 and TLS state is unknown.

@@ -82,7 +82,7 @@ After TLS is live, set `SECURE_SSL_REDIRECT=True` in `.env` and `docker compose 
 - Restart:         `docker compose restart web`
 - Update deploy:   `deploy/deploy.sh <commit-sha>` (snapshot, health check, log). See `deploy/RUNBOOK.md`.
 - Rollback:        `deploy/rollback.sh <commit-sha>`. Restore test: `deploy/restore-test.sh`.
-- Stop:            `docker compose down`  (add `-v` to also wipe the database volume)
+- Stop:            `docker compose down`  (never add `-v` on a live server: it deletes the database volume)
 - DB backup:       taken by `deploy/deploy.sh` before each release (custom-format dump, checked, mode 0600).
 
 ## Notes
