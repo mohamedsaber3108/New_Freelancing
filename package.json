@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "lint:ci": "eslint . --rule \"prettier/prettier: off\"",
     "typecheck": "tsc --noEmit",
+    "test:guard": "node --test scripts/mock-build-guard.test.mjs",
     "format": "prettier --write .",
     "e2e:install": "playwright install chromium",
     "e2e": "playwright test",
