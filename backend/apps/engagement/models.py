@@ -393,6 +393,49 @@ class Procurement(BaseModel):
         ordering = ["-created_at"]
 
 
+# ── Proposal (freelancer -> client request) ───────────────────────────────────
+class ProposalStatus(models.TextChoices):
+    DRAFT = "draft", "Draft"
+    SENT = "sent", "Sent"
+    WITHDRAWN = "withdrawn", "Withdrawn"
+    ACCEPTED = "accepted", "Accepted"
+    REJECTED = "rejected", "Rejected"
+
+
+class Proposal(BaseModel):
+    """A freelancer's offer on a client request. No money moves here (payments are stubbed).
+
+    Price and currency are typed by the freelancer; both are required before sending and are
+    never guessed. Accept/reject by the client is a later slice (statuses exist for it).
+    """
+
+    freelancer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="proposals"
+    )
+    request = models.ForeignKey(ClientRequest, on_delete=models.CASCADE, related_name="proposals")
+    cover_letter = models.TextField(blank=True, default="")
+    price = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=3, blank=True, default="")
+    timeline = models.CharField(max_length=120, blank=True, default="")
+    status = models.CharField(
+        max_length=12, choices=ProposalStatus.choices, default=ProposalStatus.DRAFT
+    )
+    sent_at = models.DateTimeField(null=True, blank=True)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "engagement_proposal"
+        ordering = ["-created_at"]
+        constraints = [
+            # One live proposal per freelancer per request; a withdrawn one can be redone.
+            models.UniqueConstraint(
+                fields=["freelancer", "request"],
+                condition=models.Q(status__in=["draft", "sent"]),
+                name="uniq_live_proposal_per_request",
+            )
+        ]
+
+
 # ── Integration (connected systems) ────────────────────────────────────────────
 class Integration(BaseModel):
     organization = models.ForeignKey(

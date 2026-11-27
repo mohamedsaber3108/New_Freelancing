@@ -19,6 +19,8 @@ import {
   StatusPill,
   money,
 } from "@/features/freelancer/kit";
+import { useI18n } from "@/i18n/provider";
+import { proposalStatusText } from "@/i18n/proposals";
 import { useGenerateProposal, useProposals } from "@/hooks/use-freelancer";
 import type { ProposalDoc } from "@/types/freelancer";
 
@@ -32,6 +34,7 @@ export const Route = createFileRoute("/freelancer/proposals")({
 });
 
 function ProposalsPage() {
+  const { locale } = useI18n();
   const proposals = useProposals();
   const generate = useGenerateProposal();
   const [brief, setBrief] = useState("");
@@ -68,8 +71,15 @@ function ProposalsPage() {
                         <StatusPill status={sent.includes(proposal.id) ? "sent" : proposal.status} />
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {proposal.client} · {money(proposal.value, proposal.currency)}
+                        {proposal.client}
+                        {proposal.currency ? (
+                          <>
+                            {" · "}
+                            <bdi>{money(proposal.value, proposal.currency)}</bdi>
+                          </>
+                        ) : null}
                       </p>
+                      <p className="mt-1 text-xs">{proposalStatusText(locale, proposal.status)}</p>
                     </button>
                   ))}
                 </div>

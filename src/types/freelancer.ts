@@ -91,7 +91,16 @@ export type ProposalDoc = {
   opportunityId: string;
   opportunityTitle: string;
   client: string;
-  status: "draft" | "sent" | "viewed" | "shortlisted" | "won" | "lost";
+  status:
+    | "draft"
+    | "sent"
+    | "viewed"
+    | "shortlisted"
+    | "won"
+    | "lost"
+    | "withdrawn"
+    | "accepted"
+    | "rejected";
   value: number;
   currency: string;
   sentAt: string | null;
