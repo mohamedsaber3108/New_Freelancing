@@ -108,6 +108,19 @@ def test_hide_and_restore_keep_content(owner, staff):
     assert _public_count() == 1
 
 
+def test_audit_actor_is_the_staff_user_for_every_decision(owner, staff):
+    user, _ = owner
+    sid, _ = _submit(user, "Audit one")
+    _decide(staff, sid, "reject", "Add detail")
+    _client(user).post(SAVE, {"id": sid, "status": "published"}, format="json")
+    _decide(staff, sid, "approve")
+    _decide(staff, sid, "hide", "Copied")
+    _decide(staff, sid, "restore")
+    rows = AuditLog.objects.filter(resource_id=sid, action__startswith="service.moderation.")
+    assert {r.action.rsplit(".", 1)[1] for r in rows} == {"approve", "reject", "hide", "restore"}
+    assert {(r.actor_id, r.actor_type) for r in rows} == {(str(staff.uuid), "user")}
+
+
 def test_restore_refused_when_owner_paused_it(owner, staff):
     user, prov = owner
     svc = Service.objects.create(

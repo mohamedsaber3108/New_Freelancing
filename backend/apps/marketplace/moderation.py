@@ -156,6 +156,7 @@ class ModerationServiceDecisionView(APIView):
             before={"status": before},
             after={"status": to_status},
             reason=reason,
+            actor=request.user,
         )
         if to_status == S.PUBLISHED:
             emit("service.published", "service", str(svc.uuid), {"title": svc.title})
