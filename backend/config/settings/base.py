@@ -183,8 +183,22 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "1000/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min",
+        "user": "1000/min",
+        # T5 stricter per-endpoint scopes (owner may change; see plan DECISIONS).
+        "auth_login": config("THROTTLE_AUTH_LOGIN", default="10/min"),
+        "auth_register": config("THROTTLE_AUTH_REGISTER", default="5/min"),
+        "auth_reset": config("THROTTLE_AUTH_RESET", default="5/min"),
+        "payment": config("THROTTLE_PAYMENT", default="20/min"),
+    },
 }
+
+# ── Login lockout + step-up (T5) ─────────────────────────────────────────
+AUTH_LOCKOUT_FAILURES = config("AUTH_LOCKOUT_FAILURES", default=5, cast=int)
+AUTH_LOCKOUT_WINDOW_MIN = config("AUTH_LOCKOUT_WINDOW_MIN", default=15, cast=int)
+# How long a password re-auth ("step-up") stays valid for money-moving actions.
+STEP_UP_TTL_SECONDS = config("STEP_UP_TTL_SECONDS", default=300, cast=int)
 
 # ── SimpleJWT ────────────────────────────────────────────────────────────
 SIMPLE_JWT = {
@@ -198,9 +212,10 @@ SIMPLE_JWT = {
 
 # ── allauth ──────────────────────────────────────────────────────────────
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
+    "apps.accounts.backends.LockoutModelBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # custom User has no `username`; avoids a 500 on bad login
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "optional"  # M0: optional; M1 enforces per policy

@@ -15,6 +15,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.permissions import StepUpPermission
 from apps.legal.permissions import IsFinancePolicyAdmin
 
 from . import governance
@@ -134,7 +135,8 @@ class RefundRejectView(APIView):
 class RefundExecuteView(APIView):
     """Execute an approved refund (idempotent, posts to ledger)."""
 
-    permission_classes = [IsAuthenticated, IsFinancePolicyAdmin]
+    permission_classes = [IsAuthenticated, IsFinancePolicyAdmin, StepUpPermission]
+    step_up_action = "refund.create"  # money leaves the platform: needs recent re-auth
 
     def post(self, request, refund_id: str):
         case = RefundCase.objects.filter(uuid=refund_id).first()
