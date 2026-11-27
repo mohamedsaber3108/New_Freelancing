@@ -11,8 +11,13 @@ Secrets are Fernet-encrypted (`cryptography` is already in requirements/base.txt
 
 Enforcement is `settings.STAFF_MFA_REQUIRED` (default OFF). It covers staff and superusers.
 
-shortcut: no recovery-code regeneration or self-service reset; an admin deletes the MfaDevice
-row (Django admin) to reset. Add self-service when the frontend MFA screens ship.
+First enrolment needs a one-time code a superuser issues out of band (`issue_enrolment_code`,
+management command `issue_mfa_enrol_code` or the User admin action), so a password alone
+cannot enrol. Bearer-token enrolment also needs a fresh step-up proof.
+
+shortcut: no self-service disable/recovery-code regeneration endpoints exist (so no freshness to
+add there); an admin deletes the MfaDevice row to reset. If those endpoints are added, they must
+require the step-up token like enrolment does.
 """
 
 from __future__ import annotations
