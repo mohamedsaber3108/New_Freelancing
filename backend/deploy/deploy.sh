@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# NOTE: for the systemd host only. The Docker stack uses /deploy/deploy.sh (see deploy/RUNBOOK.md).
 # USAM — one-command deploy (staging/first-live). Run on the server in backend/.
 set -euo pipefail
 

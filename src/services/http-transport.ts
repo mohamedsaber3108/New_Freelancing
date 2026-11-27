@@ -18,8 +18,16 @@
 import type { ApiEnvelope, ApiError } from "@/types";
 import { useAuthStore } from "@/stores/auth-store";
 import type { RequestOptions } from "./api-client";
+import {
+  STEP_UP_HEADER,
+  lockoutMessage,
+  obtainStepUpToken,
+  parseRetryAfter,
+  stepUpRequiredMessage,
+} from "./step-up";
 
-const RAW_BASE = (import.meta.env?.["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
+const RAW_BASE =
+  (import.meta.env?.["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 /** Versioned API root. When VITE_API_URL is unset we use a relative /api/v1 (same-origin/proxy). */
 export const REAL_API_BASE = `${RAW_BASE}/api/v1`;
 
@@ -34,6 +42,8 @@ function mapErrorCode(backendCode: string | undefined, status: number): ApiError
       return "not_found";
     case "VALIDATION_ERROR":
       return "validation";
+    case "STEP_UP_REQUIRED":
+      return "step_up_required";
     case "RATE_LIMITED":
       return "rate_limit";
     case "CONFLICT":
@@ -87,6 +97,7 @@ async function rawFetch<T>(
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
   if (isMutation(method)) headers["Idempotency-Key"] = requestId();
+  if (options.stepUpToken) headers[STEP_UP_HEADER] = options.stepUpToken;
 
   // Build RequestInit conditionally: with exactOptionalPropertyTypes, optional fields must be
   // omitted rather than set to `undefined`.
@@ -129,6 +140,15 @@ async function tryRefresh(): Promise<string | null> {
   }
 }
 
+async function apiRequestStepUp(password: string): Promise<{ stepUpToken: string }> {
+  const envelope = await realResolveRequest<{ stepUpToken: string }>("/auth/step-up", {
+    method: "POST",
+    body: { password },
+  });
+  if (!envelope.success) throw new Error(envelope.message);
+  return envelope.data;
+}
+
 export async function realResolveRequest<T>(
   path: string,
   options: RequestOptions,
@@ -141,7 +161,12 @@ export async function realResolveRequest<T>(
     response = await rawFetch<T>(path, options, accessToken);
   } catch {
     // Network failure → offline ApiError (matches mock adapter's offline scenario).
-    const error: ApiError = { status: 0, code: "offline", message: "Network unavailable", fieldErrors: null };
+    const error: ApiError = {
+      status: 0,
+      code: "offline",
+      message: "Network unavailable",
+      fieldErrors: null,
+    };
     throw error;
   }
 
@@ -153,7 +178,12 @@ export async function realResolveRequest<T>(
       try {
         response = await rawFetch<T>(path, options, accessToken);
       } catch {
-        const error: ApiError = { status: 0, code: "offline", message: "Network unavailable", fieldErrors: null };
+        const error: ApiError = {
+          status: 0,
+          code: "offline",
+          message: "Network unavailable",
+          fieldErrors: null,
+        };
         throw error;
       }
     } else {
@@ -185,5 +215,24 @@ export async function realResolveRequest<T>(
     message: envelope?.message ?? response.statusText ?? "Request failed",
     fieldErrors: (envelope?.errors as ApiError["fieldErrors"]) ?? null,
   };
+
+  // Step-up: ask for the password, then retry exactly once with the proof header.
+  if (error.code === "step_up_required") {
+    error.message = stepUpRequiredMessage();
+    if (!options.stepUpToken) {
+      const token = await obtainStepUpToken(async (password) => {
+        const proof = await apiRequestStepUp(password);
+        return proof.stepUpToken;
+      });
+      if (token) return realResolveRequest<T>(path, { ...options, stepUpToken: token });
+    }
+  }
+
+  // Lockout / throttle: bilingual message using Retry-After when the server sent it.
+  if (error.code === "rate_limit") {
+    const retryAfter = parseRetryAfter(response.headers.get("Retry-After"));
+    if (retryAfter) error.retryAfterSeconds = retryAfter;
+    error.message = lockoutMessage(retryAfter);
+  }
   throw error;
 }

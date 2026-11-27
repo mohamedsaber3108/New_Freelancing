@@ -77,7 +77,7 @@ class LedgerTransactionAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
 
 
 @admin.register(Wallet)
-class WalletAdmin(admin.ModelAdmin):
+class WalletAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "owner_user",
         "owner_organization",
@@ -122,7 +122,7 @@ class InvoiceAdmin(admin.ModelAdmin):
 
 
 @admin.register(Refund)
-class RefundAdmin(admin.ModelAdmin):
+class RefundAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("reference", "counterparty", "amount", "status")
 
 
@@ -169,7 +169,7 @@ class RefundPolicyVersionAdmin(admin.ModelAdmin):
 
 
 @admin.register(RefundCase)
-class RefundCaseAdmin(admin.ModelAdmin):
+class RefundCaseAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("uuid", "user", "status", "amount_requested", "amount_approved", "currency")
     list_filter = ("status", "engagement_type", "currency")
     raw_id_fields = ("user", "policy_version")
@@ -188,7 +188,7 @@ class RefundAttemptAdmin(admin.ModelAdmin):
 
 
 @admin.register(Chargeback)
-class ChargebackAdmin(admin.ModelAdmin):
+class ChargebackAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("uuid", "status", "amount", "currency", "payment_reference", "provider")
     list_filter = ("status", "provider")
 

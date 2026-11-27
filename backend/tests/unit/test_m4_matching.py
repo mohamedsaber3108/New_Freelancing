@@ -33,9 +33,9 @@ class TestExtraction:
         lo, hi = extraction.extract_budget("budget between $5,000 and $12,000")
         assert lo == 5000.0 and hi == 12000.0
 
-    def test_single_budget_expands(self):
+    def test_single_budget_stays_single(self):
         lo, hi = extraction.extract_budget("around $10000")
-        assert lo == pytest.approx(8000.0) and hi == pytest.approx(12000.0)
+        assert lo == 10000.0 and hi == 10000.0
 
     def test_timeline(self):
         assert extraction.extract_timeline("finish in 6 weeks") == "6 weeks"
@@ -76,6 +76,7 @@ class TestSolutionRouter:
                 "title",
                 "summary",
                 "fit",
+                "estimatedConfidence",
                 "why",
                 "tradeoffs",
                 "estimatedCost",

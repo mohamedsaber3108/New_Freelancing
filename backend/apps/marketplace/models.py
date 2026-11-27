@@ -103,6 +103,33 @@ class Service(BaseModel):
         return self.status == ServiceStatus.PUBLISHED
 
 
+class ModerationAction(models.TextChoices):
+    APPROVE = "approve", "Approve"
+    REJECT = "reject", "Reject"
+    HIDE = "hide", "Hide"
+    RESTORE = "restore", "Restore"
+
+
+class ModerationDecision(BaseModel):
+    """Append-only record of one staff decision on a service. Content is never deleted."""
+
+    service = models.ForeignKey(
+        Service, on_delete=models.SET_NULL, null=True, blank=True, related_name="moderation"
+    )
+    service_uuid = models.UUIDField(db_index=True)
+    reviewer = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    action = models.CharField(max_length=12, choices=ModerationAction.choices)
+    from_status = models.CharField(max_length=16)
+    to_status = models.CharField(max_length=16)
+    reason = models.TextField(blank=True, default="")
+
+    class Meta:
+        db_table = "marketplace_moderation_decision"
+        ordering = ["-created_at"]
+
+
 class ServicePackageTier(models.TextChoices):
     BASIC = "basic", "Basic"
     STANDARD = "standard", "Standard"

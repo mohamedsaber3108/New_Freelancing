@@ -135,6 +135,8 @@ export type DiscoveryFilters = {
   aiPreference?: AiPreference[];
   sort?: "match" | "rating" | "price_asc" | "price_desc" | "fastest";
   scenario?: string;
+  /** 1-based page; the API default page size is 20. */
+  page?: number;
 };
 
 export type FallbackAction = {
@@ -147,6 +149,12 @@ export type FallbackAction = {
 export type DiscoveryResponse = {
   items: DiscoveryItem[];
   total: number;
+  page?: number;
+  pageSize?: number;
+  /** More pages exist after this one. */
+  hasMore?: boolean;
+  /** True when more matches exist than `total` reports (talent cap). */
+  capped?: boolean;
   /** Total ignoring filters — used to explain "no exact match". */
   totalInMode: number;
   interpretation: string | null;
