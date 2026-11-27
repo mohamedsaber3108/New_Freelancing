@@ -42,8 +42,7 @@ class DiscoverySearchView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        filters = request.data or {}
-        result = search_engine.search(filters)
+        result = search_engine.search(search_engine.parse_filters(request.data))
         return Response(result)
 
 
@@ -56,7 +55,7 @@ class DiscoveryItemView(APIView):
 
         # Resolve across corpora by uuid (talent first, then services/solutions/teams/experts).
         for mode in ("talent", "services", "solutions", "teams", "experts"):
-            res = search_engine.search({"mode": mode})
+            res = search_engine.search(search_engine.parse_filters({"mode": mode}), paginate=False)
             for it in res["items"]:
                 if it["id"] == str(item_id):
                     return Response(it)
@@ -217,12 +216,16 @@ class UnifiedSearchView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        filters = {
-            "mode": request.query_params.get("type", "talent"),
-            "query": request.query_params.get("q", ""),
-            "sort": request.query_params.get("sort", "match"),
+        params = request.query_params
+        raw = {
+            "mode": params.get("type", "talent"),
+            "query": params.get("q", ""),
+            "sort": params.get("sort", "match"),
         }
-        return Response(search_engine.search(filters))
+        for key in ("page", "pageSize", "minRating", "maxPrice"):
+            if key in params:
+                raw[key] = params[key]
+        return Response(search_engine.search(search_engine.parse_filters(raw)))
 
 
 @extend_schema(

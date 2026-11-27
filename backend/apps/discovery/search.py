@@ -9,10 +9,73 @@ returns actionable fallbacks rather than "0 results".
 
 from __future__ import annotations
 
+from rest_framework.exceptions import ValidationError
+
 from apps.marketplace.models import Expert, Service, ServiceStatus, Solution, Team
 from apps.talent.models import ProfileVisibility, Provider
 
 from . import matching
+from .textnorm import matches, tokens
+
+MODES = ("talent", "services", "solutions", "teams", "experts")
+SORTS = ("match", "rating", "price_asc", "price_desc")
+MAX_QUERY_LEN = 100
+MAX_PAGE_SIZE = 50
+DEFAULT_PAGE_SIZE = 20
+
+
+def _number(raw, name, lo, hi=None):
+    if isinstance(raw, bool):
+        raise ValidationError({name: "Must be a number."})
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        raise ValidationError({name: "Must be a number."}) from None
+    if value != value or value < lo or (hi is not None and value > hi):
+        raise ValidationError({name: "Out of range."})
+    return value
+
+
+def parse_filters(raw) -> dict:
+    """Validate untrusted search input; raises DRF ValidationError (HTTP 400)."""
+    if not isinstance(raw, dict):
+        raise ValidationError({"detail": "Expected an object."})
+    out = dict(raw)
+    mode = raw.get("mode") or "talent"
+    if mode not in MODES:
+        raise ValidationError({"mode": f"Must be one of: {', '.join(MODES)}."})
+    sort = raw.get("sort") or "match"
+    if sort not in SORTS:
+        raise ValidationError({"sort": f"Must be one of: {', '.join(SORTS)}."})
+    query = raw.get("query") or ""
+    if not isinstance(query, str):
+        raise ValidationError({"query": "Must be text."})
+    if len(query) > MAX_QUERY_LEN:
+        raise ValidationError({"query": f"At most {MAX_QUERY_LEN} characters."})
+    out.update(mode=mode, sort=sort, query=query)
+    if raw.get("minRating") not in (None, ""):
+        out["minRating"] = _number(raw["minRating"], "minRating", 0, 5)
+    else:
+        out.pop("minRating", None)
+    if raw.get("maxPrice") not in (None, ""):
+        out["maxPrice"] = _number(raw["maxPrice"], "maxPrice", 0)
+    else:
+        out.pop("maxPrice", None)
+    for key in ("skills", "industries"):
+        val = raw.get(key)
+        if val in (None, ""):
+            out.pop(key, None)
+        elif (
+            not isinstance(val, list)
+            or len(val) > 20
+            or not all(isinstance(v, str) and len(v) <= MAX_QUERY_LEN for v in val)
+        ):
+            raise ValidationError({key: "Must be a list of at most 20 short strings."})
+    out["page"] = int(_number(raw.get("page", 1), "page", 1, 100000))
+    out["pageSize"] = int(
+        _number(raw.get("pageSize", DEFAULT_PAGE_SIZE), "pageSize", 1, MAX_PAGE_SIZE)
+    )
+    return out
 
 
 def _visible_providers():
@@ -39,9 +102,10 @@ def _initials(name: str) -> str:
     return "".join(p[0].upper() for p in parts[:2]) or "?"
 
 
-def search(filters: dict) -> dict:
+def search(filters: dict, paginate: bool = True) -> dict:
+    """`filters` must come from parse_filters. paginate=False returns every match (internal)."""
     mode = filters.get("mode", "talent")
-    query = (filters.get("query") or "").lower().strip()
+    query = tokens(filters.get("query"))
     brief = _brief_from_filters(filters)
 
     if mode == "talent":
@@ -57,6 +121,11 @@ def search(filters: dict) -> dict:
     else:
         items, total_in_mode = [], 0
 
+    if filters.get("minRating") and mode in ("talent", "services", "teams", "experts"):
+        items = [i for i in items if i["rating"] >= filters["minRating"]]
+    if filters.get("maxPrice"):
+        items = [i for i in items if not i["price"] or i["price"]["amount"] <= filters["maxPrice"]]
+
     # Sorting
     sort = filters.get("sort", "match")
     if sort == "rating":
@@ -68,14 +137,22 @@ def search(filters: dict) -> dict:
     else:  # match (default)
         items.sort(key=lambda x: x["matchScore"], reverse=True)
 
+    total = len(items)
+    facet_counts = _facets(items)
+    page, page_size = filters.get("page", 1), filters.get("pageSize", DEFAULT_PAGE_SIZE)
+    if paginate:
+        items = items[(page - 1) * page_size : page * page_size]
     response = {
         "items": items,
-        "total": len(items),
+        "total": total,
+        "page": page if paginate else 1,
+        "pageSize": page_size if paginate else total,
+        "hasMore": paginate and page * page_size < total,
         "totalInMode": total_in_mode,
         "interpretation": _interpretation(filters, brief),
         "relaxedFilters": [],
         "fallbacks": [],
-        "facetCounts": _facets(items),
+        "facetCounts": facet_counts,
     }
     if not items:
         response["fallbacks"] = _fallbacks(filters)
@@ -85,20 +162,14 @@ def search(filters: dict) -> dict:
 def _search_talent(query, filters, brief):
     qs = _visible_providers()
     total_in_mode = qs.count()
-    ranked = matching.rank_providers(list(qs), brief, limit=50)
-    items = []
-    for provider, result in ranked:
-        if (
-            query
-            and query not in provider.name.lower()
-            and query not in provider.headline.lower()
-            and not any(query in s.skill.name.lower() for s in provider.provider_skills.all())
-        ):
-            continue
-        if filters.get("minRating") and provider.rating < filters["minRating"]:
-            continue
-        items.append(_talent_item(provider, result))
-    return items, total_in_mode
+    # Text filter first, then rank: a match must not be cut off by the top-N limit.
+    candidates = [
+        p
+        for p in qs
+        if matches(query, p.name, p.headline, *(s.skill.name for s in p.provider_skills.all()))
+    ]
+    ranked = matching.rank_providers(candidates, brief, limit=200)
+    return [_talent_item(provider, result) for provider, result in ranked], total_in_mode
 
 
 def _talent_item(provider, result):
@@ -175,9 +246,10 @@ def _search_services(query, filters):
     total = qs.count()
     items = []
     for s in qs:
-        if query and query not in s.title.lower() and query not in (s.summary or "").lower():
+        if not matches(query, s.title, s.title_ar, s.summary):
             continue
-        pkg = s.packages.order_by("price_amount").first()
+        packages = sorted(s.packages.all(), key=lambda p: p.price_amount)  # prefetched: no query
+        pkg = packages[0] if packages else None
         items.append(
             {
                 "id": str(s.uuid),
@@ -190,7 +262,7 @@ def _search_services(query, filters):
                 "reviewCount": s.review_count,
                 "price": _money(pkg.price_amount if pkg else None, s.currency),
                 "priceSuffix": "",
-                "matchScore": _text_match(query, s.title, s.summary),
+                "matchScore": _text_match(query, s.title, s.title_ar, s.summary),
                 "matchReasons": (
                     [{"type": "skill", "label": "Matches your search"}] if query else []
                 ),
@@ -205,7 +277,7 @@ def _search_services(query, filters):
                             "price": _money(p.price_amount, p.currency),
                             "deliveryDays": p.delivery_days,
                         }
-                        for p in s.packages.all()
+                        for p in packages
                     ],
                 },
             }
@@ -218,7 +290,7 @@ def _search_solutions(query, filters):
     total = qs.count()
     items = []
     for sol in qs:
-        if query and query not in sol.title.lower() and query not in (sol.problem or "").lower():
+        if not matches(query, sol.title, sol.problem):
             continue
         items.append(
             {
@@ -254,7 +326,7 @@ def _search_teams(query, filters):
     total = qs.count()
     items = []
     for t in qs:
-        if query and query not in t.name.lower() and query not in (t.focus or "").lower():
+        if not matches(query, t.name, t.focus):
             continue
         items.append(
             {
@@ -291,9 +363,10 @@ def _search_experts(query, filters):
     total = qs.count()
     items = []
     for e in qs:
-        if query and query not in e.name.lower() and query not in (e.specialty or "").lower():
+        if not matches(query, e.name, e.specialty):
             continue
-        ct = e.consultation_types.first()
+        cts = list(e.consultation_types.all())  # prefetched: no query
+        ct = cts[0] if cts else None
         items.append(
             {
                 "id": str(e.uuid),
@@ -321,9 +394,8 @@ def _search_experts(query, filters):
 
 
 def _text_match(query, *fields) -> float:
-    if not query:
-        return 70.0
-    return 85.0 if any(query in (f or "").lower() for f in fields) else 40.0
+    # Items reaching here already passed matches(); a query means a real text hit.
+    return 85.0 if query else 70.0
 
 
 def _interpretation(filters, brief):
