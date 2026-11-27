@@ -31,6 +31,15 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Start the setup first to get a secret.",
         "ar": "ابدأ الإعداد أولاً للحصول على المفتاح السري.",
     },
+    "mfa_enrol_code_invalid": {
+        "en": "The enrolment code is missing, wrong, expired or already used. "
+        "Ask a superuser for a new one.",
+        "ar": "رمز الإعداد مفقود أو خاطئ أو منتهي أو مستخدم. اطلب رمزاً جديداً من المسؤول.",
+    },
+    "step_up_required": {
+        "en": "Confirm your password again (step-up) before changing two-step verification.",
+        "ar": "أعد تأكيد كلمة المرور قبل تغيير التحقق بخطوتين.",
+    },
     "credentials_invalid": {
         "en": "Email or password is incorrect.",
         "ar": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",

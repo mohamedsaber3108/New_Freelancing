@@ -147,10 +147,23 @@ class TokenRefreshView(APIView):
             )
         try:
             refresh = RefreshToken(token)
+            user = User.objects.get(id=refresh["user_id"])
+            # Staff with MFA required: only a token minted after the second factor may refresh.
+            # Older tokens (before MFA was required or before enrolment) are refused.
+            if mfa.applies_to(user) and not (
+                refresh.get(mfa.TOKEN_CLAIM) is True and mfa.has_confirmed_device(user)
+            ):
+                refresh.blacklist()
+                return Response(
+                    {"detail": "Invalid or expired refresh token."},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
             access = str(refresh.access_token)
             # ROTATE_REFRESH_TOKENS is on: issue a new refresh, blacklist the old.
             refresh.blacklist()
-            new_refresh = RefreshToken.for_user(User.objects.get(id=refresh["user_id"]))
+            new_refresh = RefreshToken.for_user(user)
+            if mfa.applies_to(user):
+                new_refresh[mfa.TOKEN_CLAIM] = True
             return Response({"accessToken": access, "refreshToken": str(new_refresh)})
         except (TokenError, User.DoesNotExist):
             return Response(
@@ -399,6 +412,9 @@ def _enrol_user(request):
     Returns (user, None) or (None, refusal Response).
     """
     user = request.user if request.user.is_authenticated else None
+    if user is not None and not step_up.is_verified(user, request.META.get(step_up.HEADER)):
+        # A bearer token alone is not fresh: it may be a stolen or old session.
+        return None, Response(mfa_payload("step_up_required"), status=status.HTTP_403_FORBIDDEN)
     if user is None:
         email = str(request.data.get("email", "")).strip()
         password = request.data.get("password")
@@ -413,7 +429,19 @@ def _enrol_user(request):
             )
     if not mfa.is_staff_user(user):
         return None, Response(mfa_payload("mfa_staff_only"), status=status.HTTP_403_FORBIDDEN)
+    if lockout.is_locked(user.email):
+        _record_login(request, user.email, user, "blocked")
+        raise _locked_error()
     return user, None
+
+
+def _check_enrol_code(request, user):
+    """Out-of-band proof: a live code a superuser issued. Wrong ones count toward lockout."""
+    if mfa.enrolment_code_valid(user, request.data.get("enrolCode")):
+        return None
+    _record_login(request, user.email, user, "failed")
+    audit.record("auth.mfa.enrol_code_failed", resource_type="user", resource_id=str(user.uuid))
+    return Response(mfa_payload("mfa_enrol_code_invalid"), status=status.HTTP_403_FORBIDDEN)
 
 
 @extend_schema(
@@ -440,10 +468,15 @@ class MfaEnrolStartView(APIView):
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "auth_login"
+    throttle_scope = "mfa_enrol"
 
     def post(self, request):
         user, refused = _enrol_user(request)
+        if refused is not None:
+            return refused
+        if mfa.has_confirmed_device(user):
+            return Response(mfa_payload("mfa_already_enrolled"), status=status.HTTP_409_CONFLICT)
+        refused = _check_enrol_code(request, user)
         if refused is not None:
             return refused
         secret = mfa.start_enrolment(user)
@@ -475,7 +508,7 @@ class MfaEnrolConfirmView(APIView):
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "auth_login"
+    throttle_scope = "mfa_enrol"
 
     def post(self, request):
         user, refused = _enrol_user(request)
@@ -488,11 +521,13 @@ class MfaEnrolConfirmView(APIView):
             return Response(mfa_payload("mfa_not_started"), status=status.HTTP_400_BAD_REQUEST)
         if device.confirmed_at is not None:
             return Response(mfa_payload("mfa_already_enrolled"), status=status.HTTP_409_CONFLICT)
-        if lockout.is_locked(user.email):
-            _record_login(request, user.email, user, "blocked")
-            raise _locked_error()
+        refused = _check_enrol_code(request, user)
+        if refused is not None:
+            return refused
         code = request.data.get("code")
-        codes = mfa.confirm_enrolment(user, code if isinstance(code, str) else "")
+        codes = mfa.confirm_enrolment(
+            user, code if isinstance(code, str) else "", request.data.get("enrolCode")
+        )
         if codes is None:
             _record_login(request, user.email, user, "failed")
             return Response(mfa_payload("mfa_invalid"), status=status.HTTP_400_BAD_REQUEST)

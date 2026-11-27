@@ -4,6 +4,9 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
+from apps.core import audit
+
+from . import mfa
 from .admin_forms import MfaAdminAuthenticationForm
 from .models import AccountSettings, LoginEvent, MfaDevice, User, UserSession, VerificationCase
 from .tokens import AuthToken
@@ -27,6 +30,7 @@ class MfaDeviceAdmin(UnfoldModelAdmin):
 
 @admin.register(User)
 class UserAdmin(DjangoUserAdmin, UnfoldModelAdmin):
+    actions = ["issue_mfa_enrol_code"]
     ordering = ["-created_at"]
     list_display = ["email", "name", "role", "status", "email_verified", "is_active", "created_at"]
     list_filter = ["role", "status", "email_verified", "is_active", "is_staff"]
@@ -47,6 +51,25 @@ class UserAdmin(DjangoUserAdmin, UnfoldModelAdmin):
         ("Soft delete", {"fields": ("is_deleted", "deleted_at")}),
         ("Audit", {"fields": ("uuid", "last_login", "date_joined", "created_at", "updated_at")}),
     )
+
+    @admin.action(description="Issue one-time MFA enrolment code (superuser only)")
+    def issue_mfa_enrol_code(self, request, queryset):
+        if not request.user.is_superuser:
+            self.message_user(request, "Only a superuser can issue enrolment codes.", "error")
+            return
+        for user in queryset.filter(is_active=True):
+            if not mfa.is_staff_user(user) or mfa.has_confirmed_device(user):
+                self.message_user(
+                    request, f"{user.email}: not staff or already enrolled.", "warning"
+                )
+                continue
+            code = mfa.issue_enrolment_code(user)
+            audit.record(
+                "auth.mfa.enrol_code_issued", resource_type="user", resource_id=str(user.uuid)
+            )
+            # Shown once to the issuing superuser; hand it to the staff member out of band.
+            self.message_user(request, f"{user.email}: {code} (one use, expires soon)", "warning")
+
     add_fieldsets = (
         (
             None,

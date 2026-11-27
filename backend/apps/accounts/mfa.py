@@ -23,19 +23,22 @@ import hmac
 import secrets
 import struct
 import time
+from datetime import timedelta
 from urllib.parse import quote
 
 from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
-from django.db import transaction
+from django.core.exceptions import ImproperlyConfigured
+from django.db import DatabaseError, transaction
 from django.utils import timezone
 
-from .models import MfaDevice, MfaRecoveryCode
+from .models import MfaDevice, MfaEnrolmentCode, MfaRecoveryCode
 
 STEP_SECONDS = 30
 DIGITS = 6
 WINDOW = 1
 RECOVERY_CODE_COUNT = 10
+TOKEN_CLAIM = "mfa"  # refresh-token claim: issued after the second factor passed
 _RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
@@ -86,8 +89,24 @@ def otpauth_uri(email: str, secret_b32: str) -> str:
 def _fernet() -> Fernet:
     key = settings.MFA_ENCRYPTION_KEY
     if not key:
+        if not settings.MFA_ALLOW_KEY_FALLBACK:  # fail closed outside DEBUG/test
+            raise ImproperlyConfigured("MFA_ENCRYPTION_KEY must be set for staff MFA.")
         key = base64.urlsafe_b64encode(hashlib.sha256(settings.SECRET_KEY.encode()).digest())
     return Fernet(key)
+
+
+def key_problem() -> str | None:
+    """Why MFA cannot run safely, or None. Used by the startup check."""
+    if settings.MFA_ENCRYPTION_KEY or settings.MFA_ALLOW_KEY_FALLBACK:
+        return None
+    if settings.STAFF_MFA_REQUIRED:
+        return "STAFF_MFA_REQUIRED is on but MFA_ENCRYPTION_KEY is not set."
+    try:
+        if MfaDevice.objects.exists():
+            return "MFA secrets exist but MFA_ENCRYPTION_KEY is not set."
+    except DatabaseError:  # table not migrated yet (first migrate)
+        return None
+    return None
 
 
 def _encrypt(secret_b32: str) -> str:
@@ -137,8 +156,36 @@ def start_enrolment(user) -> str | None:
     return secret
 
 
-def confirm_enrolment(user, code: str) -> list[str] | None:
-    """Check the first code, switch the device on and return recovery codes (shown once)."""
+def issue_enrolment_code(user, ttl_minutes: int | None = None) -> str:
+    """Superuser-issued one-time code (returned once, stored hashed). Replaces unused ones."""
+    ttl = settings.MFA_ENROL_CODE_TTL_MIN if ttl_minutes is None else ttl_minutes
+    raw = "".join(secrets.choice(_RECOVERY_ALPHABET) for _ in range(12))
+    with transaction.atomic():
+        MfaEnrolmentCode.objects.filter(user=user, used_at__isnull=True).delete()
+        MfaEnrolmentCode.objects.create(
+            user=user,
+            code_hash=_hash_code(raw),
+            expires_at=timezone.now() + timedelta(minutes=ttl),
+        )
+    return f"{raw[:4]}-{raw[4:8]}-{raw[8:]}"
+
+
+def _live_enrolment_codes(user, raw):
+    return MfaEnrolmentCode.objects.filter(
+        user=user,
+        code_hash=_hash_code(raw if isinstance(raw, str) else ""),
+        used_at__isnull=True,
+        expires_at__gt=timezone.now(),
+    )
+
+
+def enrolment_code_valid(user, raw) -> bool:
+    return _live_enrolment_codes(user, raw).exists()
+
+
+def confirm_enrolment(user, code: str, enrol_code=None) -> list[str] | None:
+    """Check the first code, burn the enrolment code, switch the device on, return recovery
+    codes (shown once). Anything wrong returns None and changes nothing."""
     with transaction.atomic():
         device = MfaDevice.objects.select_for_update().filter(user=user).first()
         if device is None or device.confirmed_at is not None:
@@ -146,6 +193,9 @@ def confirm_enrolment(user, code: str) -> list[str] | None:
         secret = _decrypt(device.secret_enc)
         step = match_step(secret, code) if secret else None
         if step is None:
+            return None
+        # Single use: a replayed or parallel request updates 0 rows.
+        if _live_enrolment_codes(user, enrol_code).update(used_at=timezone.now()) != 1:
             return None
         device.confirmed_at = timezone.now()
         device.last_used_step = step
