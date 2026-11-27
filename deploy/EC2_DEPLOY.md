@@ -24,6 +24,7 @@ docker --version && docker compose version
 ```
 
 ## 3. Get the code onto the server
+Use option A. Option B (tarball) bypasses the deploy log, snapshot and rollback scripts.
 Option A — git (after you push to a remote):
 ```bash
 git clone <your-repo-url> usam && cd usam
@@ -79,9 +80,10 @@ After TLS is live, set `SECURE_SSL_REDIRECT=True` in `.env` and `docker compose 
 ## Operations
 - Logs:            `docker compose logs -f web` (or frontend/nginx/worker)
 - Restart:         `docker compose restart web`
-- Update deploy:   `git pull` (or re-upload) then `docker compose up -d --build`
+- Update deploy:   `deploy/deploy.sh <commit-sha>` (snapshot, health check, log). See `deploy/RUNBOOK.md`.
+- Rollback:        `deploy/rollback.sh <commit-sha>`. Restore test: `deploy/restore-test.sh`.
 - Stop:            `docker compose down`  (add `-v` to also wipe the database volume)
-- DB backup:       `docker compose exec db pg_dump -U usam usam > backup-$(date +%F).sql`
+- DB backup:       taken by `deploy/deploy.sh` before each release (custom-format dump, checked, mode 0600).
 
 ## Notes
 - The frontend calls the API **same-origin** (`/api/v1`), proxied by nginx — no API URL is

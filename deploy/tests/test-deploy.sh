@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Offline test of deploy.sh / rollback.sh using a fake `docker` and a throwaway git repo.
+# No network, no real Docker. Run:  bash deploy/tests/test-deploy.sh
+set -euo pipefail
+
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+T="$(mktemp -d)"
+trap 'rm -rf "$T"' EXIT
+FAILS=0
+ok()   { echo "PASS: $1"; }
+fail() { echo "FAIL: $1"; FAILS=$((FAILS + 1)); }
+
+# Fake docker: records calls; health result comes from $STUB_HEALTH_FILE (0 = healthy).
+mkdir -p "$T/bin"
+cat > "$T/bin/docker" <<'EOF'
+#!/usr/bin/env bash
+echo "docker $*" >> "$STUB_CALLS"
+case "$*" in
+  *"ps --status running"*) echo db; echo web ;;
+  *pg_dump*) echo "DUMPDATA" ;;
+  *"python -c"*) exit "$(cat "$STUB_HEALTH_FILE")" ;;
+esac
+exit 0
+EOF
+chmod +x "$T/bin/docker"
+export PATH="$T/bin:$PATH" STUB_CALLS="$T/calls" STUB_HEALTH_FILE="$T/health"
+echo 0 > "$STUB_HEALTH_FILE"; : > "$STUB_CALLS"
+
+# origin + clone with the deploy scripts committed.
+git init -q --bare "$T/origin.git"
+git clone -q "$T/origin.git" "$T/repo" 2>/dev/null
+git -C "$T/repo" config user.email t@example.com
+git -C "$T/repo" config user.name test
+git -C "$T/repo" checkout -q -b main
+mkdir -p "$T/repo/deploy" "$T/repo/backend/apps/x/migrations"
+cp "$SRC"/deploy/*.sh "$T/repo/deploy/"
+echo a > "$T/repo/backend/apps/x/migrations/0001_a.py"
+git -C "$T/repo" add -A
+git -C "$T/repo" commit -q -m one
+git -C "$T/repo" push -q origin main
+SHA1="$(git -C "$T/repo" rev-parse HEAD)"
+printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=pw\nALLOWED_HOSTS=h\nCORS_ALLOWED_ORIGINS=http://h\n' \
+  "0123456789012345678901234567890123456789" > "$T/repo/.env"
+
+export DEPLOY_STATE_DIR="$T/state" HEALTH_TIMEOUT=3
+D="$T/repo/deploy/deploy.sh"
+
+# 1. refuses without EXPECTED_HOSTNAME
+if "$D" "$SHA1" >/dev/null 2>&1; then fail "runs without EXPECTED_HOSTNAME"; else ok "refuses without EXPECTED_HOSTNAME"; fi
+# 2. refuses on the wrong host
+if EXPECTED_HOSTNAME=nope "$D" "$SHA1" >/dev/null 2>&1; then fail "runs on wrong host"; else ok "refuses on wrong host"; fi
+export EXPECTED_HOSTNAME="$(hostname)"
+# 3. happy path
+if FORCE=1 "$D" "$SHA1" >/dev/null 2>&1 && grep -q "result=healthy" "$T/state/deploy.log"; then ok "deploys and logs healthy"; else fail "deploy happy path"; fi
+if grep -q "pg_dump" "$T/calls" && ls "$T"/state/backups/usam-* >/dev/null 2>&1; then ok "snapshot taken"; else fail "snapshot taken"; fi
+# 4. idempotent
+if "$D" "$SHA1" >/dev/null 2>&1 && grep -q "result=noop" "$T/state/deploy.log"; then ok "second run is a no-op"; else fail "idempotent rerun"; fi
+# 5. commit not on main refused
+git -C "$T/repo" checkout -q -b side
+echo b > "$T/repo/f"; git -C "$T/repo" add f; git -C "$T/repo" commit -q -m side
+SIDE="$(git -C "$T/repo" rev-parse HEAD)"
+git -C "$T/repo" checkout -q --detach "$SHA1"
+if "$D" "$SIDE" >/dev/null 2>&1; then fail "deploys commit not on main"; else ok "refuses commit not on main"; fi
+# 6. failed health, no migrations -> auto code rollback
+git -C "$T/repo" checkout -q main
+echo c > "$T/repo/g"; git -C "$T/repo" add g; git -C "$T/repo" commit -q -m two
+git -C "$T/repo" push -q origin main
+SHA2="$(git -C "$T/repo" rev-parse HEAD)"
+git -C "$T/repo" checkout -q --detach "$SHA1"
+echo 1 > "$STUB_HEALTH_FILE"
+if "$D" "$SHA2" >/dev/null 2>&1; then fail "reports failure"; else ok "failed health exits non-zero"; fi
+grep -q "result=FAILED" "$T/state/deploy.log" && ok "failure logged" || fail "failure logged"
+[ "$(git -C "$T/repo" rev-parse HEAD)" = "$SHA1" ] && ok "code rolled back to previous" || fail "code rolled back to previous"
+# 7. failed health, with migrations -> no auto rollback
+git -C "$T/repo" checkout -q main
+echo d > "$T/repo/backend/apps/x/migrations/0002_b.py"; git -C "$T/repo" add backend; git -C "$T/repo" commit -q -m three
+git -C "$T/repo" push -q origin main
+SHA3="$(git -C "$T/repo" rev-parse HEAD)"
+git -C "$T/repo" checkout -q --detach "$SHA1"
+"$D" "$SHA3" >"$T/out7" 2>&1 || true
+[ "$(git -C "$T/repo" rev-parse HEAD)" = "$SHA3" ] && ok "migration release is not auto rolled back" || fail "migration release is not auto rolled back"
+# 8. restore needs explicit confirmation
+DUMP="$(ls "$T"/state/backups/usam-* | head -n1)"
+if "$T/repo/deploy/rollback.sh" --restore "$DUMP" "$SHA1" >/dev/null 2>&1; then fail "restore without confirm"; else ok "restore needs --yes-overwrite-live-db"; fi
+
+[ "$FAILS" -eq 0 ] || { echo "--- test 7 output"; cat "$T/out7"; }
+echo "failures: $FAILS"
+[ "$FAILS" -eq 0 ]

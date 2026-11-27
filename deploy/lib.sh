@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# Shared helpers for deploy.sh, rollback.sh, restore-test.sh. Source it, do not run it.
+# Runs ON THE SERVER, inside a git checkout of this repo. Needs: git, docker compose, bash.
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# State lives outside the repo: dumps and the deploy log must never be committed.
+STATE_DIR="${DEPLOY_STATE_DIR:-$HOME/usam-deploy}"
+BACKUP_DIR="$STATE_DIR/backups"
+LOG_FILE="$STATE_DIR/deploy.log"
+HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-120}"   # seconds to wait for /health/ready/
+KEEP_BACKUPS="${KEEP_BACKUPS:-14}"
+DB_SERVICE="${DB_SERVICE:-db}"
+DB_USER="${DB_USER:-usam}"
+DB_NAME="${DB_NAME:-usam}"
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+say() { echo "==> $*"; }
+
+compose() { docker compose --project-directory "$REPO_DIR" "$@"; }
+
+init_state() {
+  umask 077
+  mkdir -p "$BACKUP_DIR"
+  chmod 700 "$STATE_DIR" "$BACKUP_DIR"
+  touch "$LOG_FILE"
+}
+
+# One line per event: time, user, host, action, sha, result.
+log_event() {
+  printf '%s | user=%s | host=%s | %s\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(id -un)" "$(hostname)" "$*" >> "$LOG_FILE"
+}
+
+# Host-name check before every release: refuse to run on the wrong machine.
+check_host() {
+  if [ -z "${EXPECTED_HOSTNAME:-}" ]; then
+    die "set EXPECTED_HOSTNAME to this server's hostname (output of: hostname). Refusing to run without it."
+  fi
+  [ "$(hostname)" = "$EXPECTED_HOSTNAME" ] \
+    || die "hostname is '$(hostname)', expected '$EXPECTED_HOSTNAME'. Wrong server."
+}
+
+# Names only. Values are never printed.
+check_env_file() {
+  local f="$REPO_DIR/.env" name val
+  [ -f "$f" ] || die "$f missing. Copy backend/.env.production.example to .env and fill it in."
+  for name in SECRET_KEY POSTGRES_PASSWORD ALLOWED_HOSTS CORS_ALLOWED_ORIGINS; do
+    val="$(grep -E "^${name}=" "$f" | tail -n1 | cut -d= -f2- || true)"
+    [ -n "$val" ] || die ".env: $name is missing or empty"
+  done
+  val="$(grep -E '^SECRET_KEY=' "$f" | tail -n1 | cut -d= -f2-)"
+  [ "${#val}" -ge 32 ] || die ".env: SECRET_KEY is shorter than 32 characters"
+}
+
+require_clean_tree() {
+  [ -z "$(git -C "$REPO_DIR" status --porcelain --untracked-files=no)" ] \
+    || die "working tree has local changes. Live-only edits must be saved to a branch first, never overwritten."
+}
+
+current_sha() { git -C "$REPO_DIR" rev-parse HEAD; }
+
+# 0 = ready. Runs inside the web container so it does not depend on TLS or nginx.
+# The Host header is the first ALLOWED_HOSTS entry (Django rejects other hosts).
+health_ok() {
+  compose exec -T web python -c '
+import os, sys, urllib.request
+h = os.environ.get("ALLOWED_HOSTS", "localhost").split(",")[0].strip().lstrip(".")
+if h in ("", "*"):
+    h = "localhost"
+req = urllib.request.Request("http://127.0.0.1:8000/health/ready/", headers={"Host": h})
+try:
+    sys.exit(0 if urllib.request.urlopen(req, timeout=5).status == 200 else 1)
+except Exception:
+    sys.exit(1)
+' >/dev/null 2>&1
+}
+
+wait_healthy() {
+  local waited=0
+  while [ "$waited" -lt "$HEALTH_TIMEOUT" ]; do
+    if health_ok; then return 0; fi
+    sleep 3; waited=$((waited + 3))
+  done
+  return 1
+}
+
+# Optional second check through the public edge (nginx + TLS). Set PUBLIC_HEALTH_URL.
+public_health_ok() {
+  [ -z "${PUBLIC_HEALTH_URL:-}" ] && return 0
+  curl -fsS --max-time 10 "$PUBLIC_HEALTH_URL" >/dev/null
+}
+
+# Is the db container running? (false on a first deploy)
+db_running() {
+  [ -n "$(compose ps --status running --services 2>/dev/null | grep -x "$DB_SERVICE" || true)" ]
+}
+
+# pg_dump custom format, checked with pg_restore --list. Prints the file path.
+# BACKUP_GPG_RECIPIENT set -> file is encrypted (.gpg). Unset -> 0600 file in a 0700 dir.
+snapshot_db() {
+  local ts out
+  ts="$(date -u +%Y%m%dT%H%M%SZ)"
+  out="$BACKUP_DIR/usam-$ts.dump"
+  compose exec -T "$DB_SERVICE" pg_dump -U "$DB_USER" -Fc "$DB_NAME" > "$out" \
+    || { rm -f "$out"; die "pg_dump failed"; }
+  [ -s "$out" ] || { rm -f "$out"; die "pg_dump produced an empty file"; }
+  compose exec -T "$DB_SERVICE" pg_restore --list < "$out" >/dev/null \
+    || { rm -f "$out"; die "dump failed the pg_restore --list check"; }
+  if [ -n "${BACKUP_GPG_RECIPIENT:-}" ]; then
+    gpg --batch --yes --encrypt --recipient "$BACKUP_GPG_RECIPIENT" --output "$out.gpg" "$out" \
+      || die "gpg encryption failed (plain dump kept at $out)"
+    rm -f "$out"
+    out="$out.gpg"
+  fi
+  # Keep only the newest KEEP_BACKUPS files.
+  ls -1t "$BACKUP_DIR"/usam-* 2>/dev/null | tail -n +"$((KEEP_BACKUPS + 1))" | xargs -r rm -f --
+  echo "$out"
+}
+
+# Print a dump (decrypting if needed) to stdout.
+read_dump() {
+  case "$1" in
+    *.gpg) gpg --batch --decrypt "$1" ;;
+    *) cat "$1" ;;
+  esac
+}
+
+latest_dump() { ls -1t "$BACKUP_DIR"/usam-* 2>/dev/null | head -n1; }
+
+# "yes" if migration files differ between two commits, else "no".
+schema_change() {
+  if [ -n "$(git -C "$REPO_DIR" diff --name-only "$1" "$2" -- 'backend/apps/*/migrations/*.py')" ]; then
+    echo yes
+  else
+    echo no
+  fi
+}
+
+# Check out a commit and rebuild/restart the stack.
+apply_sha() {
+  git -C "$REPO_DIR" checkout --detach "$1"
+  compose up -d --build
+}

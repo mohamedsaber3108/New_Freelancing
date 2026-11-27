@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# NOTE: for the systemd host only. The Docker stack uses /deploy/rollback.sh (see deploy/RUNBOOK.md).
 # USAM — one-command rollback to a previous commit (staging/first-live).
 # Usage: ./deploy/rollback.sh [commit-sha]   (omit to see recent commits)
 set -euo pipefail
