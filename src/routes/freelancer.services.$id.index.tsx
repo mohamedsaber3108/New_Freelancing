@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel, StatCard } from "@/design-system/primitives";
 import { ModerationNotice } from "@/features/freelancer/moderation-notice";
+import { servicePillStatus } from "@/features/freelancer/service-pill-status";
 import { Bullets, FreelancerShell, KeyValue, Section, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerServiceDetail } from "@/hooks/use-freelancer";
 
@@ -36,7 +37,7 @@ function ServiceDetailPage() {
             <Panel className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-semibold">{data.title}</h2>
-                <StatusPill status={data.status} />
+                <StatusPill status={servicePillStatus(data)} />
                 <Badge variant="secondary">{data.category}</Badge>
               </div>
               <ModerationNotice service={data} />
