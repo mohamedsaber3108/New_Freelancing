@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -40,11 +40,24 @@ class ConversationsView(APIView):
 class ThreadView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def get(self, request, thread_id):
+    def _conversation(self, request, thread_id):
+        # Only members read or write. A non-member gets 404, so ids do not leak.
         c = Conversation.objects.filter(uuid=thread_id, members=request.user).first()
         if not c:
             raise NotFound("Conversation not found.")
-        return Response(pj.conversation_thread(c))
+        return c
+
+    def get(self, request, thread_id):
+        c = self._conversation(request, thread_id)
+        return Response(pj.conversation_thread(c, request.user))
+
+    @extend_schema(request=_JsonBody, responses={201: OpenApiResponse(description="ChatMessage")})
+    def post(self, request, thread_id):
+        c = self._conversation(request, thread_id)
+        body = request.data.get("body")
+        if not isinstance(body, str) or not body.strip() or len(body) > 5000:
+            raise ValidationError({"body": "Write 1 to 5000 characters."})
+        return Response(pj.post_message(c, request.user, body.strip()), status=201)
 
 
 @extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="Notification list")})

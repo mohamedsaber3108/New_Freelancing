@@ -12,6 +12,7 @@ from .models import (
     AIMemorySettings,
     Conversation,
     MatchPreferences,
+    Message,
     NotificationPreference,
     PlatformNotification,
     PrivacySettings,
@@ -276,10 +277,45 @@ def conversation(c: Conversation) -> dict:
     }
 
 
-def conversation_thread(c: Conversation) -> dict:
+def message(m: Message, user=None) -> dict:
+    if m.legacy is not None:  # copied from the old JSON list: return it unchanged
+        return m.legacy
+    return {
+        "id": str(m.uuid),
+        "author": m.author,
+        "authorRole": m.author_role,
+        "at": m.created_at.isoformat(),
+        "body": m.body,
+        "mine": bool(user is not None and m.sender_id == user.pk),
+        "flagged": m.flagged,
+    }
+
+
+def thread_messages(c: Conversation, user=None) -> list:
+    # Dual read: the table is the source once it has rows; the JSON column is the fallback.
+    rows = list(c.rows.all())
+    if rows:
+        return [message(m, user) for m in rows]
+    return c.messages or []
+
+
+def post_message(c: Conversation, user, body: str) -> dict:
+    """Append one message. Caller must have checked that `user` is a member."""
+    m = Message.objects.create(
+        conversation=c,
+        sender=user,
+        author=user.get_full_name() or user.email,
+        author_role=c.kind,
+        body=body,
+    )
+    Conversation.objects.filter(pk=c.pk).update(last_message=body[:1000], last_at=m.created_at)
+    return message(m, user)
+
+
+def conversation_thread(c: Conversation, user=None) -> dict:
     return {
         "conversation": conversation(c),
-        "messages": c.messages or [],
+        "messages": thread_messages(c, user),
         "aiSummary": {
             "headline": f"Summary of {c.title}",
             "points": [],
