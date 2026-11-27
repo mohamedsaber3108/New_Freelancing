@@ -5,7 +5,6 @@ from __future__ import annotations
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.utils.html import format_html
-from django.utils.safestring import mark_safe
 
 from apps.core import audit
 
@@ -21,9 +20,10 @@ class MfaAdminAuthenticationForm(AdminAuthenticationForm):
     """
 
     otp = forms.CharField(
-        label=mark_safe(  # noqa: S308 - constant markup
-            '<span lang="en" dir="ltr">Authenticator code</span> '
-            '<span lang="ar" dir="rtl">رمز التحقق</span>'
+        label=format_html(
+            '<span lang="en" dir="ltr">{}</span> <span lang="ar" dir="rtl">{}</span>',
+            "Authenticator code",
+            "رمز التحقق",
         ),
         required=False,
         strip=True,
