@@ -6,6 +6,7 @@ and the old `backend/deploy/*.sh` (those are for a systemd host and do not fit t
 | Script | Job |
 |---|---|
 | `deploy/deploy.sh <sha>` | Snapshot DB, check out the commit, build, start, health check, log. Safe to re-run. |
+| `deploy/first-deploy.sh` | New empty host only. Proves the DB is empty, then starts only the `db` container. Run before `deploy.sh`. |
 | `deploy/rollback.sh <sha>` | Put the code back on an older commit. `--restore <dump> --yes-overwrite-live-db` also reloads the DB. |
 | `deploy/restore-test.sh [dump]` | Load a dump into a scratch DB, compare row counts, remove the scratch DB. |
 | `deploy/tests/test-deploy.sh` | Offline test of the scripts (fake docker, throwaway git repo). |
@@ -21,8 +22,9 @@ and the old `backend/deploy/*.sh` (those are for a systemd host and do not fit t
    live data is left behind. Before the first deploy, check both:
    `docker compose config | head -n 3` (prints the project name) and `docker volume ls | grep pgdata`
    (the live volume must be the one named `<project>_pgdata`).
-   If no `db` container is running, `deploy.sh` stops and does nothing. Set `FIRST_DEPLOY=1` only on a real
-   first install with no data to lose.
+   If no `db` container is running, `deploy.sh` stops and does nothing. There is no flag that skips the
+   snapshot (the old `FIRST_DEPLOY=1` is gone and is ignored). A NEW, empty host is the only exception,
+   and it goes through `deploy/first-deploy.sh` (see "First deploy on a new empty host" below).
 2. Export the host check value: `export EXPECTED_HOSTNAME="$(hostname)"` once, then put the literal
    hostname in the shell profile of the deploy user. A wrong server stops the script.
 3. Optional, recommended: `BACKUP_GPG_RECIPIENT=<key id>` encrypts dumps. Without it dumps are plain
@@ -30,6 +32,19 @@ and the old `backend/deploy/*.sh` (those are for a systemd host and do not fit t
 4. Optional: `PUBLIC_HEALTH_URL=https://<domain>/health/ready/` adds a check through nginx and TLS.
 
 State lives in `~/usam-deploy` (override with `DEPLOY_STATE_DIR`): `backups/` and `deploy.log`.
+
+## First deploy on a new empty host (never on the live host)
+```
+EXPECTED_HOSTNAME=<hostname> EXPECTED_COMPOSE_PROJECT=<project> deploy/first-deploy.sh
+```
+Then run `deploy/deploy.sh <sha>` as usual: it finds the db, takes its snapshot (of the empty db) and builds.
+`first-deploy.sh` refuses, and starts nothing, when:
+- the compose project name (`COMPOSE_PROJECT_NAME`, else `.env`, else the clone directory name) is not `EXPECTED_COMPOSE_PROJECT`;
+- a `db` container is already running (this is not a first deploy);
+- the volume `<project>_pgdata` exists and holds `PG_VERSION` (it has database data);
+- the volume exists and cannot be listed, or the postgres image is unknown (emptiness is not proven).
+If the volume does not exist, or exists with no `PG_VERSION`, it runs `docker compose up -d db`. It never
+removes or recreates a volume. If it refuses on the live host, that is correct: use `deploy.sh`.
 
 ## Deploy
 ```
@@ -41,7 +56,7 @@ What it does, in order:
 3. Same commit already running and healthy: prints "nothing to do" and exits 0 (`FORCE=1` to redeploy).
 4. Prints "Schema change: yes/no" (do migration files differ from the running commit).
 5. `pg_dump -Fc` snapshot, checked with `pg_restore --list`. If no DB container runs, the script stops
-   (fail closed). `FIRST_DEPLOY=1` skips the snapshot, for a real first install only.
+   (fail closed, nothing is built). The snapshot cannot be skipped.
    The snapshot covers the database only. The `media` volume (user uploads) is NOT in it.
    If `BACKUP_GPG_RECIPIENT` is set but gpg fails, the script stops and the PLAIN dump stays on disk
    (the message gives its path): encrypt or remove it by hand.

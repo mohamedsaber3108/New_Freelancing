@@ -17,6 +17,9 @@ cat > "$T/bin/docker" <<'EOF'
 echo "docker $*" >> "$STUB_CALLS"
 case "$*" in
   *"ps --status running"*) [ -e "$STUB_DB_DOWN" ] || echo db; echo web ;;
+  *"volume inspect"*) [ -e "$STUB_VOLUME" ] || exit 1 ;;
+  *"config --images"*) echo postgres:16-alpine ;;
+  *"run --rm"*) cat "$STUB_VOLUME_LIST" ;;
   *pg_dump*) echo "DUMPDATA" ;;
   *pg_restore*--clean*) cat >/dev/null; [ -e "$STUB_RESTORE_FAIL" ] && exit 1 ;;
   *"python -c"*) exit "$(cat "$STUB_HEALTH_FILE")" ;;
@@ -27,6 +30,8 @@ chmod +x "$T/bin/docker"
 export PATH="$T/bin:$PATH" STUB_CALLS="$T/calls" STUB_HEALTH_FILE="$T/health"
 # Flag files: create to make the fake db "not running" / the fake pg_restore fail.
 export STUB_DB_DOWN="$T/db-down" STUB_RESTORE_FAIL="$T/restore-fail"
+# The fake pgdata volume exists when $STUB_VOLUME exists; its file listing is $STUB_VOLUME_LIST.
+export STUB_VOLUME="$T/volume" STUB_VOLUME_LIST="$T/volume-list"
 echo 0 > "$STUB_HEALTH_FILE"; : > "$STUB_CALLS"
 
 # origin + clone with the deploy scripts committed.
@@ -86,15 +91,31 @@ git -C "$T/repo" checkout -q --detach "$SHA1"
 DUMP="$(ls "$T"/state/backups/usam-* | head -n1)"
 if "$T/repo/deploy/rollback.sh" --restore "$DUMP" "$SHA1" >/dev/null 2>&1; then fail "restore without confirm"; else ok "restore needs --yes-overwrite-live-db"; fi
 
-# 9. db container not running -> refuse (C1), nothing built; FIRST_DEPLOY=1 allows it
+# 9. db container not running -> refuse, nothing built, and the old FIRST_DEPLOY=1 flag is no bypass
 echo 0 > "$STUB_HEALTH_FILE"
 touch "$STUB_DB_DOWN"
 : > "$STUB_CALLS"
 if FORCE=1 DEPLOY_ALLOW_BRANCH=1 "$D" "$SHA1" >"$T/out9" 2>&1; then fail "deploys with db not running"; else ok "refuses when db is not running"; fi
-grep -q "FIRST_DEPLOY=1" "$T/out9" && ok "refusal names FIRST_DEPLOY=1" || fail "refusal names FIRST_DEPLOY=1"
+grep -q "first-deploy.sh" "$T/out9" && ok "refusal names first-deploy.sh" || fail "refusal names first-deploy.sh"
 grep -q "up -d" "$T/calls" && fail "built although db was not running" || ok "nothing built when refused"
-if FIRST_DEPLOY=1 FORCE=1 DEPLOY_ALLOW_BRANCH=1 "$D" "$SHA1" >/dev/null 2>&1; then ok "FIRST_DEPLOY=1 allows it"; else fail "FIRST_DEPLOY=1 allows it"; fi
-rm -f "$STUB_DB_DOWN"
+if FIRST_DEPLOY=1 FORCE=1 DEPLOY_ALLOW_BRANCH=1 "$D" "$SHA1" >/dev/null 2>&1; then fail "old FIRST_DEPLOY=1 flag still bypasses"; else ok "old FIRST_DEPLOY=1 flag does not bypass"; fi
+grep -q "up -d" "$T/calls" && fail "built with old flag and db down" || ok "nothing built with old flag"
+# 9b. first-deploy.sh: empty-db proof. The repo dir is named "repo", so the project is "repo".
+F="$T/repo/deploy/first-deploy.sh"
+: > "$STUB_CALLS"
+if "$F" >/dev/null 2>&1; then fail "first-deploy without EXPECTED_COMPOSE_PROJECT"; else ok "first-deploy needs EXPECTED_COMPOSE_PROJECT"; fi
+if EXPECTED_COMPOSE_PROJECT=other "$F" >/dev/null 2>&1; then fail "first-deploy wrong project"; else ok "first-deploy refuses wrong project name"; fi
+touch "$STUB_VOLUME"; echo PG_VERSION > "$STUB_VOLUME_LIST"
+if EXPECTED_COMPOSE_PROJECT=repo "$F" >"$T/out9b" 2>&1; then fail "first-deploy over a volume with data"; else ok "first-deploy refuses a volume holding PG_VERSION"; fi
+grep -q "PG_VERSION" "$T/out9b" && ok "refusal says why" || fail "refusal says why"
+grep -q "up -d" "$T/calls" && fail "started although volume had data" || ok "nothing started over live data"
+: > "$STUB_VOLUME_LIST"
+if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1 && grep -q "up -d db" "$T/calls"; then ok "first-deploy starts db on an empty existing volume"; else fail "first-deploy empty volume"; fi
+rm -f "$STUB_VOLUME"; : > "$STUB_CALLS"
+if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1 && grep -q "up -d db" "$T/calls"; then ok "first-deploy starts db when no volume exists"; else fail "first-deploy no volume"; fi
+rm -f "$STUB_DB_DOWN"; : > "$STUB_CALLS"
+if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1; then fail "first-deploy with db running"; else ok "first-deploy refuses when db already runs"; fi
+grep -q "up -d" "$T/calls" && fail "started with db running" || ok "nothing started with db running"
 # 10. restore failure path (C2): app stays stopped, loud message, safety snapshot named, no rebuild
 touch "$STUB_RESTORE_FAIL"
 : > "$STUB_CALLS"

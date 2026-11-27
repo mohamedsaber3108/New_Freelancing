@@ -90,9 +90,20 @@ public_health_ok() {
   curl -fsS --max-time 10 "$PUBLIC_HEALTH_URL" >/dev/null
 }
 
-# Is the db container running? (false on a first deploy)
+# Is the db container running? (false on a new host: see first-deploy.sh)
 db_running() {
   [ -n "$(compose ps --status running --services 2>/dev/null | grep -x "$DB_SERVICE" || true)" ]
+}
+
+# Compose project name as compose will compute it: COMPOSE_PROJECT_NAME (env, then .env),
+# else the lower-cased clone directory name with characters outside [a-z0-9_-] removed.
+compose_project_name() {
+  local n="${COMPOSE_PROJECT_NAME:-}"
+  if [ -z "$n" ] && [ -f "$REPO_DIR/.env" ]; then
+    n="$(grep -E '^COMPOSE_PROJECT_NAME=' "$REPO_DIR/.env" | tail -n1 | cut -d= -f2- || true)"
+  fi
+  [ -n "$n" ] || n="$(basename "$REPO_DIR" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_-')"
+  echo "$n"
 }
 
 # pg_dump custom format, checked with pg_restore --list. Prints the file path.

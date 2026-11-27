@@ -8,8 +8,8 @@
 # (only when the release has no migrations), one line in the deploy log.
 # Environment (all optional except EXPECTED_HOSTNAME): DEPLOY_STATE_DIR, HEALTH_TIMEOUT,
 # BACKUP_GPG_RECIPIENT, PUBLIC_HEALTH_URL, DEPLOY_ALLOW_BRANCH=1, FORCE=1.
-# FIRST_DEPLOY=1 is needed only when no db container is running (real first install).
-# Without it the script refuses, because it cannot take the pre-deploy snapshot.
+# The snapshot cannot be skipped. With no running db container the script refuses.
+# A new empty host starts its db with deploy/first-deploy.sh (proves the db is empty).
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -41,18 +41,12 @@ fi
 SCHEMA="$(schema_change "$PREVIOUS" "$TARGET")"
 say "Release $TARGET (from $PREVIOUS). Schema change: $SCHEMA"
 
-SNAPSHOT="none"
-if db_running; then
-  say "Pre-deploy snapshot"
-  SNAPSHOT="$(snapshot_db)"
-  say "Snapshot saved: $SNAPSHOT"
-elif [ "${FIRST_DEPLOY:-0}" = "1" ]; then
-  say "No running database container. FIRST_DEPLOY=1 is set, so no snapshot is taken."
-else
-  # Fail closed: a stopped db, or a clone in a different directory (new compose project,
-  # new empty pgdata volume), must never turn into a deploy with no backup.
-  die "the '$DB_SERVICE' container is not running, so no snapshot can be taken. Check: docker compose ps; docker compose config | head -n 3 (project name); docker volume ls | grep pgdata. Only on a real first install, set FIRST_DEPLOY=1."
-fi
+# Fail closed, no bypass: a stopped db, or a clone in a different directory (new compose
+# project, new empty pgdata volume), must never turn into a deploy with no backup.
+db_running || die "the '$DB_SERVICE' container is not running, so no snapshot can be taken. Nothing was built. Check: docker compose ps; docker compose config | head -n 3 (project name); docker volume ls | grep pgdata. On a NEW empty host only, run deploy/first-deploy.sh first."
+say "Pre-deploy snapshot"
+SNAPSHOT="$(snapshot_db)"
+say "Snapshot saved: $SNAPSHOT"
 
 say "Building and starting $TARGET"
 if apply_sha "$TARGET" && wait_healthy && public_health_ok; then
