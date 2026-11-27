@@ -30,7 +30,8 @@ CI (`.github/workflows/backend-ci.yml`) runs automatically on push.
 
 ### 2. Provision production secrets
 Copy `backend/.env.production.example` → your host's `.env` (or secrets manager) and fill:
-- `SECRET_KEY` — generate:
+- `POSTGRES_PASSWORD` — required by `docker-compose.yml`; compose stops without it. Use a long random value.
+- `SECRET_KEY` — required by `docker-compose.yml`; generate:
   `python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"`
 - `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `DATABASE_URL`, `REDIS_URL`
 - (optional) `PAYMENT_GATEWAY=stripe` + `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET`

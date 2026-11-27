@@ -1,0 +1,48 @@
+name: E2E baseline (manual)
+
+# The Playwright and axe specs have never run in CI. Their first run is a baseline,
+# not a pass, so this workflow is manual and does not block merges.
+# Run it from the Actions tab and set base_url to a staging or preview site.
+# The default base URL in playwright.config.ts is the live site: use it only with the owner's consent.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to test (staging or preview URL)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_BASE_URL: ${{ inputs.base_url }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run specs
+        run: npx playwright test
+        continue-on-error: true
+
+      - name: Upload report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: e2e-report
+          path: e2e-report
+          if-no-files-found: ignore

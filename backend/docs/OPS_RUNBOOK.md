@@ -44,6 +44,7 @@ python manage.py collectstatic --noinput
 ## 4. Running
 ### Docker (recommended)
 ```bash
+# first set POSTGRES_PASSWORD and SECRET_KEY in the root .env (see .env.example); both are required
 docker compose up --build          # web:8000 + worker + beat + postgres + redis
 ```
 ### Bare-metal (systemd units in backend/deploy/)

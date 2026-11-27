@@ -5,6 +5,7 @@ Full stack: **PostgreSQL 16 + Redis 7 + web (gunicorn) + Celery worker + Celery 
 ## Quick start
 ```bash
 # from the repo root (where docker-compose.yml lives)
+cp .env.example .env               # then set POSTGRES_PASSWORD and SECRET_KEY (both required)
 docker compose up --build
 ```
 - Web API: http://localhost:8000/api/v1/
@@ -25,7 +26,7 @@ then serves via gunicorn. `worker` and `beat` run the same image with different 
 
 ## Configuration (env)
 Set via a root `.env` (docker compose reads it) or your shell. Key vars:
-- `SECRET_KEY` (required for real deploys), `ALLOWED_HOSTS`, `DEBUG`
+- `POSTGRES_PASSWORD` and `SECRET_KEY` (both required: compose stops without them), `ALLOWED_HOSTS`, `DEBUG`
 - `DATABASE_URL` (compose sets `postgres://usam:...@db:5432/usam`)
 - `REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`
 - `CORS_ALLOWED_ORIGINS` (frontend origin, e.g. `http://localhost:5173`)

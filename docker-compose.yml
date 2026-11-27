@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: usam
       POSTGRES_USER: usam
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-usam_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -30,10 +30,10 @@ services:
     command: ["web"]
     environment: &django_env
       DJANGO_SETTINGS_MODULE: config.settings.production
-      SECRET_KEY: ${SECRET_KEY:-please-change-me-in-real-deploys-0123456789}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
       DEBUG: "False"
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
-      DATABASE_URL: postgres://usam:${POSTGRES_PASSWORD:-usam_dev_password}@db:5432/usam
+      DATABASE_URL: postgres://usam:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/usam
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
