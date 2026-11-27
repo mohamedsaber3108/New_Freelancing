@@ -136,6 +136,34 @@ class Conversation(BaseModel):
         ordering = ["-last_at", "-created_at"]
 
 
+class Message(BaseModel):
+    """One chat message (MS-01). Replaces the JSON list in Conversation.messages.
+
+    Rows copied from the old JSON list keep the whole original dict in `legacy`, so the
+    API can return them unchanged. The old JSON column stays until the owner cuts over.
+    """
+
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="rows")
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="platform_messages",
+    )
+    author = models.CharField(max_length=255, blank=True, default="")
+    author_role = models.CharField(max_length=64, blank=True, default="")
+    body = models.TextField(blank=True, default="")
+    read_at = models.DateTimeField(null=True, blank=True)
+    flagged = models.BooleanField(default=False, db_index=True)
+    legacy = models.JSONField(null=True, blank=True)  # original JSON item, if copied
+
+    class Meta:
+        db_table = "platform_message"
+        ordering = ["id"]
+        indexes = [models.Index(fields=["conversation", "id"])]
+
+
 class Lead(BaseModel):
     owner_user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="crm_leads"
