@@ -45,5 +45,6 @@ REST_FRAMEWORK = {
         "auth_register": "100000/min",
         "auth_reset": "100000/min",
         "payment": "100000/min",
+        "search": "100000/min",
     },
 }

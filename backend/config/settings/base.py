@@ -197,6 +197,8 @@ REST_FRAMEWORK = {
         "payment": config("THROTTLE_PAYMENT", default="20/min"),
         "ai_proposal": "20/min",
         "thread_post": "30/min",
+        # Discovery search (each request scans rows in Python).
+        "search": "30/min",
     },
 }
 

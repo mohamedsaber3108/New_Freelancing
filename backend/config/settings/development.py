@@ -15,6 +15,7 @@ REST_FRAMEWORK = {
         "user": "10000/min",
         "ai_proposal": "1000/min",
         "thread_post": "300/min",
+        "search": "1000/min",
     },
 }
 
