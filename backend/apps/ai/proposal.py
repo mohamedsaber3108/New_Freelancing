@@ -82,7 +82,10 @@ def _price_range(provider, brief: dict, n_milestones: int) -> dict:
         # shortcut: the x1.5 upper bound over the starting price is an assumed factor, not data.
         # Upgrade: use the freelancer's own past project prices.
         low, high = start, start * Decimal(str(ASSUMED_START_PRICE_FACTOR))
-        basis = f"your starting price, up to an assumed ×{ASSUMED_START_PRICE_FACTOR} for the upper end"
+        basis = (
+            "your starting price, up to an assumed "
+            f"×{ASSUMED_START_PRICE_FACTOR} for the upper end"
+        )
     elif provider and provider.hourly_rate_amount:
         hourly = Decimal(provider.hourly_rate_amount)
         h = ASSUMED_HOURS_PER_MILESTONE
@@ -103,7 +106,10 @@ def _price_range(provider, brief: dict, n_milestones: int) -> dict:
             basis += "; within the client's budget" if within else "; outside the client's budget"
         else:
             # Never compare amounts in different or unstated currencies (judge ruling).
-            basis += "; the client's budget is in a different or unstated currency, so it is not compared"
+            basis += (
+                "; the client's budget is in a different or unstated currency, "
+                "so it is not compared"
+            )
     return {
         "currency": currency,
         "min": float(round(low, 0)) if low is not None else None,
@@ -204,7 +210,9 @@ def build_proposal(user, project_text: str, client_name: str = "") -> dict:
             # number is used. The letter text contains no price.
             "assumedHoursPerMilestone": dict(ASSUMED_HOURS_PER_MILESTONE),
             "assumedStartingPriceFactor": ASSUMED_START_PRICE_FACTOR,
-            "assumptionsNote": "Assumptions, not data. Confirm or edit them before using the price.",
+            "assumptionsNote": (
+                "Assumptions, not data. Confirm or edit them before using the price."
+            ),
         },
         "questionsForClient": questions,
         "proposal": letter,
