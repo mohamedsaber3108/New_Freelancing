@@ -18,7 +18,7 @@ echo "docker $*" >> "$STUB_CALLS"
 case "$*" in
   *"ps --status running"*) [ -e "$STUB_DB_DOWN" ] || echo db; echo web ;;
   *pg_dump*) echo "DUMPDATA" ;;
-  *pg_restore*--clean*) [ -e "$STUB_RESTORE_FAIL" ] && exit 1 ;;
+  *pg_restore*--clean*) cat >/dev/null; [ -e "$STUB_RESTORE_FAIL" ] && exit 1 ;;
   *"python -c"*) exit "$(cat "$STUB_HEALTH_FILE")" ;;
 esac
 exit 0
