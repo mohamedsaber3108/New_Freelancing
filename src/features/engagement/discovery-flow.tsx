@@ -293,7 +293,7 @@ const PRIORITIES: { value: BriefPriority; label: string }[] = [
 ];
 
 export function BriefConfirmation() {
-  const { tr } = useI18n();
+  const { tr, formatNumber } = useI18n();
   const { brief, setBrief, confirmBrief, briefConfirmed } = useEngagementStore();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<ExtractedBrief | null>(null);
@@ -463,7 +463,7 @@ export function BriefConfirmation() {
             value={
               brief.budgetKnown === false || brief.budgetMax <= 0
                 ? tr("Not specified yet")
-                : <bdi>{budgetText(brief, (n) => Math.round(n).toLocaleString(), tr)}</bdi>
+                : <bdi>{budgetText(brief, (n) => formatNumber(Math.round(n)), tr)}</bdi>
             }
           />
           <KeyValue

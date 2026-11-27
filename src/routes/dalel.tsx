@@ -43,12 +43,9 @@ const CAPABILITIES = [
   { title: "Hands you into the flow", body: "Straight into matching, proposal, contract and funding." },
 ];
 
-function money(value: number) {
-  return `$${Math.round(value).toLocaleString()}`;
-}
-
 function DalelPage() {
-  const { tr } = useI18n();
+  const { tr, formatNumber } = useI18n();
+  const money = (value: number) => `$${formatNumber(Math.round(value))}`;
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [asked, setAsked] = useState("");
@@ -201,7 +198,7 @@ function DalelPage() {
                       "Budget band",
                       brief.budgetKnown === false || brief.budgetMax <= 0
                         ? tr("Not specified yet")
-                        : budgetText(brief, (n) => Math.round(n).toLocaleString(), tr),
+                        : budgetText(brief, (n) => formatNumber(Math.round(n)), tr),
                     ],
                     ["Expected outcome", brief.expectedOutcome],
                   ].map(([label, text]) => (
@@ -259,13 +256,15 @@ function DalelPage() {
                         {option.why.slice(0, 2).map((reason) => (
                           <li key={reason} className="flex gap-2 text-muted-foreground">
                             <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                            {reason}
+                            {tr(reason)}
                           </li>
                         ))}
                       </ul>
                       <p className="mt-4 text-sm font-medium tabular-nums">
-                        {money(option.estimatedCost[0])} – {money(option.estimatedCost[1])} ·{" "}
-                        {option.estimatedWeeks[0]}–{option.estimatedWeeks[1]} weeks
+                        <bdi>
+                          {money(option.estimatedCost[0])} – {money(option.estimatedCost[1])} ·{" "}
+                          {option.estimatedWeeks[0]}–{option.estimatedWeeks[1]} {tr("weeks")}
+                        </bdi>
                       </p>
                     </li>
                   ))}

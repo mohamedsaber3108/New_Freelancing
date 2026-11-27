@@ -40,9 +40,12 @@ export const phrasesAr: Record<string, string> = {
   "Describe your problem": "اشرح مشكلتك",
   "Not specified yet": "لم يُحدد بعد",
   "Estimated confidence": "درجة الثقة التقديرية",
+  "Low-confidence estimate: add the skills and budget to refine it":
+    "تقدير منخفض الثقة: أضف المهارات والميزانية لتحسينه",
   "Low": "منخفضة",
   "Medium": "متوسطة",
   "High": "عالية",
+  "weeks": "أسابيع",
   "currency not stated": "العملة غير مذكورة",
   "about": "حوالي",
   "AI confidence": "ثقة الذكاء الاصطناعي",
