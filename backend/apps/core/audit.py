@@ -15,11 +15,17 @@ def record(
     after: dict | None = None,
     reason: str = "",
     ip: str | None = None,
+    actor=None,
 ) -> AuditLog:
+    """`actor` (a user) overrides the middleware context, which is empty for JWT requests."""
     tenant = get_tenant_context()
+    if actor is not None:
+        actor_id, actor_type = str(getattr(actor, "uuid", actor.pk)), "user"
+    else:
+        actor_id, actor_type = tenant.actor_id or "", tenant.actor_type
     return AuditLog.objects.create(
-        actor_id=tenant.actor_id or "",
-        actor_type=tenant.actor_type,
+        actor_id=actor_id,
+        actor_type=actor_type,
         action=action,
         resource_type=resource_type,
         resource_id=str(resource_id),

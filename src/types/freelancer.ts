@@ -137,8 +137,12 @@ export type FreelancerService = {
   requirements: string[];
   faq: { q: string; a: string }[];
   portfolio: string[];
-  status: "draft" | "published" | "paused";
+  status: "draft" | "review" | "published" | "paused";
   stats: { views: number; orders: number; conversionPct: number; rating: number };
+  /** Staff review result for the owner. `state` is null when nothing needs the owner's attention. */
+  moderation?: {
+    state: { key: "in_review" | "rejected"; labelEn: string; labelAr: string; reason: string } | null;
+  } | null;
 };
 
 export type PricingIntelligence = {

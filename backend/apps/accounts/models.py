@@ -274,3 +274,45 @@ class VerificationCase(BaseModel):
         constraints = [
             models.UniqueConstraint(fields=["user", "tier"], name="uq_verification_user_tier"),
         ]
+
+
+class MfaDevice(BaseModel):
+    """TOTP device for staff (T5b). The secret is Fernet-encrypted (see `mfa.py`)."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mfa_device"
+    )
+    secret_enc = models.TextField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    # Last accepted 30 s time step; a code is refused unless its step is greater (no replay).
+    last_used_step = models.BigIntegerField(default=0)
+
+    class Meta:
+        db_table = "accounts_mfa_device"
+
+
+class MfaEnrolmentCode(BaseModel):
+    """One-time code a superuser issues out of band; first MFA enrolment needs it (hashed)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mfa_enrolment_codes"
+    )
+    code_hash = models.CharField(max_length=64, db_index=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "accounts_mfa_enrolment_code"
+
+
+class MfaRecoveryCode(BaseModel):
+    """One-time recovery code, stored as a keyed hash only."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mfa_recovery_codes"
+    )
+    code_hash = models.CharField(max_length=64, db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "accounts_mfa_recovery_code"

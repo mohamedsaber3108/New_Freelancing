@@ -3,6 +3,7 @@
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
+MFA_ALLOW_KEY_FALLBACK = True  # tests only; production never falls back to SECRET_KEY
 ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 
 # Deterministic, sufficiently long signing key for tests (avoids weak-key warnings).
@@ -19,6 +20,12 @@ DATABASES = {
 # Fast password hashing in tests.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
+# Plain static storage: rendering admin pages needs no collectstatic manifest.
+STORAGES = {
+    **STORAGES,  # noqa: F405
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
 # Celery runs synchronously in tests.
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
@@ -29,4 +36,17 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 # Disable throttling noise in tests.
 from .base import REST_FRAMEWORK  # noqa: E402
 
-REST_FRAMEWORK = {**REST_FRAMEWORK, "DEFAULT_THROTTLE_CLASSES": ()}
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,
+    "DEFAULT_THROTTLE_CLASSES": (),
+    # Scoped throttles stay on the views; rates are huge so unrelated tests never hit them.
+    "DEFAULT_THROTTLE_RATES": {
+        **REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
+        "auth_login": "100000/min",
+        "auth_register": "100000/min",
+        "auth_reset": "100000/min",
+        "payment": "100000/min",
+        "mfa_enrol": "100000/min",
+        "search": "100000/min",
+    },
+}

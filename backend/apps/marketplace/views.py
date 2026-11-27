@@ -6,6 +6,7 @@ published/active-filtered. Writes route through the Policy Decision Engine + aud
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.db import transaction
 from django.utils.text import slugify
 from django_filters.rest_framework import DjangoFilterBackend
@@ -229,13 +230,22 @@ class SaveServiceView(APIView):
         if not svc and not title:
             return Response({"title": ["Title is required."]}, status=status.HTTP_400_BAD_REQUEST)
 
+        new_status = data.get("status", svc.status if svc else ServiceStatus.DRAFT)
+        # SV-01: only staff publish. "published" from the owner means "send for review",
+        # unless the service is already public (edits of a live service stay live).
+        if (
+            new_status == ServiceStatus.PUBLISHED
+            and settings.SERVICE_APPROVAL_REQUIRED
+            and not (svc and svc.status == ServiceStatus.PUBLISHED)
+        ):
+            new_status = ServiceStatus.REVIEW
         fields = dict(
             title=title or (svc.title if svc else ""),
             description=data.get("description", svc.description if svc else ""),
             skills=data.get("skills", svc.skills if svc else []),
             deliverables=data.get("deliverables", svc.deliverables if svc else []),
             requirements=data.get("requirements", svc.requirements if svc else []),
-            status=data.get("status", svc.status if svc else ServiceStatus.DRAFT),
+            status=new_status,
         )
         if svc is None:
             base_slug = slugify(title) or "service"
@@ -261,7 +271,7 @@ class SaveServiceView(APIView):
             for k, v in fields.items():
                 setattr(svc, k, v)
             svc.save()
-            if data.get("status") == "published":
+            if svc.status == ServiceStatus.PUBLISHED and data.get("status") == "published":
                 emit("service.published", "service", str(svc.uuid), {"title": svc.title})
             audit.record("service.updated", resource_type="service", resource_id=str(svc.uuid))
         return Response(FreelancerServiceSerializer(svc).data)

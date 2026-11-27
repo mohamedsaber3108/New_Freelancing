@@ -6,6 +6,8 @@ import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/design-system/primitives";
+import { ModerationNotice } from "@/features/freelancer/moderation-notice";
+import { servicePillStatus } from "@/features/freelancer/service-pill-status";
 import { FreelancerShell, KeyValue, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerServices } from "@/hooks/use-freelancer";
 
@@ -53,8 +55,9 @@ function ServicesPage() {
                     </Link>
                     <p className="text-sm text-muted-foreground">{service.category}</p>
                   </div>
-                  <StatusPill status={service.status} />
+                  <StatusPill status={servicePillStatus(service)} />
                 </div>
+                <ModerationNotice service={service} />
                 <p className="text-sm text-muted-foreground">{service.description}</p>
                 <div className="flex flex-wrap gap-2">
                   {service.skills.slice(0, 5).map((skill) => (
