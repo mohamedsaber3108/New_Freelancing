@@ -283,6 +283,8 @@ class ResetPasswordView(APIView):
             return Response({"detail": f"Reset token {state}."}, status=status.HTTP_400_BAD_REQUEST)
         user.set_password(serializer.validated_data["password"])
         user.save(update_fields=["password"])
+        # A valid reset token proves mailbox control: a success event ends any lockout.
+        _record_login(request, user.email, user, "success")
         audit.record("auth.password.reset", resource_type="user", resource_id=str(user.uuid))
         return Response({"email": user.email})
 

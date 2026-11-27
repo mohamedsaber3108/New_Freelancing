@@ -156,6 +156,58 @@ def test_policy_engine_requires_step_up_even_for_platform_admin(action):
     assert authorize(PolicyRequest(admin, action, context=ctx)) is Decision.ALLOW
 
 
+@pytest.mark.security
+def test_is_allowed_callers_use_no_step_up_action():
+    # Callers of is_allowed (grep, T5 review): marketplace/views.py "service.create",
+    # talent/views.py "skill.manage", PolicyPermission.required_action (no view sets it).
+    # is_allowed has no step-up proof, so a step-up action there would always be denied.
+    from apps.core.permissions_catalog import STEP_UP_ACTIONS
+
+    assert not {"service.create", "skill.manage"} & STEP_UP_ACTIONS
+
+
+# ── Password reset ends a lockout ────────────────────────────────────────────
+@pytest.mark.security
+def test_valid_password_reset_clears_lockout(api_client, user):
+    from apps.accounts.tokens import AuthToken, AuthTokenPurpose
+
+    for _ in range(settings.AUTH_LOCKOUT_FAILURES):
+        _login(api_client, user.email, "wrong-password")
+    assert _login(api_client, user.email, PW).status_code == 429
+    _, raw = AuthToken.issue(user, AuthTokenPurpose.PASSWORD_RESET)
+    new_pw = "brand-new-pass-98765"
+    done = api_client.post(
+        "/api/v1/auth/reset-password", {"token": raw, "password": new_pw}, format="json"
+    )
+    assert done.status_code == 200
+    assert _login(api_client, user.email, new_pw).status_code == 200
+
+
+@pytest.mark.security
+def test_invalid_reset_token_does_not_clear_lockout(api_client, user):
+    for _ in range(settings.AUTH_LOCKOUT_FAILURES):
+        _login(api_client, user.email, "wrong-password")
+    bad = api_client.post(
+        "/api/v1/auth/reset-password",
+        {"token": "x" * 40, "password": "brand-new-pass-98765"},
+        format="json",
+    )
+    assert bad.status_code == 400
+    assert _login(api_client, user.email, PW).status_code == 429
+
+
+# ── Proxy header trust ───────────────────────────────────────────────────────
+@pytest.mark.security
+def test_throttle_ident_ignores_spoofed_forwarded_for_by_default():
+    from rest_framework.request import Request
+    from rest_framework.test import APIRequestFactory
+    from rest_framework.throttling import AnonRateThrottle
+
+    assert settings.REST_FRAMEWORK["NUM_PROXIES"] == 0
+    req = APIRequestFactory().get("/", HTTP_X_FORWARDED_FOR="6.6.6.6", REMOTE_ADDR="1.2.3.4")
+    assert AnonRateThrottle().get_ident(Request(req)) == "1.2.3.4"
+
+
 # ── Scoped throttles ─────────────────────────────────────────────────────────
 @pytest.mark.security
 def test_payment_endpoint_returns_429_after_rate_limit(api_client, monkeypatch):

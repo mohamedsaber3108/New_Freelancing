@@ -183,6 +183,9 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
+    # Trusted reverse proxies in front of Django. 0 = ignore X-Forwarded-For, key throttles on
+    # REMOTE_ADDR (a client cannot spoof it). Set to the real proxy count in deploy.
+    "NUM_PROXIES": config("NUM_PROXIES", default=0, cast=int),
     "DEFAULT_THROTTLE_RATES": {
         "anon": "60/min",
         "user": "1000/min",
