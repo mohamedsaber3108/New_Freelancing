@@ -12,6 +12,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "1000/min",
         "user": "10000/min",
+        "ai_proposal": "1000/min",
         "thread_post": "300/min",
     },
 }
