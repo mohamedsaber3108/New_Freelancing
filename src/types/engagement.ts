@@ -251,13 +251,18 @@ export function confidenceLabel(option: Pick<RoutingOption, "fit" | "estimatedCo
   return level === "high" ? "High" : level === "medium" ? "Medium" : "Low";
 }
 
+/** Text level for the brief's 0-100 confidence; the number itself is never shown. */
+export function briefConfidenceLabel(confidence: number) {
+  return confidence >= 75 ? "High" : confidence >= 50 ? "Medium" : "Low";
+}
+
 /** One figure (min == max) reads "about N"; no currency named reads "currency not stated". */
 export function budgetText(
   brief: Pick<ExtractedBrief, "budgetMin" | "budgetMax" | "currency" | "currencyKnown">,
   fmt: (value: number) => string,
   tr: (text: string) => string,
 ) {
-  const unit = brief.currencyKnown === false || !brief.currency ? ` (${tr("currency not stated")})` : ` ${brief.currency}`;
+  const unit = brief.currencyKnown === false || !brief.currency ? ` (${tr("currency not stated")})` : ` ${tr(brief.currency)}`;
   const amount =
     brief.budgetMin === brief.budgetMax
       ? `${tr("about")} ${fmt(brief.budgetMax)}`

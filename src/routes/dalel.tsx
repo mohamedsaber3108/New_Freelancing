@@ -14,7 +14,7 @@ import { useAnalyzeBrief, useRoutingOptions } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 import { useEngagementStore } from "@/stores/engagement-store";
-import { budgetText, confidenceLabel, type ExtractedBrief } from "@/types/engagement";
+import { briefConfidenceLabel, budgetText, confidenceLabel, type ExtractedBrief } from "@/types/engagement";
 
 export const Route = createFileRoute("/dalel")({
   head: () =>
@@ -189,7 +189,7 @@ function DalelPage() {
                   <h3 className="text-sm font-semibold uppercase tracking-[0.12em]">
                     What Dalel understood
                   </h3>
-                  <Badge variant="secondary">{brief.confidence}% confidence</Badge>
+                  <Badge variant="secondary">{tr("AI confidence")}: {tr(briefConfidenceLabel(brief.confidence))}</Badge>
                 </div>
                 <dl className="mt-5 space-y-4 text-sm">
                   {[
@@ -207,7 +207,9 @@ function DalelPage() {
                   ].map(([label, text]) => (
                     <div key={label} className="grid grid-cols-[8rem_1fr] gap-3">
                       <dt className="text-muted-foreground">{label}</dt>
-                      <dd className="font-medium">{text}</dd>
+                      <dd className="font-medium">
+                        <bdi>{text}</bdi>
+                      </dd>
                     </div>
                   ))}
                 </dl>

@@ -35,6 +35,7 @@ import { useI18n } from "@/i18n/provider";
 import { useAnalyzeBrief, useBlueprint, useRoutingOptions } from "@/hooks/use-platform-data";
 import { useEngagementStore } from "@/stores/engagement-store";
 import {
+  briefConfidenceLabel,
   budgetText,
   confidenceLabel,
   type BriefPriority,
@@ -353,10 +354,13 @@ export function BriefConfirmation() {
 
       <div className="space-y-1">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>AI confidence</span>
-          <span>{brief.confidence}%</span>
+          <span>{tr("AI confidence")}</span>
+          <span>{tr(briefConfidenceLabel(brief.confidence))}</span>
         </div>
-        <Progress value={brief.confidence} aria-label="AI confidence" />
+        <Progress
+          value={brief.confidence}
+          aria-label={`${tr("AI confidence")}: ${tr(briefConfidenceLabel(brief.confidence))}`}
+        />
       </div>
 
       {editing ? (
@@ -459,7 +463,7 @@ export function BriefConfirmation() {
             value={
               brief.budgetKnown === false || brief.budgetMax <= 0
                 ? tr("Not specified yet")
-                : budgetText(brief, (n) => Math.round(n).toLocaleString(), tr)
+                : <bdi>{budgetText(brief, (n) => Math.round(n).toLocaleString(), tr)}</bdi>
             }
           />
           <KeyValue
