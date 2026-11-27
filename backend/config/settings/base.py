@@ -183,7 +183,12 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "1000/min", "ai_proposal": "20/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min",
+        "user": "1000/min",
+        "ai_proposal": "20/min",
+        "thread_post": "30/min",
+    },
 }
 
 # ── SimpleJWT ────────────────────────────────────────────────────────────
