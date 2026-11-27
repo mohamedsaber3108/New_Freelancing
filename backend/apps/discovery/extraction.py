@@ -285,13 +285,30 @@ def normalize(text: str) -> str:
     return text.translate(_DIGITS).lower()
 
 
+def _hint_position(low: str, hint: str) -> int:
+    """Index of the hint in `low`, or -1. Latin words match whole tokens only
+    ("sar" is not inside "necessary"); symbols and Arabic words match as substrings."""
+    if hint.isascii() and hint.isalpha():
+        m = re.search(rf"(?<![a-z]){re.escape(hint)}(?![a-z])", low)
+        return m.start() if m else -1
+    return low.find(hint)
+
+
 def detect_currency(text: str) -> str:
-    """Currency code the client named, or "" when they named none (never guess USD)."""
+    """Currency code the client named, or "" when they named none (never guess USD).
+
+    Priority rule: the hint that appears FIRST in the text wins, so an explicit
+    "$" before a later "ريال" is USD. Ties (same index) cannot happen across
+    different hints. Latin hints need word boundaries; see _hint_position.
+    """
     low = normalize(text)
+    best_pos, best_code = -1, ""
     for code, hints in _CURRENCY_HINTS:
-        if any(h in low for h in hints):
-            return code
-    return ""
+        for h in hints:
+            pos = _hint_position(low, h)
+            if pos >= 0 and (best_pos < 0 or pos < best_pos):
+                best_pos, best_code = pos, code
+    return best_code
 
 
 def classify_intent(text: str) -> Intent:

@@ -45,6 +45,20 @@ class TestArabicExtraction:
         assert extraction.detect_currency(text) == ""
 
     @pytest.mark.parametrize(
+        "text,code",
+        [
+            ("it is necessary to start", ""),
+            ("necessary work, budget $500", "USD"),
+            ("budget 500 SAR", "SAR"),
+            ("$500 or 2000 ريال", "USD"),
+            ("2000 ريال or $500", "SAR"),
+            ("aedx and usdt tokens", ""),
+        ],
+    )
+    def test_currency_word_boundaries_and_priority(self, text, code):
+        assert extraction.detect_currency(text) == code
+
+    @pytest.mark.parametrize(
         "text",
         ["نبدأ في 2026 وكلمني على 01012345678", "we have 500 users and 3000 visits"],
     )
@@ -166,7 +180,30 @@ def _payload(resp):
     return body.get("data", body) if isinstance(body, dict) else body
 
 
+@pytest.fixture(autouse=True)
+def _fresh_throttle_cache():
+    """Throttle counters live in the cache; keep every test on its own budget."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
+
+
 class TestProposalDraft:
+    def test_throttle_returns_429_after_limit(self, auth_client, monkeypatch):
+        from rest_framework.throttling import ScopedRateThrottle
+
+        monkeypatch.setattr(
+            ScopedRateThrottle, "THROTTLE_RATES", {"ai_proposal": "3/min"}, raising=False
+        )
+        url = reverse("ai-proposal-draft")
+        codes = [
+            auth_client.post(url, {"project": "Need a logo for my cafe"}, format="json").status_code
+            for _ in range(4)
+        ]
+        assert codes == [200, 200, 200, 429]
+
     def test_requires_auth(self, api_client):
         resp = api_client.post(reverse("ai-proposal-draft"), {"project": "x" * 20}, format="json")
         assert resp.status_code in (401, 403)
