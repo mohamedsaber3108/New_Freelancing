@@ -338,6 +338,10 @@ export const freelancerService = {
   proposals: () => apiList<ProposalDoc>("/freelancer/proposals"),
   generateProposal: (payload: { opportunityId?: string; tone?: string }) =>
     apiRequest<ProposalDoc>("/freelancer/proposals/generate", { method: "POST", body: payload }),
+  sendProposal: (id: string) =>
+    apiRequest<ProposalDoc>(`/freelancer/proposals/${id}/send`, { method: "POST" }),
+  withdrawProposal: (id: string) =>
+    apiRequest<ProposalDoc>(`/freelancer/proposals/${id}/withdraw`, { method: "POST" }),
   projects: () => apiList<FreelancerProject>("/freelancer/projects"),
   project: (id: string) => apiRequest<FreelancerProject>(`/freelancer/projects/${id}`),
   leads: () => apiList<Lead>("/freelancer/leads"),
