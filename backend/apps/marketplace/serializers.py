@@ -454,6 +454,7 @@ class FreelancerServiceSerializer(serializers.ModelSerializer):
     portfolio = serializers.SerializerMethodField()
     stats = serializers.SerializerMethodField()
     category = serializers.SerializerMethodField()
+    moderation = serializers.SerializerMethodField()
 
     class Meta:
         model = Service
@@ -473,7 +474,13 @@ class FreelancerServiceSerializer(serializers.ModelSerializer):
             "portfolio",
             "status",
             "stats",
+            "moderation",
         ]
+
+    def get_moderation(self, obj):
+        from .moderation import owner_view
+
+        return owner_view(obj)
 
     def get_addOns(self, obj):
         return [
