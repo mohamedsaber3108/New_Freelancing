@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppProviders } from "../app/providers";
+import { StepUpDialog } from "@/features/auth/step-up-dialog";
 import { CommandPalette } from "../components/navigation/command-palette";
 
 function NotFoundComponent() {
@@ -80,8 +81,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "USAM — AI talent, services and verified outcomes" },
-      { name: "description", content: "Problem-first AI platform for talent, services, solutions and verified outcomes." },
-      
+      {
+        name: "description",
+        content: "Problem-first AI platform for talent, services, solutions and verified outcomes.",
+      },
+
       { property: "og:title", content: "USAM" },
       { property: "og:description", content: "Problem-first AI platform for verified outcomes." },
       { property: "og:type", content: "website" },
@@ -101,7 +105,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -130,6 +133,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppProviders>
         <CommandPalette />
+        <StepUpDialog />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </AppProviders>

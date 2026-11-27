@@ -25,7 +25,7 @@ class PolicyPermission(BasePermission):
 
 
 class StepUpRequired(PermissionDenied):
-    default_code = "step_up_required"
+    default_code = "STEP_UP_REQUIRED"  # upper case: the error envelope passes it through as `code`
     default_detail = "Please confirm your password again to continue."
 
 

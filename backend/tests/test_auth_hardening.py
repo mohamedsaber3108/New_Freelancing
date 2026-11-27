@@ -105,6 +105,7 @@ def test_refund_execute_without_step_up_is_403_with_code_and_with_it_passes(user
     denied = client.post(url, {}, format="json")
     assert denied.status_code == 403
     assert "confirm your password" in denied.json()["message"]
+    assert denied.json()["code"] == "STEP_UP_REQUIRED"  # the UI keys its re-auth prompt on this
 
     proof = client.post("/api/v1/auth/step-up", {"password": PW}, format="json")
     assert proof.status_code == 200

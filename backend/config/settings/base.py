@@ -258,6 +258,8 @@ CORS_ALLOW_CREDENTIALS = True
 # Browsers send the step-up proof (T5) in this header on a cross-origin call; the
 # django-cors-headers default list lacks it, so the preflight would reject refund execution.
 CORS_ALLOW_HEADERS = (*default_cors_headers, "x-step-up-token")
+# The UI reads Retry-After on a 429 lockout ("try again in N minutes").
+CORS_EXPOSE_HEADERS = ["Retry-After"]
 
 # ── Cache / Celery / Redis ───────────────────────────────────────────────
 REDIS_URL = config("REDIS_URL", default="redis://localhost:6379/0")
