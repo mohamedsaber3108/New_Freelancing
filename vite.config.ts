@@ -5,6 +5,10 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+
+// @ts-expect-error plain .mjs helper, no type declarations
+import { mockBuildGuardPlugin } from "./scripts/mock-build-guard.mjs";
 
 export default defineConfig({
   tanstackStart: {
@@ -12,4 +16,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // A production build without the real-API setting fails here (see scripts/mock-build-guard.mjs).
+  vite: { plugins: [mockBuildGuardPlugin(loadEnv)] },
 });
