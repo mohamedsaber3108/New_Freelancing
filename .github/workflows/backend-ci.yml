@@ -92,7 +92,9 @@ jobs:
           if grep -q "Error " spectacular.log; then echo "OpenAPI errors found"; exit 1; fi
 
       - name: Security scan (bandit)
+        if: ${{ !cancelled() }}
         run: bandit -q -r apps config -x tests
 
       - name: Dependency audit (pip-audit)
+        if: ${{ !cancelled() }}
         run: pip-audit -r requirements/production.txt
