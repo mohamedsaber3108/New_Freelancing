@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useI18n } from "@/i18n/provider";
 import { JOURNEY_STEPS } from "@/stores/engagement-store";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +104,7 @@ export function KeyValue({ label, value }: { label: string; value: ReactNode }) 
 }
 
 export function Bullets({ items, tone = "neutral" }: { items: string[]; tone?: "neutral" | "positive" }) {
+  const { tr } = useI18n();
   return (
     <ul className="space-y-2">
       {items.map((item) => (
@@ -111,7 +113,7 @@ export function Bullets({ items, tone = "neutral" }: { items: string[]; tone?: "
             className={cn("mt-0.5 size-4 shrink-0", tone === "positive" ? "text-success" : "text-primary")}
             aria-hidden
           />
-          <span>{item}</span>
+          <span>{tr(item)}</span>
         </li>
       ))}
     </ul>

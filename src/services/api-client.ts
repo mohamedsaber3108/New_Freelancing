@@ -30,6 +30,9 @@ const USE_REAL_API =
 
 export const API_BASE_URL = USE_REAL_API ? "/api/v1" : "/api";
 
+/** True only when requests are served by the in-browser mock adapter (demo data). */
+export const IS_MOCK_TRANSPORT = !USE_REAL_API;
+
 export function isApiError(value: unknown): value is ApiError {
   return typeof value === "object" && value !== null && "code" in value && "status" in value;
 }
