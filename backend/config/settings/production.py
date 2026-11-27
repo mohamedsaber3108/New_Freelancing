@@ -14,6 +14,10 @@ DEBUG = False
 if config("SECRET_KEY", default="insecure-dev-key-change-me") == "insecure-dev-key-change-me":
     raise RuntimeError("SECRET_KEY must be set to a real value in production.")
 
+# Staff MFA needs its own key for TOTP secrets, so rotating SECRET_KEY cannot lock staff out.
+if STAFF_MFA_REQUIRED and not MFA_ENCRYPTION_KEY:  # noqa: F405
+    raise RuntimeError("MFA_ENCRYPTION_KEY must be set when STAFF_MFA_REQUIRED is on.")
+
 # ── Redis cache in production ────────────────────────────────────────────
 CACHES = {
     "default": {

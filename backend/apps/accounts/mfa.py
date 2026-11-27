@@ -1,0 +1,194 @@
+"""
+Staff MFA (T5b, S-03): TOTP (RFC 6238) + one-time recovery codes.
+
+No TOTP library is installed or listed in requirements, so RFC 6238 is implemented with the
+standard library (HMAC-SHA1, 6 digits, 30 s step, +/-1 step window, constant-time compare).
+A code is accepted once: `MfaDevice.last_used_step` only moves forward, through one
+conditional UPDATE, so two parallel requests cannot both use the same code.
+
+Secrets are Fernet-encrypted (`cryptography` is already in requirements/base.txt). Key env var:
+`MFA_ENCRYPTION_KEY`. Recovery codes are stored as HMAC-SHA256 under SECRET_KEY, never in clear.
+
+Enforcement is `settings.STAFF_MFA_REQUIRED` (default OFF). It covers staff and superusers.
+
+shortcut: no recovery-code regeneration or self-service reset; an admin deletes the MfaDevice
+row (Django admin) to reset. Add self-service when the frontend MFA screens ship.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import secrets
+import struct
+import time
+from urllib.parse import quote
+
+from cryptography.fernet import Fernet, InvalidToken
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone
+
+from .models import MfaDevice, MfaRecoveryCode
+
+STEP_SECONDS = 30
+DIGITS = 6
+WINDOW = 1
+RECOVERY_CODE_COUNT = 10
+_RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+# ── RFC 6238 ─────────────────────────────────────────────────────────────────
+def generate_secret() -> str:
+    return base64.b32encode(secrets.token_bytes(20)).decode().rstrip("=")
+
+
+def _hotp(secret_b32: str, counter: int) -> str:
+    key = base64.b32decode(secret_b32 + "=" * (-len(secret_b32) % 8), casefold=True)
+    digest = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    value = struct.unpack(">I", digest[offset:][:4])[0] & 0x7FFFFFFF
+    return str(value % 10**DIGITS).zfill(DIGITS)
+
+
+def current_step(now: float | None = None) -> int:
+    return int((time.time() if now is None else now) // STEP_SECONDS)
+
+
+def totp_at(secret_b32: str, step: int) -> str:
+    return _hotp(secret_b32, step)
+
+
+def match_step(secret_b32: str, code: str, now: float | None = None) -> int | None:
+    """Return the time step `code` matches inside the +/-WINDOW, else None (compares all)."""
+    code = (code or "").strip().replace(" ", "")
+    if len(code) != DIGITS or not code.isdigit():
+        return None
+    cur = current_step(now)
+    matched = None
+    for step in range(cur - WINDOW, cur + WINDOW + 1):
+        if hmac.compare_digest(_hotp(secret_b32, step), code):
+            matched = step
+    return matched
+
+
+def otpauth_uri(email: str, secret_b32: str) -> str:
+    issuer = settings.STAFF_MFA_ISSUER
+    label = quote(f"{issuer}:{email}")
+    return (
+        f"otpauth://totp/{label}?secret={secret_b32}&issuer={quote(issuer)}"
+        f"&algorithm=SHA1&digits={DIGITS}&period={STEP_SECONDS}"
+    )
+
+
+# ── Secret encryption ────────────────────────────────────────────────────────
+def _fernet() -> Fernet:
+    key = settings.MFA_ENCRYPTION_KEY
+    if not key:
+        key = base64.urlsafe_b64encode(hashlib.sha256(settings.SECRET_KEY.encode()).digest())
+    return Fernet(key)
+
+
+def _encrypt(secret_b32: str) -> str:
+    return _fernet().encrypt(secret_b32.encode()).decode()
+
+
+def _decrypt(token: str) -> str | None:
+    try:
+        return _fernet().decrypt(token.encode()).decode()
+    except InvalidToken:
+        return None
+
+
+# ── Policy ───────────────────────────────────────────────────────────────────
+def applies_to(user) -> bool:
+    """True when MFA is switched on and `user` is staff/superuser."""
+    return bool(
+        settings.STAFF_MFA_REQUIRED
+        and user is not None
+        and getattr(user, "is_active", False)
+        and (user.is_staff or user.is_superuser)
+    )
+
+
+def is_staff_user(user) -> bool:
+    return bool(user.is_staff or user.is_superuser)
+
+
+def has_confirmed_device(user) -> bool:
+    return MfaDevice.objects.filter(user=user, confirmed_at__isnull=False).exists()
+
+
+# ── Enrolment ────────────────────────────────────────────────────────────────
+def start_enrolment(user) -> str | None:
+    """Create (or replace an unconfirmed) device. Returns the secret, None if already enrolled."""
+    secret = generate_secret()
+    with transaction.atomic():
+        device, created = MfaDevice.objects.select_for_update().get_or_create(
+            user=user, defaults={"secret_enc": _encrypt(secret)}
+        )
+        if not created:
+            if device.confirmed_at is not None:
+                return None
+            device.secret_enc = _encrypt(secret)
+            device.last_used_step = 0
+            device.save(update_fields=["secret_enc", "last_used_step", "updated_at"])
+    return secret
+
+
+def confirm_enrolment(user, code: str) -> list[str] | None:
+    """Check the first code, switch the device on and return recovery codes (shown once)."""
+    with transaction.atomic():
+        device = MfaDevice.objects.select_for_update().filter(user=user).first()
+        if device is None or device.confirmed_at is not None:
+            return None
+        secret = _decrypt(device.secret_enc)
+        step = match_step(secret, code) if secret else None
+        if step is None:
+            return None
+        device.confirmed_at = timezone.now()
+        device.last_used_step = step
+        device.save(update_fields=["confirmed_at", "last_used_step", "updated_at"])
+        return _issue_recovery_codes(user)
+
+
+def _hash_code(code: str) -> str:
+    norm = code.strip().replace("-", "").replace(" ", "").upper()
+    return hmac.new(settings.SECRET_KEY.encode(), norm.encode(), hashlib.sha256).hexdigest()
+
+
+def _issue_recovery_codes(user) -> list[str]:
+    MfaRecoveryCode.objects.filter(user=user).delete()
+    codes = []
+    for _ in range(RECOVERY_CODE_COUNT):
+        raw = "".join(secrets.choice(_RECOVERY_ALPHABET) for _ in range(10))
+        MfaRecoveryCode.objects.create(user=user, code_hash=_hash_code(raw))
+        codes.append(f"{raw[:5]}-{raw[5:]}")
+    return codes
+
+
+# ── Verification ─────────────────────────────────────────────────────────────
+def verify_second_factor(user, otp) -> bool:
+    """TOTP code (once per step) or an unused recovery code. False for anything else."""
+    if not isinstance(otp, str) or not otp.strip():
+        return False
+    device = MfaDevice.objects.filter(user=user, confirmed_at__isnull=False).first()
+    if device is None:
+        return False
+    secret = _decrypt(device.secret_enc)
+    step = match_step(secret, otp) if secret else None
+    if step is not None:
+        # Atomic "only forward": a replayed (or parallel) code updates 0 rows.
+        return (
+            MfaDevice.objects.filter(pk=device.pk, last_used_step__lt=step).update(
+                last_used_step=step
+            )
+            == 1
+        )
+    return (
+        MfaRecoveryCode.objects.filter(
+            user=user, code_hash=_hash_code(otp), used_at__isnull=True
+        ).update(used_at=timezone.now())
+        == 1
+    )

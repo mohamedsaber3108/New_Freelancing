@@ -4,8 +4,25 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
-from .models import AccountSettings, LoginEvent, User, UserSession, VerificationCase
+from .admin_forms import MfaAdminAuthenticationForm
+from .models import AccountSettings, LoginEvent, MfaDevice, User, UserSession, VerificationCase
 from .tokens import AuthToken
+
+# Staff second factor on the admin entrance (T5b); template adds the `otp` field.
+admin.site.login_form = MfaAdminAuthenticationForm
+admin.site.login_template = "admin/login_mfa.html"
+
+
+@admin.register(MfaDevice)
+class MfaDeviceAdmin(UnfoldModelAdmin):
+    """Reset path: delete a staff member's device so they can enrol again. Secret never shown."""
+
+    list_display = ["user", "confirmed_at", "created_at"]
+    fields = ["user", "confirmed_at", "created_at"]
+    readonly_fields = ["user", "confirmed_at", "created_at"]
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(User)
