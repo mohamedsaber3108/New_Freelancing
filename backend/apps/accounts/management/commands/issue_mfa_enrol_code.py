@@ -11,6 +11,8 @@ from django.core.management.base import BaseCommand, CommandError
 from apps.accounts import mfa
 from apps.core import audit
 
+MAX_TTL_MINUTES = 60
+
 
 class Command(BaseCommand):
     help = "Issue a one-time MFA enrolment code for a staff user."
@@ -20,6 +22,8 @@ class Command(BaseCommand):
         parser.add_argument("--ttl-minutes", type=int, default=None)
 
     def handle(self, *args, email, ttl_minutes, **options):
+        if ttl_minutes is not None and not 1 <= ttl_minutes <= MAX_TTL_MINUTES:
+            raise CommandError(f"--ttl-minutes must be between 1 and {MAX_TTL_MINUTES}.")
         user = get_user_model().objects.filter(email__iexact=email, is_active=True).first()
         if user is None or not mfa.is_staff_user(user):
             raise CommandError("No active staff user with that email.")

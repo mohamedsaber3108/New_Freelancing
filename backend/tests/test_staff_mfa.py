@@ -374,3 +374,78 @@ def test_admin_login_unchanged_when_off(client):
     staff = _staff()
     client.post("/" + settings.ADMIN_URL + "login/", {"username": staff.email, "password": PW})
     assert client.session["_auth_user_id"] == str(staff.pk)
+
+
+@pytest.mark.security
+def test_admin_login_wrong_codes_lock_out_before_password_and_code_are_checked(
+    client, api_client, mfa_on
+):
+    staff = _staff()
+    secret, _ = _enrol(api_client, staff)
+    LoginEvent.objects.all().delete()
+    login = "/" + settings.ADMIN_URL + "login/"
+    for _ in range(settings.AUTH_LOCKOUT_FAILURES):
+        client.post(login, {"username": staff.email, "password": PW, "otp": "000000"})
+    assert LoginEvent.objects.filter(email=staff.email, result="failed").count() == (
+        settings.AUTH_LOCKOUT_FAILURES
+    )
+    # Locked now: even the right password and a right code are refused, and no code is spent.
+    with mock.patch.object(mfa.time, "time", return_value=time.time() + 30):
+        res = client.post(
+            login, {"username": staff.email, "password": PW, "otp": _next_code(secret)}
+        )
+    assert "_auth_user_id" not in client.session
+    assert b"Too many failed attempts" in res.content
+    assert MfaDevice.objects.get(user=staff).last_used_step < mfa.current_step() + 1
+    assert LoginEvent.objects.filter(email=staff.email, result="blocked").exists()
+
+
+@pytest.mark.security
+def test_enrol_wrong_password_counts_toward_lockout(api_client):
+    staff = _staff()
+    bad = {"email": staff.email, "password": "wrong-password"}
+    for _ in range(settings.AUTH_LOCKOUT_FAILURES):
+        assert api_client.post(START, bad, format="json").status_code == 400
+    assert LoginEvent.objects.filter(email=staff.email, result="failed").count() == (
+        settings.AUTH_LOCKOUT_FAILURES
+    )
+    assert api_client.post(START, _cred(staff), format="json").status_code == 429
+
+
+@pytest.mark.security
+def test_issue_enrol_code_admin_action_is_superuser_only():
+    from django.contrib import admin as dj_admin
+    from django.test import RequestFactory
+
+    from apps.accounts.models import MfaEnrolmentCode, User
+
+    target = _staff()
+    model_admin = dj_admin.site._registry[User]
+    model_admin.message_user = mock.Mock()
+    request = RequestFactory().post("/")
+    request.user = UserFactory(role=Role.PLATFORM_ADMIN, is_staff=True, is_superuser=False)
+    model_admin.issue_mfa_enrol_code(request, User.objects.filter(pk=target.pk))
+    assert "Only a superuser" in model_admin.message_user.call_args[0][1]
+    assert not MfaEnrolmentCode.objects.filter(user=target).exists()
+
+
+def test_issue_command_caps_ttl():
+    from io import StringIO
+
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    staff = _staff()
+    for bad in (61, 0, -5):
+        with pytest.raises(CommandError):
+            call_command("issue_mfa_enrol_code", staff.email, ttl_minutes=bad)
+    out = StringIO()
+    call_command("issue_mfa_enrol_code", staff.email, ttl_minutes=60, stdout=out)
+    assert mfa.enrolment_code_valid(staff, out.getvalue().strip())
+
+
+def test_production_settings_turn_the_key_fallback_off():
+    import pathlib
+
+    src = pathlib.Path(settings.BASE_DIR, "config/settings/production.py").read_text()
+    assert "MFA_ALLOW_KEY_FALLBACK = False" in src

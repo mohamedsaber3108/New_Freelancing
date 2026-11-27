@@ -40,6 +40,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Confirm your password again (step-up) before changing two-step verification.",
         "ar": "أعد تأكيد كلمة المرور قبل تغيير التحقق بخطوتين.",
     },
+    "locked": {
+        "en": "Too many failed attempts. Try again later or reset your password.",
+        "ar": "محاولات فاشلة كثيرة. حاول لاحقاً أو أعد تعيين كلمة المرور.",
+    },
     "credentials_invalid": {
         "en": "Email or password is incorrect.",
         "ar": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",

@@ -26,6 +26,11 @@ class MfaAdminAuthenticationForm(AdminAuthenticationForm):
     )
 
     def clean(self):
+        # Lockout first, before the password or the code is looked at (shared with the API).
+        email = str(self.data.get("username", "")).strip()
+        if lockout.is_locked(email):
+            lockout.record_event(self.request, email, None, "blocked")
+            raise forms.ValidationError(self._both("locked"), code="locked")
         cleaned = super().clean()
         user = self.get_user()
         if user is None or not mfa.applies_to(user):
