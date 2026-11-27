@@ -10,6 +10,7 @@ ALLOWED_HOSTS = ["*"]
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,
     "DEFAULT_THROTTLE_RATES": {
+        **REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
         "anon": "1000/min",
         "user": "10000/min",
         "ai_proposal": "1000/min",

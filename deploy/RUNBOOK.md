@@ -15,6 +15,8 @@ and the old `backend/deploy/*.sh` (those are for a systemd host and do not fit t
 1. Clone the repo on the server and keep `.env` in the repo root (names only here):
    `SECRET_KEY` (32+ chars), `POSTGRES_PASSWORD`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`.
    The script refuses to run if one is missing. It never prints values.
+   Before deploying the auth hardening change (PR 5) also set `NUM_PROXIES=1` in `.env` (the compose
+   nginx is one trusted proxy; default 0 makes all users share one throttle bucket). The script does not check it.
    `CORS_ALLOWED_ORIGINS` is required by the script even though `docker-compose.yml` has a default
    (stricter on purpose: a wrong default would silently block the browser app). Check the live `.env` has it.
    **Clone into the SAME directory name as the running stack**, or set `COMPOSE_PROJECT_NAME` to the

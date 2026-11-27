@@ -10,14 +10,17 @@ from django.contrib.auth import get_user_model
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf_serializers
 from rest_framework import status
+from rest_framework.exceptions import Throttled
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core import audit
 
+from . import lockout, step_up
 from .serializers import (
     ChangePasswordSerializer,
     ForgotPasswordSerializer,
@@ -56,6 +59,8 @@ _TOKEN_PAIR = inline_serializer(
 @extend_schema(tags=["auth"], request=RegisterSerializer, responses={201: _SESSION_RESPONSE})
 class RegisterView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_register"
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -78,12 +83,19 @@ class RegisterView(APIView):
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_login"
+
     def post(self, request):
+        email = str(request.data.get("email", "")).strip()
+        if lockout.is_locked(email):
+            _record_login(request, email, None, "blocked")
+            raise _locked_error()
         serializer = LoginSerializer(data=request.data)
         try:
             serializer.is_valid(raise_exception=True)
         except Exception:
-            _record_login(request, request.data.get("email", ""), None, "failed")
+            _record_login(request, email, None, "failed")
             raise
         user = serializer.validated_data["user"]
         _record_login(request, user.email, user, "success")
@@ -225,6 +237,8 @@ def _verify_google_id_token(id_token: str, client_id: str) -> dict | None:
 )
 class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_reset"
 
     def post(self, request):
         serializer = ForgotPasswordSerializer(data=request.data)
@@ -254,6 +268,8 @@ class ForgotPasswordView(APIView):
 )
 class ResetPasswordView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_reset"
 
     def post(self, request):
         serializer = ResetPasswordSerializer(data=request.data)
@@ -267,6 +283,8 @@ class ResetPasswordView(APIView):
             return Response({"detail": f"Reset token {state}."}, status=status.HTTP_400_BAD_REQUEST)
         user.set_password(serializer.validated_data["password"])
         user.save(update_fields=["password"])
+        # A valid reset token proves mailbox control: a success event ends any lockout.
+        _record_login(request, user.email, user, "success")
         audit.record("auth.password.reset", resource_type="user", resource_id=str(user.uuid))
         return Response({"email": user.email})
 
@@ -335,18 +353,58 @@ def _send_email(to: str, subject: str, body: str) -> None:
 
 
 def _record_login(request, email: str, user, result: str) -> None:
-    from .models import LoginEvent
+    lockout.record_event(request, email, user, result)
 
-    try:
-        LoginEvent.objects.create(
-            user=user,
-            email=email or "",
-            result=result,
-            device=request.META.get("HTTP_USER_AGENT", "")[:255],
-            ip=request.META.get("REMOTE_ADDR"),
+
+def _locked_error() -> Throttled:
+    return Throttled(
+        wait=settings.AUTH_LOCKOUT_WINDOW_MIN * 60,
+        detail="Too many failed sign-in attempts. Try again later or reset your password.",
+    )
+
+
+@extend_schema(
+    tags=["auth"],
+    request=inline_serializer(
+        name="StepUpRequest", fields={"password": drf_serializers.CharField()}
+    ),
+    responses={
+        200: inline_serializer(
+            name="StepUpResponse",
+            fields={
+                "stepUpToken": drf_serializers.CharField(),
+                "expiresIn": drf_serializers.IntegerField(),
+            },
         )
-    except Exception:  # noqa: BLE001
-        pass
+    },
+)
+class StepUpView(APIView):
+    """Re-authenticate with the password to get a short-lived step-up proof.
+
+    Wrong passwords count toward the same lockout as sign-in. Accounts without a usable
+    password (Google-only) cannot step up until MFA ships (follow-up task).
+    """
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_login"
+
+    def post(self, request):
+        user = request.user
+        if lockout.is_locked(user.email):
+            _record_login(request, user.email, user, "blocked")
+            raise _locked_error()
+        password = request.data.get("password")
+        if not isinstance(password, str) or not user.check_password(password):
+            _record_login(request, user.email, user, "failed")
+            audit.record("auth.step_up.failed", resource_type="user", resource_id=str(user.uuid))
+            return Response(
+                {"detail": "Password is incorrect."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        audit.record("auth.step_up.ok", resource_type="user", resource_id=str(user.uuid))
+        return Response(
+            {"stepUpToken": step_up.issue(user), "expiresIn": settings.STEP_UP_TTL_SECONDS}
+        )
 
 
 @extend_schema(tags=["users"], responses={200: UserSerializer})

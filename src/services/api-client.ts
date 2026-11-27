@@ -14,6 +14,8 @@ export type RequestOptions = {
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined>;
   signal?: AbortSignal;
+  /** Proof from POST /auth/step-up, sent as X-Step-Up-Token. Set by the transport on the retry. */
+  stepUpToken?: string;
 };
 
 /**
@@ -74,10 +76,7 @@ export async function apiList<T>(
  * The mock path is preserved verbatim as the default so existing behavior is unchanged
  * unless the environment explicitly opts into the real API.
  */
-async function resolveRequest<T>(
-  path: string,
-  options: RequestOptions,
-): Promise<ApiEnvelope<T>> {
+async function resolveRequest<T>(path: string, options: RequestOptions): Promise<ApiEnvelope<T>> {
   if (USE_REAL_API) {
     const { realResolveRequest } = await import("./http-transport");
     return realResolveRequest<T>(path, options);
