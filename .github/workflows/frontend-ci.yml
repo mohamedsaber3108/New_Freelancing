@@ -36,8 +36,22 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Mock-build guard unit test
+        run: npm run test:guard
+
+      # A production build with no real-API setting must fail with the guard message.
+      - name: Production build without real API must fail
+        run: |
+          if env -u VITE_USE_REAL_API -u VITE_API_URL npm run build > mock-build.log 2>&1; then
+            echo "production build passed with the mock adapter: guard is broken"
+            exit 1
+          fi
+          grep -q "Refusing to build for production with the mock adapter" mock-build.log
+
       - name: Build
         run: npm run build
+        env:
+          VITE_USE_REAL_API: "true"
 
       # No unit-test runner exists in package.json yet, so there is no test step.
       # The Playwright specs run in e2e-ci.yml.
