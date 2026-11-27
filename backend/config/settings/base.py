@@ -195,6 +195,7 @@ REST_FRAMEWORK = {
         "auth_register": config("THROTTLE_AUTH_REGISTER", default="5/min"),
         "auth_reset": config("THROTTLE_AUTH_RESET", default="5/min"),
         "payment": config("THROTTLE_PAYMENT", default="20/min"),
+        "mfa_enrol": config("THROTTLE_MFA_ENROL", default="5/min"),
         "ai_proposal": "20/min",
         "thread_post": "30/min",
         # Discovery search (each request scans rows in Python).
@@ -207,6 +208,20 @@ AUTH_LOCKOUT_FAILURES = config("AUTH_LOCKOUT_FAILURES", default=5, cast=int)
 AUTH_LOCKOUT_WINDOW_MIN = config("AUTH_LOCKOUT_WINDOW_MIN", default=15, cast=int)
 # How long a password re-auth ("step-up") stays valid for money-moving actions.
 STEP_UP_TTL_SECONDS = config("STEP_UP_TTL_SECONDS", default=300, cast=int)
+
+# ── Staff MFA (T5b) ──────────────────────────────────────────────────────
+# OFF by default so nobody is locked out. Staff enrol first (/api/v1/auth/mfa/enrol/*), then
+# set STAFF_MFA_REQUIRED=true. Applies to is_staff / is_superuser on the JWT login, Google
+# sign-in and the Django admin login.
+STAFF_MFA_REQUIRED = config("STAFF_MFA_REQUIRED", default=False, cast=bool)
+STAFF_MFA_ISSUER = config("STAFF_MFA_ISSUER", default="USAM")
+# Fernet key (urlsafe base64, 32 bytes) that encrypts TOTP secrets at rest. Outside DEBUG/test
+# there is NO fallback: without it MFA fails closed (startup check + error on use).
+MFA_ENCRYPTION_KEY = config("MFA_ENCRYPTION_KEY", default="")
+# Dev/test only: derive the key from SECRET_KEY when MFA_ENCRYPTION_KEY is empty.
+MFA_ALLOW_KEY_FALLBACK = DEBUG
+# Out-of-band first-enrolment code (issued by a superuser) and the step-up freshness window.
+MFA_ENROL_CODE_TTL_MIN = config("MFA_ENROL_CODE_TTL_MIN", default=30, cast=int)
 
 # ── SimpleJWT ────────────────────────────────────────────────────────────
 SIMPLE_JWT = {

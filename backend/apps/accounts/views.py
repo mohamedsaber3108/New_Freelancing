@@ -6,7 +6,7 @@ return plain data. Endpoints conform to the frontend `authService` / `sessionSer
 from __future__ import annotations
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf_serializers
 from rest_framework import status
@@ -20,7 +20,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core import audit
 
-from . import lockout, step_up
+from . import lockout, mfa, step_up
+from .mfa_messages import payload as mfa_payload
 from .serializers import (
     ChangePasswordSerializer,
     ForgotPasswordSerializer,
@@ -98,6 +99,9 @@ class LoginView(APIView):
             _record_login(request, email, None, "failed")
             raise
         user = serializer.validated_data["user"]
+        refused = _mfa_gate(request, user)
+        if refused is not None:
+            return refused
         _record_login(request, user.email, user, "success")
         audit.record("auth.user.login", resource_type="user", resource_id=str(user.uuid))
         return Response(build_session(user, request))
@@ -143,10 +147,23 @@ class TokenRefreshView(APIView):
             )
         try:
             refresh = RefreshToken(token)
+            user = User.objects.get(id=refresh["user_id"])
+            # Staff with MFA required: only a token minted after the second factor may refresh.
+            # Older tokens (before MFA was required or before enrolment) are refused.
+            if mfa.applies_to(user) and not (
+                refresh.get(mfa.TOKEN_CLAIM) is True and mfa.has_confirmed_device(user)
+            ):
+                refresh.blacklist()
+                return Response(
+                    {"detail": "Invalid or expired refresh token."},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
             access = str(refresh.access_token)
             # ROTATE_REFRESH_TOKENS is on: issue a new refresh, blacklist the old.
             refresh.blacklist()
-            new_refresh = RefreshToken.for_user(User.objects.get(id=refresh["user_id"]))
+            new_refresh = RefreshToken.for_user(user)
+            if mfa.applies_to(user):
+                new_refresh[mfa.TOKEN_CLAIM] = True
             return Response({"accessToken": access, "refreshToken": str(new_refresh)})
         except (TokenError, User.DoesNotExist):
             return Response(
@@ -206,6 +223,9 @@ class GoogleAuthView(APIView):
         if created:
             user.set_unusable_password()
             user.save(update_fields=["password"])
+        refused = _mfa_gate(request, user)
+        if refused is not None:
+            return refused
         audit.record("auth.user.google_login", resource_type="user", resource_id=str(user.uuid))
         _record_login(request, user.email, user, "success")
         return Response(build_session(user, request))
@@ -361,6 +381,158 @@ def _locked_error() -> Throttled:
         wait=settings.AUTH_LOCKOUT_WINDOW_MIN * 60,
         detail="Too many failed sign-in attempts. Try again later or reset your password.",
     )
+
+
+def _mfa_gate(request, user):
+    """Second factor for staff when STAFF_MFA_REQUIRED is on. Returns a refusal or None.
+
+    Wrong codes are recorded as failed sign-ins, so they count toward the T5 lockout.
+    """
+    if not mfa.applies_to(user):
+        return None
+    if lockout.is_locked(user.email):
+        _record_login(request, user.email, user, "blocked")
+        raise _locked_error()
+    if not mfa.has_confirmed_device(user):
+        return Response(mfa_payload("mfa_enrolment_required"), status=status.HTTP_403_FORBIDDEN)
+    otp = request.data.get("otp")
+    if not isinstance(otp, str) or not otp.strip():
+        return Response(mfa_payload("mfa_required"), status=status.HTTP_403_FORBIDDEN)
+    if not mfa.verify_second_factor(user, otp):
+        _record_login(request, user.email, user, "failed")
+        audit.record("auth.mfa.failed", resource_type="user", resource_id=str(user.uuid))
+        return Response(mfa_payload("mfa_invalid"), status=status.HTTP_403_FORBIDDEN)
+    audit.record("auth.mfa.ok", resource_type="user", resource_id=str(user.uuid))
+    return None
+
+
+def _enrol_user(request):
+    """The staff user to enrol: the signed-in one, else email + password (counts to lockout).
+
+    Returns (user, None) or (None, refusal Response).
+    """
+    user = request.user if request.user.is_authenticated else None
+    if user is not None and not step_up.is_verified(user, request.META.get(step_up.HEADER)):
+        # A bearer token alone is not fresh: it may be a stolen or old session.
+        return None, Response(mfa_payload("step_up_required"), status=status.HTTP_403_FORBIDDEN)
+    if user is None:
+        email = str(request.data.get("email", "")).strip()
+        password = request.data.get("password")
+        if lockout.is_locked(email):
+            _record_login(request, email, None, "blocked")
+            raise _locked_error()
+        if isinstance(password, str):
+            user = authenticate(request, username=email, password=password)
+        if user is None:
+            return None, Response(
+                mfa_payload("credentials_invalid"), status=status.HTTP_400_BAD_REQUEST
+            )
+    if not mfa.is_staff_user(user):
+        return None, Response(mfa_payload("mfa_staff_only"), status=status.HTTP_403_FORBIDDEN)
+    if lockout.is_locked(user.email):
+        _record_login(request, user.email, user, "blocked")
+        raise _locked_error()
+    return user, None
+
+
+def _check_enrol_code(request, user):
+    """Out-of-band proof: a live code a superuser issued. Wrong ones count toward lockout."""
+    if mfa.enrolment_code_valid(user, request.data.get("enrolCode")):
+        return None
+    _record_login(request, user.email, user, "failed")
+    audit.record("auth.mfa.enrol_code_failed", resource_type="user", resource_id=str(user.uuid))
+    return Response(mfa_payload("mfa_enrol_code_invalid"), status=status.HTTP_403_FORBIDDEN)
+
+
+@extend_schema(
+    tags=["auth"],
+    request=inline_serializer(
+        name="MfaEnrolStartRequest",
+        fields={
+            "email": drf_serializers.CharField(required=False),
+            "password": drf_serializers.CharField(required=False),
+        },
+    ),
+    responses={
+        200: inline_serializer(
+            name="MfaEnrolStartResponse",
+            fields={
+                "secret": drf_serializers.CharField(),
+                "otpauthUri": drf_serializers.CharField(),
+            },
+        )
+    },
+)
+class MfaEnrolStartView(APIView):
+    """Step 1: staff gets a TOTP secret + otpauth URI. Works while MFA is still switched off."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "mfa_enrol"
+
+    def post(self, request):
+        user, refused = _enrol_user(request)
+        if refused is not None:
+            return refused
+        # Code (and step-up, in _enrol_user) first; every failure gives the same answer, so a
+        # password holder cannot learn whether the account is already enrolled.
+        refused = _check_enrol_code(request, user)
+        if refused is not None:
+            return refused
+        secret = None if mfa.has_confirmed_device(user) else mfa.start_enrolment(user)
+        if secret is None:
+            return Response(mfa_payload("mfa_enrol_code_invalid"), status=status.HTTP_403_FORBIDDEN)
+        audit.record("auth.mfa.enrol_started", resource_type="user", resource_id=str(user.uuid))
+        return Response({"secret": secret, "otpauthUri": mfa.otpauth_uri(user.email, secret)})
+
+
+@extend_schema(
+    tags=["auth"],
+    request=inline_serializer(
+        name="MfaEnrolConfirmRequest",
+        fields={
+            "email": drf_serializers.CharField(required=False),
+            "password": drf_serializers.CharField(required=False),
+            "code": drf_serializers.CharField(),
+        },
+    ),
+    responses={
+        200: inline_serializer(
+            name="MfaEnrolConfirmResponse",
+            fields={"recoveryCodes": drf_serializers.ListField(child=drf_serializers.CharField())},
+        )
+    },
+)
+class MfaEnrolConfirmView(APIView):
+    """Step 2: confirm with a code from the app. Returns the recovery codes once."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "mfa_enrol"
+
+    def post(self, request):
+        user, refused = _enrol_user(request)
+        if refused is not None:
+            return refused
+        from .models import MfaDevice
+
+        device = MfaDevice.objects.filter(user=user).first()
+        if device is None:
+            return Response(mfa_payload("mfa_not_started"), status=status.HTTP_400_BAD_REQUEST)
+        if device.confirmed_at is not None:
+            return Response(mfa_payload("mfa_already_enrolled"), status=status.HTTP_409_CONFLICT)
+        refused = _check_enrol_code(request, user)
+        if refused is not None:
+            return refused
+        code = request.data.get("code")
+        codes = mfa.confirm_enrolment(
+            user, code if isinstance(code, str) else "", request.data.get("enrolCode")
+        )
+        if codes is None:
+            _record_login(request, user.email, user, "failed")
+            return Response(mfa_payload("mfa_invalid"), status=status.HTTP_400_BAD_REQUEST)
+        audit.record("auth.mfa.enrolled", resource_type="user", resource_id=str(user.uuid))
+        return Response({"recoveryCodes": codes})
 
 
 @extend_schema(

@@ -65,6 +65,11 @@ def build_session(user: User, request=None) -> dict:
     security center can list/revoke it.
     """
     refresh = RefreshToken.for_user(user)
+    from . import mfa
+
+    if mfa.applies_to(user):
+        # Callers reach here only after the second factor passed (see views._mfa_gate).
+        refresh[mfa.TOKEN_CLAIM] = True
     if request is not None:
         try:
             from .models import UserSession

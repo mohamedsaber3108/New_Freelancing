@@ -3,6 +3,7 @@
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
+MFA_ALLOW_KEY_FALLBACK = True  # tests only; production never falls back to SECRET_KEY
 ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 
 # Deterministic, sufficiently long signing key for tests (avoids weak-key warnings).
@@ -45,6 +46,7 @@ REST_FRAMEWORK = {
         "auth_register": "100000/min",
         "auth_reset": "100000/min",
         "payment": "100000/min",
+        "mfa_enrol": "100000/min",
         "search": "100000/min",
     },
 }
