@@ -42,6 +42,9 @@ services:
       # Same-origin: the frontend calls /api/v1 via nginx, so CORS is rarely hit. Kept for
       # direct/cross-origin clients. Set CORS_ALLOWED_ORIGINS in .env to your public URL(s).
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost}
+      # Number of trusted reverse proxies in front of Django (nginx = 1). 0 trusts no
+      # X-Forwarded-For. Set it in .env on the server, or every user shares one throttle bucket.
+      NUM_PROXIES: ${NUM_PROXIES:-0}
       PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-mock}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}

@@ -11,6 +11,7 @@ SimpleJWT + allauth, drf-spectacular, django-filter, CORS, Unfold (Deep Teal), C
 from datetime import timedelta
 from pathlib import Path
 
+from corsheaders.defaults import default_headers as default_cors_headers
 from decouple import Csv, config
 
 # backend/config/settings/base.py -> BASE_DIR = backend/
@@ -254,6 +255,9 @@ SPECTACULAR_SETTINGS = {
 # ── CORS ─────────────────────────────────────────────────────────────────
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="http://localhost:3000", cast=Csv())
 CORS_ALLOW_CREDENTIALS = True
+# Browsers send the step-up proof (T5) in this header on a cross-origin call; the
+# django-cors-headers default list lacks it, so the preflight would reject refund execution.
+CORS_ALLOW_HEADERS = (*default_cors_headers, "x-step-up-token")
 
 # ── Cache / Celery / Redis ───────────────────────────────────────────────
 REDIS_URL = config("REDIS_URL", default="redis://localhost:6379/0")

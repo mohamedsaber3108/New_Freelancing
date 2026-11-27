@@ -196,6 +196,18 @@ def test_invalid_reset_token_does_not_clear_lockout(api_client, user):
     assert _login(api_client, user.email, PW).status_code == 429
 
 
+# ── CORS: step-up header ─────────────────────────────────────────────────────
+@pytest.mark.security
+def test_cors_preflight_allows_step_up_header(client):
+    res = client.options(
+        "/api/v1/auth/step-up",
+        HTTP_ORIGIN=settings.CORS_ALLOWED_ORIGINS[0],
+        HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+        HTTP_ACCESS_CONTROL_REQUEST_HEADERS="x-step-up-token,content-type,authorization",
+    )
+    assert "x-step-up-token" in res["Access-Control-Allow-Headers"]
+
+
 # ── Proxy header trust ───────────────────────────────────────────────────────
 @pytest.mark.security
 def test_throttle_ident_ignores_spoofed_forwarded_for_by_default():
