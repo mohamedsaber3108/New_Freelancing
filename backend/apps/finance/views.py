@@ -11,6 +11,7 @@ from rest_framework import serializers as drf
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.core import audit
@@ -78,6 +79,8 @@ class ContractView(APIView):
 )
 class CheckoutView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
 
     def post(self, request):
         result = commerce.build_checkout(request.data or {}, user=_user(request))
@@ -102,6 +105,8 @@ class CheckoutView(APIView):
 )
 class FundView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
 
     def post(self, request):
         result = commerce.fund_order(request.data or {}, user=_user(request))

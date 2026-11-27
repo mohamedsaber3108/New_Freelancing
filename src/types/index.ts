@@ -35,13 +35,7 @@ export type Permission =
   | "admin.access";
 
 export type ProviderType =
-  | "freelancer"
-  | "specialist"
-  | "expert"
-  | "consultant"
-  | "team"
-  | "agency"
-  | "company";
+  "freelancer" | "specialist" | "expert" | "consultant" | "team" | "agency" | "company";
 
 export type EngagementType =
   | "talent_hire"
@@ -267,7 +261,10 @@ export type ApiError = {
     | "server"
     | "validation"
     | "rate_limit"
-    | "conflict";
+    | "conflict"
+    | "step_up_required";
+  /** Seconds from the Retry-After header on a 429 lockout, when the server sent one. */
+  retryAfterSeconds?: number;
   message: string;
   fieldErrors: Record<string, string[]> | null;
 };

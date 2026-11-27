@@ -15,6 +15,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.accounts.models import Role
 from apps.finance import ledger
 from apps.finance.models import (
+    Chargeback,
     LedgerAccount,
     LedgerEntry,
     LedgerTransaction,
@@ -22,6 +23,9 @@ from apps.finance.models import (
     PaymentIntent,
     PaymentWebhookEvent,
     Payout,
+    Refund,
+    RefundCase,
+    Wallet,
 )
 from tests.factories import UserFactory
 
@@ -34,6 +38,10 @@ LOCKED_MODELS = [
     PaymentIntent,
     Payout,
     PaymentWebhookEvent,
+    Wallet,
+    Refund,
+    RefundCase,
+    Chargeback,
 ]
 
 
@@ -56,6 +64,14 @@ def test_money_models_refuse_add_change_delete_even_for_superuser(model):
     assert model_admin.has_add_permission(request) is False
     assert model_admin.has_change_permission(request) is False
     assert model_admin.has_delete_permission(request) is False
+
+
+@pytest.mark.security
+@pytest.mark.parametrize("model", LOCKED_MODELS, ids=lambda m: m.__name__)
+def test_money_models_keep_view_permission_for_superuser(model):
+    request = RequestFactory().get("/")
+    request.user = _superuser()
+    assert admin.site._registry[model].has_view_permission(request) is True
 
 
 @pytest.mark.security
