@@ -5,6 +5,7 @@ import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel, StatCard } from "@/design-system/primitives";
+import { ModerationNotice } from "@/features/freelancer/moderation-notice";
 import { Bullets, FreelancerShell, KeyValue, Section, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerServiceDetail } from "@/hooks/use-freelancer";
 
@@ -38,6 +39,7 @@ function ServiceDetailPage() {
                 <StatusPill status={data.status} />
                 <Badge variant="secondary">{data.category}</Badge>
               </div>
+              <ModerationNotice service={data} />
               <p className="text-sm text-muted-foreground">{data.description}</p>
               <div className="flex flex-wrap gap-2">
                 {data.skills.map((skill) => (

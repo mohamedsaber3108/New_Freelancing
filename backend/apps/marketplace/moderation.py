@@ -12,6 +12,9 @@ append-only ModerationDecision row plus one audit row, both with the reason.
 
 from __future__ import annotations
 
+from datetime import timedelta
+
+from django.conf import settings
 from django.db import transaction
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers as drf
@@ -54,6 +57,9 @@ def _card(svc: Service) -> dict:
         "providerName": svc.provider.name,
         "status": svc.status,
         "submittedAt": svc.updated_at.isoformat(),
+        "reviewDueAt": (
+            svc.updated_at + timedelta(hours=settings.SERVICE_REVIEW_TARGET_HOURS)
+        ).isoformat(),
         "lastDecision": _decision(last) if last else None,
     }
 
@@ -67,10 +73,32 @@ def _decision(d: ModerationDecision) -> dict:
     }
 
 
+def owner_state(svc: Service, last: ModerationDecision | None) -> dict | None:
+    """Bilingual state the owner sees: "In review" or "Rejected: <reason>" (else None)."""
+    if svc.status == S.REVIEW:
+        return {
+            "key": "in_review",
+            "labelEn": "In review",
+            "labelAr": "قيد المراجعة",
+            "reason": "",
+        }
+    if svc.status == S.DRAFT and last and last.action == A.REJECT:
+        return {
+            "key": "rejected",
+            "labelEn": f"Rejected: {last.reason}",
+            "labelAr": f"مرفوض: {last.reason}",
+            "reason": last.reason,
+        }
+    return None
+
+
 def owner_view(svc: Service) -> dict | None:
-    """What the service owner may see: the latest decision (action, reason, time) only."""
+    """What the service owner may see: latest decision plus a bilingual state label."""
     last = svc.moderation.first()
-    return _decision(last) if last else None
+    state = owner_state(svc, last)
+    if not last:
+        return {"state": state} if state else None
+    return {**_decision(last), "state": state}
 
 
 @extend_schema(tags=["moderation"])

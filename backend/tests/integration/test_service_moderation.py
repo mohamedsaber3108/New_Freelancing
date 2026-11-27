@@ -1,6 +1,7 @@
 """SV-01 / ADMIN 4.3: services wait for staff approval; staff decisions are audited."""
 
 import uuid
+from datetime import datetime, timedelta
 
 import pytest
 from rest_framework.test import APIClient
@@ -95,6 +96,34 @@ def test_reject_needs_reason_and_owner_sees_it_then_resubmits(owner, staff):
     assert ModerationDecision.objects.filter(service_uuid=sid).count() == 2
 
 
+def test_owner_sees_bilingual_in_review_and_rejected_states(owner, staff):
+    user, _ = owner
+    sid, data = _submit(user)
+    assert data["moderation"]["state"] == {
+        "key": "in_review",
+        "labelEn": "In review",
+        "labelAr": "قيد المراجعة",
+        "reason": "",
+    }
+    _decide(staff, sid, "reject", "Add 3 clear deliverables")
+    state = (
+        _client(user)
+        .get(f"/api/v1/freelancer/services/{sid}")
+        .json()["data"]["moderation"]["state"]
+    )
+    assert state["key"] == "rejected"
+    assert state["labelEn"] == "Rejected: Add 3 clear deliverables"
+    assert state["labelAr"] == "مرفوض: Add 3 clear deliverables"
+    listed = _client(user).get("/api/v1/freelancer/services").json()["data"]["results"]
+    assert listed[0]["moderation"]["state"]["key"] == "rejected"
+    # A resubmit shows "In review" again, not the old rejection.
+    again = _client(user).post(SAVE, {"id": sid, "status": "published"}, format="json")
+    assert again.json()["data"]["moderation"]["state"]["key"] == "in_review"
+    _decide(staff, sid, "approve")
+    live = _client(user).get(f"/api/v1/freelancer/services/{sid}").json()["data"]
+    assert live["moderation"]["state"] is None
+
+
 def test_hide_and_restore_keep_content(owner, staff):
     user, _ = owner
     sid, _ = _submit(user)
@@ -170,6 +199,9 @@ def test_queue_lists_review_oldest_first_and_filters(owner, staff):
     rows = _client(staff).get(QUEUE).json()["data"]["results"]
     assert [r["id"] for r in rows] == [a, b]
     assert rows[0]["providerName"] == "owner-one"
+    due = datetime.fromisoformat(rows[0]["reviewDueAt"])
+    sub = datetime.fromisoformat(rows[0]["submittedAt"])
+    assert due - sub == timedelta(hours=48)  # default SERVICE_REVIEW_TARGET_HOURS
     assert _client(staff).get(f"{QUEUE}?status=draft").status_code == 400
     _decide(staff, a, "approve")
     pub = _client(staff).get(f"{QUEUE}?status=published").json()["data"]["results"]
