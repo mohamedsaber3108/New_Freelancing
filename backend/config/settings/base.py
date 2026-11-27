@@ -200,6 +200,7 @@ REST_FRAMEWORK = {
         "thread_post": "30/min",
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
+        "proposal_write": "30/min",
     },
 }
 

@@ -69,6 +69,22 @@ export const usePricingIntelligence = () => useMutation({ mutationFn: freelancer
 export const useProposals = () =>
   useQuery({ queryKey: freelancerKeys.proposals, queryFn: freelancerService.proposals, ...noRetry });
 
+export const useSendProposal = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.sendProposal,
+    onSuccess: () => client.invalidateQueries({ queryKey: freelancerKeys.proposals }),
+  });
+};
+
+export const useWithdrawProposal = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.withdrawProposal,
+    onSuccess: () => client.invalidateQueries({ queryKey: freelancerKeys.proposals }),
+  });
+};
+
 export const useGenerateProposal = () => useMutation({ mutationFn: freelancerService.generateProposal });
 
 export const useFreelancerProjects = () =>

@@ -19,7 +19,9 @@ import {
   StatusPill,
   money,
 } from "@/features/freelancer/kit";
-import { useGenerateProposal, useProposals } from "@/hooks/use-freelancer";
+import { useI18n } from "@/i18n/provider";
+import { proposalActionText, proposalStatusText } from "@/i18n/proposals";
+import { useGenerateProposal, useProposals, useSendProposal, useWithdrawProposal } from "@/hooks/use-freelancer";
 import type { ProposalDoc } from "@/types/freelancer";
 
 export const Route = createFileRoute("/freelancer/proposals")({
@@ -32,14 +34,18 @@ export const Route = createFileRoute("/freelancer/proposals")({
 });
 
 function ProposalsPage() {
+  const { locale } = useI18n();
   const proposals = useProposals();
   const generate = useGenerateProposal();
   const [brief, setBrief] = useState("");
   const [tone, setTone] = useState("Direct and outcome-led");
   const [selected, setSelected] = useState<ProposalDoc | null>(null);
-  const [sent, setSent] = useState<string[]>([]);
+  const send = useSendProposal();
+  const withdraw = useWithdrawProposal();
 
-  const draft = generate.data ?? selected;
+  const picked = generate.data ?? selected;
+  // Status always comes from the server list, never from local state.
+  const draft = (picked && proposals.data?.results.find((item) => item.id === picked.id)) || picked;
 
   return (
     <FreelancerShell title="Proposals" description="Every proposal is scope, evidence and price — not a cover letter.">
@@ -59,17 +65,26 @@ function ProposalsPage() {
                       type="button"
                       onClick={() => {
                         generate.reset();
+                        send.reset();
+                        withdraw.reset();
                         setSelected(proposal);
                       }}
                       className="w-full rounded-xl border border-border bg-card p-4 text-start transition hover:border-primary/50"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-medium">{proposal.opportunityTitle}</p>
-                        <StatusPill status={sent.includes(proposal.id) ? "sent" : proposal.status} />
+                        <StatusPill status={proposal.status} />
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {proposal.client} · {money(proposal.value, proposal.currency)}
+                        {proposal.client}
+                        {proposal.currency ? (
+                          <>
+                            {" · "}
+                            <bdi>{money(proposal.value, proposal.currency)}</bdi>
+                          </>
+                        ) : null}
                       </p>
+                      <p className="mt-1 text-xs">{proposalStatusText(locale, proposal.status)}</p>
                     </button>
                   ))}
                 </div>
@@ -123,8 +138,21 @@ function ProposalsPage() {
           {draft ? (
             <ProposalBuilder
               proposal={draft}
-              sent={sent.includes(draft.id)}
-              onSend={() => setSent((current) => [...current, draft.id])}
+              locale={locale}
+              sendPending={send.isPending}
+              withdrawPending={withdraw.isPending}
+              sendError={send.isError}
+              withdrawError={withdraw.isError}
+              justSent={send.isSuccess && send.data?.id === draft.id}
+              justWithdrawn={withdraw.isSuccess && withdraw.data?.id === draft.id}
+              onSend={() => {
+                withdraw.reset();
+                send.mutate(draft.id);
+              }}
+              onWithdraw={() => {
+                send.reset();
+                withdraw.mutate(draft.id);
+              }}
             />
           ) : (
             <Panel className="grid min-h-64 place-items-center text-center text-sm text-muted-foreground">
@@ -139,26 +167,44 @@ function ProposalsPage() {
 
 function ProposalBuilder({
   proposal,
+  locale,
+  sendPending,
+  withdrawPending,
+  sendError,
+  withdrawError,
+  justSent,
+  justWithdrawn,
   onSend,
-  sent,
+  onWithdraw,
 }: {
   proposal: ProposalDoc;
+  locale: "en" | "ar";
+  sendPending: boolean;
+  withdrawPending: boolean;
+  sendError: boolean;
+  withdrawError: boolean;
+  justSent: boolean;
+  justWithdrawn: boolean;
   onSend: () => void;
-  sent: boolean;
+  onWithdraw: () => void;
 }) {
+  const text = proposalActionText[locale];
+  const isDraft = proposal.status === "draft";
+  const canWithdraw = proposal.status === "draft" || proposal.status === "sent";
+  const sent = proposal.status !== "draft";
   const total = proposal.price.reduce((sum, line) => sum + line.amount, 0);
   return (
     <div className="space-y-5">
       <Panel className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{proposal.opportunityTitle}</h2>
-          <StatusPill status={sent ? "sent" : proposal.status} />
+          <StatusPill status={proposal.status} />
         </div>
         <KeyValue
           items={[
             { label: "Client", value: proposal.client },
             { label: "Value", value: money(total || proposal.value, proposal.currency) },
-            { label: "Sent", value: sent ? "Just now" : (proposal.sentAt ?? "Not sent yet") },
+            { label: "Sent", value: proposal.sentAt ?? "Not sent yet" },
             { label: "Proposal", value: proposal.id },
           ]}
         />
@@ -228,9 +274,9 @@ function ProposalBuilder({
       <div className="flex flex-wrap items-center gap-3">
         <ConfirmAction
           trigger={
-            <Button disabled={sent}>
+            <Button disabled={!isDraft || sendPending || withdrawPending}>
               <Send className="size-4" aria-hidden />
-              {sent ? "Sent to client" : "Send to client"}
+              {sendPending ? text.sending : sent ? "Sent to client" : "Send to client"}
             </Button>
           }
           title="Send this proposal"
@@ -243,9 +289,27 @@ function ProposalBuilder({
           acknowledgement="I have reviewed the scope, price and terms and want the client to receive this proposal."
           confirmLabel="Send proposal"
           onConfirm={onSend}
+          pending={sendPending}
         />
-        <Button variant="outline">Save draft</Button>
-        {sent ? <p className="text-sm text-success">Proposal sent. You will see it in the pipeline.</p> : null}
+        {canWithdraw ? (
+          <Button variant="outline" disabled={sendPending || withdrawPending} onClick={onWithdraw}>
+            {withdrawPending ? text.withdrawing : text.withdraw}
+          </Button>
+        ) : null}
+        {justSent && proposal.status === "sent" ? <p className="text-sm text-success">{text.sent}</p> : null}
+        {justWithdrawn && proposal.status === "withdrawn" ? (
+          <p className="text-sm text-success">{text.withdrawn}</p>
+        ) : null}
+        {sendError ? (
+          <p role="alert" className="text-sm text-error">
+            {text.sendFailed}
+          </p>
+        ) : null}
+        {withdrawError ? (
+          <p role="alert" className="text-sm text-error">
+            {text.withdrawFailed}
+          </p>
+        ) : null}
       </div>
     </div>
   );

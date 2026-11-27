@@ -1,10 +1,16 @@
 from django.urls import path
 
+from .proposals import (
+    FreelancerProposalDetailView,
+    FreelancerProposalSendView,
+    FreelancerProposalsView,
+    FreelancerProposalWithdrawView,
+    OrgProposalsView,
+)
 from .views import (
     FreelancerGenerateProposalView,
     FreelancerProjectDetailView,
     FreelancerProjectsView,
-    FreelancerProposalsView,
     InterviewView,
     OrgDisputeOpenView,
     OrgDisputesView,
@@ -63,6 +69,22 @@ urlpatterns = [
         name="freelancer-project",
     ),
     path("freelancer/proposals", FreelancerProposalsView.as_view(), name="freelancer-proposals"),
+    path(
+        "freelancer/proposals/<uuid:proposal_id>",
+        FreelancerProposalDetailView.as_view(),
+        name="freelancer-proposal",
+    ),
+    path(
+        "freelancer/proposals/<uuid:proposal_id>/send",
+        FreelancerProposalSendView.as_view(),
+        name="freelancer-proposal-send",
+    ),
+    path(
+        "freelancer/proposals/<uuid:proposal_id>/withdraw",
+        FreelancerProposalWithdrawView.as_view(),
+        name="freelancer-proposal-withdraw",
+    ),
+    path("org/proposals", OrgProposalsView.as_view(), name="org-proposals"),
     path(
         "freelancer/proposals/generate",
         FreelancerGenerateProposalView.as_view(),

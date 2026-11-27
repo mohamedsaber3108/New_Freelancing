@@ -428,16 +428,6 @@ class FreelancerProjectDetailView(APIView):
 
 
 @extend_schema(
-    tags=["freelancer"], responses={200: OpenApiResponse(description="ProposalDoc list")}
-)
-class FreelancerProposalsView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        return Response(_list([]))
-
-
-@extend_schema(
     tags=["freelancer"],
     request=inline_serializer(
         name="GenerateProposalRequest",
