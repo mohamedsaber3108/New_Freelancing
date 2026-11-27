@@ -38,6 +38,7 @@ export const phrasesAr: Record<string, string> = {
   "Sign up": "إنشاء حساب",
   "Get started": "ابدأ الآن",
   "Describe your problem": "اشرح مشكلتك",
+  "Not specified yet": "لم يُحدد بعد",
   "Ways to solve a problem": "طرق حل المشكلة",
   "Search everything": "ابحث في كل شيء",
   "One search across every way of working": "بحث واحد يشمل كل طرق العمل",

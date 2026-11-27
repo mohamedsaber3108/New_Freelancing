@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AiUseNotice } from "@/components/legal/point-of-action-notices";
 import { useAnalyzeBrief, useRoutingOptions } from "@/hooks/use-platform-data";
+import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 import { useEngagementStore } from "@/stores/engagement-store";
 import type { ExtractedBrief } from "@/types/engagement";
@@ -47,6 +48,7 @@ function money(value: number) {
 }
 
 function DalelPage() {
+  const { tr } = useI18n();
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [asked, setAsked] = useState("");
@@ -198,7 +200,7 @@ function DalelPage() {
                     [
                       "Budget band",
                       brief.budgetKnown === false || brief.budgetMax <= 0
-                        ? "Not specified yet"
+                        ? tr("Not specified yet")
                         : `${money(brief.budgetMin)} – ${money(brief.budgetMax)} ${brief.currency}`,
                     ],
                     ["Expected outcome", brief.expectedOutcome],

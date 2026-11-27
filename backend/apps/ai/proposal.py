@@ -62,11 +62,8 @@ def _freelancer_profile(user):
     skills, verified = [], []
     for ps in provider.provider_skills.all():
         skills.append(ps.skill.name)
-        try:
-            if ps.is_verified:
-                verified.append(ps.skill.name)
-        except Exception:  # noqa: BLE001 - evidence relation optional in older data
-            pass
+        if ps.is_verified:
+            verified.append(ps.skill.name)
     return provider, skills, verified
 
 
@@ -82,6 +79,8 @@ def _price_range(provider, brief: dict, n_milestones: int) -> dict:
     elif provider and provider.hourly_rate_amount:
         hourly = Decimal(provider.hourly_rate_amount)
         low, high = hourly * 10 * n_milestones, hourly * 20 * n_milestones
+        # shortcut: 10-20 hours per milestone is an assumed figure, not data. Upgrade: let the
+        # freelancer set hours, or use their history of completed milestones.
         basis = "your hourly rate × an estimated 10–20 hours per milestone"
     if brief.get("budgetKnown") and brief.get("budgetMax"):
         bmin, bmax = Decimal(str(brief["budgetMin"])), Decimal(str(brief["budgetMax"]))

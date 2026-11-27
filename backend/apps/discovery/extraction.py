@@ -224,12 +224,17 @@ _PRIORITY_KEYWORDS = [
 # Arabic-Indic and Persian digits → ASCII, so "٥٠٠٠" and "۵۰۰۰" are read as 5000.
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٬", "01234567890123456789,")
 
+# shortcut: any number of 3+ digits counts as money, so a year, phone number or "500 users"
+# can become a budget. Upgrade: require a currency word or symbol next to the number.
 _MONEY_RE = re.compile(r"\$?\s?(\d[\d,]{2,})(?:\s?(?:usd|egp|sar|aed))?", re.IGNORECASE)
 # "5k", "5 ألف", "٥ آلاف" → 5000
 _THOUSANDS_RE = re.compile(r"(\d+(?:\.\d+)?)\s?(?:k\b|ألف|الف|آلاف|الاف)", re.IGNORECASE)
 
 # Arabic phrases → canonical English skill names. A name is only returned when it exists in
 # the skill ontology, so this never invents skills the platform does not know.
+# shortcut: plain substring match with no alef/taa-marbuta normalisation, and some words are
+# ambiguous ("موقع" can mean location, "تطبيق" can be a web app). Upgrade: token match with
+# normalised Arabic once a real Arabic skill ontology exists.
 _AR_SKILL_ALIASES = {
     "لوجو": "Logo Design",
     "شعار": "Logo Design",
@@ -258,7 +263,8 @@ _AR_SKILL_ALIASES = {
 }
 
 _CURRENCY_HINTS = [
-    ("EGP", ["egp", "جنيه", "ج.م", "جم"]),
+    # Bare "جم" is not a hint: it sits inside words such as "جمهور" and "مجموعة".
+    ("EGP", ["egp", "جنيه", "ج.م"]),
     ("SAR", ["sar", "ريال"]),
     ("AED", ["aed", "درهم"]),
     ("USD", ["usd", "$", "دولار"]),
@@ -335,6 +341,7 @@ def extract_budget(text: str) -> tuple[float | None, float | None]:
         return None, None
     matches.sort()
     if len(matches) == 1:
+        # Approximate: a single figure is shown as a +/-20% band, not a stated range.
         return matches[0] * 0.8, matches[0] * 1.2
     return matches[0], matches[-1]
 

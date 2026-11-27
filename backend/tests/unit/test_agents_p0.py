@@ -40,10 +40,45 @@ class TestArabicExtraction:
         assert "Logo Design" in skills
         assert "Branding" not in skills  # not in the ontology → never invented
 
+    @pytest.mark.parametrize("text", ["جمهور واسع", "مجموعة كبيرة"])
+    def test_gm_inside_a_word_is_not_egp(self, text):
+        assert extraction.detect_currency(text) == "USD"
+
     def test_unknown_budget_is_flagged(self, db):
         brief = extraction.build_brief("محتاج لوجو لكافيه صغير")
         assert brief["budgetKnown"] is False
         assert "budget" in brief["missing"]
+
+
+# (text, intent, budgetMin, budgetMax, currency, timeline). A single figure is a +/-20% band.
+ARABIC_BRIEFS = [
+    ("محتاج لوجو لكافيه خلال ٣ أسابيع بميزانية ٥٠٠٠ جنيه",
+     Intent.FIND_SERVICE, 4000, 6000, "EGP", "3 weeks"),
+    ("عايز أعمل متجر إلكتروني من ٥ ألف إلى ٨ ألف جنيه خلال ٢ شهر",
+     Intent.BUILD, 5000, 8000, "EGP", "2 months"),
+    ("الموقع مش شغال ومحتاج إصلاح بسرعة", Intent.FIX, 0, 0, "USD", ""),
+    ("محتاج استشارة في التسويق الرقمي، الميزانية 300 دولار",
+     Intent.GET_CONSULTATION, 240, 360, "USD", ""),
+    ("مطلوب مصمم جرافيك لتصميم بوستر خلال ١٠ أيام بميزانية ١٥٠٠ ج.م",
+     Intent.FIND_SERVICE, 1200, 1800, "EGP", "10 days"),
+    ("عايز فريق تطوير لتطبيق موبايل خلال ٣ شهور", Intent.FIND_TEAM, 0, 0, "USD", "3 months"),
+    ("محتاج مطور بايثون بميزانية من 2,000 إلى 4,000 ريال",
+     Intent.FIND_TALENT, 2000, 4000, "SAR", ""),
+    ("تدقيق ومراجعة لموقع الشركة، عاجل", Intent.DIAGNOSE, 0, 0, "USD", "ASAP"),
+    ("عايز مجموعة مصممين لجمهور واسع", Intent.FIND_TALENT, 0, 0, "USD", ""),
+    ("محتاج دعم شهري لمتجر بميزانية ٣ ألف دولار", Intent.RETAINER, 2400, 3600, "USD", ""),
+]
+
+
+@pytest.mark.parametrize("text,intent,bmin,bmax,currency,timeline", ARABIC_BRIEFS)
+def test_arabic_brief_end_to_end(db, text, intent, bmin, bmax, currency, timeline):
+    brief = extraction.build_brief(text)
+    assert brief["_intent"] == intent
+    assert brief["budgetMin"] == pytest.approx(bmin)
+    assert brief["budgetMax"] == pytest.approx(bmax)
+    assert brief["currency"] == currency
+    assert brief["timeline"] == timeline
+    assert brief["budgetKnown"] is bool(bmax)
 
 
 class TestRouterFitHonesty:
@@ -53,6 +88,7 @@ class TestRouterFitHonesty:
             {"_intent": Intent.FIND_SERVICE, "skills": ["Logo Design"], "budgetMax": 5000}
         )
         assert empty[0]["fit"] < informed[0]["fit"]
+        assert empty[0]["fit"] <= 72
         assert any("Low-confidence" in w for w in empty[0]["why"])
 
 
@@ -109,6 +145,21 @@ class TestProposalDraft:
         assert "Omar" in data["proposal"]
         assert data["plan"]["price"]["min"] is not None
         assert any("Node.js" in q for q in data["questionsForClient"])
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            {"project": 12345},
+            {"project": ["a", "b"]},
+            {"project": {"x": 1}},
+            {"project": "Need a logo for my cafe", "clientName": 5},
+            {"project": "Need a logo for my cafe", "clientName": ["x"]},
+            ["not", "an", "object"],
+        ],
+    )
+    def test_wrong_types_return_400(self, auth_client, body):
+        resp = auth_client.post(reverse("ai-proposal-draft"), body, format="json")
+        assert resp.status_code == 400
 
     def test_no_profile_is_reported(self, auth_client):
         resp = auth_client.post(

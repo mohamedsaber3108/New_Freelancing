@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/i18n/provider";
 import { useAnalyzeBrief, useBlueprint, useRoutingOptions } from "@/hooks/use-platform-data";
 import { useEngagementStore } from "@/stores/engagement-store";
 import type { BriefPriority, ExtractedBrief, IntakeChannel, RoutePathId } from "@/types/engagement";
@@ -284,6 +285,7 @@ const PRIORITIES: { value: BriefPriority; label: string }[] = [
 ];
 
 export function BriefConfirmation() {
+  const { tr } = useI18n();
   const { brief, setBrief, confirmBrief, briefConfirmed } = useEngagementStore();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<ExtractedBrief | null>(null);
@@ -449,7 +451,7 @@ export function BriefConfirmation() {
             label="Budget"
             value={
               brief.budgetKnown === false || brief.budgetMax <= 0
-                ? "Not specified yet"
+                ? tr("Not specified yet")
                 : `${money(brief.budgetMin, brief.currency)} – ${money(brief.budgetMax, brief.currency)}`
             }
           />
