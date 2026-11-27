@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { LocaleToggle, ThemeToggle } from "@/components/navigation/controls";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
+import { IS_MOCK_TRANSPORT } from "@/services/api-client";
 
 const assurances = [
   "Protected funding released only against accepted work",
@@ -63,9 +64,12 @@ export function AuthShell({
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-muted-foreground">
-          {tr("Demo environment — all data is mocked.")}
-        </p>
+        {/* Only claim "demo" when the mock adapter is actually serving data (audit FRL-002). */}
+        {IS_MOCK_TRANSPORT ? (
+          <p className="relative text-xs text-muted-foreground">
+            {tr("Demo environment — all data is mocked.")}
+          </p>
+        ) : null}
       </aside>
 
       <main className="flex flex-col">

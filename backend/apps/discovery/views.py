@@ -14,6 +14,8 @@ from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_seriali
 from rest_framework import serializers as drf
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.settings import api_settings
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.core import audit
@@ -23,6 +25,10 @@ from . import extraction, router
 from . import search as search_engine
 from .blueprint import build_blueprint, matches_for
 from .models import DiscoverySession, DiscoveryTurn, MatchFeedback, MatchRequest, Problem
+
+# Search scans rows in Python per request: rate-limit it by scope name ("search").
+# Keeps the global anon/user classes (empty in test settings) and adds the scoped one.
+SEARCH_THROTTLES = [*api_settings.DEFAULT_THROTTLE_CLASSES, ScopedRateThrottle]
 
 
 def _now_iso():
@@ -40,23 +46,26 @@ def _now_iso():
 )
 class DiscoverySearchView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = SEARCH_THROTTLES
+    throttle_scope = "search"
 
     def post(self, request):
-        filters = request.data or {}
-        result = search_engine.search(filters)
+        result = search_engine.search(search_engine.parse_filters(request.data))
         return Response(result)
 
 
 @extend_schema(tags=["discovery"], responses={200: OpenApiResponse(description="DiscoveryItem")})
 class DiscoveryItemView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = SEARCH_THROTTLES
+    throttle_scope = "search"
 
     def get(self, request, item_id):
         from rest_framework.exceptions import NotFound
 
         # Resolve across corpora by uuid (talent first, then services/solutions/teams/experts).
         for mode in ("talent", "services", "solutions", "teams", "experts"):
-            res = search_engine.search({"mode": mode})
+            res = search_engine.search(search_engine.parse_filters({"mode": mode}), paginate=False)
             for it in res["items"]:
                 if it["id"] == str(item_id):
                     return Response(it)
@@ -215,14 +224,20 @@ class MatchesView(APIView):
 )
 class UnifiedSearchView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = SEARCH_THROTTLES
+    throttle_scope = "search"
 
     def get(self, request):
-        filters = {
-            "mode": request.query_params.get("type", "talent"),
-            "query": request.query_params.get("q", ""),
-            "sort": request.query_params.get("sort", "match"),
+        params = request.query_params
+        raw = {
+            "mode": params.get("type", "talent"),
+            "query": params.get("q", ""),
+            "sort": params.get("sort", "match"),
         }
-        return Response(search_engine.search(filters))
+        for key in ("page", "pageSize", "minRating", "maxPrice"):
+            if key in params:
+                raw[key] = params[key]
+        return Response(search_engine.search(search_engine.parse_filters(raw)))
 
 
 @extend_schema(

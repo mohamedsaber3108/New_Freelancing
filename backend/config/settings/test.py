@@ -47,5 +47,6 @@ REST_FRAMEWORK = {
         "auth_reset": "100000/min",
         "payment": "100000/min",
         "mfa_enrol": "100000/min",
+        "search": "100000/min",
     },
 }

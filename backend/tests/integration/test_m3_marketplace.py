@@ -55,10 +55,12 @@ def test_create_and_publish_service(freelancer_provider):
     # Not published → not in public catalog yet.
     assert len(c.get("/api/v1/services").json()["data"]["results"]) == 0
     # Publish.
+    # "Publish" now sends the service for staff review (SV-01); it stays hidden.
     pub = c.post(
         "/api/v1/freelancer/services/save", {"id": svc["id"], "status": "published"}, format="json"
     )
-    assert pub.json()["data"]["status"] == "published"
+    assert pub.json()["data"]["status"] == "review"
+    assert len(c.get("/api/v1/services").json()["data"]["results"]) == 0
 
 
 def test_published_service_in_public_catalog(freelancer_provider, db):

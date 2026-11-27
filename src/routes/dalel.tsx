@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AiUseNotice } from "@/components/legal/point-of-action-notices";
 import { useAnalyzeBrief, useRoutingOptions } from "@/hooks/use-platform-data";
+import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 import { useEngagementStore } from "@/stores/engagement-store";
-import type { ExtractedBrief } from "@/types/engagement";
+import { briefConfidenceLabel, budgetText, confidenceLabel, type ExtractedBrief } from "@/types/engagement";
 
 export const Route = createFileRoute("/dalel")({
   head: () =>
@@ -42,11 +43,9 @@ const CAPABILITIES = [
   { title: "Hands you into the flow", body: "Straight into matching, proposal, contract and funding." },
 ];
 
-function money(value: number) {
-  return `$${Math.round(value).toLocaleString()}`;
-}
-
 function DalelPage() {
+  const { tr, formatNumber } = useI18n();
+  const money = (value: number) => `$${formatNumber(Math.round(value))}`;
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [asked, setAsked] = useState("");
@@ -187,7 +186,7 @@ function DalelPage() {
                   <h3 className="text-sm font-semibold uppercase tracking-[0.12em]">
                     What Dalel understood
                   </h3>
-                  <Badge variant="secondary">{brief.confidence}% confidence</Badge>
+                  <Badge variant="secondary">{tr("AI confidence")}: {tr(briefConfidenceLabel(brief.confidence))}</Badge>
                 </div>
                 <dl className="mt-5 space-y-4 text-sm">
                   {[
@@ -195,12 +194,19 @@ function DalelPage() {
                     ["Scope", brief.scope],
                     ["Industry", brief.industry],
                     ["Timeline", brief.timeline],
-                    ["Budget band", `${money(brief.budgetMin)} – ${money(brief.budgetMax)} ${brief.currency}`],
+                    [
+                      "Budget band",
+                      brief.budgetKnown === false || brief.budgetMax <= 0
+                        ? tr("Not specified yet")
+                        : budgetText(brief, (n) => formatNumber(Math.round(n)), tr),
+                    ],
                     ["Expected outcome", brief.expectedOutcome],
                   ].map(([label, text]) => (
                     <div key={label} className="grid grid-cols-[8rem_1fr] gap-3">
                       <dt className="text-muted-foreground">{label}</dt>
-                      <dd className="font-medium">{text}</dd>
+                      <dd className="font-medium">
+                        <bdi>{text}</bdi>
+                      </dd>
                     </div>
                   ))}
                 </dl>
@@ -241,7 +247,8 @@ function DalelPage() {
                         <p className="font-semibold">{option.title}</p>
                         <div className="flex items-center gap-2">
                           {option.recommended ? <Badge>Recommended</Badge> : null}
-                          <span className="text-xs text-muted-foreground">{option.fit}% fit</span>
+                          <span className="text-xs text-muted-foreground">{tr("Estimated confidence")}: {tr(confidenceLabel(option))}
+                          </span>
                         </div>
                       </div>
                       <p className="mt-2 text-sm text-muted-foreground">{option.summary}</p>
@@ -249,13 +256,15 @@ function DalelPage() {
                         {option.why.slice(0, 2).map((reason) => (
                           <li key={reason} className="flex gap-2 text-muted-foreground">
                             <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                            {reason}
+                            {tr(reason)}
                           </li>
                         ))}
                       </ul>
                       <p className="mt-4 text-sm font-medium tabular-nums">
-                        {money(option.estimatedCost[0])} – {money(option.estimatedCost[1])} ·{" "}
-                        {option.estimatedWeeks[0]}–{option.estimatedWeeks[1]} weeks
+                        <bdi>
+                          {money(option.estimatedCost[0])} – {money(option.estimatedCost[1])} ·{" "}
+                          {option.estimatedWeeks[0]}–{option.estimatedWeeks[1]} {tr("weeks")}
+                        </bdi>
                       </p>
                     </li>
                   ))}
