@@ -9,7 +9,13 @@ ALLOWED_HOSTS = ["*"]
 # Looser throttles for local development.
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,
-    "DEFAULT_THROTTLE_RATES": {"anon": "1000/min", "user": "10000/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        **REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"],
+        "anon": "1000/min",
+        "user": "10000/min",
+        "ai_proposal": "1000/min",
+        "thread_post": "300/min",
+    },
 }
 
 # drf-spectacular can serve the raw schema in dev.

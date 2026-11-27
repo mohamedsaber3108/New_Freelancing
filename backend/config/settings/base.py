@@ -195,6 +195,8 @@ REST_FRAMEWORK = {
         "auth_register": config("THROTTLE_AUTH_REGISTER", default="5/min"),
         "auth_reset": config("THROTTLE_AUTH_RESET", default="5/min"),
         "payment": config("THROTTLE_PAYMENT", default="20/min"),
+        "ai_proposal": "20/min",
+        "thread_post": "30/min",
     },
 }
 

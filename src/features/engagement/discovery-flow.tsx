@@ -31,9 +31,18 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/i18n/provider";
 import { useAnalyzeBrief, useBlueprint, useRoutingOptions } from "@/hooks/use-platform-data";
 import { useEngagementStore } from "@/stores/engagement-store";
-import type { BriefPriority, ExtractedBrief, IntakeChannel, RoutePathId } from "@/types/engagement";
+import {
+  briefConfidenceLabel,
+  budgetText,
+  confidenceLabel,
+  type BriefPriority,
+  type ExtractedBrief,
+  type IntakeChannel,
+  type RoutePathId,
+} from "@/types/engagement";
 
 import { Bullets, KeyValue, money } from "./journey-kit";
 
@@ -284,6 +293,7 @@ const PRIORITIES: { value: BriefPriority; label: string }[] = [
 ];
 
 export function BriefConfirmation() {
+  const { tr, formatNumber } = useI18n();
   const { brief, setBrief, confirmBrief, briefConfirmed } = useEngagementStore();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<ExtractedBrief | null>(null);
@@ -344,10 +354,13 @@ export function BriefConfirmation() {
 
       <div className="space-y-1">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>AI confidence</span>
-          <span>{brief.confidence}%</span>
+          <span>{tr("AI confidence")}</span>
+          <span>{tr(briefConfidenceLabel(brief.confidence))}</span>
         </div>
-        <Progress value={brief.confidence} aria-label="AI confidence" />
+        <Progress
+          value={brief.confidence}
+          aria-label={`${tr("AI confidence")}: ${tr(briefConfidenceLabel(brief.confidence))}`}
+        />
       </div>
 
       {editing ? (
@@ -447,7 +460,11 @@ export function BriefConfirmation() {
           <KeyValue label="Timeline" value={brief.timeline} />
           <KeyValue
             label="Budget"
-            value={`${money(brief.budgetMin, brief.currency)} – ${money(brief.budgetMax, brief.currency)}`}
+            value={
+              brief.budgetKnown === false || brief.budgetMax <= 0
+                ? tr("Not specified yet")
+                : <bdi>{budgetText(brief, (n) => formatNumber(Math.round(n)), tr)}</bdi>
+            }
           />
           <KeyValue
             label="Priority"
@@ -492,6 +509,7 @@ export function BriefConfirmation() {
 /* ------------------------------ solution router --------------------------- */
 
 export function SolutionRouter() {
+  const { tr } = useI18n();
   const { brief, path, setPath } = useEngagementStore();
   const query = useRoutingOptions(brief);
 
@@ -529,8 +547,8 @@ export function SolutionRouter() {
                   <Text className="text-sm text-muted-foreground">{option.summary}</Text>
                 </div>
                 <div className="text-end">
-                  <p className="text-xl font-semibold">{option.fit}%</p>
-                  <p className="text-xs text-muted-foreground">fit</p>
+                  <p className="text-xl font-semibold">{tr(confidenceLabel(option))}</p>
+                  <p className="text-xs text-muted-foreground">{tr("Estimated confidence")}</p>
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
