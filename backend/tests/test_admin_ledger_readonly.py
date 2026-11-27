@@ -123,7 +123,7 @@ def test_staff_without_finance_role_is_refused_everywhere(user):
     assert api.post("/api/v1/refunds/x/execute", {}, format="json").status_code == 403
 
     # Legal operator API.
-    assert api.get("/api/v1/legal/operator/privacy-requests").status_code in (401, 403)
+    assert api.get("/api/v1/legal/operator/privacy-requests").status_code == 403
 
 
 @pytest.mark.security

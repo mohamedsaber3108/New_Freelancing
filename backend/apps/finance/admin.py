@@ -23,8 +23,10 @@ class ReadOnlyAdminMixin:
     """Money records are written only by the finance services, never by hand in admin.
 
     shortcut: this also blocks admin-side cascade deletes of a user that owns such rows
-    (Django checks delete rights on related objects); handle erasure through the
-    deletion service, revisit if an operator needs a break-glass path.
+    (Django checks delete rights on related objects). Account erasure goes through
+    apps/legal (deletion_matrix.py, deletion_consumers.py,
+    enforcement.orchestrate_account_deletion): keep the ledger rows and anonymize the
+    user row only. Revisit if an operator needs a break-glass path.
     """
 
     def has_add_permission(self, request, obj=None):
