@@ -5,6 +5,17 @@ import type { FreelancerService } from "@/types/freelancer";
  * "In review" or "Rejected: <reason>". The text comes from the API (labelEn/labelAr),
  * so it needs no entry in src/i18n/phrases.ts. Renders nothing for other states.
  */
+/** The staff reason may be English inside an Arabic RTL line: isolate it with <bdi dir="auto">. */
+function withReason(label: string, reason: string) {
+  if (!reason || !label.endsWith(reason)) return label;
+  return (
+    <>
+      {label.slice(0, label.length - reason.length)}
+      <bdi dir="auto">{reason}</bdi>
+    </>
+  );
+}
+
 export function ModerationNotice({ service }: { service: FreelancerService }) {
   const state = service.moderation?.state;
   if (!state) return null;
@@ -15,10 +26,10 @@ export function ModerationNotice({ service }: { service: FreelancerService }) {
   return (
     <div role="status" className={`space-y-1 rounded-md border p-3 text-sm ${tone}`}>
       <p lang="en" dir="ltr">
-        {state.labelEn}
+        {withReason(state.labelEn, state.reason)}
       </p>
       <p lang="ar" dir="rtl">
-        {state.labelAr}
+        {withReason(state.labelAr, state.reason)}
       </p>
     </div>
   );
