@@ -9,6 +9,8 @@ returns actionable fallbacks rather than "0 results".
 
 from __future__ import annotations
 
+import math
+
 from rest_framework.exceptions import ValidationError
 
 from apps.marketplace.models import Expert, Service, ServiceStatus, Solution, Team
@@ -22,6 +24,7 @@ SORTS = ("match", "rating", "price_asc", "price_desc")
 MAX_QUERY_LEN = 100
 MAX_PAGE_SIZE = 50
 DEFAULT_PAGE_SIZE = 20
+TALENT_CAP = 200  # shortcut: talent ranks at most this many matches; response says `capped`.
 
 
 def _number(raw, name, lo, hi=None):
@@ -31,7 +34,7 @@ def _number(raw, name, lo, hi=None):
         value = float(raw)
     except (TypeError, ValueError):
         raise ValidationError({name: "Must be a number."}) from None
-    if value != value or value < lo or (hi is not None and value > hi):
+    if not math.isfinite(value) or value < lo or (hi is not None and value > hi):
         raise ValidationError({name: "Out of range."})
     return value
 
@@ -52,6 +55,7 @@ def parse_filters(raw) -> dict:
         raise ValidationError({"query": "Must be text."})
     if len(query) > MAX_QUERY_LEN:
         raise ValidationError({"query": f"At most {MAX_QUERY_LEN} characters."})
+    out.pop("_capped", None)  # internal flag; never trust client input
     out.update(mode=mode, sort=sort, query=query)
     if raw.get("minRating") not in (None, ""):
         out["minRating"] = _number(raw["minRating"], "minRating", 0, 5)
@@ -71,17 +75,26 @@ def parse_filters(raw) -> dict:
             or not all(isinstance(v, str) and len(v) <= MAX_QUERY_LEN for v in val)
         ):
             raise ValidationError({key: "Must be a list of at most 20 short strings."})
-    out["page"] = int(_number(raw.get("page", 1), "page", 1, 100000))
-    out["pageSize"] = int(
-        _number(raw.get("pageSize", DEFAULT_PAGE_SIZE), "pageSize", 1, MAX_PAGE_SIZE)
-    )
+    page, page_size = raw.get("page"), raw.get("pageSize")
+    page = 1 if page in (None, "") else page
+    page_size = DEFAULT_PAGE_SIZE if page_size in (None, "") else page_size
+    out["page"] = int(_number(page, "page", 1, 100000))
+    out["pageSize"] = int(_number(page_size, "pageSize", 1, MAX_PAGE_SIZE))
     return out
 
 
+_VISIBLE = [ProfileVisibility.PUBLIC, ProfileVisibility.MARKETPLACE]
+
+
 def _visible_providers():
-    return Provider.objects.filter(
-        is_active=True, visibility__in=[ProfileVisibility.PUBLIC, ProfileVisibility.MARKETPLACE]
-    ).prefetch_related("provider_skills__skill", "industries")
+    return Provider.objects.filter(is_active=True, visibility__in=_VISIBLE).prefetch_related(
+        "provider_skills__skill", "industries"
+    )
+
+
+def _provider_visible(prefix="provider"):
+    """Same rule as _visible_providers, for rows that hang off a provider."""
+    return {f"{prefix}__is_active": True, f"{prefix}__visibility__in": _VISIBLE}
 
 
 def _brief_from_filters(f: dict) -> dict:
@@ -149,6 +162,8 @@ def search(filters: dict, paginate: bool = True) -> dict:
         "pageSize": page_size if paginate else total,
         "hasMore": paginate and page * page_size < total,
         "totalInMode": total_in_mode,
+        # True when more matches exist than `total` reports (talent cap); else False.
+        "capped": bool(filters.get("_capped")),
         "interpretation": _interpretation(filters, brief),
         "relaxedFilters": [],
         "fallbacks": [],
@@ -168,8 +183,10 @@ def _search_talent(query, filters, brief):
         for p in qs
         if matches(query, p.name, p.headline, *(s.skill.name for s in p.provider_skills.all()))
     ]
-    ranked = matching.rank_providers(candidates, brief, limit=200)
-    return [_talent_item(provider, result) for provider, result in ranked], total_in_mode
+    # Ask for one extra row so a cut-off is detected instead of silently shrinking total.
+    ranked = matching.rank_providers(candidates, brief, limit=TALENT_CAP + 1)
+    filters["_capped"] = len(ranked) > TALENT_CAP
+    return [_talent_item(p, r) for p, r in ranked[:TALENT_CAP]], total_in_mode
 
 
 def _talent_item(provider, result):
@@ -239,7 +256,7 @@ def _compare(provider, result):
 
 def _search_services(query, filters):
     qs = (
-        Service.objects.filter(status=ServiceStatus.PUBLISHED)
+        Service.objects.filter(status=ServiceStatus.PUBLISHED, **_provider_visible())
         .select_related("provider", "category")
         .prefetch_related("packages")
     )
@@ -356,7 +373,7 @@ def _search_teams(query, filters):
 
 def _search_experts(query, filters):
     qs = (
-        Expert.objects.filter(is_active=True)
+        Expert.objects.filter(is_active=True, **_provider_visible())
         .select_related("provider")
         .prefetch_related("consultation_types")
     )

@@ -183,7 +183,8 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "1000/min"},
+    # "search": scoped limit for discovery search (each request scans rows in Python).
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "1000/min", "search": "30/min"},
 }
 
 # ── SimpleJWT ────────────────────────────────────────────────────────────

@@ -161,3 +161,75 @@ def test_services_query_count_does_not_grow_with_rows(services):
     with CaptureQueriesContext(connection) as big:
         _post({"mode": "services"})
     assert len(big) <= len(small) + 1
+
+
+# ── review round 1 (FIX14) ───────────────────────────────────────────────────
+def test_services_of_hidden_or_inactive_provider_not_returned(db):
+    ok = _provider("ok", "Visible Co")
+    _service(ok, "ok-svc", "Logo ok")
+    _service(_provider("hid", "Hidden Co", visibility="private"), "hid-svc", "Logo hidden")
+    _service(_provider("ina", "Inactive Co", is_active=False), "ina-svc", "Logo inactive")
+    data = _post({"mode": "services", "query": "logo"}).json()["data"]
+    assert [i["title"] for i in data["items"]] == ["Logo ok"]
+    assert data["totalInMode"] == 1
+
+
+def test_experts_of_hidden_or_inactive_provider_not_returned(db):
+    from apps.marketplace.models import Expert
+
+    for slug, prov in (
+        ("e-ok", _provider("p-ok", "A")),
+        ("e-hid", _provider("p-hid", "B", visibility="private")),
+        ("e-ina", _provider("p-ina", "C", is_active=False)),
+    ):
+        Expert.objects.create(provider=prov, slug=slug, name=f"Expert {slug}", specialty="seo")
+    data = _post({"mode": "experts", "query": "expert"}).json()["data"]
+    assert [i["title"] for i in data["items"]] == ["Expert e-ok"]
+
+
+@pytest.mark.parametrize("bad", ["inf", "-inf", "nan", "Infinity"])
+def test_non_finite_numbers_return_400(db, bad):
+    for key in ("maxPrice", "minRating", "page", "pageSize"):
+        assert _post({key: bad}).status_code == 400
+
+
+@pytest.mark.parametrize("raw", ["Infinity", "-Infinity", "NaN", "1e999"])
+def test_non_finite_json_literals_return_400(db, raw):
+    resp = APIClient().post(URL, f'{{"maxPrice": {raw}}}', content_type="application/json")
+    assert resp.status_code == 400
+
+
+@pytest.mark.parametrize("empty", [None, ""])
+def test_empty_page_and_page_size_use_defaults(services, empty):
+    data = _post({"mode": "services", "page": empty, "pageSize": empty}).json()["data"]
+    assert data["page"] == 1 and data["pageSize"] == 20 and data["total"] == 2
+
+
+def test_talent_cap_is_reported_not_silent(db, monkeypatch):
+    from apps.discovery import search as engine
+
+    monkeypatch.setattr(engine, "TALENT_CAP", 3)
+    for i in range(5):
+        _provider(f"c{i}", f"Capped {i}")
+    capped = _post({"mode": "talent", "query": "capped"}).json()["data"]
+    assert capped["capped"] is True and capped["total"] == 3
+    few = _post({"mode": "talent", "query": "capped 1"}).json()["data"]
+    assert few["capped"] is False and few["total"] == 1
+
+
+def test_client_cannot_set_capped_flag(services):
+    data = _post({"mode": "services", "_capped": True}).json()["data"]
+    assert data["capped"] is False
+
+
+def test_search_is_throttled_by_scope(services, monkeypatch):
+    from django.core.cache import cache
+    from rest_framework.throttling import ScopedRateThrottle
+
+    cache.clear()
+    monkeypatch.setitem(ScopedRateThrottle.THROTTLE_RATES, "search", "2/min")
+    try:
+        codes = [_post({"mode": "services"}).status_code for _ in range(3)]
+    finally:
+        cache.clear()
+    assert codes == [200, 200, 429]
