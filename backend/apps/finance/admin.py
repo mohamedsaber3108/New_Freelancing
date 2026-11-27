@@ -19,6 +19,24 @@ from .models import (
 )
 
 
+class ReadOnlyAdminMixin:
+    """Money records are written only by the finance services, never by hand in admin.
+
+    shortcut: this also blocks admin-side cascade deletes of a user that owns such rows
+    (Django checks delete rights on related objects); handle erasure through the
+    deletion service, revisit if an operator needs a break-glass path.
+    """
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(PayoutDestination)
 class PayoutDestinationAdmin(admin.ModelAdmin):
     list_display = ("user", "kind", "display_mask", "is_active", "verified")
@@ -39,18 +57,18 @@ class FeeScheduleAdmin(admin.ModelAdmin):
 
 
 @admin.register(LedgerAccount)
-class LedgerAccountAdmin(admin.ModelAdmin):
+class LedgerAccountAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("code", "type", "currency", "owner_user", "owner_organization")
     list_filter = ("type", "currency")
 
 
-class LedgerEntryInline(admin.TabularInline):
+class LedgerEntryInline(ReadOnlyAdminMixin, admin.TabularInline):
     model = LedgerEntry
     extra = 0
 
 
 @admin.register(LedgerTransaction)
-class LedgerTransactionAdmin(admin.ModelAdmin):
+class LedgerTransactionAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("reference", "kind", "memo", "created_at")
     list_filter = ("kind",)
     inlines = [LedgerEntryInline]
@@ -79,19 +97,19 @@ class ContractAdmin(admin.ModelAdmin):
 
 
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("uuid", "provider_name", "engagement", "total", "status", "project_id")
     list_filter = ("status",)
 
 
 @admin.register(PaymentIntent)
-class PaymentIntentAdmin(admin.ModelAdmin):
+class PaymentIntentAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("reference", "gateway", "method", "amount", "status")
     list_filter = ("status", "gateway")
 
 
 @admin.register(Payout)
-class PayoutAdmin(admin.ModelAdmin):
+class PayoutAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = ("reference", "provider_name", "amount", "method", "status")
 
 
@@ -207,7 +225,7 @@ class PaymentProviderConfigAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentWebhookEvent)
-class PaymentWebhookEventAdmin(admin.ModelAdmin):
+class PaymentWebhookEventAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "provider",
         "event_id",
