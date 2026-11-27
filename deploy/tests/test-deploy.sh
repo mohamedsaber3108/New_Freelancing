@@ -18,7 +18,7 @@ echo "docker $*" >> "$STUB_CALLS"
 case "$*" in
   *"ps --status running"*) [ -e "$STUB_DB_DOWN" ] || echo db; echo web ;;
   *"volume inspect"*) [ -e "$STUB_VOLUME" ] || exit 1 ;;
-  *"config --images"*) echo postgres:16-alpine ;;
+  *"config --images"*) cat "$STUB_IMAGES" ;;
   *"run --rm"*) cat "$STUB_VOLUME_LIST" ;;
   *pg_dump*) echo "DUMPDATA" ;;
   *pg_restore*--clean*) cat >/dev/null; [ -e "$STUB_RESTORE_FAIL" ] && exit 1 ;;
@@ -32,6 +32,8 @@ export PATH="$T/bin:$PATH" STUB_CALLS="$T/calls" STUB_HEALTH_FILE="$T/health"
 export STUB_DB_DOWN="$T/db-down" STUB_RESTORE_FAIL="$T/restore-fail"
 # The fake pgdata volume exists when $STUB_VOLUME exists; its file listing is $STUB_VOLUME_LIST.
 export STUB_VOLUME="$T/volume" STUB_VOLUME_LIST="$T/volume-list"
+export STUB_IMAGES="$T/images"
+printf 'postgres:16-alpine\nredis:7-alpine\n' > "$STUB_IMAGES"
 echo 0 > "$STUB_HEALTH_FILE"; : > "$STUB_CALLS"
 
 # origin + clone with the deploy scripts committed.
@@ -113,6 +115,18 @@ grep -q "up -d" "$T/calls" && fail "started although volume had data" || ok "not
 if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1 && grep -q "up -d db" "$T/calls"; then ok "first-deploy starts db on an empty existing volume"; else fail "first-deploy empty volume"; fi
 rm -f "$STUB_VOLUME"; : > "$STUB_CALLS"
 if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1 && grep -q "up -d db" "$T/calls"; then ok "first-deploy starts db when no volume exists"; else fail "first-deploy no volume"; fi
+# 9c. postgres image missing or ambiguous -> fail closed, with and without a volume, nothing started
+for mode in none two; do
+  if [ "$mode" = none ]; then printf 'redis:7-alpine\n' > "$STUB_IMAGES"; else printf 'postgres:16\npostgres:15\n' > "$STUB_IMAGES"; fi
+  for vol in no yes; do
+    if [ "$vol" = yes ]; then touch "$STUB_VOLUME"; : > "$STUB_VOLUME_LIST"; else rm -f "$STUB_VOLUME"; fi
+    : > "$STUB_CALLS"
+    if EXPECTED_COMPOSE_PROJECT=repo "$F" >"$T/out9c" 2>&1; then fail "first-deploy image $mode volume $vol"; else ok "first-deploy refuses image=$mode volume=$vol"; fi
+    grep -q "postgres image" "$T/out9c" && ok "refusal names the image problem ($mode/$vol)" || fail "image refusal message ($mode/$vol)"
+    grep -q "up -d" "$T/calls" && fail "started with image $mode" || ok "nothing started with image $mode"
+  done
+done
+rm -f "$STUB_VOLUME"; printf 'postgres:16-alpine\nredis:7-alpine\n' > "$STUB_IMAGES"
 rm -f "$STUB_DB_DOWN"; : > "$STUB_CALLS"
 if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1; then fail "first-deploy with db running"; else ok "first-deploy refuses when db already runs"; fi
 grep -q "up -d" "$T/calls" && fail "started with db running" || ok "nothing started with db running"
@@ -127,6 +141,14 @@ grep -q "up -d" "$T/calls" && fail "rebuilt after failed restore" || ok "no rebu
 rm -f "$STUB_RESTORE_FAIL"
 # 11. restore success path
 if "$T/repo/deploy/rollback.sh" --restore "$DUMP" --yes-overwrite-live-db "$SHA1" >"$T/out11" 2>&1; then ok "restore success path"; else fail "restore success path"; cat "$T/out11"; fi
+
+# 12. RUNBOOK has the named first-deploy rollback and it never touches a volume
+RB="$SRC/deploy/RUNBOOK.md"
+SEC="$(sed -n '/^### Rollback of a FAILED first deploy/,/^## Deploy/p' "$RB")"
+printf '%s\n' "$SEC" | grep -q 'docker compose rm -f' && printf '%s\n' "$SEC" | grep -q 'docker compose stop db' \
+  && ok "RUNBOOK names the failed-first-deploy rollback steps" || fail "RUNBOOK failed-first-deploy rollback missing"
+if printf '%s\n' "$SEC" | grep -E '^[0-9]+\. .*(down -v|volume rm|volume prune)' >/dev/null; then fail "rollback step touches a volume"; else ok "rollback steps never touch a volume"; fi
+grep -q 'exactly one image' "$RB" && ok "RUNBOOK states the postgres image rule" || fail "RUNBOOK image rule missing"
 
 [ "$FAILS" -eq 0 ] || { echo "--- test 7 output"; cat "$T/out7"; }
 echo "failures: $FAILS"

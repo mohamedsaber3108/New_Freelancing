@@ -29,10 +29,16 @@ if db_running; then
   die "the '$DB_SERVICE' container is already running. This is not a first deploy. Use deploy/deploy.sh."
 fi
 
+# Fail closed on the image: exactly one postgres image must be named by the compose file.
+# None, or more than one, means the check below would be a guess. Nothing is started.
+IMAGES="$(compose config --images 2>/dev/null | grep -iE '(^|/)postgres([:@]|$)' | sort -u || true)"
+[ -n "$IMAGES" ] || die "no postgres image found in the compose config, so the volume cannot be checked. Nothing was started."
+[ "$(printf '%s\n' "$IMAGES" | wc -l)" -eq 1 ] \
+  || die "more than one postgres image in the compose config, refusing to guess. Nothing was started."
+IMAGE="$IMAGES"
+
 VOLUME="${PROJECT}_pgdata"
 if docker volume inspect "$VOLUME" >/dev/null 2>&1; then
-  IMAGE="$(compose config --images 2>/dev/null | grep -i postgres | head -n1 || true)"
-  [ -n "$IMAGE" ] || die "volume $VOLUME exists and the postgres image is unknown, so it cannot be checked. Nothing was started."
   LISTING="$(docker run --rm --pull never -v "$VOLUME:/pgdata:ro" --entrypoint ls "$IMAGE" -A /pgdata 2>/dev/null)" \
     || die "volume $VOLUME exists and could not be listed. Cannot prove it is empty. Nothing was started."
   if printf '%s\n' "$LISTING" | grep -qx 'PG_VERSION'; then

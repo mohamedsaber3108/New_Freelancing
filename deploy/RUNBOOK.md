@@ -46,6 +46,21 @@ Then run `deploy/deploy.sh <sha>` as usual: it finds the db, takes its snapshot 
 If the volume does not exist, or exists with no `PG_VERSION`, it runs `docker compose up -d db`. It never
 removes or recreates a volume. If it refuses on the live host, that is correct: use `deploy.sh`.
 
+The postgres image is never guessed. `first-deploy.sh` reads `docker compose config --images` and needs
+exactly one image whose name is `postgres` (for example `postgres:16-alpine`). With none, or with two or more,
+it stops at once, with or without a volume, and starts nothing. Fix `docker-compose.yml` and run it again.
+
+### Rollback of a FAILED first deploy (named steps)
+Use only when `first-deploy.sh` or the first `deploy.sh` failed on a NEW host. Run in the repo directory:
+1. Stop the app containers if they exist: `docker compose stop web worker beat nginx`.
+2. Stop the db container: `docker compose stop db`.
+3. Remove the stopped containers only: `docker compose rm -f web worker beat nginx db`.
+4. Check: `docker compose ps -a` shows no container of this project.
+Never run `docker compose down -v`, `docker volume rm` or `docker volume prune`. The `<project>_pgdata` and
+`media` volumes stay, even if empty: an existing volume may hold data, and the next `first-deploy.sh` checks it
+again (it refuses if `PG_VERSION` is there). The code is untouched; to go back to a commit use `deploy/rollback.sh <sha>`.
+Do not run this on a host that has live data: there, use "Rollback" below.
+
 ## Deploy
 ```
 EXPECTED_HOSTNAME=<hostname> deploy/deploy.sh <commit-sha>
