@@ -3,6 +3,14 @@
 # runs migrations (automatic on web boot), and seeds demo data. Idempotent.
 set -euo pipefail
 
+for v in POSTGRES_PASSWORD SECRET_KEY; do
+  if ! grep -Eq "^${v}=.+" .env 2>/dev/null; then
+    echo "ERROR: ${v} is missing or empty in .env (repo root)." >&2
+    echo "Copy .env.example to .env and set POSTGRES_PASSWORD and SECRET_KEY, then run again." >&2
+    exit 1
+  fi
+done
+
 echo "==> Building + starting the stack (db, redis, web, worker, beat)"
 docker compose up -d --build
 
