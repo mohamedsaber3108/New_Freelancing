@@ -126,6 +126,77 @@ test.describe("admin shell", () => {
     expect(side && side.x > 640).toBe(true);
   });
 
+  test("focus moves to <main> after navigating to another admin page", async ({ page }) => {
+    await seed(page, { permissions: ALL_STAFF });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/admin");
+    await nav(page).getByRole("link", { name: "Disputes" }).click();
+    await expect(page).toHaveURL(/\/admin\/disputes$/);
+    await expect(page.locator("main#admin-content")).toBeFocused();
+  });
+
+  test("reduced motion turns off the page-change animation", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await seed(page, { permissions: ALL_STAFF });
+    await page.goto("/admin");
+    const seconds = await page
+      .locator("main#admin-content")
+      .evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
+    expect(seconds).toBeLessThanOrEqual(0.001);
+  });
+
+  test("mobile menu closes after a link is tapped and focus lands on <main>", async ({ page }) => {
+    await seed(page, { permissions: ALL_STAFF });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/admin");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("dialog", { name: "Admin console" })
+      .getByRole("link", { name: "Contracts" })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/contracts$/);
+    await expect(page.getByRole("dialog", { name: "Admin console" })).toHaveCount(0);
+    await expect(page.locator("main#admin-content")).toBeFocused();
+  });
+
+  test("RTL: the mobile menu opens from the right edge", async ({ page }) => {
+    await seed(page, { permissions: ALL_STAFF, locale: "ar" });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/admin");
+    await page
+      .getByRole("button")
+      .filter({ has: page.locator("svg.lucide-menu") })
+      .click();
+    const sheet = page.getByRole("dialog", { name: "لوحة الإدارة" });
+    await expect(sheet).toBeVisible();
+    await expect
+      .poll(async () => {
+        const b = await sheet.boundingBox();
+        return b ? Math.round(b.x + b.width) : 0;
+      })
+      .toBe(360); // slide-in finished, flush with the right edge
+  });
+
+  test("Overview shows an error, not a number, when the count request fails", async ({ page }) => {
+    await seed(page, { permissions: ALL_STAFF });
+    await page.route("**/api/v1/staff/**", (route) =>
+      route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
+    );
+    await page.goto("/admin");
+    await expect(page.getByTestId("admin-env-bar")).toBeVisible({ timeout: 30_000 });
+    // Only the real-API build runs the count query; the mock build shows the demo frame instead.
+    test.skip(
+      await page
+        .getByTestId("admin-demo-badge")
+        .isVisible()
+        .catch(() => false),
+      "mock transport: no count request",
+    );
+    await expect(page.getByText("Something went wrong")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(page.getByTestId("admin-count")).toHaveCount(0);
+  });
+
   test("360 px: menu button opens the sections, no sideways scroll", async ({ page }) => {
     await seed(page, { permissions: ALL_STAFF });
     await page.setViewportSize({ width: 360, height: 740 });

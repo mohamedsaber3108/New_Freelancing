@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
 import { Menu, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { UsamLogo } from "@/components/brand/usam-logo";
 import { LocaleToggle, ThemeToggle } from "@/components/navigation/controls";
@@ -124,6 +124,19 @@ export function AdminShell() {
   const [mounted, setMounted] = useState(false);
   const pathname = useLocation({ select: (l) => l.pathname });
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const navigatedRef = useRef(false);
+  const lastPath = useRef(pathname);
+
+  // After a client-side navigation move focus to <main>, so screen readers announce the new page
+  // and keyboard users do not stay on the old link. Skipped on first load.
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
   // Wait for the browser so the server render and first client render match.
   useEffect(() => setMounted(true), []);
 
@@ -177,7 +190,7 @@ export function AdminShell() {
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur sm:px-6">
-            <Sheet>
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant="ghost"
@@ -188,9 +201,23 @@ export function AdminShell() {
                   <Menu className="size-5" aria-hidden />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-72 p-0">
+              <SheetContent
+                side={dir === "rtl" ? "right" : "left"}
+                className="w-72 p-0"
+                onCloseAutoFocus={(e) => {
+                  if (!navigatedRef.current) return;
+                  navigatedRef.current = false;
+                  e.preventDefault();
+                  mainRef.current?.focus({ preventScroll: true });
+                }}
+              >
                 <SheetTitle className="px-5 py-4">{t("admin.title")}</SheetTitle>
-                <AdminNav />
+                <AdminNav
+                  onNavigate={() => {
+                    navigatedRef.current = true;
+                    setMenuOpen(false);
+                  }}
+                />
               </SheetContent>
             </Sheet>
             <span className="hidden text-sm font-semibold sm:inline">{t("admin.title")}</span>
@@ -219,6 +246,7 @@ export function AdminShell() {
           <main
             id="admin-content"
             tabIndex={-1}
+            ref={mainRef}
             key={pathname}
             className="admin-page-in mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 sm:p-6"
           >

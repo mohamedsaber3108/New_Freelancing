@@ -157,7 +157,7 @@ class User(AbstractUser, TimeStampedModel):
             coarse.append("org.manage")
         if "talent.hire" in full:
             coarse.append("talent.hire")
-        if "admin.access" in full:
+        if "admin.access" in full and self.is_staff and self.is_active:
             coarse.append("admin.access")
         # Staff console sections (FRL-ADM-02): shown only to is_staff users. This only decides
         # which menu entries the SPA draws; the staff API re-checks every request.

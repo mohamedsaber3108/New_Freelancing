@@ -93,6 +93,7 @@ def test_staff_section_permissions_only_for_staff():
     not_staff = User.objects.create_user(
         email="b@usam.test", password="pw12345678", role=Role.PLATFORM_ADMIN, is_staff=False
     )
+    assert "admin.access" not in not_staff.permissions_list
     assert "support.manage" not in not_staff.permissions_list
     assert "audit.read" not in not_staff.permissions_list
 
