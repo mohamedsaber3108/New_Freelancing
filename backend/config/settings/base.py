@@ -76,6 +76,7 @@ LOCAL_APPS = [
     "apps.platform",  # shared layer + freelancer growth/CRM surfaces (M8)
     "apps.ai",  # AI layer: provider abstraction + reply/suggestion + refinement (M9)
     "apps.legal",  # legal/privacy/consent/data-governance (policy, consent, cookies, requests)
+    "apps.staffapi",  # read-only staff API (no models)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -196,6 +197,7 @@ REST_FRAMEWORK = {
         "auth_reset": config("THROTTLE_AUTH_RESET", default="5/min"),
         "payment": config("THROTTLE_PAYMENT", default="20/min"),
         "mfa_enrol": config("THROTTLE_MFA_ENROL", default="5/min"),
+        "staff_read": config("THROTTLE_STAFF_READ", default="120/min"),
         "ai_proposal": "20/min",
         "thread_post": "30/min",
         # Discovery search (each request scans rows in Python).
