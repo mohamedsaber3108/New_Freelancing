@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.accounts import mfa
 from apps.accounts.models import MfaDevice, Role
 from apps.core.models import AuditLog
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
@@ -166,4 +167,30 @@ def test_mfa_required_blocks_unenrolled_staff(settings, data):
     staff = _staff()
     assert _client(staff).get(BASE + "users").status_code == 403
     MfaDevice.objects.create(user=staff, secret_enc="x", confirmed_at=timezone.now())
-    assert _client(staff).get(BASE + "users").status_code == 200
+    # enrolled, but the token has no mfa claim (session got without the second factor)
+    assert _client(staff).get(BASE + "users").status_code == 403
+    refresh = RefreshToken.for_user(staff)
+    refresh[mfa.TOKEN_CLAIM] = True  # the access token inherits the claim
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {refresh.access_token}")
+    assert client.get(BASE + "users").status_code == 200
+
+
+def test_mfa_flag_off_ignores_claim_and_enrolment(settings, data):
+    settings.STAFF_MFA_REQUIRED = False
+    assert _client(_staff()).get(BASE + "users").status_code == 200
+
+
+def test_each_detail_read_writes_exactly_one_audit_row(data):
+    staff = _staff()
+    client = _client(staff)
+    url = f"{BASE}briefs/{data['brief'].uuid}"
+    for n in (1, 2):
+        assert client.get(url).status_code == 200
+        assert AuditLog.objects.filter(action="staff.briefs.read").count() == n
+
+
+def test_list_query_count_is_bounded(data, django_assert_max_num_queries):
+    client = _client(_staff())
+    with django_assert_max_num_queries(12):
+        assert client.get(BASE + "briefs").status_code == 200

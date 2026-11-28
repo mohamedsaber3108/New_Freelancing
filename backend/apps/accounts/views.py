@@ -150,9 +150,7 @@ class TokenRefreshView(APIView):
             user = User.objects.get(id=refresh["user_id"])
             # Staff with MFA required: only a token minted after the second factor may refresh.
             # Older tokens (before MFA was required or before enrolment) are refused.
-            if mfa.applies_to(user) and not (
-                refresh.get(mfa.TOKEN_CLAIM) is True and mfa.has_confirmed_device(user)
-            ):
+            if mfa.applies_to(user) and not mfa.token_passed_mfa(refresh, user):
                 refresh.blacklist()
                 return Response(
                     {"detail": "Invalid or expired refresh token."},
