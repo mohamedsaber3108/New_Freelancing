@@ -37,11 +37,11 @@ class HasPlatformPermission(BasePermission):
     """Grants access when the user's platform role holds ANY of `required_permissions`.
 
     There is no wildcard: "admin.access" does not stand in for a required permission.
-    Set `require_staff = True` to also demand an active staff account.
+    An active staff account is also required by default (every subclass is a staff action).
     """
 
     required_permissions: tuple[str, ...] = ()
-    require_staff: bool = False
+    require_staff: bool = True
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view) -> bool:
