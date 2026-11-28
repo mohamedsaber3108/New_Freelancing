@@ -309,6 +309,24 @@
   }
 }
 
+/* Admin page change (FRL-ADM-02). Kit token names with the kit defaults as fallback. Reduced
+   motion: the global block above shortens it to ~0 and the kit tokens set 0.01ms. */
+@keyframes admin-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--usam-motion-distance-rise, 8px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.admin-page-in {
+  animation: admin-page-in var(--usam-motion-duration-page-fade-admin, 150ms)
+    var(--usam-motion-easing-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
 /* Prevent accidental horizontal overflow at every breakpoint (320px up). */
 html,
 body {

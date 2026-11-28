@@ -159,6 +159,18 @@ class User(AbstractUser, TimeStampedModel):
             coarse.append("talent.hire")
         if "admin.access" in full:
             coarse.append("admin.access")
+        # Staff console sections (FRL-ADM-02): shown only to is_staff users. This only decides
+        # which menu entries the SPA draws; the staff API re-checks every request.
+        if self.is_staff and self.is_active:
+            for name in (
+                "support.manage",
+                "moderation.manage",
+                "compliance.manage",
+                "dispute.manage",
+                "audit.read",
+            ):
+                if name in full:
+                    coarse.append(name)
         return coarse
 
     def soft_delete(self):

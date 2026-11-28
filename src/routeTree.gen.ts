@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
@@ -57,6 +58,12 @@ import { Route as TrustRouteImport } from './routes/trust'
 import { Route as TrustCenterRouteImport } from './routes/trust-center'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAuditRouteImport } from './routes/admin.audit'
+import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
+import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
+import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
@@ -211,6 +218,11 @@ const AboutRoute = AboutRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BusinessRoute = BusinessRouteImport.update({
@@ -437,6 +449,36 @@ const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditRoute = AdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBriefsRoute = AdminBriefsRouteImport.update({
+  id: '/briefs',
+  path: '/briefs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContractsRoute = AdminContractsRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDisputesRoute = AdminDisputesRouteImport.update({
+  id: '/disputes',
+  path: '/disputes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
@@ -1149,6 +1191,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRouteWithChildren
   '/business': typeof BusinessRouteWithChildren
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
@@ -1194,6 +1237,11 @@ export interface FileRoutesByFullPath {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/contracts': typeof AdminContractsRoute
+  '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/users': typeof AdminUsersRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/approvals': typeof BusinessApprovalsRoute
@@ -1299,6 +1347,7 @@ export interface FileRoutesByFullPath {
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
+  '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/business/': typeof BusinessIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
@@ -1379,6 +1428,11 @@ export interface FileRoutesByTo {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/contracts': typeof AdminContractsRoute
+  '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/users': typeof AdminUsersRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/approvals': typeof BusinessApprovalsRoute
@@ -1484,6 +1538,7 @@ export interface FileRoutesByTo {
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
+  '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/business': typeof BusinessIndexRoute
   '/checkout': typeof CheckoutIndexRoute
@@ -1525,6 +1580,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRouteWithChildren
   '/business': typeof BusinessRouteWithChildren
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
@@ -1570,6 +1626,11 @@ export interface FileRoutesById {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/audit': typeof AdminAuditRoute
+  '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/contracts': typeof AdminContractsRoute
+  '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/users': typeof AdminUsersRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/approvals': typeof BusinessApprovalsRoute
@@ -1675,6 +1736,7 @@ export interface FileRoutesById {
   '/talent/$username': typeof TalentUsernameRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
   '/verify-email/sent': typeof VerifyEmailSentRoute
+  '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/business/': typeof BusinessIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
@@ -1717,6 +1779,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin'
     | '/business'
     | '/calendar'
     | '/case-studies'
@@ -1762,6 +1825,11 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/audit'
+    | '/admin/briefs'
+    | '/admin/contracts'
+    | '/admin/disputes'
+    | '/admin/users'
     | '/blog/$slug'
     | '/business/analytics'
     | '/business/approvals'
@@ -1867,6 +1935,7 @@ export interface FileRouteTypes {
     | '/talent/$username'
     | '/teams/$teamId'
     | '/verify-email/sent'
+    | '/admin/'
     | '/blog/'
     | '/business/'
     | '/checkout/'
@@ -1947,6 +2016,11 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/audit'
+    | '/admin/briefs'
+    | '/admin/contracts'
+    | '/admin/disputes'
+    | '/admin/users'
     | '/blog/$slug'
     | '/business/analytics'
     | '/business/approvals'
@@ -2052,6 +2126,7 @@ export interface FileRouteTypes {
     | '/talent/$username'
     | '/teams/$teamId'
     | '/verify-email/sent'
+    | '/admin'
     | '/blog'
     | '/business'
     | '/checkout'
@@ -2092,6 +2167,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin'
     | '/business'
     | '/calendar'
     | '/case-studies'
@@ -2137,6 +2213,11 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/audit'
+    | '/admin/briefs'
+    | '/admin/contracts'
+    | '/admin/disputes'
+    | '/admin/users'
     | '/blog/$slug'
     | '/business/analytics'
     | '/business/approvals'
@@ -2242,6 +2323,7 @@ export interface FileRouteTypes {
     | '/talent/$username'
     | '/teams/$teamId'
     | '/verify-email/sent'
+    | '/admin/'
     | '/blog/'
     | '/business/'
     | '/checkout/'
@@ -2283,6 +2365,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BusinessRoute: typeof BusinessRouteWithChildren
   CalendarRoute: typeof CalendarRoute
   CaseStudiesRoute: typeof CaseStudiesRoute
@@ -2403,6 +2486,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/business': {
@@ -2719,6 +2809,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspace'
       preLoaderRoute: typeof WorkspaceRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit': {
+      id: '/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AdminAuditRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/briefs': {
+      id: '/admin/briefs'
+      path: '/briefs'
+      fullPath: '/admin/briefs'
+      preLoaderRoute: typeof AdminBriefsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/contracts': {
+      id: '/admin/contracts'
+      path: '/contracts'
+      fullPath: '/admin/contracts'
+      preLoaderRoute: typeof AdminContractsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/disputes': {
+      id: '/admin/disputes'
+      path: '/disputes'
+      fullPath: '/admin/disputes'
+      preLoaderRoute: typeof AdminDisputesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/blog/': {
       id: '/blog/'
@@ -3703,6 +3835,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminAuditRoute: typeof AdminAuditRoute
+  AdminBriefsRoute: typeof AdminBriefsRoute
+  AdminContractsRoute: typeof AdminContractsRoute
+  AdminDisputesRoute: typeof AdminDisputesRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditRoute: AdminAuditRoute,
+  AdminBriefsRoute: AdminBriefsRoute,
+  AdminContractsRoute: AdminContractsRoute,
+  AdminDisputesRoute: AdminDisputesRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface BusinessRouteChildren {
   BusinessAnalyticsRoute: typeof BusinessAnalyticsRoute
   BusinessApprovalsRoute: typeof BusinessApprovalsRoute
@@ -3932,6 +4084,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
+  AdminRoute: AdminRouteWithChildren,
   BusinessRoute: BusinessRouteWithChildren,
   CalendarRoute: CalendarRoute,
   CaseStudiesRoute: CaseStudiesRoute,

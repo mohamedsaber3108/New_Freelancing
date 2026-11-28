@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import {
@@ -9,6 +9,8 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { visibleSections } from "@/features/admin/sections";
+import { adminMessages } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { useSession } from "@/hooks/use-session";
 import { publicNav, roleNav, workspaceNav, type NavItem } from "@/navigation/nav-config";
@@ -19,8 +21,11 @@ export function CommandPalette() {
   const open = usePreferencesStore((s) => s.commandOpen);
   const setOpen = usePreferencesStore((s) => s.setCommandOpen);
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user, isAuthenticated } = useSession();
+  const onAdmin = useLocation({
+    select: (l) => l.pathname === "/admin" || l.pathname.startsWith("/admin/"),
+  });
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -47,6 +52,23 @@ export function CommandPalette() {
       <CommandInput placeholder={`${t("common.search")}…`} />
       <CommandList>
         <CommandEmpty>{t("state.empty.title")}</CommandEmpty>
+        {onAdmin ? (
+          <CommandGroup heading={adminMessages[locale]["admin.palette.group"]}>
+            {visibleSections(user?.permissions).map((section) => (
+              <CommandItem
+                key={section.id}
+                value={adminMessages[locale][section.labelKey]}
+                onSelect={() => {
+                  setOpen(false);
+                  navigate({ to: section.to });
+                }}
+              >
+                <section.icon className="size-4" aria-hidden />
+                {adminMessages[locale][section.labelKey]}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ) : null}
         <CommandGroup heading="Go to">
           {workspaceItems.map((item) => (
             <CommandItem
