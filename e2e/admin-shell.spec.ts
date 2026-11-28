@@ -97,7 +97,7 @@ test.describe("admin shell", () => {
     await expect(page.getByTestId("admin-env-bar")).toBeVisible();
     await expect(page.getByTestId("admin-demo-badge")).toBeVisible();
     await expect(page.getByText("No live numbers in demo mode")).toBeVisible();
-    await expect(page.getByTestId("admin-count")).toHaveCount(0);
+    await expect(page.getByTestId("admin-metric-open_briefs")).toHaveCount(0);
   });
 
   test("Ctrl+K opens the palette with admin pages and navigates", async ({ page }) => {
@@ -194,8 +194,65 @@ test.describe("admin shell", () => {
     );
     await expect(page.getByText("Something went wrong")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect(page.getByTestId("admin-count")).toHaveCount(0);
+    await expect(page.getByTestId("admin-metric-open_briefs")).toHaveCount(0);
+    await expect(page.getByTestId("admin-metric-open_briefs-value")).toHaveCount(0);
   });
+
+  const METRICS_BODY = {
+    success: true,
+    message: "OK",
+    errors: null,
+    data: {
+      metrics: [
+        ["open_briefs", 7, null],
+        ["active_contracts", 3, null],
+        ["open_disputes", 2, null],
+        ["verification_queue", 4, null],
+        ["escrow_held", null, null],
+      ].map(([key, value, unit]) => ({
+        key,
+        value,
+        unit,
+        reason: value === null ? "not tracked" : null,
+        definition: "d",
+        as_of: "2026-11-28T10:00:00Z",
+      })),
+    },
+  };
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`Overview cards in ${locale}: numbers, definitions, null shown as not available`, async ({
+      page,
+    }) => {
+      await seed(page, { permissions: ALL_STAFF, locale });
+      await page.route("**/api/v1/staff/metrics/**", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(METRICS_BODY),
+        }),
+      );
+      await page.goto("/admin");
+      await expect(page.getByTestId("admin-env-bar")).toBeVisible({ timeout: 30_000 });
+      test.skip(
+        await page
+          .getByTestId("admin-demo-badge")
+          .isVisible()
+          .catch(() => false),
+        "mock transport: no metrics request",
+      );
+      const briefs = page.getByTestId("admin-metric-open_briefs");
+      await expect(briefs).toBeVisible({ timeout: 30_000 });
+      await expect(briefs).toContainText(locale === "en" ? "7" : "٧");
+      await expect(briefs).toContainText(
+        locale === "en" ? "Client requests that are not draft" : "طلبات العملاء",
+      );
+      const escrow = page.getByTestId("admin-metric-escrow_held-value");
+      await expect(escrow).toHaveText(locale === "en" ? "Not available" : "غير متاح");
+      expect(await page.locator("body").innerText()).not.toMatch(/admin\.[a-z_.]+/);
+      await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+    });
+  }
 
   test("360 px: menu button opens the sections, no sideways scroll", async ({ page }) => {
     await seed(page, { permissions: ALL_STAFF });

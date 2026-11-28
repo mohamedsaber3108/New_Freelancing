@@ -8,6 +8,7 @@ from .views import (
     StaffBriefViewSet,
     StaffContractViewSet,
     StaffDisputeViewSet,
+    StaffMetricsView,
     StaffUserViewSet,
 )
 
@@ -18,4 +19,7 @@ router.register("staff/contracts", StaffContractViewSet, basename="staff-contrac
 router.register("staff/disputes", StaffDisputeViewSet, basename="staff-disputes")
 router.register("staff/audit", StaffAuditViewSet, basename="staff-audit")
 
-urlpatterns = [path("", include(router.urls))]
+urlpatterns = [
+    path("staff/metrics/", StaffMetricsView.as_view(), name="staff-metrics"),
+    path("", include(router.urls)),
+]
