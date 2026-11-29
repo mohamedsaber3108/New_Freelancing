@@ -260,10 +260,12 @@ def test_metrics_fixed_dataset_gives_fixed_numbers(metrics_data):
         assert m["definition"] and m["as_of"]
 
 
-def test_metrics_empty_database_is_zero_and_escrow_zero():
+def test_metrics_empty_database_is_zero_and_escrow_none_held():
     got = _by_key(_client(_staff()).get(METRICS))
     assert [got[k]["value"] for k in list(got)[:4]] == [0, 0, 0, 0]
-    assert got["escrow_held"]["value"] == "0.00"
+    assert got["escrow_held"]["value"] is None
+    assert got["escrow_held"]["reason"] == "none held"
+    assert got["escrow_held"]["unit"] is None
 
 
 def test_metrics_escrow_is_null_with_reason_when_currencies_mix(metrics_data):

@@ -51,15 +51,23 @@ const METRIC_KEYS: readonly StaffMetricKey[] = [
 /** One KPI card: number, its definition (always visible text) and when it was read. */
 function MetricCard({ metric }: { metric: StaffMetric }) {
   const t = useAdminT();
-  const { formatNumber, formatMoney, formatDate } = useI18n();
+  const { locale, formatNumber, formatDate } = useI18n();
   const key = metric.key;
   const amount = metric.value === null ? Number.NaN : Number(metric.value);
   // A missing or unreadable number is shown as "Not available", never as 0.
-  const known = metric.value !== null && Number.isFinite(amount);
+  // Money without a currency code is never shown as a number.
+  const isMoney = key === "escrow_held";
+  const known = metric.value !== null && Number.isFinite(amount) && (!isMoney || !!metric.unit);
+  const noneHeld = !known && metric.reason === "none held";
+  // Exact amount: the currency's own decimals (no rounding), the app locale, the currency code.
   const text = !known
-    ? t("admin.overview.unavailable")
+    ? t(noneHeld ? "admin.overview.none_held" : "admin.overview.unavailable")
     : metric.unit
-      ? formatMoney(amount, metric.unit)
+      ? new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+          style: "currency",
+          currency: metric.unit,
+          currencyDisplay: "code",
+        }).format(amount)
       : formatNumber(amount);
 
   return (
@@ -75,14 +83,14 @@ function MetricCard({ metric }: { metric: StaffMetric }) {
         )}
         data-testid={`admin-metric-${key}-value`}
       >
-        {text}
+        <bdi dir="auto">{text}</bdi>
       </p>
-      {!known && (
+      {!known && !noneHeld && (
         <p className="mt-1 text-xs text-muted-foreground">{t("admin.overview.unavailable.hint")}</p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">{t(`admin.metric.${key}.def`)}</p>
       <p className="mt-1 text-xs text-muted-foreground">
-        {t("admin.overview.asof")} {formatDate(metric.as_of)}
+        {t("admin.overview.asof")} <bdi dir="auto">{formatDate(metric.as_of)}</bdi>
       </p>
     </div>
   );

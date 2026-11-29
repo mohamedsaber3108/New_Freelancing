@@ -198,27 +198,68 @@ test.describe("admin shell", () => {
     await expect(page.getByTestId("admin-metric-open_briefs-value")).toHaveCount(0);
   });
 
-  const METRICS_BODY = {
+  const metricsBody = (escrow: [string | null, string | null, string | null]) => ({
     success: true,
     message: "OK",
     errors: null,
     data: {
       metrics: [
-        ["open_briefs", 7, null],
-        ["active_contracts", 3, null],
-        ["open_disputes", 2, null],
-        ["verification_queue", 4, null],
-        ["escrow_held", null, null],
-      ].map(([key, value, unit]) => ({
+        ["open_briefs", 7, null, null],
+        ["active_contracts", 3, null, null],
+        ["open_disputes", 2, null, null],
+        ["verification_queue", 4, null, null],
+        ["escrow_held", ...escrow],
+      ].map(([key, value, unit, reason]) => ({
         key,
         value,
         unit,
-        reason: value === null ? "not tracked" : null,
+        reason: reason ?? (value === null ? "not tracked" : null),
         definition: "d",
         as_of: "2026-11-28T10:00:00Z",
       })),
     },
-  };
+  });
+  const METRICS_BODY = metricsBody([null, null, null]);
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`Overview escrow in ${locale}: exact amount with currency, none held, mixed`, async ({
+      page,
+    }) => {
+      await seed(page, { permissions: ALL_STAFF, locale });
+      let body = metricsBody(["130.25", "USD", null]);
+      await page.route("**/api/v1/staff/metrics/**", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(body),
+        }),
+      );
+      await page.goto("/admin");
+      await expect(page.getByTestId("admin-env-bar")).toBeVisible({ timeout: 30_000 });
+      test.skip(
+        await page
+          .getByTestId("admin-demo-badge")
+          .isVisible()
+          .catch(() => false),
+        "mock transport: no metrics request",
+      );
+      const escrow = page.getByTestId("admin-metric-escrow_held-value");
+      // 130.25 is never rounded to 130, and the currency code is always there.
+      await expect(escrow).toContainText(locale === "en" ? "130.25" : "١٣٠٫٢٥");
+      await expect(escrow).toContainText("USD");
+      await expect(escrow.locator("bdi")).toHaveCount(1);
+
+      // Nothing held: the reason text, not a bare 0.
+      body = metricsBody([null, null, "none held"]);
+      await page.reload();
+      await expect(escrow).toHaveText(locale === "en" ? "None held" : "لا مبلغ محتجز");
+
+      // Mixed currencies: null with the "not available" text.
+      body = metricsBody([null, null, "more than one currency; not summed"]);
+      await page.reload();
+      await expect(escrow).toHaveText(locale === "en" ? "Not available" : "غير متاح");
+    });
+  }
 
   for (const locale of ["en", "ar"] as const) {
     test(`Overview cards in ${locale}: numbers, definitions, null shown as not available`, async ({

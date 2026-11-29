@@ -135,7 +135,7 @@ def _escrow_held():
     if len(rows) > 1:
         return {"value": None, "reason": "more than one currency; not summed", "unit": None}
     if not rows:
-        return {"value": "0.00", "reason": None, "unit": None}
+        return {"value": None, "reason": "none held", "unit": None}
     row = rows[0]
     held = (row["d"] or Decimal("0")) - (row["c"] or Decimal("0"))
     return {"value": f"{held:.2f}", "reason": None, "unit": row["account__currency"]}
