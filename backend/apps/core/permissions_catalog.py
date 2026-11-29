@@ -18,6 +18,7 @@ PERMISSIONS: dict[str, list[str]] = {
         "user.read",
         "user.update",
         "user.delete",
+        "user.suspend",
         "security.read",
         "security.manage",
         "apikey.create",
@@ -57,6 +58,7 @@ PERMISSIONS: dict[str, list[str]] = {
         "skill.manage",
         "verification.submit",
         "verification.review",
+        "verification.decide",
     ],
     "service_solution": [
         "service.read",
@@ -560,6 +562,8 @@ STEP_UP_ACTIONS: set[str] = {
     "organization.billing.manage",
     "apikey.create",
     "user.delete",
+    "user.suspend",
+    "verification.decide",
     "security.manage",
 }
 

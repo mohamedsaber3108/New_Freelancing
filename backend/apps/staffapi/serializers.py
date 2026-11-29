@@ -1,12 +1,16 @@
 """Explicit field lists only: no password, MFA, token or IP fields are ever exposed."""
 
+# shortcut: org members/roles are shown as names only; add a members page if staff need more.
+
 from __future__ import annotations
 
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
+from apps.accounts.models import VerificationCase
 from apps.core.models import AuditLog
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
+from apps.organizations.models import Organization
 
 User = get_user_model()
 
@@ -29,6 +33,75 @@ class StaffUserSerializer(serializers.ModelSerializer):
             "last_login",
         ]
         read_only_fields = fields
+
+
+class StaffUserDetailSerializer(StaffUserSerializer):
+    """List fields plus the organisations the user belongs to (name, role key, status only)."""
+
+    organisations = serializers.SerializerMethodField()
+
+    class Meta(StaffUserSerializer.Meta):
+        fields = StaffUserSerializer.Meta.fields + ["organisations"]
+        read_only_fields = fields
+
+    def get_organisations(self, obj):
+        rows = obj.memberships.select_related("organization", "role").order_by("created_at")
+        return [
+            {
+                "uuid": str(m.organization.uuid),
+                "name": m.organization.name,
+                "role": m.role.key,
+                "status": m.status,
+                "is_owner": m.organization.owner_id == obj.pk,
+            }
+            for m in rows
+        ]
+
+
+class StaffOrganizationSerializer(serializers.ModelSerializer):
+    owner = serializers.SlugRelatedField(slug_field="uuid", read_only=True)
+    member_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Organization
+        fields = [
+            "uuid",
+            "name",
+            "legal_name",
+            "org_type",
+            "country",
+            "is_active",
+            "owner",
+            "member_count",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class StaffVerificationSerializer(serializers.ModelSerializer):
+    """Queue row. The submitted note (the evidence) is NOT here: it has its own audited read."""
+
+    user = serializers.SlugRelatedField(slug_field="uuid", read_only=True)
+    user_email = serializers.EmailField(source="user.email", read_only=True)
+
+    class Meta:
+        model = VerificationCase
+        fields = ["uuid", "user", "user_email", "tier", "status", "created_at", "updated_at"]
+        read_only_fields = fields
+
+
+class StaffVerificationEvidenceSerializer(StaffVerificationSerializer):
+    class Meta(StaffVerificationSerializer.Meta):
+        fields = StaffVerificationSerializer.Meta.fields + ["note"]
+        read_only_fields = fields
+
+
+class ReasonSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=500, trim_whitespace=True)
+
+
+class VerificationDecisionSerializer(ReasonSerializer):
+    decision = serializers.ChoiceField(choices=["approve", "reject"])
 
 
 class _OwnerMixin(serializers.ModelSerializer):

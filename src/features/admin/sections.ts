@@ -1,16 +1,35 @@
-import { FileText, Gavel, LayoutDashboard, ScrollText, ShieldCheck, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  Building2,
+  FileText,
+  Gavel,
+  LayoutDashboard,
+  ScrollText,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import type { AdminMessageKey } from "@/i18n/admin";
 import type { Permission } from "@/types";
 
-export type AdminSectionId = "overview" | "users" | "briefs" | "contracts" | "disputes" | "audit";
+export type AdminSectionId =
+  | "overview"
+  | "users"
+  | "organizations"
+  | "verification"
+  | "briefs"
+  | "contracts"
+  | "disputes"
+  | "audit";
 
 export type AdminSection = {
   id: AdminSectionId;
   to:
     | "/admin"
     | "/admin/users"
+    | "/admin/organizations"
+    | "/admin/verification"
     | "/admin/briefs"
     | "/admin/contracts"
     | "/admin/disputes"
@@ -38,6 +57,22 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     icon: Users,
     permission: "support.manage",
     api: "/staff/users",
+  },
+  {
+    id: "organizations",
+    to: "/admin/organizations",
+    labelKey: "admin.nav.organizations",
+    icon: Building2,
+    permission: "support.manage",
+    api: "/staff/organizations",
+  },
+  {
+    id: "verification",
+    to: "/admin/verification",
+    labelKey: "admin.nav.verification",
+    icon: BadgeCheck,
+    permission: "verification.review",
+    api: "/staff/verifications",
   },
   {
     id: "briefs",

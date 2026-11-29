@@ -168,6 +168,9 @@ class User(AbstractUser, TimeStampedModel):
                 "compliance.manage",
                 "dispute.manage",
                 "audit.read",
+                "verification.review",
+                "verification.decide",
+                "user.suspend",
             ):
                 if name in full:
                     coarse.append(name)

@@ -16,6 +16,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.models import AccountStatus
 from apps.core import audit
 from apps.core.events import emit
 
@@ -40,10 +41,15 @@ from .serializers import (
 
 
 def _discoverable():
-    return Provider.objects.filter(
-        is_active=True,
-        visibility__in=[ProfileVisibility.PUBLIC, ProfileVisibility.MARKETPLACE],
-    ).prefetch_related("provider_skills__skill")
+    # A suspended owner's listing is hidden (FRL-ADM-04); unsuspending brings it back.
+    return (
+        Provider.objects.filter(
+            is_active=True,
+            visibility__in=[ProfileVisibility.PUBLIC, ProfileVisibility.MARKETPLACE],
+        )
+        .exclude(owner_user__status=AccountStatus.SUSPENDED)
+        .prefetch_related("provider_skills__skill")
+    )
 
 
 @extend_schema(tags=["talent"], responses={200: ProviderCardSerializer(many=True)})
