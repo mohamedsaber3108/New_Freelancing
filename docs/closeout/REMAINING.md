@@ -71,3 +71,13 @@ Whether PRs 14 to 20 are still open on GitHub was not read (no network).
 | Not built (groups) | 13 |
 | Owner decisions (groups) | 9 |
 | Total items listed | 38 |
+
+## Frozen work in flight (owner freeze)
+
+Read from GitHub (read-only) while writing this: no open pull requests, and no unmerged branch with work. Every `freelancing/*` branch is merged through PRs 1 to 23. `feat/usam-agents-p0` is behind main with 0 commits ahead (superseded by PR 1). Section 2 above is out of date: the 7 branches listed there were merged as PRs 14 to 20.
+
+- PR 20 parallel race tests (`feat-admin-users`, merged): they skip on SQLite CI. Left: run them once on PostgreSQL.
+- Staff MFA enrolment screen: the back end is built, enforcement is off (`STAFF_MFA_REQUIRED` false). Left: build the enrolment screen, then turn enforcement on.
+- Built, not yet enabled: payments (Stripe gateway, `PAYMENT_GATEWAY` stays mock) and the language-model provider (`AI_PROVIDER` stays deterministic). Left: owner decision and keys.
+- `freelancing/fix-kombu-pin` (PR 23): merged, kombu pinned to 5.6.2. Done, nothing left.
+- `docs/technical-report` (PR 24, merged) and `docs/technical-report-v2` (this branch, unpushed): the report v2 awaits chat-3 to publish.
