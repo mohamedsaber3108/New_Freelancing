@@ -1,6 +1,6 @@
 # Freelancing: what remains (2026-12-05)
 
-Main is `db9c009`. Live sha is unknown. Nothing here is built by this closeout. Size: S < 1h, M, L.
+Code main is `db9c009` (origin/main `693312f` adds only these docs). Live sha is unknown. Public facts 2026-12-05: `/health/` gave 200 at 14:06 UTC (chat-3); TLS certificate expires 2026-12-17 (chat-3). Nothing here is built by this closeout. Size: S < 1h, M, L.
 
 ## 1. Deploy and verify (P1)
 
