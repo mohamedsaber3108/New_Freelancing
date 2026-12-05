@@ -24,7 +24,7 @@ def _client(user):
 
 
 def _finance_admin():
-    return UserFactory(email="finadmin@usam.test", role=Role.PLATFORM_ADMIN)
+    return UserFactory(email="finadmin@usam.test", role=Role.PLATFORM_ADMIN, is_staff=True)
 
 
 # ── Refund API (state only via services) ──────────────────────────────────────
