@@ -97,7 +97,7 @@ def _approved_case(admin, requester):
 
 @pytest.mark.security
 def test_refund_execute_without_step_up_is_403_with_code_and_with_it_passes(user):
-    admin = UserFactory(role=Role.PLATFORM_ADMIN)
+    admin = UserFactory(role=Role.PLATFORM_ADMIN, is_staff=True)
     case = _approved_case(admin, user)
     client = _bearer(admin)
     url = f"/api/v1/refunds/{case.uuid}/execute"
@@ -151,7 +151,7 @@ def test_non_finance_user_cannot_execute_even_with_step_up(user):
 @pytest.mark.security
 @pytest.mark.parametrize("action", ["payout.manage", "refund.create"])
 def test_policy_engine_requires_step_up_even_for_platform_admin(action):
-    admin = UserFactory(role=Role.PLATFORM_ADMIN)
+    admin = UserFactory(role=Role.PLATFORM_ADMIN, is_staff=True)
     assert authorize(PolicyRequest(admin, action)) is Decision.REQUIRE_STEP_UP
     ctx = {"step_up_verified": True}
     assert authorize(PolicyRequest(admin, action, context=ctx)) is Decision.ALLOW

@@ -34,25 +34,36 @@ def _user_permissions(user) -> set[str]:
 
 
 class HasPlatformPermission(BasePermission):
-    """Grants access when the user's platform role holds ANY of `required_permissions`."""
+    """Grants access when the user's platform role holds ANY of `required_permissions`.
+
+    There is no wildcard: "admin.access" does not stand in for a required permission.
+    An active staff account is also required by default (every subclass is a staff action).
+    """
 
     required_permissions: tuple[str, ...] = ()
+    require_staff: bool = True
     message = "You do not have permission to perform this action."
 
     def has_permission(self, request, view) -> bool:
-        perms = _user_permissions(request.user)
-        if "admin.access" in perms:
-            return True
+        user = request.user
+        if self.require_staff and not (
+            getattr(user, "is_active", False) and getattr(user, "is_staff", False)
+        ):
+            return False
+        perms = _user_permissions(user)
         return any(p in perms for p in self.required_permissions)
 
 
 class IsLegalPolicyAdmin(HasPlatformPermission):
     required_permissions = ("config.manage",)
+    require_staff = True
 
 
 class IsPrivacyAdmin(HasPlatformPermission):
     required_permissions = ("compliance.manage",)
+    require_staff = True
 
 
 class IsFinancePolicyAdmin(HasPlatformPermission):
     required_permissions = ("finance.manage",)
+    require_staff = True

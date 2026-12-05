@@ -43,7 +43,7 @@ def owner(db):
 
 @pytest.fixture
 def staff(db):
-    return UserFactory(role="platform_admin")
+    return UserFactory(role="platform_admin", is_staff=True)
 
 
 def _submit(user, title="Logo design"):
