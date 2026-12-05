@@ -3,12 +3,14 @@
 | Field | Value |
 |---|---|
 | Date | 2026-12-05 |
-| Main sha | `db9c0096deb3887776d2b449f73bda8de15d8625` (merge of PR 13). `origin/main` equals it. |
+| Main sha | `db9c0096deb3887776d2b449f73bda8de15d8625` (merge of PR 13, last code change). `origin/main` is now `693312f55bbabd8a0021f5cea0b498de02f4be1e` (merge of PR 21, docs/closeout only, 3 files, checked with `git diff --stat db9c009 origin/main`). |
 | Live sha | UNKNOWN. A build is running, but nobody has read its revision. |
 | Live evidence | chat-3 public check, 2026-12-05 14:06 UTC: `https://freelancing-platform.usamif.com/health/` gave 200 `{"status":"ready","checks":{"database":"ok"}}`. On 2026-12-04 the home page title was "USAM -- tell us what you need to get done". |
 | Not live evidence | The sheet `DEPLOY_NOW_db9c009` was written as a first deploy. No one has said it was run. The repo docs claim an old live sha `0492079f9714d48f7c5957b04b3e88d5fef2c2ea`. It is unverified. It is an ancestor of main (checked with `merge-base --is-ancestor`, exit 0), so it proves nothing about what runs. |
 
 Rule used: Deployed is ❓ for everything until the owner reads the server revision (see REMAINING P1-1). Verified live is ✅ only where chat-3 or the owner ran a check.
+
+"(PRS)" = the repo file `.usam-ops/plan/PRS.md` (git-excluded). The status-folder `PRS.md` is a stale stub.
 
 "[7d]" = requested in the last week. The matrix (order 016) was written 2026-11-28, so all matrix rows are [7d] unless noted. PRs 1 to 13 were merged by 2026-11-27 and their request dates are not in the files I read.
 
@@ -53,7 +55,7 @@ Sources: `git log --first-parent origin/main`, `git branch -r --no-merged origin
 | [7d] Testing: Playwright and axe run, journeys, route matrix, permission tests, smoke tests, performance, restore drill, definition of done, operating checklist (TST-03..07, 11..13, 15) | ✅ | ❌ | ❌ | ❌ | ❌ | Matrix "not started". |
 | [7d] Owner-decision features: real payments, payouts, fees and plans, ads, KYC, SSO, WhatsApp, own AI models, error tracking, watchdog, legal text, erasure, private admin ingress, staging (NEW-10, 16..20, 25; ADM-15, 17, 24; SHC-11, 12, 14, 16; AI-05, 22, 24, 29; SEC-10, 12..16, 20; TST-02, 08, 09) | ✅ | ❌ | ❌ | ❌ | ❌ | Blocked on the owner. Money stays stubbed (`PAYMENT_GATEWAY=mock`). |
 
-Matrix rows marked rejected (20 rows, for example ADM-13, ADM-22, ADM-27, FUX-07, NEW-12, NEW-23, AI-19, AI-20) are not in the table. They are decisions, not work.
+Matrix rows already merged through a PR (SHC-02, FUX-10, FUX-12, FUX-19, FUX-20) are covered by the PR 6, 8, 9 and 11 rows above. Matrix rows marked rejected (20 rows, for example ADM-13, ADM-22, ADM-27, FUX-07, NEW-12, NEW-23, AI-19, AI-20) are not in the table. They are decisions, not work.
 
 ## Counts
 
@@ -67,7 +69,7 @@ Matrix rows marked rejected (20 rows, for example ADM-13, ADM-22, ADM-27, FUX-07
 
 ## Branches
 
-`git -C /home/ec2-user/projects/New_Freelancing branch -r --no-merged origin/main` at 2026-12-05, main `db9c009`.
+`git -C /home/ec2-user/projects/New_Freelancing branch -r --no-merged origin/main` at 2026-12-05, main `db9c009` (origin/main `693312f`, same code).
 
 | Branch | Ahead of main | Last commit | State |
 |---|---|---|---|
@@ -78,5 +80,18 @@ Matrix rows marked rejected (20 rows, for example ADM-13, ADM-22, ADM-27, FUX-07
 | `origin/freelancing/feat-ui01-motion-fonts` | 1 | `114fc8e` 2026-11-28 22:49 "feat(ui): USAM motion tokens, self-hosted Readex Pro and Inter Tight (FRL-UI-01 part 1)" | Unfinished: part 1 only. |
 | `origin/freelancing/fix-back-navigation` | 1 | `9db224c` 2026-11-28 22:38 "fix(nav): stop product tour from re-navigating on every page so browser Back works (FUX-01)" | Complete. Not tested in a browser. |
 | `origin/freelancing/fix-legal-perm-wildcard` | 2 | `4eb6001` 2026-11-28 23:44 "fix(legal): require active staff by default in HasPlatformPermission (closes CanModerate gap); add tests" | Complete. |
+
+## Pass 2 (2026-12-05): 34 rows checked, 5 fixed
+
+Checked: 13 PR merge shas (all exist, all on `origin/main` first-parent, mapping PR to sha matches `git log --first-parent`), 7 branches (list and "ahead" counts 2, 4, 6, 7, 1, 1, 2 re-run, all correct), SHC-06 commits and `0492079` (ancestors, exit 0), no row marked Deployed or Verified live beyond the chat-3 health check, REMAINING coverage against the matrices, and 3 VERIFY commands against the DEPLOY_NOW sheets (`DEPLOYED_SHA`, `usam-git`, `rollback-db9c009` and `usam-web-1` all match the sheets).
+
+Fixes:
+1. CHECKLIST header: "`origin/main` equals it" was wrong. origin/main is `693312f` (docs-only PR 21).
+2. CHECKLIST: "(PRS)" now names the repo file `.usam-ops/plan/PRS.md`. The status-folder PRS.md is a stub.
+3. CHECKLIST: added a line that the matrix rows SHC-02, FUX-10, FUX-12, FUX-19, FUX-20 are covered by PRs 6, 8, 9, 11.
+4. VERIFY_COMMANDS section 1: expected `origin/main` value is `693312f`, not `db9c009`.
+5. REMAINING header: states origin/main `693312f` and the 2026-12-05 public facts (health 200, TLS expiry 2026-12-17).
+
+Not fixed, still open: the "101 not started rows" count is approximate (a grep gave 103 lines). Live sha still unproven, so Deployed stays ❓. PRs 14 to 20 not read (no network).
 
 Not checked: whether PRs 14 to 20 are still open on GitHub (no network, no gh), and whether the stacked branches still apply cleanly to main.

@@ -9,7 +9,7 @@ git fetch --all --prune
 git branch -r --no-merged origin/main
 git rev-parse origin/main
 ```
-Expected: 7 branches (`freelancing/feat-admin-overview`, `feat-admin-shell`, `feat-admin-users`, `feat-staffapi`, `feat-ui01-motion-fonts`, `fix-back-navigation`, `fix-legal-perm-wildcard`). Main: `db9c0096deb3887776d2b449f73bda8de15d8625`. Another sha means main moved: this closeout is out of date.
+Expected: 7 branches (`freelancing/feat-admin-overview`, `feat-admin-shell`, `feat-admin-users`, `feat-staffapi`, `feat-ui01-motion-fonts`, `fix-back-navigation`, `fix-legal-perm-wildcard`). Main: `693312f55bbabd8a0021f5cea0b498de02f4be1e` (docs-only merge of PR 21 on top of code `db9c0096deb3887776d2b449f73bda8de15d8625`). Another sha means main moved: this closeout is out of date.
 
 ## 2. On the server: which sha is live
 
