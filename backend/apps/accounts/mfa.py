@@ -136,6 +136,11 @@ def applies_to(user) -> bool:
     )
 
 
+def token_passed_mfa(token, user) -> bool:
+    """True when `token` (refresh or access) carries the MFA claim and the user is enrolled."""
+    return bool(token is not None and token.get(TOKEN_CLAIM) is True and has_confirmed_device(user))
+
+
 def is_staff_user(user) -> bool:
     return bool(user.is_staff or user.is_superuser)
 
