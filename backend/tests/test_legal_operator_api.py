@@ -20,7 +20,7 @@ def _client(user):
 
 
 def _operator():
-    return UserFactory(email="compliance@usam.test", role=Role.PLATFORM_ADMIN)
+    return UserFactory(email="compliance@usam.test", role=Role.PLATFORM_ADMIN, is_staff=True)
 
 
 def _ordinary():
