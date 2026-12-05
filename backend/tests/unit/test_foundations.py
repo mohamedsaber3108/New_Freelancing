@@ -77,3 +77,27 @@ def test_user_soft_delete_and_permissions():
     assert "project.manage" in u.permissions_list
     u.soft_delete()
     assert u.is_deleted and u.deleted_at and not u.is_active
+
+
+@pytest.mark.django_db
+def test_staff_section_permissions_only_for_staff():
+    """The SPA admin menu (FRL-ADM-02) reads these; only is_staff users get them."""
+    from apps.accounts.models import Role, User
+
+    admin = User.objects.create_user(
+        email="a@usam.test", password="pw12345678", role=Role.PLATFORM_ADMIN, is_staff=True
+    )
+    for name in ("admin.access", "support.manage", "dispute.manage", "audit.read"):
+        assert name in admin.permissions_list
+
+    not_staff = User.objects.create_user(
+        email="b@usam.test", password="pw12345678", role=Role.PLATFORM_ADMIN, is_staff=False
+    )
+    assert "admin.access" not in not_staff.permissions_list
+    assert "support.manage" not in not_staff.permissions_list
+    assert "audit.read" not in not_staff.permissions_list
+
+    freelancer = User.objects.create_user(
+        email="c@usam.test", password="pw12345678", role=Role.FREELANCER, is_staff=True
+    )
+    assert "dispute.manage" not in freelancer.permissions_list

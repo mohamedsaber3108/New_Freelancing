@@ -32,7 +32,13 @@ export type Permission =
   | "team.manage"
   | "org.manage"
   | "talent.hire"
-  | "admin.access";
+  | "admin.access"
+  // Staff section permissions (same names as backend apps/core/permissions_catalog.py)
+  | "support.manage"
+  | "moderation.manage"
+  | "compliance.manage"
+  | "dispute.manage"
+  | "audit.read";
 
 export type ProviderType =
   "freelancer" | "specialist" | "expert" | "consultant" | "team" | "agency" | "company";
