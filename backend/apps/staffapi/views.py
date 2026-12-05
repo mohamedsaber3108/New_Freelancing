@@ -3,7 +3,10 @@ Read-only staff API (FRL-ADM-01). Mounted under /api/v1/staff/.
 
 Every list and detail read writes an AuditLog row (actor = request.user). The row holds the
 filter NAMES and the result count, never the filter values, so searches for an email do not
-copy that email into the audit table. No write methods exist on any view set.
+copy that email into the audit table. No write methods exist on any view set. The only writes
+(FRL-ADM-04) are the separate POST views at the bottom: each needs its own staff permission, the
+MFA claim, a fresh step-up, a reason, an audit row with before/after, and refuses the caller's own
+account. Verification level is a human decision only: no AI path calls these views.
 """
 
 from __future__ import annotations
@@ -12,24 +15,31 @@ import uuid as uuid_lib
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.db.models import Q, Sum
+from django.db import transaction
+from django.db.models import Count, Q, Sum
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from rest_framework import status as http
 from rest_framework import viewsets
-from rest_framework.exceptions import ValidationError
+from rest_framework.decorators import action
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.models import VerificationCase
+from apps.accounts.models import AccountStatus, VerificationCase, VerificationStatus
+from apps.accounts.permissions import StepUpPermission
 from apps.core import audit
 from apps.core.models import AuditLog
 from apps.core.pagination import EnvelopePageNumberPagination
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
 from apps.finance.models import LedgerEntry
+from apps.organizations.models import Organization
 
 from .permissions import IsStaffWithPermission
 from .serializers import (
+    ReasonSerializer,
     StaffAuditSerializer,
     StaffBriefDetailSerializer,
     StaffBriefListSerializer,
@@ -37,7 +47,12 @@ from .serializers import (
     StaffContractListSerializer,
     StaffDisputeDetailSerializer,
     StaffDisputeListSerializer,
+    StaffOrganizationSerializer,
+    StaffUserDetailSerializer,
     StaffUserSerializer,
+    StaffVerificationEvidenceSerializer,
+    StaffVerificationSerializer,
+    VerificationDecisionSerializer,
 )
 
 User = get_user_model()
@@ -215,6 +230,7 @@ class StaffUserViewSet(StaffReadViewSet):
     audit_name = "users"
     resource_type = "user"
     list_serializer_class = StaffUserSerializer
+    detail_serializer_class = StaffUserDetailSerializer
 
     def get_queryset(self):
         p = self.request.query_params
@@ -318,3 +334,153 @@ class StaffAuditViewSet(StaffReadViewSet):
         if end:
             qs = qs.filter(created_at__date__lte=end)
         return qs
+
+
+class StaffOrganizationViewSet(StaffReadViewSet):
+    required_permission = "support.manage"
+    audit_name = "organizations"
+    resource_type = "organization"
+    list_serializer_class = StaffOrganizationSerializer
+
+    def get_queryset(self):
+        p = self.request.query_params
+        qs = (
+            Organization.objects.select_related("owner")
+            .annotate(member_count=Count("memberships", filter=Q(memberships__status="active")))
+            .order_by("-created_at", "pk")
+        )
+        if p.get("org_type"):
+            qs = qs.filter(org_type=p["org_type"])
+        if p.get("is_active") in ("true", "false"):
+            qs = qs.filter(is_active=p["is_active"] == "true")
+        if p.get("q"):
+            q = p["q"][:100]
+            qs = qs.filter(Q(name__icontains=q) | Q(legal_name__icontains=q))
+        return qs
+
+
+class StaffVerificationViewSet(StaffReadViewSet):
+    """Verification queue. Defaults to pending cases; `status=` picks another status."""
+
+    required_permission = "verification.review"
+    audit_name = "verifications"
+    resource_type = "verification_case"
+    list_serializer_class = StaffVerificationSerializer
+
+    def get_queryset(self):
+        p = self.request.query_params
+        qs = VerificationCase.objects.select_related("user").order_by("created_at", "pk")
+        if self.action == "list":
+            qs = qs.filter(status=p.get("status") or PENDING_VERIFICATION)
+        if p.get("tier"):
+            qs = qs.filter(tier=p["tier"])
+        return qs
+
+    @action(detail=True, methods=["get"], url_path="evidence")
+    def evidence(self, request, uuid=None):
+        """The submitted evidence. Every view writes its own audit row."""
+        case = self.get_object()
+        audit.record(
+            "staff.verifications.evidence_view",
+            resource_type=self.resource_type,
+            resource_id=str(case.uuid),
+            after={"user": str(case.user.uuid), "tier": case.tier},
+            actor=request.user,
+            ip=request.META.get("REMOTE_ADDR") or None,
+        )
+        return Response(StaffVerificationEvidenceSerializer(case).data)
+
+
+class Conflict(APIException):
+    status_code = http.HTTP_409_CONFLICT
+    default_detail = "The record is not in a state that allows this change."
+    default_code = "conflict"
+
+
+class StaffWriteView(APIView):
+    """Base for the staff writes: staff permission + MFA + fresh step-up, then audit."""
+
+    permission_classes = [IsStaffWithPermission, StepUpPermission]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "staff_write"
+
+    def _audit(self, verb, *, resource_type, resource_id, before, after, reason):
+        audit.record(
+            f"staff.{verb}",
+            resource_type=resource_type,
+            resource_id=str(resource_id),
+            before=before,
+            after=after,
+            reason=reason,
+            actor=self.request.user,
+            ip=self.request.META.get("REMOTE_ADDR") or None,
+        )
+
+
+class StaffUserSuspendView(StaffWriteView):
+    """POST /staff/users/<uuid>/suspend and /unsuspend. Reversible; login and listings stop."""
+
+    required_permission = "user.suspend"
+    step_up_action = "user.suspend"
+    suspend = True
+
+    def post(self, request, uuid):
+        data = ReasonSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        reason = data.validated_data["reason"]
+        with transaction.atomic():
+            user = get_object_or_404(User.objects.select_for_update(), uuid=uuid)
+            if user.pk == request.user.pk:
+                raise PermissionDenied("You cannot change your own account.")
+            want_from = AccountStatus.ACTIVE if self.suspend else AccountStatus.SUSPENDED
+            if user.is_deleted or user.status != want_from:
+                raise Conflict()
+            before = {"status": user.status, "is_active": user.is_active}
+            user.status = AccountStatus.SUSPENDED if self.suspend else AccountStatus.ACTIVE
+            user.is_active = not self.suspend
+            user.save(update_fields=["status", "is_active", "updated_at"])
+            after = {"status": user.status, "is_active": user.is_active}
+            self._audit(
+                "users.suspend" if self.suspend else "users.unsuspend",
+                resource_type="user",
+                resource_id=user.uuid,
+                before=before,
+                after=after,
+                reason=reason,
+            )
+        return Response({"uuid": str(user.uuid), **after})
+
+
+class StaffVerificationDecisionView(StaffWriteView):
+    """POST /staff/verifications/<uuid>/decision {decision, reason}. Human decision only."""
+
+    required_permission = "verification.decide"
+    step_up_action = "verification.decide"
+
+    def post(self, request, uuid):
+        data = VerificationDecisionSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        reason = data.validated_data["reason"]
+        approve = data.validated_data["decision"] == "approve"
+        with transaction.atomic():
+            case = get_object_or_404(
+                VerificationCase.objects.select_for_update().select_related("user"), uuid=uuid
+            )
+            if case.user_id == request.user.pk:
+                raise PermissionDenied("You cannot decide your own verification.")
+            if case.status != VerificationStatus.PENDING:
+                raise Conflict()
+            before = {"status": case.status, "tier": case.tier}
+            case.status = VerificationStatus.VERIFIED if approve else VerificationStatus.REJECTED
+            # The reject reason lives in the audit row only; the user's evidence note is kept.
+            case.save(update_fields=["status", "updated_at"])
+            after = {"status": case.status, "tier": case.tier}
+            self._audit(
+                "verifications.decide",
+                resource_type="verification_case",
+                resource_id=case.uuid,
+                before=before,
+                after=after,
+                reason=reason,
+            )
+        return Response({"uuid": str(case.uuid), **after})

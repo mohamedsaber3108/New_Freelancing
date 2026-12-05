@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AdminSectionPage } from "@/features/admin/section-pages";
+import { AdminUsersPage } from "@/features/admin/users-pages";
 
 export const Route = createFileRoute("/admin/users")({
-  component: () => <AdminSectionPage id="users" />,
+  component: AdminUsersPage,
 });
