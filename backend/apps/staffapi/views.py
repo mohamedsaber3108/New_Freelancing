@@ -9,18 +9,24 @@ copy that email into the audit table. No write methods exist on any view set.
 from __future__ import annotations
 
 import uuid as uuid_lib
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.db.models import Q, Sum
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework import viewsets
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 
+from apps.accounts.models import VerificationCase
 from apps.core import audit
 from apps.core.models import AuditLog
 from apps.core.pagination import EnvelopePageNumberPagination
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
+from apps.finance.models import LedgerEntry
 
 from .permissions import IsStaffWithPermission
 from .serializers import (
@@ -107,6 +113,101 @@ class StaffReadViewSet(viewsets.ReadOnlyModelViewSet):
         response = super().retrieve(request, *args, **kwargs)
         self._audit("read", resource_id=str(kwargs.get("uuid", "")))
         return response
+
+
+OPEN_BRIEF_EXCLUDED = ("draft", "closed")
+ACTIVE_CONTRACT_STATUS = "active"
+PENDING_VERIFICATION = "pending"
+ESCROW_ACCOUNT_CODE = "escrow"
+
+
+def _escrow_held():
+    """Held escrow = debits minus credits on the platform escrow account (an asset). One query."""
+    rows = list(
+        LedgerEntry.objects.filter(
+            account__code=ESCROW_ACCOUNT_CODE,
+            account__owner_user__isnull=True,
+            account__owner_organization__isnull=True,
+        )
+        .values("account__currency")
+        .annotate(d=Sum("debit"), c=Sum("credit"))
+    )
+    if len(rows) > 1:
+        return {"value": None, "reason": "more than one currency; not summed", "unit": None}
+    if not rows:
+        return {"value": None, "reason": "none held", "unit": None}
+    row = rows[0]
+    held = (row["d"] or Decimal("0")) - (row["c"] or Decimal("0"))
+    return {"value": f"{held:.2f}", "reason": None, "unit": row["account__currency"]}
+
+
+class StaffMetricsView(APIView):
+    """
+    GET /api/v1/staff/metrics/ : read-only overview numbers (FRL-ADM-03).
+
+    Each metric is one query, with its own definition text and as_of time. A number that cannot
+    be computed honestly is returned as null with a reason, never as 0. Same access rules, audit
+    and throttle as the list views.
+    """
+
+    permission_classes = [IsStaffWithPermission]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "staff_read"
+    required_permission = "admin.access"
+
+    def get(self, request):
+        def counted(key, definition, qs):
+            return {
+                "key": key,
+                "value": qs.count(),
+                "reason": None,
+                "unit": None,
+                "definition": definition,
+                "as_of": timezone.now().isoformat(),
+            }
+
+        metrics = [
+            counted(
+                "open_briefs",
+                "Client requests that are not draft and not closed.",
+                ClientRequest.objects.exclude(status__in=OPEN_BRIEF_EXCLUDED),
+            ),
+            counted(
+                "active_contracts",
+                "Contract records with status active.",
+                ContractRecord.objects.filter(status=ACTIVE_CONTRACT_STATUS),
+            ),
+            counted(
+                "open_disputes",
+                "Disputes with any status other than resolved.",
+                Dispute.objects.exclude(status="resolved"),
+            ),
+            counted(
+                "verification_queue",
+                "Verification cases with status pending (waiting for a staff decision).",
+                VerificationCase.objects.filter(status=PENDING_VERIFICATION),
+            ),
+        ]
+        escrow = _escrow_held()
+        metrics.append(
+            {
+                "key": "escrow_held",
+                **escrow,
+                "definition": (
+                    "Debits minus credits on the platform escrow ledger account. "
+                    "Read-only sum; no money is moved."
+                ),
+                "as_of": timezone.now().isoformat(),
+            }
+        )
+        audit.record(
+            "staff.metrics.read",
+            resource_type="metrics",
+            after={"count": len(metrics)},
+            actor=request.user,
+            ip=request.META.get("REMOTE_ADDR") or None,
+        )
+        return Response({"metrics": metrics})
 
 
 class StaffUserViewSet(StaffReadViewSet):

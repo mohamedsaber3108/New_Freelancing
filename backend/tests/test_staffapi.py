@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts import mfa
-from apps.accounts.models import MfaDevice, Role
+from apps.accounts.models import MfaDevice, Role, VerificationCase
 from apps.core.models import AuditLog
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
+from apps.finance import ledger
+from apps.finance.models import LedgerAccount, LedgerEntry
 from tests.factories import UserFactory
 
 pytestmark = pytest.mark.django_db
@@ -188,6 +192,115 @@ def test_each_detail_read_writes_exactly_one_audit_row(data):
     for n in (1, 2):
         assert client.get(url).status_code == 200
         assert AuditLog.objects.filter(action="staff.briefs.read").count() == n
+
+
+METRICS = BASE + "metrics/"
+
+
+@pytest.fixture
+def metrics_data():
+    owner = UserFactory()
+    for n, status in enumerate(["draft", "quoted", "in_delivery", "closed"]):
+        ClientRequest.objects.create(owner_user=owner, reference=f"M-{n}", title="t", status=status)
+    for n, status in enumerate(["active", "active", "draft"]):
+        ContractRecord.objects.create(
+            owner_user=owner, reference=f"C-{n}", title="t", status=status
+        )
+    for status in ["open", "mediation", "resolved"]:
+        Dispute.objects.create(opened_by=owner, reason="r", status=status)
+    for tier, status in [("basic", "pending"), ("identity", "pending"), ("skill", "verified")]:
+        VerificationCase.objects.create(user=owner, tier=tier, status=status)
+    ledger.fund_escrow("E-1", payer_user=owner, amount=Decimal("100.00"))
+    ledger.fund_escrow("E-2", payer_user=owner, amount=Decimal("50.25"))
+    earnings = ledger.get_account("provider_earnings", "liability", user=owner)
+    ledger.post(
+        "PO-1",
+        [
+            (earnings, Decimal("20.00"), Decimal("0.00")),
+            (ledger.get_account("escrow", "asset"), Decimal("0.00"), Decimal("20.00")),
+        ],
+        kind="payout",
+    )
+    return owner
+
+
+def _by_key(resp):
+    return {m["key"]: m for m in resp.data["metrics"]}
+
+
+@pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
+def test_metrics_has_no_write_route(method):
+    client = _client(_staff())
+    assert getattr(client, method)(METRICS, {}, format="json").status_code == 405
+
+
+def test_metrics_401_403_200(metrics_data):
+    assert _client().get(METRICS).status_code == 401
+    assert _client(UserFactory(role=Role.PLATFORM_ADMIN)).get(METRICS).status_code == 403
+    assert _client(_staff(role=Role.INDIVIDUAL_CLIENT)).get(METRICS).status_code == 403
+    assert _client(_staff()).get(METRICS).status_code == 200
+
+
+def test_metrics_fixed_dataset_gives_fixed_numbers(metrics_data):
+    got = _by_key(_client(_staff()).get(METRICS))
+    assert list(got) == [
+        "open_briefs",
+        "active_contracts",
+        "open_disputes",
+        "verification_queue",
+        "escrow_held",
+    ]
+    assert got["open_briefs"]["value"] == 2
+    assert got["active_contracts"]["value"] == 2
+    assert got["open_disputes"]["value"] == 2
+    assert got["verification_queue"]["value"] == 2
+    assert got["escrow_held"]["value"] == "130.25"
+    assert got["escrow_held"]["unit"] == "USD"
+    for m in got.values():
+        assert m["definition"] and m["as_of"]
+
+
+def test_metrics_empty_database_is_zero_and_escrow_none_held():
+    got = _by_key(_client(_staff()).get(METRICS))
+    assert [got[k]["value"] for k in list(got)[:4]] == [0, 0, 0, 0]
+    assert got["escrow_held"]["value"] is None
+    assert got["escrow_held"]["reason"] == "none held"
+    assert got["escrow_held"]["unit"] is None
+
+
+def test_metrics_escrow_is_null_with_reason_when_currencies_mix(metrics_data):
+    eur = LedgerAccount.objects.create(code="escrow", type="asset", currency="EUR")
+    other = ledger.get_account("client_funds", "liability", user=metrics_data, currency="EUR")
+    ledger.post("E-3", [(eur, Decimal("5.00"), Decimal("0.00")), (other, 0, Decimal("5.00"))])
+    escrow = _by_key(_client(_staff()).get(METRICS))["escrow_held"]
+    assert escrow["value"] is None
+    assert escrow["reason"]
+
+
+def test_metrics_writes_one_audit_row_and_no_other_change(metrics_data):
+    staff = _staff()
+    before = LedgerEntry.objects.count()
+    assert _client(staff).get(METRICS).status_code == 200
+    assert (
+        AuditLog.objects.filter(action="staff.metrics.read", actor_id=str(staff.uuid)).count() == 1
+    )
+    assert LedgerEntry.objects.count() == before
+
+
+def test_metrics_denied_writes_no_audit_row(metrics_data):
+    _client(_staff(role=Role.INDIVIDUAL_CLIENT)).get(METRICS)
+    assert not AuditLog.objects.filter(action="staff.metrics.read").exists()
+
+
+def test_metrics_mfa_required_blocks_unenrolled_staff(settings, metrics_data):
+    settings.STAFF_MFA_REQUIRED = True
+    assert _client(_staff()).get(METRICS).status_code == 403
+
+
+def test_metrics_query_count_is_bounded(metrics_data, django_assert_max_num_queries):
+    client = _client(_staff())
+    with django_assert_max_num_queries(10):
+        assert client.get(METRICS).status_code == 200
 
 
 def test_list_query_count_is_bounded(data, django_assert_max_num_queries):

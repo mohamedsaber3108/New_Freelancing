@@ -97,7 +97,7 @@ test.describe("admin shell", () => {
     await expect(page.getByTestId("admin-env-bar")).toBeVisible();
     await expect(page.getByTestId("admin-demo-badge")).toBeVisible();
     await expect(page.getByText("No live numbers in demo mode")).toBeVisible();
-    await expect(page.getByTestId("admin-count")).toHaveCount(0);
+    await expect(page.getByTestId("admin-metric-open_briefs")).toHaveCount(0);
   });
 
   test("Ctrl+K opens the palette with admin pages and navigates", async ({ page }) => {
@@ -194,8 +194,106 @@ test.describe("admin shell", () => {
     );
     await expect(page.getByText("Something went wrong")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect(page.getByTestId("admin-count")).toHaveCount(0);
+    await expect(page.getByTestId("admin-metric-open_briefs")).toHaveCount(0);
+    await expect(page.getByTestId("admin-metric-open_briefs-value")).toHaveCount(0);
   });
+
+  const metricsBody = (escrow: [string | null, string | null, string | null]) => ({
+    success: true,
+    message: "OK",
+    errors: null,
+    data: {
+      metrics: [
+        ["open_briefs", 7, null, null],
+        ["active_contracts", 3, null, null],
+        ["open_disputes", 2, null, null],
+        ["verification_queue", 4, null, null],
+        ["escrow_held", ...escrow],
+      ].map(([key, value, unit, reason]) => ({
+        key,
+        value,
+        unit,
+        reason: reason ?? (value === null ? "not tracked" : null),
+        definition: "d",
+        as_of: "2026-11-28T10:00:00Z",
+      })),
+    },
+  });
+  const METRICS_BODY = metricsBody([null, null, null]);
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`Overview escrow in ${locale}: exact amount with currency, none held, mixed`, async ({
+      page,
+    }) => {
+      await seed(page, { permissions: ALL_STAFF, locale });
+      let body = metricsBody(["130.25", "USD", null]);
+      await page.route("**/api/v1/staff/metrics/**", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(body),
+        }),
+      );
+      await page.goto("/admin");
+      await expect(page.getByTestId("admin-env-bar")).toBeVisible({ timeout: 30_000 });
+      test.skip(
+        await page
+          .getByTestId("admin-demo-badge")
+          .isVisible()
+          .catch(() => false),
+        "mock transport: no metrics request",
+      );
+      const escrow = page.getByTestId("admin-metric-escrow_held-value");
+      // 130.25 is never rounded to 130, and the currency code is always there.
+      await expect(escrow).toContainText(locale === "en" ? "130.25" : "١٣٠٫٢٥");
+      await expect(escrow).toContainText("USD");
+      await expect(escrow.locator("bdi")).toHaveCount(1);
+
+      // Nothing held: the reason text, not a bare 0.
+      body = metricsBody([null, null, "none held"]);
+      await page.reload();
+      await expect(escrow).toHaveText(locale === "en" ? "None held" : "لا مبلغ محتجز");
+
+      // Mixed currencies: null with the "not available" text.
+      body = metricsBody([null, null, "more than one currency; not summed"]);
+      await page.reload();
+      await expect(escrow).toHaveText(locale === "en" ? "Not available" : "غير متاح");
+    });
+  }
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`Overview cards in ${locale}: numbers, definitions, null shown as not available`, async ({
+      page,
+    }) => {
+      await seed(page, { permissions: ALL_STAFF, locale });
+      await page.route("**/api/v1/staff/metrics/**", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(METRICS_BODY),
+        }),
+      );
+      await page.goto("/admin");
+      await expect(page.getByTestId("admin-env-bar")).toBeVisible({ timeout: 30_000 });
+      test.skip(
+        await page
+          .getByTestId("admin-demo-badge")
+          .isVisible()
+          .catch(() => false),
+        "mock transport: no metrics request",
+      );
+      const briefs = page.getByTestId("admin-metric-open_briefs");
+      await expect(briefs).toBeVisible({ timeout: 30_000 });
+      await expect(briefs).toContainText(locale === "en" ? "7" : "٧");
+      await expect(briefs).toContainText(
+        locale === "en" ? "Client requests that are not draft" : "طلبات العملاء",
+      );
+      const escrow = page.getByTestId("admin-metric-escrow_held-value");
+      await expect(escrow).toHaveText(locale === "en" ? "Not available" : "غير متاح");
+      expect(await page.locator("body").innerText()).not.toMatch(/admin\.[a-z_.]+/);
+      await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+    });
+  }
 
   test("360 px: menu button opens the sections, no sideways scroll", async ({ page }) => {
     await seed(page, { permissions: ALL_STAFF });

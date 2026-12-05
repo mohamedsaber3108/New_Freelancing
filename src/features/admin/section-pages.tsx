@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { RevealGroup, RevealItem } from "@/components/motion/motion-kit";
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { useSession } from "@/hooks/use-session";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
+import { cn } from "@/lib/utils";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
-import { staffService } from "@/services/staff";
+import { staffService, type StaffMetric, type StaffMetricKey } from "@/services/staff";
 
 import { ADMIN_SECTIONS, visibleSections, type AdminSectionId } from "./sections";
 
@@ -38,45 +40,96 @@ export function AdminSectionPage({ id }: { id: AdminSectionId }) {
   );
 }
 
-/** Overview: one real staff API count. No sample numbers: demo mode shows an empty frame instead. */
+const METRIC_KEYS: readonly StaffMetricKey[] = [
+  "open_briefs",
+  "active_contracts",
+  "open_disputes",
+  "verification_queue",
+  "escrow_held",
+];
+
+/** One KPI card: number, its definition (always visible text) and when it was read. */
+function MetricCard({ metric }: { metric: StaffMetric }) {
+  const t = useAdminT();
+  const { locale, formatNumber, formatDate } = useI18n();
+  const key = metric.key;
+  const amount = metric.value === null ? Number.NaN : Number(metric.value);
+  // A missing or unreadable number is shown as "Not available", never as 0.
+  // Money without a currency code is never shown as a number.
+  const isMoney = key === "escrow_held";
+  const known = metric.value !== null && Number.isFinite(amount) && (!isMoney || !!metric.unit);
+  const noneHeld = !known && metric.reason === "none held";
+  // Exact amount: the currency's own decimals (no rounding), the app locale, the currency code.
+  const text = !known
+    ? t(noneHeld ? "admin.overview.none_held" : "admin.overview.unavailable")
+    : metric.unit
+      ? new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+          style: "currency",
+          currency: metric.unit,
+          currencyDisplay: "code",
+        }).format(amount)
+      : formatNumber(amount);
+
+  return (
+    <div
+      className="h-full rounded-xl border border-border bg-card p-5"
+      data-testid={`admin-metric-${key}`}
+    >
+      <p className="text-sm font-medium text-muted-foreground">{t(`admin.metric.${key}.title`)}</p>
+      <p
+        className={cn(
+          "mt-1 font-semibold tabular-nums",
+          known ? "text-3xl" : "text-xl text-muted-foreground",
+        )}
+        data-testid={`admin-metric-${key}-value`}
+      >
+        <bdi dir="auto">{text}</bdi>
+      </p>
+      {!known && !noneHeld && (
+        <p className="mt-1 text-xs text-muted-foreground">{t("admin.overview.unavailable.hint")}</p>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">{t(`admin.metric.${key}.def`)}</p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {t("admin.overview.asof")} <bdi dir="auto">{formatDate(metric.as_of)}</bdi>
+      </p>
+    </div>
+  );
+}
+
+/** Overview: live KPI cards from /staff/metrics/. No sample numbers: demo mode shows an empty frame. */
 export function AdminOverview() {
   const t = useAdminT();
-  const { formatNumber } = useI18n();
-  const { user } = useSession();
-  const counted = visibleSections(user?.permissions).find((s) => s.api);
 
   const query = useQuery({
-    queryKey: ["admin", "overview-count", counted?.id],
-    queryFn: () => staffService.count(counted!.api!),
-    enabled: Boolean(counted) && !IS_MOCK_TRANSPORT,
+    queryKey: ["admin", "metrics"],
+    queryFn: staffService.metrics,
+    enabled: !IS_MOCK_TRANSPORT,
   });
 
-  let body;
-  if (!counted) {
-    body = (
-      <EmptyState title={t("admin.overview.none.title")} body={t("admin.overview.none.body")} />
-    );
-  } else if (IS_MOCK_TRANSPORT) {
-    body = (
-      <EmptyState title={t("admin.overview.demo.title")} body={t("admin.overview.demo.body")} />
-    );
-  } else {
-    body = (
-      <AsyncState query={query} skeleton={<InlineLoading />}>
-        {(count) => (
-          <div
-            className="max-w-xs rounded-xl border border-border bg-card p-5"
-            data-testid="admin-count"
-          >
-            <p className="text-sm text-muted-foreground">
-              {t(counted.labelKey)} · {t("admin.overview.count")}
-            </p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums">{formatNumber(count)}</p>
-          </div>
-        )}
-      </AsyncState>
-    );
-  }
+  const body = IS_MOCK_TRANSPORT ? (
+    <EmptyState title={t("admin.overview.demo.title")} body={t("admin.overview.demo.body")} />
+  ) : (
+    <AsyncState
+      query={query}
+      skeleton={<InlineLoading label={t("admin.overview.loading")} />}
+      isEmpty={(metrics) => !metrics.some((m) => METRIC_KEYS.includes(m.key))}
+      empty={
+        <EmptyState title={t("admin.overview.empty.title")} body={t("admin.overview.empty.body")} />
+      }
+    >
+      {(metrics) => (
+        <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {metrics
+            .filter((m) => METRIC_KEYS.includes(m.key))
+            .map((m) => (
+              <RevealItem key={m.key}>
+                <MetricCard metric={m} />
+              </RevealItem>
+            ))}
+        </RevealGroup>
+      )}
+    </AsyncState>
+  );
 
   return (
     <>
