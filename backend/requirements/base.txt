@@ -26,6 +26,7 @@ psycopg[binary]==3.2.10                         # PostgreSQL 16 driver (psycopg 
 
 # --- Async / jobs / cache ---
 celery==5.4.0                                   # background jobs + beat scheduler
+kombu==5.6.2                                    # pin: kombu 5.7 needs redis-py>=6.1, we pin redis==5.2.1
 redis==5.2.1                                    # broker + cache + locks
 django-redis==5.4.0                             # Django cache backend on Redis
 
