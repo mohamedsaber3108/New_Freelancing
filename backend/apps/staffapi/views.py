@@ -472,11 +472,8 @@ class StaffVerificationDecisionView(StaffWriteView):
                 raise Conflict()
             before = {"status": case.status, "tier": case.tier}
             case.status = VerificationStatus.VERIFIED if approve else VerificationStatus.REJECTED
-            fields = ["status", "updated_at"]
-            if not approve:
-                case.note = reason[:512]  # the user sees why it was rejected
-                fields.append("note")
-            case.save(update_fields=fields)
+            # The reject reason lives in the audit row only; the user's evidence note is kept.
+            case.save(update_fields=["status", "updated_at"])
             after = {"status": case.status, "tier": case.tier}
             self._audit(
                 "verifications.decide",

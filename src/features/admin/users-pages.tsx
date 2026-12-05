@@ -5,7 +5,7 @@
  * Verification is a human decision only: nothing here calls an AI path.
  */
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
@@ -204,14 +204,12 @@ function ReasonDialog({
   const t = useAdminT();
   const [reason, setReason] = useState("");
   const clean = reason.trim();
+  // Clear on every close path: Cancel, Escape, outside click, or the parent closing after success.
+  useEffect(() => {
+    if (!open) setReason("");
+  }, [open]);
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) setReason("");
-        onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <form
           className="grid gap-4"

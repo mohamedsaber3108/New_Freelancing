@@ -254,15 +254,61 @@ def test_approve_writes_audit_with_before_after():
     assert row.resource_id == str(case.uuid)
 
 
-def test_reject_stores_reason_and_audits():
+def test_reject_keeps_evidence_note_and_audits_reason():
     case = _case(note="blurry photo")
     resp = _decide(_client(_staff(), True), case, decision="reject", reason="Photo unreadable")
     assert resp.status_code == 200 and resp.data["status"] == "rejected"
     case.refresh_from_db()
-    assert case.status == "rejected" and case.note == "Photo unreadable"
+    assert case.status == "rejected" and case.note == "blurry photo"
     row = AuditLog.objects.get(action="staff.verifications.decide")
-    assert row.after["status"] == "rejected"
+    assert row.after["status"] == "rejected" and row.reason == "Photo unreadable"
     assert "blurry" not in str(row.before) + str(row.after)
+
+
+# ── parallel decisions: row lock means exactly one winner ─────────────────────────
+def _race(fn):
+    import threading
+
+    from django.db import connection
+
+    out = []
+
+    def run():
+        try:
+            out.append(fn())
+        finally:
+            connection.close()
+
+    threads = [threading.Thread(target=run) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return sorted(out)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_parallel_decisions_one_200_one_409_one_audit_row():
+    staff = _staff()
+    case = _case()
+    codes = _race(
+        lambda: _decide(_client(staff, True), case, decision="approve", reason="ok").status_code
+    )
+    assert codes == [200, 409]
+    assert AuditLog.objects.filter(action="staff.verifications.decide").count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_parallel_suspends_one_200_one_409_one_audit_row():
+    staff = _staff()
+    target = _target()
+    codes = _race(
+        lambda: _client(staff, True)
+        .post(_suspend_url(target), {"reason": "x"}, format="json")
+        .status_code
+    )
+    assert codes == [200, 409]
+    assert AuditLog.objects.filter(action="staff.users.suspend").count() == 1
 
 
 def test_decision_on_own_case_refused_and_decided_case_is_409():
