@@ -9,6 +9,7 @@ import { Panel, Text } from "@/design-system/primitives";
 import { AppShell } from "@/layouts/app-shell";
 import { useProfileCompleteness } from "@/hooks/use-auth";
 import { useSession } from "@/hooks/use-session";
+import { tourForRole } from "@/features/onboarding/guidance-config";
 import { roleHome } from "@/navigation/nav-config";
 import { useGuidanceStore } from "@/stores/guidance-store";
 
@@ -16,7 +17,11 @@ export const Route = createFileRoute("/profile-setup")({
   head: () => ({
     meta: [
       { title: "Profile setup — USAM" },
-      { name: "description", content: "Track your profile completeness and finish the steps that most improve your matches." },
+      {
+        name: "description",
+        content:
+          "Track your profile completeness and finish the steps that most improve your matches.",
+      },
       { property: "og:title", content: "Profile setup — USAM" },
       { property: "og:description", content: "Finish the steps that most improve your matches." },
       { property: "og:type", content: "website" },
@@ -42,7 +47,9 @@ function ProfileSetupPage() {
           <Button
             onClick={() => {
               startTour();
-              void navigate({ to: roleHome[user?.role ?? "guest"] });
+              // Open the tour on its first stop (one history entry, so Back returns here).
+              const first = tourForRole(user?.role ?? "guest")[0];
+              void navigate({ to: first ? first.to : roleHome[user?.role ?? "guest"] });
             }}
           >
             Take the tour
