@@ -5,7 +5,6 @@
  */
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, ListChecks, PartyPopper, X } from "lucide-react";
-import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,10 +34,13 @@ export function GuidanceDock() {
   const stop = stops[Math.min(tourStep, stops.length - 1)];
   const running = tourStatus === "running" && isAuthenticated;
 
-  // The tour navigates so each step happens on the page it describes.
-  useEffect(() => {
-    if (running && stop) void navigate({ to: stop.to });
-  }, [running, stop, navigate]);
+  // The tour moves to a stop's page only when the user presses Next/Back/Replay.
+  // It must not navigate on mount: the dock remounts on every page, so that would
+  // pull the user back to the stop after each click and trap the browser Back button.
+  const goToStop = (index: number) => {
+    const target = stops[Math.min(Math.max(index, 0), stops.length - 1)];
+    if (target) void navigate({ to: target.to });
+  };
 
   if (!isAuthenticated) return null;
 
@@ -70,7 +72,15 @@ export function GuidanceDock() {
           <p className="mt-1 text-xs text-muted-foreground">{stop.body}</p>
           <div className="mt-3 flex gap-2">
             {tourStep > 0 ? (
-              <Button variant="outline" size="sm" className="flex-1" onClick={prevTourStep}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => {
+                  prevTourStep();
+                  goToStop(tourStep - 1);
+                }}
+              >
                 Back
               </Button>
             ) : null}
@@ -83,6 +93,7 @@ export function GuidanceDock() {
                   setChecklistOpen(true);
                 } else {
                   nextTourStep();
+                  goToStop(tourStep + 1);
                 }
               }}
             >
@@ -152,7 +163,9 @@ export function GuidanceDock() {
                       type="button"
                       onClick={() => toggleTask(task.id)}
                       aria-pressed={isDone}
-                      aria-label={isDone ? `Mark ${task.title} not done` : `Mark ${task.title} done`}
+                      aria-label={
+                        isDone ? `Mark ${task.title} not done` : `Mark ${task.title} done`
+                      }
                       className={cn(
                         "focus-ring mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
                         isDone
@@ -163,7 +176,12 @@ export function GuidanceDock() {
                       <Check className="size-3" aria-hidden />
                     </button>
                     <div className="min-w-0 flex-1">
-                      <p className={cn("text-sm font-medium", isDone && "text-muted-foreground line-through")}>
+                      <p
+                        className={cn(
+                          "text-sm font-medium",
+                          isDone && "text-muted-foreground line-through",
+                        )}
+                      >
                         {task.title}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">{task.body}</p>
@@ -184,7 +202,15 @@ export function GuidanceDock() {
           </ul>
 
           {tourStatus !== "running" ? (
-            <Button variant="outline" size="sm" className="mt-3 w-full" onClick={startTour}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3 w-full"
+              onClick={() => {
+                startTour();
+                goToStop(0);
+              }}
+            >
               Replay the tour
             </Button>
           ) : null}
