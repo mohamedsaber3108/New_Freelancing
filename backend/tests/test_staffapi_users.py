@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from django.db import connection
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -287,6 +288,11 @@ def _race(fn):
     return sorted(out)
 
 
+# Run with DATABASE_URL pointing at PostgreSQL to execute the parallel tests.
+@pytest.mark.skipif(
+    connection.vendor != "postgresql",
+    reason="row locks need PostgreSQL; SQLite cannot run parallel writers",
+)
 @pytest.mark.django_db(transaction=True)
 def test_parallel_decisions_one_200_one_409_one_audit_row():
     staff = _staff()
@@ -298,6 +304,11 @@ def test_parallel_decisions_one_200_one_409_one_audit_row():
     assert AuditLog.objects.filter(action="staff.verifications.decide").count() == 1
 
 
+# Run with DATABASE_URL pointing at PostgreSQL to execute the parallel tests.
+@pytest.mark.skipif(
+    connection.vendor != "postgresql",
+    reason="row locks need PostgreSQL; SQLite cannot run parallel writers",
+)
 @pytest.mark.django_db(transaction=True)
 def test_parallel_suspends_one_200_one_409_one_audit_row():
     staff = _staff()
