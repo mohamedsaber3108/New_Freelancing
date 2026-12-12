@@ -11,7 +11,7 @@ Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`
 | 26 | Docs only | nothing |
 | 27 | `restart: unless-stopped` on db, redis, web, worker, beat | containers are recreated |
 | 29 | Funding needs login, server price, no double funding, unsigned Stripe webhook refused (503) | nothing |
-| 30 | Staff two-step screen `/admin-mfa`, code field on sign-in | `MFA_ENCRYPTION_KEY` in `.env` before first staff enrolment |
+| 30 | Staff two-step screen `/admin-mfa`, code field on sign-in. Compose now passes `MFA_ENCRYPTION_KEY` and `STAFF_MFA_REQUIRED` from `.env` | `MFA_ENCRYPTION_KEY` in `.env` before first staff enrolment (Step 7) |
 | 31 | Freelancer settings are saved. Replaces PR 28 (close 28) | one migration: `platform_shared 0005` (adds one table) |
 | 32 | Real analytics, honest empty pages | nothing |
 
