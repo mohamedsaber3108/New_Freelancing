@@ -13,8 +13,12 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.core import audit
+
 from . import freelancer_projections as fp
+from . import freelancer_settings
 from . import projections as pj
+from .freelancer_settings import FreelancerSettingsSerializer
 from .models import Conversation, PlatformNotification
 
 # Generic free-form JSON body for settings/save + action POST endpoints.
@@ -335,6 +339,22 @@ class FreelancerSettingsView(APIView):
 
     def get(self, request):
         return Response(fp.settings(request.user))
+
+    @extend_schema(
+        request=FreelancerSettingsSerializer,
+        responses={200: OpenApiResponse(description="FreelancerSettings")},
+    )
+    def patch(self, request):
+        serializer = FreelancerSettingsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = freelancer_settings.save(request.user, serializer.validated_data)
+        audit.record(
+            "freelancer.settings.updated",
+            resource_type="user",
+            resource_id=str(request.user.uuid),
+            after={"sections": sorted(serializer.validated_data)},
+        )
+        return Response(result)
 
 
 @extend_schema(tags=["freelancer"], responses={200: OpenApiResponse(description="AgentMessage")})
