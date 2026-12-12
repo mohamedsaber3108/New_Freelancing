@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Panel } from "@/design-system/primitives";
-import { ConfirmAction, FreelancerShell, KeyValue, money, Section } from "@/features/freelancer/kit";
+import { FreelancerShell, KeyValue, Section } from "@/features/freelancer/kit";
 import { useFreelancerSettings } from "@/hooks/use-freelancer";
 import type { FreelancerSettings } from "@/types/freelancer";
 
@@ -22,7 +22,6 @@ export const Route = createFileRoute("/freelancer/settings")({
 function SettingsPage() {
   const settings = useFreelancerSettings();
   const [draft, setDraft] = useState<FreelancerSettings | null>(null);
-  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (settings.data) setDraft(settings.data);
@@ -157,34 +156,17 @@ function SettingsPage() {
                       { label: "Account", value: draft.payouts.account },
                     ]}
                   />
-                  <ConfirmAction
-                    trigger={
-                      <Button size="sm" variant="outline">
-                        Change payout account
-                      </Button>
-                    }
-                    title="Change your payout account?"
-                    description="Payouts are held for 48 hours after a payout account change, for security."
-                    details={[{ label: "Current account", value: draft.payouts.account }]}
-                    acknowledgement="I understand payouts pause for 48 hours after this change."
-                    confirmLabel="Change account"
-                    onConfirm={() => undefined}
-                  />
+                  <p className="text-sm text-muted-foreground">
+                    Payouts are not live yet. You cannot change a payout account here.
+                  </p>
                 </Panel>
               </Section>
 
               <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  disabled={Boolean(rateError)}
-                  onClick={() => setSaved(true)}
-                >
-                  Save settings
-                </Button>
-                {saved ? (
-                  <p className="text-sm text-success">
-                    Saved. Minimum project is now {money(draft.rates.minimumProject, draft.rates.currency)}.
-                  </p>
-                ) : null}
+                <Button disabled>Save settings</Button>
+                <p className="text-sm text-muted-foreground" role="status">
+                  Saving these settings is not available yet. Nothing on this page is stored.
+                </p>
               </div>
             </div>
           );
