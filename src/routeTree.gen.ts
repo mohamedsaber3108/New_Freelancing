@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminMfaRouteImport } from './routes/admin-mfa'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
@@ -225,6 +226,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMfaRoute = AdminMfaRouteImport.update({
+  id: '/admin-mfa',
+  path: '/admin-mfa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BusinessRoute = BusinessRouteImport.update({
@@ -1204,6 +1210,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-mfa': typeof AdminMfaRoute
   '/business': typeof BusinessRouteWithChildren
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
@@ -1402,6 +1409,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin-mfa': typeof AdminMfaRoute
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
   '/categories': typeof CategoriesRoute
@@ -1597,6 +1605,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-mfa': typeof AdminMfaRoute
   '/business': typeof BusinessRouteWithChildren
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
@@ -1798,6 +1807,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/admin'
+    | '/admin-mfa'
     | '/business'
     | '/calendar'
     | '/case-studies'
@@ -1996,6 +2006,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin-mfa'
     | '/calendar'
     | '/case-studies'
     | '/categories'
@@ -2190,6 +2201,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/admin'
+    | '/admin-mfa'
     | '/business'
     | '/calendar'
     | '/case-studies'
@@ -2390,6 +2402,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AdminMfaRoute: typeof AdminMfaRoute
   BusinessRoute: typeof BusinessRouteWithChildren
   CalendarRoute: typeof CalendarRoute
   CaseStudiesRoute: typeof CaseStudiesRoute
@@ -2517,6 +2530,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-mfa': {
+      id: '/admin-mfa'
+      path: '/admin-mfa'
+      fullPath: '/admin-mfa'
+      preLoaderRoute: typeof AdminMfaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/business': {
@@ -4127,6 +4147,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
+  AdminMfaRoute: AdminMfaRoute,
   BusinessRoute: BusinessRouteWithChildren,
   CalendarRoute: CalendarRoute,
   CaseStudiesRoute: CaseStudiesRoute,

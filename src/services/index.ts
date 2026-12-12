@@ -177,7 +177,7 @@ export const opportunityService = {
 /* ------------------------------------------------------------------ */
 
 export const authService = {
-  login: (payload: { email: string; password: string; remember?: boolean }) =>
+  login: (payload: { email: string; password: string; remember?: boolean; otp?: string }) =>
     apiRequest<Session>("/auth/login", { method: "POST", body: payload }),
   register: (payload: {
     intent: Intent;
