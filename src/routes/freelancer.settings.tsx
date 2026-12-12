@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Panel } from "@/design-system/primitives";
 import { FreelancerShell, KeyValue, Section } from "@/features/freelancer/kit";
-import { useFreelancerSettings } from "@/hooks/use-freelancer";
+import { useFreelancerSettings, useSaveFreelancerSettings } from "@/hooks/use-freelancer";
+import { toApiError } from "@/services/api-client";
 import type { FreelancerSettings } from "@/types/freelancer";
 
 export const Route = createFileRoute("/freelancer/settings")({
@@ -19,8 +20,15 @@ export const Route = createFileRoute("/freelancer/settings")({
   component: SettingsPage,
 });
 
+function saveErrorText(raw: unknown): string {
+  const error = toApiError(raw);
+  const first = error.fieldErrors ? Object.values(error.fieldErrors).flat()[0] : null;
+  return first ? `Not saved. ${first}` : `Not saved. ${error.message}`;
+}
+
 function SettingsPage() {
   const settings = useFreelancerSettings();
+  const save = useSaveFreelancerSettings();
   const [draft, setDraft] = useState<FreelancerSettings | null>(null);
 
   useEffect(() => {
@@ -163,10 +171,29 @@ function SettingsPage() {
               </Section>
 
               <div className="flex flex-wrap items-center gap-3">
-                <Button disabled>Save settings</Button>
-                <p className="text-sm text-muted-foreground" role="status">
-                  Saving these settings is not available yet. Nothing on this page is stored.
-                </p>
+                <Button
+                  disabled={Boolean(rateError) || save.isPending}
+                  onClick={() =>
+                    save.mutate({
+                      profile: { displayName: draft.profile.displayName, headline: draft.profile.headline },
+                      rates: { hourly: draft.rates.hourly, minimumProject: draft.rates.minimumProject },
+                      notifications: draft.notifications,
+                      privacy: draft.privacy,
+                    })
+                  }
+                >
+                  {save.isPending ? "Saving…" : "Save settings"}
+                </Button>
+                {save.isSuccess ? (
+                  <p className="text-sm text-success" role="status">
+                    Saved.
+                  </p>
+                ) : null}
+                {save.isError ? (
+                  <p className="text-sm text-error" role="alert">
+                    {saveErrorText(save.error)}
+                  </p>
+                ) : null}
               </div>
             </div>
           );

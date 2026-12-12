@@ -52,7 +52,11 @@ class _ProfileSerializer(serializers.Serializer):
 
 class _RatesSerializer(serializers.Serializer):
     hourly = serializers.DecimalField(
-        max_digits=12, decimal_places=2, min_value=Decimal("0.01"), max_value=MAX_MONEY, required=False
+        max_digits=12,
+        decimal_places=2,
+        min_value=Decimal("0.01"),
+        max_value=MAX_MONEY,
+        required=False,
     )
     minimumProject = serializers.DecimalField(  # noqa: N815
         max_digits=12, decimal_places=2, min_value=Decimal("0"), max_value=MAX_MONEY, required=False
