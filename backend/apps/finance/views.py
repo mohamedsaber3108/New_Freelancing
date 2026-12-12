@@ -104,7 +104,7 @@ class CheckoutView(APIView):
     responses={200: OpenApiResponse(description="FundingResult")},
 )
 class FundView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "payment"
 
@@ -209,8 +209,11 @@ class StripeWebhookView(APIView):
                 event = stripe.Webhook.construct_event(payload, sig, secret)
             except Exception:  # noqa: BLE001 - invalid signature / parse error
                 return Response({"received": False}, status=400)
-        else:
+        elif getattr(settings, "STRIPE_WEBHOOK_ALLOW_UNSIGNED", False):
             event = request.data or {}
+        else:
+            # No signing secret: refuse, never trust an unsigned body.
+            return Response({"received": False}, status=503)
 
         etype = event.get("type", "")
         obj = (event.get("data", {}) or {}).get("object", {}) or {}
