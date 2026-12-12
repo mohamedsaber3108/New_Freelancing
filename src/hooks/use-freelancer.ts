@@ -149,4 +149,12 @@ export const useLaunchpad = () =>
 export const useFreelancerSettings = () =>
   useQuery({ queryKey: freelancerKeys.settings, queryFn: freelancerService.settings, ...noRetry });
 
+export function useSaveFreelancerSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.saveSettings,
+    onSuccess: (data) => qc.setQueryData(freelancerKeys.settings, data),
+  });
+}
+
 export const useFreelancerAgent = () => useMutation({ mutationFn: freelancerService.ask });

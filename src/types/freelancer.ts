@@ -367,3 +367,11 @@ export type FreelancerSettings = {
   privacy: { publicProfile: boolean; showEarnings: boolean; searchable: boolean };
   payouts: { method: string; schedule: string; account: string };
 };
+
+/** What the settings page may save. Payouts, time zone and languages are not sent from it. */
+export type FreelancerSettingsUpdate = {
+  profile?: { displayName?: string; headline?: string };
+  rates?: { hourly?: number; minimumProject?: number };
+  notifications?: Partial<FreelancerSettings["notifications"]>;
+  privacy?: Partial<FreelancerSettings["privacy"]>;
+};

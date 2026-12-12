@@ -226,28 +226,9 @@ def launchpad(user) -> dict:
 
 
 def settings(user) -> dict:
-    provider = _provider_for(user)
-    return {
-        "profile": {
-            "displayName": (provider.name if provider else user.get_full_name()),
-            "headline": (provider.headline if provider else ""),
-            "timezone": "UTC",
-            "languages": [],
-        },
-        "rates": {
-            "hourly": float(provider.hourly_rate_amount or 0) if provider else 0,
-            "minimumProject": 0,
-            "currency": (provider.currency if provider else "USD"),
-        },
-        "notifications": {
-            "newMatches": True,
-            "proposalUpdates": True,
-            "payments": True,
-            "weeklyDigest": True,
-        },
-        "privacy": {"publicProfile": True, "showEarnings": False, "searchable": True},
-        "payouts": {"method": "bank", "schedule": "weekly", "account": ""},
-    }
+    from . import freelancer_settings
+
+    return freelancer_settings.read(user)
 
 
 def agent_reply(user, prompt) -> dict:

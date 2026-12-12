@@ -75,6 +75,22 @@ class PrivacySettings(BaseModel):
         db_table = "platform_privacy_settings"
 
 
+class FreelancerPreferences(BaseModel):
+    """Freelancer-only settings that no other model holds (rates floor, alert switches)."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="freelancer_preferences"
+    )
+    minimum_project_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    notify_new_matches = models.BooleanField(default=True)
+    notify_proposal_updates = models.BooleanField(default=True)
+    notify_payments = models.BooleanField(default=True)
+    notify_weekly_digest = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "platform_freelancer_preferences"
+
+
 class AIMemorySettings(BaseModel):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ai_memory_settings"

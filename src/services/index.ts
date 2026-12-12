@@ -80,6 +80,7 @@ import type {
   FreelancerProject,
   FreelancerService,
   FreelancerSettings,
+  FreelancerSettingsUpdate,
   GrowthPlan,
   Invoice,
   LaunchpadState,
@@ -362,6 +363,8 @@ export const freelancerService = {
   retainers: () => apiList<Retainer>("/freelancer/retainers"),
   launchpad: () => apiRequest<LaunchpadState>("/freelancer/launchpad"),
   settings: () => apiRequest<FreelancerSettings>("/freelancer/settings"),
+  saveSettings: (payload: FreelancerSettingsUpdate) =>
+    apiRequest<FreelancerSettings>("/freelancer/settings", { method: "PATCH", body: payload }),
   ask: (payload: { prompt: string }) =>
     apiRequest<AgentMessage>("/freelancer/agent", { method: "POST", body: payload }),
 };
