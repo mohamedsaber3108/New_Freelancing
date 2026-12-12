@@ -176,19 +176,83 @@ def clients(user) -> list[dict]:
     ]
 
 
+def _pct(part: int, whole: int):
+    return round(100 * part / whole) if whole else None
+
+
 def analytics(user) -> dict:
+    """Real numbers from the freelancer's own proposals and projects.
+
+    A value is None when there is nothing to measure (no proposals, no projects). The page shows
+    "No data yet" for None. A zero is only returned when zero is the real count.
+    """
+    from datetime import date
+
+    from django.db.models import Count, Q
+
+    from apps.engagement.models import Proposal, ProposalStatus
+
     provider = _provider_for(user)
+
+    counts = Proposal.objects.filter(freelancer=user, sent_at__isnull=False).aggregate(
+        sent=Count("id"),
+        accepted=Count("id", filter=Q(status=ProposalStatus.ACCEPTED)),
+        rejected=Count("id", filter=Q(status=ProposalStatus.REJECTED)),
+    )
+    sent, accepted, rejected = counts["sent"], counts["accepted"], counts["rejected"]
+
+    projects = list(_provider_projects(user)) if provider else []
+    currency = provider.currency if provider else ""
+    same_currency = [p for p in projects if p.currency == currency]
+
+    average = None
+    if same_currency:
+        average = round(sum(float(p.budget_amount) for p in same_currency) / len(same_currency), 2)
+
+    # Paid amount per month, last 6 months, in the provider's own currency only.
+    today = date.today()
+    months = []
+    y, m = today.year, today.month
+    for _ in range(6):
+        months.append((y, m))
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+    months.reverse()
+    totals = {key: 0.0 for key in months}
+    for p in same_currency:
+        if p.started_at and (p.started_at.year, p.started_at.month) in totals:
+            totals[(p.started_at.year, p.started_at.month)] += float(p.paid_amount or 0)
+    revenue = (
+        [{"month": f"{y}-{m:02d}", "value": round(v, 2)} for (y, m), v in totals.items()]
+        if any(v > 0 for v in totals.values())
+        else []
+    )
+
+    funnel = (
+        [
+            {"stage": "Proposals sent", "count": sent},
+            {"stage": "Accepted", "count": accepted},
+            {"stage": "Projects started", "count": len(projects)},
+        ]
+        if sent or projects
+        else []
+    )
+
     return {
-        "revenue": [],
-        "winRatePct": 0,
-        "conversionPct": 0,
-        "averageProject": 0,
-        "retentionPct": provider.repeat_hire_rate if provider else 0,
-        "utilisationPct": 0,
-        "responseTimeHours": 0,
-        "rating": provider.rating if provider else 0,
+        "revenue": revenue,
+        "currency": currency or None,
+        "winRatePct": _pct(accepted, accepted + rejected),
+        "conversionPct": _pct(accepted, sent),
+        "averageProject": average,
+        "retentionPct": (
+            provider.repeat_hire_rate if provider and provider.repeat_hire_rate else None
+        ),
+        "utilisationPct": None,
+        "responseTimeHours": None,
+        "rating": (provider.rating if provider and provider.rating else None),
         "outcomePerformance": [],
-        "funnel": [],
+        "funnel": funnel,
     }
 
 

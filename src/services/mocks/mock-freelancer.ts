@@ -592,6 +592,7 @@ export const mockEarnings: Earnings = {
 /* -------------------------------- analytics -------------------------------- */
 
 export const mockAnalytics: FreelancerAnalytics = {
+  currency: "USD",
   revenue: [
     { month: "Apr", value: 11200 },
     { month: "May", value: 13800 },
