@@ -13,6 +13,8 @@ export const loginSchema = z.object({
   email,
   password: z.string().min(1, "Password is required").max(128),
   remember: z.boolean(),
+  /** Staff only: the 6-digit code or a recovery code, asked for after the server requests it. */
+  otp: z.string().trim().max(32).optional(),
 });
 export type LoginValues = z.infer<typeof loginSchema>;
 
