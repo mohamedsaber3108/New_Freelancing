@@ -157,6 +157,46 @@ def finish_upload(user, f: StoredFile, *, parts=None, sha256: str = "") -> Store
     return f
 
 
+def _open_s3_upload(f: StoredFile) -> StoredFile:
+    if f.backend != "s3" or f.status != UploadStatus.UPLOADING or not f.upload_id:
+        raise FileError("This upload has no open multipart session.", 409)
+    return f
+
+
+def sign_part(f: StoredFile, number: int) -> dict:
+    """A presigned URL for one part (the Uppy multipart client asks for parts one at a time)."""
+    _open_s3_upload(f)
+    if not 1 <= number <= storage.MAX_PARTS:
+        raise FileError(f"Part number must be 1 to {storage.MAX_PARTS}.")
+    return {"number": number, "url": storage.s3_sign_part(f.key, f.upload_id, number)}
+
+
+def list_parts(f: StoredFile) -> list[dict]:
+    _open_s3_upload(f)
+    try:
+        return storage.s3_list_parts(f.key, f.upload_id)
+    except Exception as exc:  # noqa: BLE001 - boto errors vary
+        raise FileError("The storage service could not list the parts.", 502) from exc
+
+
+def abort_upload(user, f: StoredFile) -> None:
+    """Cancel an unfinished upload and free what it holds. Safe to call twice."""
+    if f.status == UploadStatus.ABORTED:
+        return
+    if f.status != UploadStatus.UPLOADING:
+        raise FileError("Only an unfinished upload can be cancelled.", 409)
+    try:
+        if f.backend == "s3" and f.upload_id:
+            storage.s3_abort(f.key, f.upload_id)
+        elif f.backend == "local":
+            storage.local_delete(f.key)
+    except Exception:  # noqa: BLE001 - the row is still marked aborted below
+        pass
+    f.status = UploadStatus.ABORTED
+    f.save(update_fields=["status", "updated_at"])
+    audit.record("file.upload_aborted", resource_type="stored_file", resource_id=str(f.uuid), actor=user)
+
+
 def _discard(f: StoredFile) -> None:
     try:
         if f.backend == "s3":

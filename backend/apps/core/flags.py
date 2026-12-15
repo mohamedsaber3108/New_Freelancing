@@ -93,6 +93,14 @@ FLAGS: tuple[FlagDef, ...] = (
         "برنامج الإحالة",
     ),
     FlagDef(
+        "realtime.calls",
+        "env",
+        "CALLS_ENABLED",
+        "realtime",
+        "Video calls (LiveKit)",
+        "المكالمات المرئية",
+    ),
+    FlagDef(
         "realtime.whatsapp",
         "env",
         "WHATSAPP_ENABLED",

@@ -68,6 +68,11 @@ def workspace(user, project: Project) -> dict:
         }
         for row, m in zip(data["milestones"], project.milestones.all())
     ]
+    from django.conf import settings
+
+    from apps.realtime import calls
+
+    data["calls"] = calls.project_calls(project) if settings.CALLS_ENABLED else []
     data["money"] = {
         "currency": project.currency,
         "budget": str(project.budget_amount),
