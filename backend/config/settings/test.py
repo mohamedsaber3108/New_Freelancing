@@ -50,3 +50,6 @@ REST_FRAMEWORK = {
         "search": "100000/min",
     },
 }
+
+# Catalog cache off by default in tests (transactional rollbacks fire no signals).
+CATALOG_CACHE_TTL = 0
