@@ -2,20 +2,20 @@
 # Pinned for reproducibility. Target runtime: Python 3.12 (works on 3.13/3.14 for dev).
 
 # --- Core framework ---
-Django==5.1.5
-djangorestframework==3.15.2
+Django==5.2.20
+djangorestframework==3.18.3
 
 # --- Auth ---
-djangorestframework-simplejwt==5.3.1          # JWT access/refresh
-django-allauth==65.3.1                         # registration, email verification, password reset, Google OAuth
+djangorestframework-simplejwt==5.5.1          # JWT access/refresh
+django-allauth==65.23.1                         # registration, email verification, password reset, Google OAuth
 cryptography==44.0.0                            # required by allauth Google (JWT verification)
 PyJWT==2.13.0                                   # allauth social JWT handling
 
 # --- API ergonomics ---
-drf-spectacular==0.28.0                        # OpenAPI 3 / Swagger at /api/docs/
-drf-spectacular-sidecar==2024.12.1             # bundled Swagger/Redoc UI assets
-django-filter==24.3                            # list filtering
-django-cors-headers==4.6.0                     # CORS (env whitelist)
+drf-spectacular==0.30.0                        # OpenAPI 3 / Swagger at /api/docs/
+drf-spectacular-sidecar==2026.10.1             # bundled Swagger/Redoc UI assets
+django-filter==26.2                            # list filtering
+django-cors-headers==4.9.0                     # CORS (env whitelist)
 
 # --- Config / env ---
 python-decouple==3.8                           # env var management
@@ -37,7 +37,7 @@ Pillow>=11.1,<13                                 # >=12.3 provides py3.14 wheels
 whitenoise==6.8.2
 
 # --- Admin UI theme (USAM Deep Teal, not purple) ---
-django-unfold==0.43.0
+django-unfold==0.110.1
 
 # --- Object storage abstraction (S3-ready; local fallback for staging) ---
 django-storages==1.14.4
