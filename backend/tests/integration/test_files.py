@@ -1,15 +1,13 @@
 """Spec 07 task 9: uploads, limits, scan, signed downloads, permissions."""
 
 import hashlib
-from datetime import timedelta
 
 import pytest
-from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.engine import runner
-from apps.files import policy, scanning, services, storage
+from apps.files import policy, scanning, storage
 from apps.files.models import ScanStatus, StoredFile, UploadStatus
 from apps.platform.models import Conversation
 from tests.factories import UserFactory

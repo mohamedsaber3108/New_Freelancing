@@ -69,4 +69,11 @@ and provider; staff are in the conversation; or the conversation has one member.
 `scripts/loadtest/ws_load.py` opens N sockets and sends M messages per second, then prints
 p50/p95/p99 time from HTTP send to WebSocket receive. Needs staging credentials and a
 conversation shared by the test users. See the header of the script. Spec target: 500 sockets,
-50 messages per second, p95 under 300 ms. Results: not recorded yet.
+50 messages per second, p95 under 300 ms. It refuses to run without `--staging-confirmed` and
+refuses the production host name.
+
+Results on the spec target: not recorded (no staging run in this PR). A local smoke run only
+proved the script and the stack work together: one daphne process, SQLite, in-memory layer and
+eager Celery, 20 sockets, 10 messages per second for 5 s gave p50 38 ms, p95 55 ms, p99 290 ms,
+960 of 980 deliveries and 1 failed POST. That is not the target configuration (Redis layer,
+Celery worker hop, Postgres), so it says nothing about the 300 ms goal.

@@ -606,4 +606,25 @@ export const phrasesAr: Record<string, string> = {
   "Staff accounts must set up two-step verification first.":
     "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
   "Set it up": "إعداده",
+  // ── Messages: live chat (Spec 07) ───────────────────────────────────────
+  "You": "أنت",
+  "Reply": "رد",
+  "Edited": "تم التعديل",
+  "Sent": "أُرسلت",
+  "Seen": "تمت القراءة",
+  "Sending…": "جارٍ الإرسال…",
+  "Typing…": "يكتب الآن…",
+  "Reconnecting…": "جارٍ إعادة الاتصال…",
+  "Uploading": "جارٍ الرفع",
+  "Replying to": "رد على",
+  "Load older messages": "تحميل رسائل أقدم",
+  "This message was deleted": "تم حذف هذه الرسالة",
+  "Delete this message?": "حذف هذه الرسالة؟",
+  "Write something before sending.": "اكتب شيئًا قبل الإرسال.",
+  "Could not send. Try again.": "تعذّر الإرسال. حاول مرة أخرى.",
+  "Could not upload the file. Try again.": "تعذّر رفع الملف. حاول مرة أخرى.",
+  "Could not save the change. Try again.": "تعذّر حفظ التغيير. حاول مرة أخرى.",
+  "Could not open the file.": "تعذّر فتح الملف.",
+  "Phone numbers, emails and links are hidden until you have a contract on USAM. Your message was sent with that part hidden.":
+    "أرقام الهواتف والبريد الإلكتروني والروابط تظل مخفية إلى أن يكون بينكما عقد على أُسام. أُرسلت رسالتك مع إخفاء هذا الجزء.",
 };
