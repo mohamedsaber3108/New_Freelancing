@@ -1,15 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
+import { AI_POLL_LIMIT_MS, aiPollDelay } from "@/lib/ai-poll";
 import { aiRunService, type AiRun } from "@/services/ai";
-
-/** Gap before poll number `attempt` (0, 1, 2, ...): 500 ms, then growing, never above 2 s. */
-export function aiPollDelay(attempt: number): number {
-  return Math.min(Math.round(500 * 1.5 ** attempt), 2000);
-}
-
-/** Give up after 20 s; the baseline stays on screen. */
-export const AI_POLL_LIMIT_MS = 20_000;
 
 /**
  * Follow one AI run. `runId` null means no model was queued, so nothing is fetched.

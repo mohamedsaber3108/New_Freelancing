@@ -15,6 +15,8 @@ configured model runs through the gateway for every case, exactly as in producti
 cases score a prompt or model change (requirements 3.2: a change may not drop the score by more
 than one point).
 
+The gate of requirement 3.2 is `manage.py ai_evals --against <scores.json of the other version>`.
+
 Ops: eq, ne, contains, not_contains, in, gte, lte, len_gte, len_lte, truthy, falsy, startswith,
      no_digits_outside (every number in the value occurs in the case input).
 """
@@ -31,6 +33,22 @@ from ..dalel.base import ENGINES, numbers_in
 
 DIR = Path(__file__).resolve().parent
 _MISSING = object()
+
+
+GATE_TOLERANCE = 0.01  # Spec 05 requirement 3.2: a change may cost at most 1 point
+
+
+def passes_gate(new: float | None, previous: float | None, tolerance: float = GATE_TOLERANCE):
+    """True when `new` is at least `previous` minus one point (or there is nothing to compare)."""
+    if new is None or previous is None:
+        return True
+    return round(new, 6) >= round(previous - tolerance, 6)
+
+
+def load_scores(path) -> dict:
+    """engine -> baseline_score from a scores.json file."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {e["engine"]: e["baseline_score"] for e in data.get("engines", [])}
 
 
 def load_cases(engine: str) -> list[dict]:

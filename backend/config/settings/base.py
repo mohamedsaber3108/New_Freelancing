@@ -374,6 +374,8 @@ SEARCH_USE_INDEX = config("SEARCH_USE_INDEX", default=False, cast=bool)
 SEARCH_AB_ENABLED = config("SEARCH_AB_ENABLED", default=False, cast=bool)
 SEARCH_LOG_EVENTS = config("SEARCH_LOG_EVENTS", default=False, cast=bool)
 SEARCH_EMBEDDINGS_ENABLED = config("SEARCH_EMBEDDINGS_ENABLED", default=False, cast=bool)
+# Seconds to cache indexed facet counts per filter hash (0 = off). An index change drops them.
+SEARCH_FACET_CACHE_SECONDS = config("SEARCH_FACET_CACHE_SECONDS", default=60, cast=int)
 # Dotted path to an encoder class (see apps/search/embeddings.py). Empty = vector search is skipped.
 SEARCH_EMBEDDING_ENCODER = config("SEARCH_EMBEDDING_ENCODER", default="")
 SEARCH_EMBEDDING_MODEL_PATH = config("SEARCH_EMBEDDING_MODEL_PATH", default="")
