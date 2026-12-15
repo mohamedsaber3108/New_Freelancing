@@ -226,13 +226,16 @@ export type Earnings = {
 
 export type FreelancerAnalytics = {
   revenue: { month: string; value: number }[];
-  winRatePct: number;
-  conversionPct: number;
-  averageProject: number;
-  retentionPct: number;
-  utilisationPct: number;
-  responseTimeHours: number;
-  rating: number;
+  /** Currency of revenue and averageProject. Null when there is no provider profile. */
+  currency: string | null;
+  /** Every figure below is null when there is nothing to measure. Null means "no data", not 0. */
+  winRatePct: number | null;
+  conversionPct: number | null;
+  averageProject: number | null;
+  retentionPct: number | null;
+  utilisationPct: number | null;
+  responseTimeHours: number | null;
+  rating: number | null;
   outcomePerformance: { metric: string; value: string; benchmark: string }[];
   funnel: { stage: string; count: number }[];
 };
