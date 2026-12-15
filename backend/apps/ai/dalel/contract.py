@@ -4,8 +4,8 @@ accepted proposal. The engine writes no legal language: the output holds clause 
 variable values only, and anything it cannot place goes to `needs_human_review`.
 
 The shipped library (contract_library.json) is a scaffold with `approved: false` and no clause
-text; the view says so (`library_approved`). meeting.recap is not built yet (it waits for the
-video spec), so `from_recap` is only filled when a recap text is passed in.
+text; the view says so (`library_approved`). meeting.recap (text in, no video) exists; its
+recap text is passed in the payload, and `from_recap` is only filled from it.
 
 Payload: {"proposal": {scope, milestones: [{title, days, price}], total_price, currency,
           start_date, revisions}, "recap": str | None}

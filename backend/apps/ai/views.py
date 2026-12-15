@@ -111,6 +111,7 @@ _USER_ENGINES = (
     "match.explain",
     "proposal.draft",
     "contract.draft",
+    "meeting.recap",
 )
 _MAX_PAYLOAD_CHARS = 20000
 

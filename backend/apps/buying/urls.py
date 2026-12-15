@@ -4,6 +4,7 @@ from .views import (
     BookConsultationView,
     CancelConsultationView,
     CompleteConsultationView,
+    ConsultationRecapTextView,
     ConsultationView,
     CreateSlotView,
     EstimateRequestView,
@@ -55,6 +56,11 @@ urlpatterns = [
         "consultations/<str:reference>/complete",
         CompleteConsultationView.as_view(),
         name="consultation-complete",
+    ),
+    path(
+        "consultations/<str:reference>/recap",
+        ConsultationRecapTextView.as_view(),
+        name="consultation-recap-text",
     ),
     path(
         "consultations/<str:reference>/pay",
