@@ -606,4 +606,35 @@ export const phrasesAr: Record<string, string> = {
   "Staff accounts must set up two-step verification first.":
     "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
   "Set it up": "إعداده",
+
+  // ── Search and matching (Spec 04): shortlist, invitations, semantic fallback ──
+  "Semantic search is unavailable. Showing keyword results.":
+    "البحث الدلالي غير متاح حاليًا. نعرض نتائج البحث بالكلمات المفتاحية.",
+  "Shortlist in progress": "القائمة المختصرة قيد الإعداد",
+  "Collecting confirmations": "جارٍ جمع التأكيدات",
+  "We asked providers to confirm they are available. The shortlist is published at the deadline, or sooner once enough providers confirm.":
+    "طلبنا من مقدمي الخدمة تأكيد توفرهم. تُنشر القائمة المختصرة عند الموعد النهائي، أو قبله عند تأكيد عدد كافٍ منهم.",
+  "Providers invited": "مقدمو الخدمة المدعوون",
+  "Confirmed so far": "أكدوا حتى الآن",
+  "Time left": "الوقت المتبقي",
+  "Shortlist ready": "القائمة المختصرة جاهزة",
+  "Fewer than 3 providers confirmed before the deadline.":
+    "أكد أقل من 3 من مقدمي الخدمة قبل الموعد النهائي.",
+  "To get more confirmations, you can:": "للحصول على تأكيدات أكثر، يمكنك:",
+  "Raise the budget": "رفع الميزانية",
+  "Ask for fewer required skills": "تقليل المهارات المطلوبة",
+  "Allow more time": "منح وقت أطول",
+  "Earliest start": "أقرب موعد للبدء",
+  "No shortlist requests yet. When you ask for a shortlist it appears here.":
+    "لا توجد طلبات قوائم مختصرة بعد. عند طلب قائمة مختصرة ستظهر هنا.",
+  "Invitations to confirm": "دعوات بانتظار تأكيدك",
+  "No invitations right now. When a client asks for a shortlist and you fit, it shows here.":
+    "لا توجد دعوات حاليًا. عندما يطلب عميل قائمة مختصرة وتناسبه، ستظهر هنا.",
+  "You confirmed": "أكدت توفرك",
+  "You declined": "اعتذرت",
+  "Closed": "مغلق",
+  "I am interested": "أنا مهتم",
+  "Not available": "غير متاح",
+  "Your answer could not be saved. This request may have closed.":
+    "تعذر حفظ إجابتك. ربما أُغلق هذا الطلب.",
 };

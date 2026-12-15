@@ -316,3 +316,12 @@ def test_no_headers_when_the_index_is_off():
     provider(1)
     resp = APIClient().post("/api/v1/discovery/search", {"mode": "talent"}, format="json")
     assert "X-Search-Query-Id" not in resp
+
+
+def test_list_returns_only_own_recruiter_requests():
+    me, other = UserFactory(), UserFactory()
+    mine = recruiter.create_request(me, BRIEF)
+    recruiter.create_request(other, BRIEF)
+    MatchRequest.objects.create(user=me, mode="talent")  # a plain match request: not listed
+    rows = client_for(me).get(CREATE).json()["data"]["results"]
+    assert [r["id"] for r in rows] == [str(mine.uuid)] and rows[0]["status"] == "searching"

@@ -78,6 +78,18 @@ class MatchRequestCreateView(APIView):
     throttle_classes = THROTTLES
     throttle_scope = "search"
 
+    @extend_schema(responses={200: OpenApiResponse(description="MatchRequest[]")})
+    def get(self, request):
+        """The caller's own recruiter requests, newest first (at most 10)."""
+        rows = (
+            MatchRequest.objects.filter(user=request.user)
+            .exclude(status=MatchStatus.DONE)
+            .prefetch_related("invites")
+            .order_by("-created_at")[:10]
+        )
+        results = [request_json(mr) for mr in rows]
+        return Response({"count": len(results), "next": None, "previous": None, "results": results})
+
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}
         brief = clean_brief(data.get("brief"))

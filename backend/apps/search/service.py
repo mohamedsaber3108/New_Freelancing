@@ -59,7 +59,7 @@ def _query(mode: str, filters: dict, limit: int, embedding) -> retrieval.Query:
 def indexed_items(mode, filters, query_tokens, brief, limit, text_score, subject=None):
     """-> (items, total_in_mode, capped, meta). `meta` has rankingVersion and mode_fallback."""
     config = ranking.resolve(subject)
-    wants_semantic = bool(filters.get("semantic"))
+    wants_semantic = bool(filters.get("semantic")) or filters.get("intelligence") == "semantic"
     embedding = embeddings.embed_query(filters.get("query") or "") if wants_semantic else None
     result = retrieval.retrieve(_query(mode, filters, limit, embedding))
     items = []

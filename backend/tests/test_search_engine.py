@@ -18,12 +18,7 @@ from apps.discovery import cards, matching
 from apps.discovery import search as discovery_search
 from apps.marketplace.models import Expert, Service, ServicePackage, Solution, Team
 from apps.search import embeddings, indexer, ranking, retrieval, text
-from apps.search.models import (
-    RankingConfig,
-    SearchDocument,
-    SearchEvent,
-    SearchMetricDaily,
-)
+from apps.search.models import RankingConfig, SearchDocument, SearchEvent, SearchMetricDaily
 from apps.skills.models import Skill, SkillAlias
 from apps.talent.models import Provider, ProviderSkill, SkillEvidence
 
@@ -715,3 +710,12 @@ def test_embedding_field_rejects_wrong_dimension_and_round_trips():
         f.get_prep_value([0.1, 0.2])
     assert f.from_db_value(f.get_prep_value([0.5] * 384), None, connection) == [0.5] * 384
     assert f.from_db_value(None, None, connection) is None
+
+
+@override_settings(SEARCH_USE_INDEX=True)
+def test_ui_intelligence_semantic_counts_as_a_semantic_request(corpus):
+    build_index()
+    data = search({"mode": "talent", "query": "react", "intelligence": "semantic"}).json()["data"]
+    assert data["mode_fallback"] is True  # no encoder: keyword results, and the response says so
+    keyword = search({"mode": "talent", "query": "react", "intelligence": "keyword"}).json()["data"]
+    assert "mode_fallback" not in keyword

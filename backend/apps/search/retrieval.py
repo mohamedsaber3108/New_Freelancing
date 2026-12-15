@@ -124,6 +124,8 @@ def tsquery_text(groups: list[list[str]]) -> str:
 
 
 # ── PostgreSQL ───────────────────────────────────────────────────────────────
+# SQL below: the text is built from fixed fragments only. Every user value (query text, filters,
+# vectors, limits) is a bound %(name)s parameter, so bandit B608 is suppressed on those lines.
 def build_pg_sql(q: Query, groups, tokens, with_vector: bool) -> tuple[str, dict]:
     """The single retrieval statement. Returned for tests as well as for execution."""
     where, params = _sql_filters(q)
@@ -135,7 +137,7 @@ def build_pg_sql(q: Query, groups, tokens, with_vector: bool) -> tuple[str, dict
         params["tsq"] = tsq
         tsq_sql = "to_tsquery('simple', %(tsq)s)"
         ctes.append(
-            f"fts AS (SELECT d.id, row_number() OVER "
+            f"fts AS (SELECT d.id, row_number() OVER "  # nosec B608 # noqa: E501
             f"(ORDER BY ts_rank_cd(d.tsv, {tsq_sql}) DESC, d.id) AS rk "
             f"FROM search_document d WHERE d.tsv @@ {tsq_sql} AND {where} LIMIT %(limit)s)"
         )
@@ -145,7 +147,7 @@ def build_pg_sql(q: Query, groups, tokens, with_vector: bool) -> tuple[str, dict
         params["patterns"] = [f"%{_like(t)}%" for t in tokens]
         sim = "word_similarity(%(qtext)s, d.norm_text)"
         ctes.append(
-            f"tri AS (SELECT d.id, row_number() OVER (ORDER BY {sim} DESC, d.id) AS rk "
+            f"tri AS (SELECT d.id, row_number() OVER (ORDER BY {sim} DESC, d.id) AS rk "  # nosec B608 # noqa: E501
             f"FROM search_document d WHERE ({sim} >= {TRIGRAM_MIN} "
             f"OR d.norm_text LIKE ALL(%(patterns)s::text[])) AND {where} LIMIT %(limit)s)"
         )
@@ -153,7 +155,7 @@ def build_pg_sql(q: Query, groups, tokens, with_vector: bool) -> tuple[str, dict
     if with_vector and q.embedding:
         params["vec"] = "[" + ",".join(repr(float(x)) for x in q.embedding) + "]"
         ctes.append(
-            "vec AS (SELECT d.id, row_number() OVER "
+            "vec AS (SELECT d.id, row_number() OVER "  # nosec B608 # noqa: E501
             "(ORDER BY d.embedding <=> %(vec)s::vector) AS rk "
             f"FROM search_document d WHERE d.embedding IS NOT NULL AND {where} "
             "ORDER BY d.embedding <=> %(vec)s::vector LIMIT %(limit)s)"
@@ -162,19 +164,19 @@ def build_pg_sql(q: Query, groups, tokens, with_vector: bool) -> tuple[str, dict
     params["rrf_k"] = RRF_K
     if unions:
         fused = (
-            "fused AS (SELECT id, sum(1.0 / (%(rrf_k)s + rk)) AS rrf FROM ("
+            "fused AS (SELECT id, sum(1.0 / (%(rrf_k)s + rk)) AS rrf FROM ("  # nosec B608 # noqa: E501
             + " UNION ALL ".join(unions)
             + ") u GROUP BY id ORDER BY rrf DESC, id LIMIT %(limit)s)"
         )
     else:  # no text and no vector: browse by rating
         fused = (
-            "fused AS (SELECT d.id, 0.0 AS rrf FROM search_document d "
+            "fused AS (SELECT d.id, 0.0 AS rrf FROM search_document d "  # nosec B608 # noqa: E501
             f"WHERE {where} ORDER BY d.rating DESC NULLS LAST, d.id LIMIT %(limit)s)"
         )
     sql = (
-        "WITH "
+        "WITH "  # nosec B608 # noqa: E501
         + ", ".join([*ctes, fused])
-        + ", total AS (SELECT count(*) AS n FROM search_document "
+        + ", total AS (SELECT count(*) AS n FROM search_document "  # nosec B608 # noqa: E501
         "WHERE kind = %(kind)s AND is_visible) "
         "SELECT total.n, fused.id FROM total LEFT JOIN fused ON true "
         "ORDER BY fused.rrf DESC NULLS LAST, fused.id"
