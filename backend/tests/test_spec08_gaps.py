@@ -309,3 +309,29 @@ def test_nothing_held_means_no_funds_notice(_enqueue, world):
     )
     assert HandoverPack.objects.get().content["fundsHeld"] == []
     assert not PlatformNotification.objects.filter(type="contract.funds_held").exists()
+
+
+# ── task 5 (final audit): real, selectable text in both languages ───────────────
+@needs_font
+@OK_SIGNING
+def test_both_contract_pdfs_have_selectable_text_and_a_stable_hash():
+    from tests.pdf_text import extract_text, has_arabic_phrase
+
+    _, _, c = _signed_contract()
+    for doc in c.documents:
+        f = StoredFile.objects.get(uuid=doc["fileId"])
+        data = storage.local_path(f.key).read_bytes()
+        assert b"/Subtype /Image" not in data
+        texts = extract_text(data)
+        joined = "\n".join(texts)
+        assert c.reference in joined and (c.content_sha256 or "") in joined
+        if doc["lang"] == "ar":
+            assert b"/ToUnicode" in data and has_arabic_phrase(texts, "التوقيعات") and has_arabic_phrase(texts, "النسخة")
+        else:
+            assert "Signatures" in joined and "Version" in joined
+    # the same contract renders to the same bytes, so the stored hash is reproducible
+    title, lines = contracts.pdf_lines(c, "ar")
+    again = pdfmod.render_pdf(title, lines, rtl=True)
+    assert hashlib.sha256(again).hexdigest() == c.documents[1]["sha256"]
+    title, lines = contracts.pdf_lines(c, "en")
+    assert hashlib.sha256(pdfmod.render_pdf(title, lines)).hexdigest() == c.documents[0]["sha256"]

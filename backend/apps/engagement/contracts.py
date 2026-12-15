@@ -11,9 +11,8 @@ Signing is refused while any clause is unapproved, unless the operator sets
 CONTRACT_ALLOW_UNREVIEWED_SIGNING (default off).
 
 PDF: when a contract becomes active, `ensure_pdfs` renders an English and an Arabic PDF with
-apps.core.pdf (Pillow, no extra package) and stores them through apps.files. The SHA-256 of each
-PDF file is kept in `documents`. shortcut: Arabic pages are drawn as page images, so their text
-cannot be selected; move to a PDF library with font embedding when one is approved.
+apps.core.pdf (reportlab, real selectable text, vendored Noto Naskh Arabic for the Arabic copy) and
+stores them through apps.files. The SHA-256 of each PDF file is kept in `documents`.
 """
 
 from __future__ import annotations

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import random
 import re
-import zlib
 from decimal import Decimal
 
 import pytest
@@ -28,16 +27,9 @@ from apps.finance.models import (
 )
 from tests.factories import UserFactory
 from tests.payments_helpers import auth, make_project, make_provider
+from tests.pdf_text import extract_text, has_arabic_phrase
 
 pytestmark = pytest.mark.django_db
-
-
-def _font_missing() -> bool:
-    try:
-        pdfmod._font_path()
-        return False
-    except pdfmod.PdfUnavailable:
-        return True
 
 
 # ── Task 2: selection by PaymentProviderConfig ──────────────────────────────
@@ -250,16 +242,6 @@ def test_an_open_settlement_mismatch_blocks_that_providers_payout():
 
 
 # ── Task 10: PDF ────────────────────────────────────────────────────────────
-def _streams(data: bytes) -> list[bytes]:
-    out = []
-    for m in re.finditer(rb"stream\n(.*?)\nendstream", data, re.S):
-        try:
-            out.append(zlib.decompress(m.group(1)))
-        except zlib.error:
-            out.append(m.group(1))
-    return out
-
-
 def _invoice(user, project="Build"):
     seq, num = invoices.next_number()
     return Invoice.objects.create(
@@ -273,26 +255,27 @@ def _invoice(user, project="Build"):
 def test_english_pdf_is_a_valid_document_with_selectable_text():
     inv = _invoice(UserFactory(), project="Site (v2) \\ build")
     data = invoices.invoice_pdf(inv, "en")
-    assert data.startswith(b"%PDF-1.4") and data.rstrip().endswith(b"%%EOF")
-    body = b"".join(_streams(data))
-    assert b"Tax invoice" in body and inv.number.encode() in body
-    assert b"Site \\(v2\\) \\\\ build" in body  # brackets and backslash are escaped
+    assert data.startswith(b"%PDF-1.") and data.rstrip().endswith(b"%%EOF")
+    text = "\n".join(extract_text(data))
+    assert "Tax invoice" in text and inv.number in text
+    assert "Site (v2) \\ build" in text  # brackets and backslash survive the round trip
     assert invoices.invoice_pdf(inv, "en") == data  # same input, same bytes
 
 
-@pytest.mark.skipif(_font_missing(), reason="no Arabic-capable font on this host")
-def test_arabic_pdf_draws_right_to_left_text_onto_the_page():
+def test_arabic_pdf_has_selectable_right_to_left_text():
     inv = _invoice(UserFactory())
     data = invoices.invoice_pdf(inv, "ar")
-    assert data.startswith(b"%PDF-1.4") and b"/Subtype /Image" in data
-    raster = max(_streams(data), key=len)
-    assert len(raster) == 1190 * 1684 and min(raster) == 0  # some ink on the page
+    assert b"/Subtype /Image" not in data  # real text, not a picture of text
+    assert b"/ToUnicode" in data and b"NotoNaskhArabic" in data  # embedded font with a text map
+    texts = extract_text(data)
+    assert has_arabic_phrase(texts, "فاتورة ضريبية")
+    assert inv.number in "".join(texts)
     assert invoices.invoice_pdf(inv, "ar") == data
 
 
-def test_pdf_xref_offsets_point_at_their_objects():
+def test_pdf_has_a_valid_xref_table():
     data = pdfmod.render_pdf("T", ["a", "b"])
-    start = int(re.search(rb"startxref\n(\d+)", data).group(1))
+    start = int(re.search(rb"startxref\s+(\d+)", data).group(1))
     assert data[start : start + 4] == b"xref"
     offsets = re.findall(rb"(\d{10}) 00000 n", data)
     for i, off in enumerate(offsets, start=1):
@@ -301,7 +284,7 @@ def test_pdf_xref_offsets_point_at_their_objects():
 
 def test_long_text_goes_onto_more_pages():
     data = pdfmod.render_pdf("T", [f"line {i}" for i in range(200)])
-    assert data.count(b"/Type /Page ") >= 3
+    assert data.count(b"/Type /Page\n") + data.count(b"/Type /Page ") >= 3
 
 
 def test_invoice_pdf_endpoint_is_recipient_only_and_statement_pdf_lists_my_invoices():
@@ -315,8 +298,8 @@ def test_invoice_pdf_endpoint_is_recipient_only_and_statement_pdf_lists_my_invoi
     now = timezone.now()
     st = auth(user).get(f"/api/v1/finance/statements/pdf?year={now.year}&month={now.month}")
     assert st.status_code == 200 and st["Content-Type"] == "application/pdf"
-    text = b"".join(_streams(st.content))
-    assert text.count(b"USAM-") == 1
+    text = "".join(extract_text(st.content))
+    assert text.count("USAM-") == 1
     assert auth(user).get("/api/v1/finance/statements/pdf?month=13").status_code == 400
 
 
