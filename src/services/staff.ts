@@ -62,6 +62,25 @@ export type StaffVerificationRow = {
 
 export type StaffVerificationEvidence = StaffVerificationRow & { note: string };
 
+export type GrowthFunnelStep = { step: string; users: number; conversion: number | null };
+export type GrowthFunnel = {
+  steps: string[];
+  weeks: { week: string; steps: GrowthFunnelStep[] }[];
+  cohorts: { week: string; size: number; retained: number[] }[];
+};
+export type LifecycleRuleRow = {
+  uuid: string;
+  key: string;
+  trigger: string;
+  delayHours: number;
+  channel: "in_app" | "email";
+  contentSource: "template" | "ai";
+  maxPerUser: number;
+  weeklyCap: number;
+  enabled: boolean;
+  drafts: number;
+};
+
 export type StaffEngine = {
   name: string;
   queue: "critical" | "default" | "ai" | "bulk";
@@ -114,6 +133,18 @@ export const staffService = {
     const body = await apiRequest<{ engines: StaffEngine[] }>("/staff/engines");
     return body.engines;
   },
+  growthFunnel: (weeks = 8) =>
+    apiRequest<GrowthFunnel>("/staff/growth/funnel", { query: { weeks } }),
+  lifecycleRules: async (): Promise<LifecycleRuleRow[]> => {
+    const body = await apiRequest<{ rules: LifecycleRuleRow[] }>("/staff/growth/lifecycle-rules");
+    return body.rules;
+  },
+  /** A rule produces nothing until staff turn it on here; the reason is audited. */
+  setLifecycleRule: (uuid: string, enabled: boolean, reason: string) =>
+    apiRequest<LifecycleRuleRow>(`/staff/growth/lifecycle-rules/${uuid}/enabled`, {
+      method: "POST",
+      body: { enabled, reason },
+    }),
   engineRuns: (query: StaffListQuery) => apiList<StaffEngineRun>("/staff/engine-runs", { query }),
   /** Re-queue a failed run. Needs a fresh step-up (the transport asks for the password). */
   retryEngineRun: (uuid: string, reason: string) =>

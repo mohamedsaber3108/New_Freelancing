@@ -167,3 +167,12 @@ def test_rule_toggle_is_staff_only_audited_and_needs_a_reason():
     assert row.before == {"enabled": False} and row.reason == "pilot"
     listing = staff.get("/api/v1/staff/growth/lifecycle-rules").json()["data"]["rules"]
     assert listing[0]["enabled"] is True
+
+
+def test_rule_list_query_count_is_flat(django_assert_max_num_queries):
+    for i in range(6):
+        _rule(key=f"extra-{i}")
+    staff = _auth(UserFactory(is_staff=True, role=Role.PLATFORM_ADMIN))
+    with django_assert_max_num_queries(8):
+        resp = staff.get("/api/v1/staff/growth/lifecycle-rules")
+    assert len(resp.json()["data"]["rules"]) >= 6

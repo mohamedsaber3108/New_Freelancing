@@ -7,6 +7,7 @@ audited. They reuse `IsStaffWithPermission`; nothing in apps.staffapi is changed
 from __future__ import annotations
 
 from django.db import transaction
+from django.db.models import Count, Q
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
@@ -69,14 +70,21 @@ def _rule_row(rule: LifecycleRule) -> dict:
         "maxPerUser": rule.max_per_user,
         "weeklyCap": rule.weekly_cap,
         "enabled": rule.enabled,
-        "drafts": rule.messages.filter(status=MessageStatus.DRAFT).count(),
+        "drafts": (
+            getattr(rule, "draft_count", None)
+            if hasattr(rule, "draft_count")
+            else rule.messages.filter(status=MessageStatus.DRAFT).count()
+        ),
     }
 
 
 class StaffLifecycleRulesView(_StaffRead):
     @extend_schema(tags=["staff"], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
-        return Response({"rules": [_rule_row(r) for r in LifecycleRule.objects.all()]})
+        rules = LifecycleRule.objects.annotate(
+            draft_count=Count("messages", filter=Q(messages__status=MessageStatus.DRAFT))
+        )
+        return Response({"rules": [_rule_row(r) for r in rules]})
 
 
 class RuleToggleSerializer(serializers.Serializer):

@@ -4,6 +4,7 @@ import {
   Cpu,
   FileText,
   Gavel,
+  LineChart,
   LayoutDashboard,
   ScrollText,
   ShieldCheck,
@@ -23,7 +24,8 @@ export type AdminSectionId =
   | "contracts"
   | "disputes"
   | "audit"
-  | "engines";
+  | "engines"
+  | "growth";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -36,7 +38,8 @@ export type AdminSection = {
     | "/admin/contracts"
     | "/admin/disputes"
     | "/admin/audit"
-    | "/admin/engines";
+    | "/admin/engines"
+    | "/admin/growth";
   labelKey: AdminMessageKey;
   icon: LucideIcon;
   /** Needed to see the section. Same names the staff API checks (apps/staffapi/views.py). */
@@ -116,6 +119,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     icon: Cpu,
     permission: "config.manage",
     api: "/staff/engines",
+  },
+  {
+    id: "growth",
+    to: "/admin/growth",
+    labelKey: "admin.nav.growth",
+    icon: LineChart,
+    permission: "config.manage",
+    api: "/staff/growth/lifecycle-rules",
   },
 ];
 

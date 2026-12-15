@@ -148,6 +148,10 @@ services:
     # SSR server calls the API same-origin (/api/v1) via nginx; nothing to publish directly.
     expose:
       - "3000"
+    environment:
+      # Server-side rendering reads page meta and sitemaps straight from Django (Spec 15).
+      # ALLOWED_HOSTS must include "web".
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://web:8000}
     restart: unless-stopped
 
   nginx:

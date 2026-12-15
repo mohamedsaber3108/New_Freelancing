@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, Target } from "lucide-react";
 
-import { Section, meta } from "@/components/marketing/page-kit";
+import { Section } from "@/components/marketing/page-kit";
+import {
+  CATALOG_STALE_MS,
+  catalogHead,
+  catalogLoader,
+  langDeps,
+  validateLangSearch,
+} from "@/components/seo/catalog-head";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,11 +28,15 @@ import { PublicShell } from "@/layouts/public-shell";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/solutions/$slug")({
-  head: () =>
-    meta(
-      "Solution — scope, plan, price and accepted outcome",
-      "A packaged solution with milestones, team shape, pricing bands, assumptions, risks and acceptance criteria.",
-    ),
+  validateSearch: validateLangSearch,
+  loaderDeps: langDeps,
+  loader: catalogLoader<{ slug: string }>("solution", (p) => p.slug),
+  staleTime: CATALOG_STALE_MS,
+  head: ({ loaderData }) =>
+    catalogHead(loaderData, {
+      title: "Solution — scope, plan, price and accepted outcome",
+      description: "A packaged solution with milestones, team shape, pricing bands, assumptions, risks and acceptance criteria.",
+    }),
   component: SolutionDetailPage,
 });
 

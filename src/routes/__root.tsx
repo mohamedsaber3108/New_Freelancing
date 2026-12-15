@@ -10,6 +10,12 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { SITE_URL } from "@/components/marketing/page-kit";
+import {
+  organizationJsonLd,
+  serializeJsonLd,
+  websiteJsonLd,
+} from "@/components/seo/json-ld";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppProviders } from "../app/providers";
 import { StepUpDialog } from "@/features/auth/step-up-dialog";
@@ -90,7 +96,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Problem-first AI platform for verified outcomes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -98,6 +103,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+    ],
+    // Site-wide structured data: who runs the site and what the site is.
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: serializeJsonLd(
+          organizationJsonLd({ siteUrl: SITE_URL, name: "USAM", logoPath: "/favicon.png" }),
+        ),
+      },
+      {
+        type: "application/ld+json",
+        children: serializeJsonLd(
+          websiteJsonLd({ siteUrl: SITE_URL, name: "USAM", languages: ["en", "ar"] }),
+        ),
+      },
     ],
   }),
   shellComponent: RootShell,
