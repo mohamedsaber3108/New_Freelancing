@@ -46,7 +46,7 @@ if [ -n "$DUMP" ]; then
   SAFETY="$(snapshot_db)"
   say "Safety snapshot: $SAFETY"
   say "Stopping app services"
-  compose stop web worker-critical worker-default worker-ai worker-bulk beat
+  compose stop web asgi worker-critical worker-default worker-ai worker-bulk beat
   say "Loading $DUMP into $DB_NAME"
   # Handle the exit code on purpose: pg_restore can exit non-zero (even on warnings) after
   # it has already changed the database, and the app is stopped at this point.

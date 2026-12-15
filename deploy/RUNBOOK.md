@@ -71,9 +71,9 @@ This was not run here (no Docker on the build host). Treat steps 2 to 4 as untes
 
 ### Rollback of a FAILED first deploy (named steps)
 Use only when `first-deploy.sh` or the first `deploy.sh` failed on a NEW host. Run in the repo directory:
-1. Stop the app containers if they exist: `docker compose stop web worker-critical worker-default worker-ai worker-bulk beat nginx`.
+1. Stop the app containers if they exist: `docker compose stop web asgi worker-critical worker-default worker-ai worker-bulk beat nginx`.
 2. Stop the db container: `docker compose stop db`.
-3. Remove the stopped containers only: `docker compose rm -f web worker-critical worker-default worker-ai worker-bulk beat nginx db`.
+3. Remove the stopped containers only: `docker compose rm -f web asgi worker-critical worker-default worker-ai worker-bulk beat nginx db`.
 4. Check: `docker compose ps -a` shows no container of this project.
 Never run `docker compose down -v`, `docker volume rm` or `docker volume prune`. The `<project>_pgdata` and
 `media` volumes stay, even if empty: an existing volume may hold data, and the next `first-deploy.sh` checks it

@@ -52,6 +52,18 @@ httpx==0.28.1                                   # AI provider (AI_PROVIDER=llm) 
 
 # --- AI gateway (Spec 05): Anthropic adapter, used only when an engine is set to adapter=anthropic ---
 anthropic==2.18.0                               # official SDK; imported lazily, no key = never called
+# Pinned dependencies of anthropic (checked 2026-12-15: every release is 7 days old or older)
+anyio==4.16.0
+docstring-parser==0.18.0
+httpx2==2.18.1
+jiter==0.19.0
+opentelemetry-api==1.46.1
+pydantic==2.14.4
+pydantic-core==2.50.5
+sniffio==1.3.1
+typing-extensions==4.16.0
+annotated-types==0.8.0
+typing-inspection==0.4.5
 # --- Real-time + email (Spec 07). See docs/dependencies.md ---
 channels==4.3.2                                 # WebSocket consumers, groups (served by the asgi service)
 channels-redis==4.3.0                           # Redis channel layer shared by web, workers and asgi
