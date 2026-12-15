@@ -723,7 +723,7 @@ def test_ui_intelligence_semantic_counts_as_a_semantic_request(corpus):
 
 @pytest.mark.skipif(
     connection.vendor != "postgresql",
-    reason="the 600 ms target is for PostgreSQL with pg_trgm; run with DATABASE_URL on the prod host size",
+    reason="600 ms target is for PostgreSQL on the prod host size; needs a real server",
 )
 def test_postgres_first_page_p95_under_600ms_with_10k_providers_and_30k_services():
     import time
