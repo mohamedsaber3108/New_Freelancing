@@ -193,7 +193,11 @@ test("FAQPage is used only where the same questions are shown, and no rating mar
     );
   const files = walk("src").filter((f) => /\.tsx?$/.test(f) && f !== "src/components/seo/json-ld.ts");
   const users = files.filter((f) => /faqPageJsonLd\(/.test(stripComments(read(f))));
-  assert.deepEqual(users, ["src/routes/pricing.tsx"]);
+  // The second user is the /hire/$skill/$city FAQ block: it writes the markup next to the visible
+  // questions and returns early (no markup) when none render (checked in components-render.test.mjs).
+  assert.deepEqual(users, ["src/components/seo/landing-extras.tsx", "src/routes/pricing.tsx"]);
+  const extras = stripComments(read("src/components/seo/landing-extras.tsx"));
+  assert.ok(extras.indexOf("items.length === 0") < extras.indexOf("faqPageJsonLd("));
   const page = read("src/routes/pricing.tsx");
   assert.match(page, /faqPageJsonLd\(pricingFaqs\)/);
   assert.match(page, /pricingFaqs\.map/);

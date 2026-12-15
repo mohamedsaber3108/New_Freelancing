@@ -131,3 +131,22 @@ test("every route in the signed-in axe sweep is a real route file", () => {
   assert.match(spec, /expectNoSeriousA11yViolations/);
   assert.match(spec, /"en", "ar"/);
 });
+
+// ── example case studies carry no invented figures ─────────────────────────
+test("example case studies contain no digits and the metrics deviation is documented", () => {
+  const src = readFileSync("src/features/marketing/content.ts", "utf8");
+  const block = src.slice(src.indexOf("export const caseStudies"), src.indexOf("export const blogPosts"));
+  for (const field of ["title", "result", "metric"]) {
+    for (const m of block.matchAll(new RegExp(`\\b${field}: "([^"]*)"`, "g"))) {
+      assert.ok(!/\d/.test(m[1]), `${field} has a number: ${m[1]}`);
+    }
+  }
+  assert.match(readFileSync("docs/route-matrix.md", "utf8"), /\/public\/homepage-metrics/);
+  assert.ok(!/eyebrow="Live view"/.test(readFileSync("src/routes/how-it-works.tsx", "utf8")));
+});
+
+test("the axe sweep result is recorded with a date and counts", () => {
+  const doc = readFileSync("docs/a11y-results.md", "utf8");
+  assert.match(doc, /Run date: \d{4}-\d{2}-\d{2}/);
+  assert.match(doc, /\| Total \| \| 96 \| 96 \| 0 \|/);
+});

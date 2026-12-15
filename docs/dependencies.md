@@ -63,6 +63,8 @@ The range is what `package.json` allows; the installed version is in `package-lo
 
 | Package | Range | Purpose | Licence |
 |---|---|---|---|
+| @dnd-kit/core | 6.3.1 | Task board drag and drop with pointer and keyboard sensors (Spec 08 task 7). Published 2024-12-05. Alternative: native HTML drag and drop (no keyboard path). Brings @dnd-kit/utilities 3.2.2 and @dnd-kit/accessibility 3.1.1 (MIT). | MIT |
+| @dnd-kit/sortable | 10.0.0 | Sortable lists for the task board columns. Published 2024-12-04. | MIT |
 | @fontsource/inter-tight | ^5.3.0 | Latin UI font, served from our own files (no remote font host). | OFL-1.1 |
 | @fontsource/readex-pro | ^5.3.0 | Arabic UI font, served from our own files. | OFL-1.1 |
 | @hookform/resolvers | ^5.2.2 | Connects zod schemas to react-hook-form. | MIT |

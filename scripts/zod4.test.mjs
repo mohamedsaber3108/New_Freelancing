@@ -49,9 +49,11 @@ test("reset password: the mismatch error lands on confirmPassword", () => {
   assert.equal(r.error.issues[0].message, "Passwords do not match");
 });
 
-test("the search route schema falls back to defaults on bad input (no adapter needed)", () => {
+test("the search route schema falls back to defaults on bad input (no adapter needed)", async () => {
   const source = readFileSync(new URL("../src/routes/search.tsx", import.meta.url), "utf8");
-  assert.match(source, /validateSearch: searchSchema/);
+  assert.match(source, /validateSearch: validateSearchParams/);
+  assert.ok(!/from "zod"/.test(source), "zod stays out of the route file (main bundle)");
+  const { validateSearchParams } = await import("../src/features/discovery/search-params.ts");
   const schema = z.object({
     q: z.string().default("").catch(""),
     mode: z.string().default("talent").catch("talent"),
@@ -59,4 +61,8 @@ test("the search route schema falls back to defaults on bad input (no adapter ne
   assert.deepEqual(schema.parse({}), { q: "", mode: "talent" });
   assert.deepEqual(schema.parse({ q: 5, mode: null }), { q: "", mode: "talent" });
   assert.deepEqual(schema.parse({ q: "logo", mode: "teams" }), { q: "logo", mode: "teams" });
+  // The hand-written validator that replaced the schema gives the same answer for every case.
+  for (const input of [{}, { q: 5, mode: null }, { q: "logo", mode: "teams" }, { q: ["a"], mode: "x" }]) {
+    assert.deepEqual(validateSearchParams(input), schema.parse(input));
+  }
 });

@@ -103,6 +103,57 @@ def landing_groups() -> dict[tuple[str, str], list[int]]:
     return {k: sorted(v) for k, v in groups.items()}
 
 
+def price_stats(skill_key: str) -> dict:
+    """Accepted-proposal price quartiles for the skill's cluster (Spec 10 `PriceStat`).
+
+    Spec 15 task 4 / req 2.2. A row is listed only when at least `PRICE_STATS_MIN_SAMPLE`
+    proposals back it, so a thin sample never shows a price. The figures are per skill cluster
+    and scope size, not per city; the page says so.
+    """
+    from apps.platform.freelancer_pricing import min_sample
+    from apps.platform.models import PriceStat
+    from apps.skills.models import Skill
+
+    skill = Skill.objects.select_related("cluster").filter(key=skill_key).first()
+    cluster = (skill.cluster.key if skill and skill.cluster_id else skill_key) if skill else ""
+    floor = min_sample()
+    stats = PriceStat.objects.filter(skill_cluster=cluster, n__gte=floor) if cluster else []
+    rows = [
+        {
+            "scope": r.scope_size,
+            "currency": r.currency,
+            "sample": r.n,
+            "p25": str(r.p25),
+            "p50": str(r.p50),
+            "p75": str(r.p75),
+        }
+        for r in sorted(
+            stats, key=lambda r: (r.currency, ("small", "medium", "large").index(r.scope_size))
+        )
+    ]
+    return {"available": bool(rows), "cluster": cluster, "minSample": floor, "rows": rows}
+
+
+def help_faqs(limit: int = 6) -> list[dict]:
+    """Published help-centre articles filed under the `faq` category: the title is the question
+    and the excerpt is the short answer. An article without an excerpt is skipped."""
+    from apps.helpcentre.models import ArticleStatus, HelpArticle
+
+    rows = HelpArticle.objects.filter(status=ArticleStatus.PUBLISHED, category="faq").exclude(
+        excerpt_en=""
+    )[:limit]
+    return [
+        {
+            "slug": a.slug,
+            "questionEn": a.title_en,
+            "answerEn": a.excerpt_en,
+            "questionAr": a.title_ar,
+            "answerAr": a.excerpt_ar,
+        }
+        for a in rows
+    ]
+
+
 def landing_page(skill_key: str, city_slug: str) -> dict:
     from apps.talent.views import _discoverable
 
@@ -123,6 +174,8 @@ def landing_page(skill_key: str, city_slug: str) -> dict:
             break
     # Cards use only fields the public profile shows. Unknown skill or city: empty and noindex.
     return {
+        "priceStats": price_stats(skill_key) if providers else None,
+        "faqs": help_faqs() if providers else [],
         "indexable": decision["indexable"],
         "robots": decision["robots"],
         "minimum": decision["minimum"],

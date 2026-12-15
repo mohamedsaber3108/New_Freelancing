@@ -203,6 +203,8 @@ function renderMd(rows) {
     "- mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.",
     "- hidden: technical or transitional page, never linked from navigation.",
     "",
+    "Spec deviation (Spec 14 task 1): the spec reads homepage metrics from `/staff/metrics`. That endpoint is staff-only, so the public homepage reads `/public/homepage-metrics` instead. It returns only counts at or above the minimum sample (30) and the page hides every number below it. The example case studies carry no figures.",
+    "",
     `Totals: real ${count("real")}, partial ${count("partial")}, mock ${count("mock")}, hidden ${count("hidden")} (of ${rows.length} files).`,
     "",
     "| Route | File | Status | Reason |",

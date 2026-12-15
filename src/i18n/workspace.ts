@@ -137,6 +137,9 @@ const en = {
   moveUp: "Move up",
   moveDown: "Move down",
   dragHint: "Drag a card to another column, or use the move buttons.",
+  dragHandle: "Drag to move",
+  dragInstructions:
+    "Press space or enter on the handle to pick up a card, use the arrow keys to move it, space or enter to drop, escape to cancel.",
   assignee: "Assignee",
   assigneeNone: "Nobody",
   assigneeClient: "Client",
@@ -327,6 +330,9 @@ const ar: Record<Keys, string> = {
   moveUp: "للأعلى",
   moveDown: "للأسفل",
   dragHint: "اسحب البطاقة إلى عمود آخر، أو استخدم أزرار النقل.",
+  dragHandle: "اسحب للنقل",
+  dragInstructions:
+    "اضغط المسافة أو Enter على المقبض لالتقاط البطاقة، وحرّكها بمفاتيح الأسهم، ثم المسافة أو Enter للإفلات، أو Escape للإلغاء.",
   assignee: "المسؤول",
   assigneeNone: "لا أحد",
   assigneeClient: "العميل",

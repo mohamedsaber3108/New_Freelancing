@@ -26,7 +26,7 @@ function HowItWorksPage() {
       />
       <Section>
         <SectionIntro
-          eyebrow="Live view"
+          eyebrow="The pipeline"
           title="One spine, from problem to proof"
           body="Work moves along a single pipeline. Every node is a checkpoint you can see, price and verify."
         />
