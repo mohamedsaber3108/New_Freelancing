@@ -104,6 +104,8 @@ def service_card(s, score=0.0, reasons=None):
         "service": {
             "cover": "",
             "category": s.category.name if s.category else "",
+            # Fastest package, for the 24h/48h delivery badge. None when no package exists.
+            "fastestDeliveryDays": min((p.delivery_days for p in packages), default=None),
             "packages": [
                 {
                     "name": p.name,

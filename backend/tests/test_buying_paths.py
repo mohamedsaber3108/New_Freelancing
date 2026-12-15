@@ -333,3 +333,34 @@ def test_spec11_engines_registered_and_close_due_requests():
     assert run.output_ref == {"closed": 1}
     req.refresh_from_db()
     assert req.status == "not_enough"
+
+
+# ── quick services (task 3) ─────────────────────────────────────────────────────────────────
+@pytest.mark.django_db
+def test_quick_services_filter_and_fastest_delivery():
+    from rest_framework.test import APIClient
+
+    from apps.marketplace.models import Service, ServicePackage
+
+    prov = _provider("qs")
+    for slug, days in (("fast", 1), ("two", 2), ("slow", 7)):
+        svc = Service.objects.create(provider=prov, slug=slug, title=slug, status="published")
+        ServicePackage.objects.create(
+            service=svc, tier="basic", name="B", price_amount=10, delivery_days=days
+        )
+        ServicePackage.objects.create(
+            service=svc, tier="premium", name="P", price_amount=20, delivery_days=days + 5
+        )
+    Service.objects.create(provider=prov, slug="nopkg", title="nopkg", status="published")
+    url = f"{API}/discovery/search"
+
+    def titles(**extra):
+        r = APIClient().post(url, {"mode": "services", **extra}, format="json")
+        assert r.status_code == 200
+        return {i["title"]: i["service"]["fastestDeliveryDays"] for i in r.json()["data"]["items"]}
+
+    assert titles() == {"fast": 1, "two": 2, "slow": 7, "nopkg": None}
+    assert titles(maxDeliveryDays=1) == {"fast": 1}
+    assert titles(maxDeliveryDays=2) == {"fast": 1, "two": 2}
+    bad = APIClient().post(url, {"mode": "services", "maxDeliveryDays": 0}, format="json")
+    assert bad.status_code == 400
