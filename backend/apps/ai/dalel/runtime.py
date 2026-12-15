@@ -21,7 +21,13 @@ from apps.engine import registry, runner
 from .. import gateway, prompt_loader, routing
 from ..models import AIJob
 from . import (  # noqa: F401 - importing the modules defines the engines
-    brief, contract, digest, dispute, explain, moderation, proposal,
+    brief,
+    contract,
+    digest,
+    dispute,
+    explain,
+    moderation,
+    proposal,
 )
 from .base import ENGINES, EngineDef
 
@@ -67,8 +73,11 @@ def submit(engine: str, payload: dict, *, actor, baseline, subject_ref: str = ""
         actor = actor if _actor_ok(actor) else None
         with transaction.atomic():
             job = AIJob.objects.create(
-                engine=engine, actor=actor, payload=_jsonable(payload),
-                baseline=_jsonable(baseline), subject_ref=subject_ref[:80],
+                engine=engine,
+                actor=actor,
+                payload=_jsonable(payload),
+                baseline=_jsonable(baseline),
+                subject_ref=subject_ref[:80],
             )
             runner.enqueue(engine, {"job": str(job.uuid), "run_key": str(job.uuid)})
         return descriptor("queued", job)
@@ -77,16 +86,18 @@ def submit(engine: str, payload: dict, *, actor, baseline, subject_ref: str = ""
         return descriptor("unavailable")
 
 
-def run_job(job: AIJob) -> dict:
-    """Run every unit of a job through the gateway and store the refined view."""
-    defn: EngineDef = ENGINES[job.engine]
-    cfg = routing.get_config(job.engine)
-    system = prompt_loader.load(job.engine, cfg.prompt_version)
-    baseline = job.baseline
+def refine(defn: EngineDef, payload: dict, baseline, actor) -> tuple:
+    """Run every unit through the gateway. Returns (view, ai_status, cost, tokens_in, tokens_out).
+
+    The view is the baseline for any unit the model did not improve. Used by the engine run and
+    by the eval runner, so both exercise the same path.
+    """
+    cfg = routing.get_config(defn.name)
+    system = prompt_loader.load(defn.name, cfg.prompt_version)
     views, statuses = [], []
     cost, tin, tout = Decimal(0), 0, 0
-    for unit_payload, unit_baseline in defn.units(job.payload, baseline):
-        spec = gateway.CallSpec(engine=job.engine, purpose=f"{job.engine}.run", actor=job.actor)
+    for unit_payload, unit_baseline in defn.units(payload, baseline):
+        spec = gateway.CallSpec(engine=defn.name, purpose=f"{defn.name}.run", actor=actor)
         result = gateway.structured(
             spec,
             system=system,
@@ -102,7 +113,7 @@ def run_job(job: AIJob) -> dict:
             try:
                 view = defn.merge(unit_payload, unit_baseline, result.data)
             except Exception:  # noqa: BLE001 - a merge bug must not lose the baseline
-                logger.exception("ai merge failed engine=%s", job.engine)
+                logger.exception("ai merge failed engine=%s", defn.name)
                 result.ai_status = "error"
         views.append(view)
         statuses.append(result.ai_status)
@@ -112,7 +123,15 @@ def run_job(job: AIJob) -> dict:
             tout += result.call.tokens_out
     refined = next((s for s in statuses if s in ("ok", "cache")), None)
     ai_status = refined or (statuses[0] if statuses else "off")
-    job.result = _jsonable(defn.assemble(baseline, views))
+    return defn.assemble(baseline, views), ai_status, cost, tin, tout
+
+
+def run_job(job: AIJob) -> dict:
+    """Run one stored job and keep the refined view on it."""
+    view, ai_status, cost, tin, tout = refine(
+        ENGINES[job.engine], job.payload, job.baseline, job.actor
+    )
+    job.result = _jsonable(view)
     job.ai_status = ai_status
     job.status = "done"
     job.payload = {}  # the user's own input is not kept once the job is finished
@@ -162,7 +181,11 @@ def register_all() -> None:
         return
     for name, d in ENGINES.items():
         registry.register(
-            name, queue="ai", timeout_s=120 if d.interactive else 600, max_retries=1,
-            budget="ai", idem_key_fn=lambda p: p["run_key"],
+            name,
+            queue="ai",
+            timeout_s=120 if d.interactive else 600,
+            max_retries=1,
+            budget="ai",
+            idem_key_fn=lambda p: p["run_key"],
         )(_make_fn(name))
     _registered = True

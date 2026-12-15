@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   ScrollText,
   ShieldCheck,
+  Sparkles,
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -23,7 +24,8 @@ export type AdminSectionId =
   | "contracts"
   | "disputes"
   | "audit"
-  | "engines";
+  | "engines"
+  | "ai";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -36,7 +38,8 @@ export type AdminSection = {
     | "/admin/contracts"
     | "/admin/disputes"
     | "/admin/audit"
-    | "/admin/engines";
+    | "/admin/engines"
+    | "/admin/ai";
   labelKey: AdminMessageKey;
   icon: LucideIcon;
   /** Needed to see the section. Same names the staff API checks (apps/staffapi/views.py). */
@@ -116,6 +119,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     icon: Cpu,
     permission: "config.manage",
     api: "/staff/engines",
+  },
+  {
+    id: "ai",
+    to: "/admin/ai",
+    labelKey: "admin.nav.ai",
+    icon: Sparkles,
+    permission: "config.manage",
+    api: "/staff/ai/overview",
   },
 ];
 

@@ -115,8 +115,12 @@ class AnthropicAdapter(Adapter):
                     out[item.custom_id] = None
                     continue
                 out[item.custom_id] = AdapterResponse(
-                    data=data, model=result.message.model, tokens_in=tin, tokens_out=tout,
-                    tokens_cached=cached, meta={"batch": True},
+                    data=data,
+                    model=result.message.model,
+                    tokens_in=tin,
+                    tokens_out=tout,
+                    tokens_cached=cached,
+                    meta={"batch": True},
                 )
             return out
         except Exception as exc:  # noqa: BLE001

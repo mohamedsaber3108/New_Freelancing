@@ -75,6 +75,48 @@ export type StaffEngine = {
   dead_letter_count: number;
 };
 
+export type StaffAiRow = {
+  calls: number;
+  /** Decimal string, USD. */
+  cost_usd: string;
+  tokens_in: number;
+  tokens_out: number;
+  tokens_cached: number;
+  /** 0 to 1, or null when there were no calls. */
+  cache_hit_rate: number | null;
+  failure_rate: number | null;
+  budget_refusals: number;
+};
+
+export type StaffAiOverview = {
+  days: number;
+  totals: StaffAiRow;
+  by_day: (StaffAiRow & { date: string })[];
+  by_engine: (StaffAiRow & { engine: string })[];
+  by_model: (StaffAiRow & { model: string })[];
+  budgets: {
+    scope: string;
+    period: string;
+    limit_usd: string;
+    spent_usd: string;
+    reserved_usd: string;
+  }[];
+  engines: {
+    engine: string;
+    adapter: string;
+    model: string;
+    enabled: boolean;
+    eval_threshold: number;
+  }[];
+  evals: {
+    engine: string;
+    cases: number;
+    arabic_cases: number;
+    baseline_score: number | null;
+    floor: number | null;
+  }[];
+};
+
 export type StaffEngineRun = {
   uuid: string;
   engine: string;
@@ -114,6 +156,7 @@ export const staffService = {
     const body = await apiRequest<{ engines: StaffEngine[] }>("/staff/engines");
     return body.engines;
   },
+  aiOverview: () => apiRequest<StaffAiOverview>("/staff/ai/overview"),
   engineRuns: (query: StaffListQuery) => apiList<StaffEngineRun>("/staff/engine-runs", { query }),
   /** Re-queue a failed run. Needs a fresh step-up (the transport asks for the password). */
   retryEngineRun: (uuid: string, reason: string) =>

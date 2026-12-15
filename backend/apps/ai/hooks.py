@@ -38,13 +38,20 @@ def screen_service(svc) -> None:
         with transaction.atomic():  # a savepoint: a failure here cannot poison the caller's save
             AIJob.objects.filter(engine="moderation.screen", subject_ref=str(svc.uuid)).delete()
             AIJob.objects.create(
-                engine="moderation.screen", subject_ref=str(svc.uuid), status="done",
-                ai_status="off", baseline=baseline, result=baseline,
+                engine="moderation.screen",
+                subject_ref=str(svc.uuid),
+                status="done",
+                ai_status="off",
+                baseline=baseline,
+                result=baseline,
             )
         # When live, a second job refines it; latest_screen shows the newest finished one.
         runtime.submit(
-            "moderation.screen", payload, actor=getattr(svc.provider, "owner_user", None),
-            baseline=baseline, subject_ref=str(svc.uuid),
+            "moderation.screen",
+            payload,
+            actor=getattr(svc.provider, "owner_user", None),
+            baseline=baseline,
+            subject_ref=str(svc.uuid),
         )
     except Exception:  # noqa: BLE001
         logger.exception("ai moderation hook failed")
@@ -52,8 +59,12 @@ def screen_service(svc) -> None:
 
 def _shape(job: AIJob) -> dict:
     r = job.result or job.baseline
-    return {"decision": r.get("decision"), "reasons": r.get("reasons", []),
-            "suggestedFix": r.get("suggested_fix"), "source": r.get("source", "rules")}
+    return {
+        "decision": r.get("decision"),
+        "reasons": r.get("reasons", []),
+        "suggestedFix": r.get("suggested_fix"),
+        "source": r.get("source", "rules"),
+    }
 
 
 def latest_screens(service_uuids) -> dict[str, dict]:

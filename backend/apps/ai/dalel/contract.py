@@ -42,11 +42,14 @@ def _variables(proposal: dict) -> dict:
     cur = str(proposal.get("currency") or "")
     vals = {
         "scope_summary": str(proposal.get("scope") or ""),
-        "total_price": "" if proposal.get("total_price") in (None, "") else str(proposal["total_price"]),
+        "total_price": (
+            "" if proposal.get("total_price") in (None, "") else str(proposal["total_price"])
+        ),
         "currency": cur,
         "milestone_count": str(len(ms)) if ms else "",
         "milestone_list": "; ".join(
-            f"{i + 1}) {m.get('title', '')} - {m.get('price', '')} {cur}".strip() for i, m in enumerate(ms)
+            f"{i + 1}) {m.get('title', '')} - {m.get('price', '')} {cur}".strip()
+            for i, m in enumerate(ms)
         ),
         "start_date": str(proposal.get("start_date") or ""),
         "revisions": str(proposal.get("revisions") or ""),
@@ -63,8 +66,10 @@ def _baseline(payload: dict, actor) -> dict:
     text = f"{proposal.get('scope', '')} {recap}".lower()
     clauses, review = [], []
     for c in lib["clauses"]:
-        wanted = c["required"] or (c["code"] == "REVISIONS" and values.get("revisions")) or (
-            c["code"] == "CONFIDENTIALITY" and _NDA.search(text)
+        wanted = (
+            c["required"]
+            or (c["code"] == "REVISIONS" and values.get("revisions"))
+            or (c["code"] == "CONFIDENTIALITY" and _NDA.search(text))
         )
         if not wanted:
             continue
@@ -72,8 +77,14 @@ def _baseline(payload: dict, actor) -> dict:
         for v in c["variables"]:
             if v not in values:
                 review.append(f"{c['code']}: no value for {v} in the accepted proposal")
-        clauses.append({"code": c["code"], "title_en": c["title_en"], "title_ar": c["title_ar"],
-                        "variables": filled})
+        clauses.append(
+            {
+                "code": c["code"],
+                "title_en": c["title_en"],
+                "title_ar": c["title_ar"],
+                "variables": filled,
+            }
+        )
     return {
         "clauses": clauses,
         "from_recap": [],
@@ -84,18 +95,31 @@ def _baseline(payload: dict, actor) -> dict:
 
 
 def _message(payload, baseline) -> str:
-    lib = [{"code": c["code"], "title": c["title_en"], "variables": c["variables"],
-            "required": c["required"]} for c in library()["clauses"]]
+    lib = [
+        {
+            "code": c["code"],
+            "title": c["title_en"],
+            "variables": c["variables"],
+            "required": c["required"],
+        }
+        for c in library()["clauses"]
+    ]
     return (
-        "<library>\n" + json.dumps(lib, ensure_ascii=False) + "\n</library>\n<accepted_proposal>\n"
+        "<library>\n"
+        + json.dumps(lib, ensure_ascii=False)
+        + "\n</library>\n<accepted_proposal>\n"
         + json.dumps(payload.get("proposal") or {}, ensure_ascii=False, default=str)
-        + "\n</accepted_proposal>\n<meeting_recap>\n" + str(payload.get("recap") or "") + "\n</meeting_recap>"
+        + "\n</accepted_proposal>\n<meeting_recap>\n"
+        + str(payload.get("recap") or "")
+        + "\n</meeting_recap>"
     )
 
 
 def _check(payload, baseline):
     by_code = {c["code"]: c for c in library()["clauses"]}
-    source = _message(payload, baseline)
+    # Derived values (clause count, "1) Design - 500 USD") come from the baseline, which built
+    # them from the proposal, so they count as part of the source.
+    source = _message(payload, baseline) + json.dumps(baseline["clauses"], ensure_ascii=False)
 
     def check(ai):
         for c in ai["clauses"]:
@@ -105,7 +129,9 @@ def _check(payload, baseline):
             if not set(c["variables"]) <= set(lib["variables"]):
                 raise ValueError(f"clause {c['code']} has variables the library does not define")
             no_new_numbers(source, *c["variables"].values())
-        if not {c["code"] for c in ai["clauses"]} >= {k for k, v in by_code.items() if v["required"]}:
+        if not {c["code"] for c in ai["clauses"]} >= {
+            k for k, v in by_code.items() if v["required"]
+        }:
             raise ValueError("answer leaves out a required clause")
 
     return check
@@ -114,12 +140,22 @@ def _check(payload, baseline):
 def _merge(payload, baseline, ai):
     by_code = {c["code"]: c for c in library()["clauses"]}
     clauses = [
-        {"code": c["code"], "title_en": by_code[c["code"]]["title_en"],
-         "title_ar": by_code[c["code"]]["title_ar"], "variables": c["variables"]}
+        {
+            "code": c["code"],
+            "title_en": by_code[c["code"]]["title_en"],
+            "title_ar": by_code[c["code"]]["title_ar"],
+            "variables": c["variables"],
+        }
         for c in ai["clauses"]
     ]
-    return {**baseline, "clauses": clauses, "from_recap": ai["from_recap"],
-            "needs_human_review": sorted(set(baseline["needs_human_review"]) | set(ai["needs_human_review"]))}
+    return {
+        **baseline,
+        "clauses": clauses,
+        "from_recap": ai["from_recap"],
+        "needs_human_review": sorted(
+            set(baseline["needs_human_review"]) | set(ai["needs_human_review"])
+        ),
+    }
 
 
 CONTRACT = define(

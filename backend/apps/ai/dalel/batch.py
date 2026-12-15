@@ -17,7 +17,11 @@ ENGINE = "progress.digest_daily"
 
 
 @register(
-    ENGINE, queue="bulk", timeout_s=900, max_retries=1, budget="ai",
+    ENGINE,
+    queue="bulk",
+    timeout_s=900,
+    max_retries=1,
+    budget="ai",
     idem_key_fn=lambda p: p["run_key"],
 )
 def _digest_daily_engine(payload: dict) -> dict:
@@ -42,10 +46,18 @@ def run_daily_digests(now=None) -> dict:
         events = collect_events(project, now - timedelta(days=1), now)
         if not events:
             continue
-        payload = {"project": {"id": str(project.uuid), "name": project.name},
-                   "period": period_for(now), "events": events}
+        payload = {
+            "project": {"id": str(project.uuid), "name": project.name},
+            "period": period_for(now),
+            "events": events,
+        }
         baseline = DIGEST.baseline(payload, None)
-        status = runtime.submit("progress.digest", payload, actor=project.client_user,
-                                baseline=baseline, subject_ref=ref)
+        status = runtime.submit(
+            "progress.digest",
+            payload,
+            actor=project.client_user,
+            baseline=baseline,
+            subject_ref=ref,
+        )
         queued += status["status"] == "queued"
     return {"queued": queued}

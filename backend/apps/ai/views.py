@@ -94,16 +94,23 @@ class AIProposalDraftView(APIView):
         # The letter above is deterministic. When a model is enabled, a refined letter arrives
         # later through GET /ai/runs/{id}; no model call runs in this request.
         ai = runtime.submit(
-            "proposal.draft", {"project": project, "clientName": client_name},
-            actor=request.user, baseline=result,
+            "proposal.draft",
+            {"project": project, "clientName": client_name},
+            actor=request.user,
+            baseline=result,
         )
         return Response({**result, "ai": ai})
 
 
 # ── Dalel engines: run + poll (Spec 05) ───────────────────────────────────────
 _USER_ENGINES = (
-    "brief.extract", "brief.clarify", "route.explain", "scope.blueprint", "match.explain",
-    "proposal.draft", "contract.draft",
+    "brief.extract",
+    "brief.clarify",
+    "route.explain",
+    "scope.blueprint",
+    "match.explain",
+    "proposal.draft",
+    "contract.draft",
 )
 _MAX_PAYLOAD_CHARS = 20000
 
@@ -146,6 +153,8 @@ class AIRunCreateView(APIView):
             return Response({"engine": ["Unknown engine."]}, status=400)
         if not isinstance(payload, dict):
             return Response({"payload": ["Send an object."]}, status=400)
+        if any(str(k).startswith("_") for k in payload):
+            return Response({"payload": ["Keys may not start with an underscore."]}, status=400)
         if len(json.dumps(payload, default=str)) > _MAX_PAYLOAD_CHARS:
             return Response({"payload": ["Too large."]}, status=400)
         return _run_response(defn, payload, request.user)
@@ -171,7 +180,9 @@ class AIRunDetailView(APIView):
 
 @extend_schema(
     tags=["ai"],
-    request=inline_serializer(name="StaffDisputeSummaryRequest", fields={"disputeId": drf.UUIDField()}),
+    request=inline_serializer(
+        name="StaffDisputeSummaryRequest", fields={"disputeId": drf.UUIDField()}
+    ),
     responses={200: OpenApiResponse(description="{engine, baseline, ai}")},
 )
 class StaffDisputeSummaryView(APIView):
@@ -191,14 +202,18 @@ class StaffDisputeSummaryView(APIView):
         from .dalel.dispute import payload_from_dispute
 
         try:
-            dispute = Dispute.objects.select_related("project").filter(
-                uuid=(request.data or {}).get("disputeId")
-            ).first()
+            dispute = (
+                Dispute.objects.select_related("project")
+                .filter(uuid=(request.data or {}).get("disputeId"))
+                .first()
+            )
         except (ValueError, TypeError, DjangoValidationError):
             dispute = None
         if dispute is None:
             raise NotFound("Dispute not found.")
-        return _run_response(ENGINES["dispute.summarise"], payload_from_dispute(dispute), request.user)
+        return _run_response(
+            ENGINES["dispute.summarise"], payload_from_dispute(dispute), request.user
+        )
 
 
 @extend_schema(tags=["ai"], responses={200: OpenApiResponse(description="AI cost dashboard")})
@@ -216,6 +231,11 @@ class StaffAIOverviewView(APIView):
         from .dashboard import overview
 
         data = overview()
-        audit.record("staff.ai.overview", resource_type="ai", after={"calls": data["totals"]["calls"]},
-                     actor=request.user, ip=request.META.get("REMOTE_ADDR") or None)
+        audit.record(
+            "staff.ai.overview",
+            resource_type="ai",
+            after={"calls": data["totals"]["calls"]},
+            actor=request.user,
+            ip=request.META.get("REMOTE_ADDR") or None,
+        )
         return Response(data)

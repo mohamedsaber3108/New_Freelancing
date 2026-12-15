@@ -35,7 +35,15 @@ class AIPricingAdmin(admin.ModelAdmin):
 
 @admin.register(AICall)
 class AICallAdmin(admin.ModelAdmin):
-    list_display = ("created_at", "engine", "model", "outcome", "cost_usd", "tokens_in", "tokens_out")
+    list_display = (
+        "created_at",
+        "engine",
+        "model",
+        "outcome",
+        "cost_usd",
+        "tokens_in",
+        "tokens_out",
+    )
     list_filter = ("engine", "outcome", "cache_hit")
 
     def has_add_permission(self, request):

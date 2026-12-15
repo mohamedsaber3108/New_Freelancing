@@ -98,16 +98,12 @@ def _run_inner(spec, *, system, user, schema, baseline, payload_key, confident, 
     max_tokens = spec.max_output_tokens or cfg.max_output_tokens
     models = [m for m in (cfg.model, cfg.fallback_model) if m]
     try:
-        est = budget.cost_usd(
-            cfg.model, budget.estimate_tokens(system + clean_user), max_tokens, 0
-        )
+        est = budget.cost_usd(cfg.model, budget.estimate_tokens(system + clean_user), max_tokens, 0)
         for m in models[1:]:
             budget.price_row(m)
     except budget.NoPricing:
         return Result(baseline, "no_pricing", call=_log(spec, cfg, "error"))
-    reservation = budget.reserve(
-        budget.scopes(spec.actor, spec.org_ref, spec.engine), est
-    )
+    reservation = budget.reserve(budget.scopes(spec.actor, spec.org_ref, spec.engine), est)
     if reservation is None:
         return Result(baseline, "budget_exceeded", call=_log(spec, cfg, "budget_exceeded"))
 
@@ -126,7 +122,11 @@ def _run_inner(spec, *, system, user, schema, baseline, payload_key, confident, 
                     logger.warning("ai call failed engine=%s model=%s: %s", spec.engine, model, exc)
                     status = "error"
                     break  # transport trouble: next model, not a blind retry
-                tin, tout, tcached = tin + resp.tokens_in, tout + resp.tokens_out, tcached + resp.tokens_cached
+                tin, tout, tcached = (
+                    tin + resp.tokens_in,
+                    tout + resp.tokens_out,
+                    tcached + resp.tokens_cached,
+                )
                 if cfg.adapter != "deterministic":
                     actual += budget.cost_usd(
                         model, resp.tokens_in, resp.tokens_out, resp.tokens_cached
@@ -146,8 +146,14 @@ def _run_inner(spec, *, system, user, schema, baseline, payload_key, confident, 
         budget.commit(reservation, actual)
 
     call = _log(
-        spec, cfg, "ok" if status == "ok" else status, model=used_model,
-        tokens_in=tin, tokens_out=tout, tokens_cached=tcached, cost_usd=actual,
+        spec,
+        cfg,
+        "ok" if status == "ok" else status,
+        model=used_model,
+        tokens_in=tin,
+        tokens_out=tout,
+        tokens_cached=tcached,
+        cost_usd=actual,
         latency_ms=int((time.monotonic() - t0) * 1000),
     )
     if status != "ok":
@@ -176,8 +182,16 @@ def structured(
     """Model answer validated against `schema`, or `baseline`. `check(answer)` may raise
     ValueError to reject a well-formed but unacceptable answer (counts as invalid output)."""
     key = cache.normalise(cache_input if cache_input is not None else user)
-    return _run(spec, system=system, user=user, schema=schema, baseline=baseline,
-                payload_key=key, confident=confident, check=check)
+    return _run(
+        spec,
+        system=system,
+        user=user,
+        schema=schema,
+        baseline=baseline,
+        payload_key=key,
+        confident=confident,
+        check=check,
+    )
 
 
 def complete(
@@ -185,8 +199,16 @@ def complete(
 ) -> Result:
     """Plain-text answer, or `baseline`."""
     key = cache.normalise(cache_input if cache_input is not None else user)
-    return _run(spec, system=system, user=user, schema=None, baseline=baseline,
-                payload_key=key, confident=False, check=check)
+    return _run(
+        spec,
+        system=system,
+        user=user,
+        schema=None,
+        baseline=baseline,
+        payload_key=key,
+        confident=False,
+        check=check,
+    )
 
 
 def batch_submit(spec: CallSpec, items: list[dict], run_one) -> list[Result]:

@@ -1,6 +1,7 @@
 """
 AI reply + suggestion engines. Both are grounded in REAL user context (projects, opportunities,
-pricing, reputation) and produced deterministically. Model refinement runs through the async Dalel engines.
+pricing, reputation) and produced deterministically. Model refinement runs through the async
+Dalel engines.
 Suggestions surface concrete next actions, never invented data.
 """
 

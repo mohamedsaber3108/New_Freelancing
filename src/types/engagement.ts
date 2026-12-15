@@ -46,6 +46,9 @@ export type ExtractedBrief = {
   /** 0–100 model confidence, used to nudge the confirmation step. */
   confidence: number;
   clarifications: string[];
+  /** Set only by a model-refined brief (Spec 05): what the model assumed and could not tell. */
+  aiAssumptions?: string[];
+  aiUnknowns?: string[];
 };
 
 export type RoutePathId =

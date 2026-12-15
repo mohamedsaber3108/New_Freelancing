@@ -22,37 +22,71 @@ from .base import define
 ORDER = {"allow": 0, "review": 1, "block": 2}
 
 
+_AR_FOLD = str.maketrans("أإآةى", "اااهي")
+
+
 def fold(text: str) -> str:
-    """Lower-case, ASCII digits, and Arabic letter variants folded (أإآ→ا, ة→ه, ى→ي, no tashkeel)."""
+    """Lower-case, ASCII digits, Arabic letter variants folded (أإآ→ا, ة→ه, ى→ي), no tashkeel."""
     t = normalize(text)
     t = re.sub(r"[\u064b-\u0652\u0640]", "", t)
-    return t.translate(str.maketrans("أإآةى", "اااهي"))
+    return t.translate(_AR_FOLD)
 
 
 # policy -> (decision, patterns, suggested fix). Patterns are matched on folded text.
 RULES = {
     "contact_details": (
         "review",
-        [r"واتس", r"whats\s?app", r"telegram", r"تليجرام", r"تلجرام", r"instagram", r"انستجرام",
-         r"call me", r"dm me", r"كلمني على", r"كلمنى على", r"تواصل معايا", r"رقمي"],
+        [
+            r"واتس",
+            r"whats\s?app",
+            r"telegram",
+            r"تليجرام",
+            r"تلجرام",
+            r"instagram",
+            r"انستجرام",
+            r"call me",
+            r"dm me",
+            r"كلمني على",
+            r"كلمنى على",
+            r"تواصل معايا",
+            r"رقمي",
+        ],
         "Remove contact details and keep the conversation inside USAM messaging.",
     ),
     "off_platform_payment": (
         "review",
-        [r"فودافون كاش", r"vodafone cash", r"insta\s?pay", r"انستا باي", r"تحويل بنكي مباشر",
-         r"ادفع (لي|لي) مباشر", r"pay me directly", r"outside (the )?platform", r"off[- ]platform",
-         r"خارج المنصه", r"paypal\.me", r"حواله مباشره"],
+        [
+            r"فودافون كاش",
+            r"vodafone cash",
+            r"insta\s?pay",
+            r"انستا باي",
+            r"تحويل بنكي مباشر",
+            r"ادفع (لي|لي) مباشر",
+            r"pay me directly",
+            r"outside (the )?platform",
+            r"off[- ]platform",
+            r"خارج المنصه",
+            r"paypal\.me",
+            r"حواله مباشره",
+        ],
         "Take payment through USAM escrow only.",
     ),
     "misleading_claims": (
         "review",
-        [r"ضمان (المركز|الترتيب|اول)", r"اضمن لك", r"ارباح مضمونه", r"guaranteed (rank|ranking|income|"
-         r"first page|top)", r"100% guaranteed", r"اول نتيجه في جوجل", r"rank #?1 guaranteed"],
+        [
+            r"ضمان (المركز|الترتيب|اول)",
+            r"اضمن لك",
+            r"ارباح مضمونه",
+            r"guaranteed (rank|ranking|income|" r"first page|top)",
+            r"100% guaranteed",
+            r"اول نتيجه في جوجل",
+            r"rank #?1 guaranteed",
+        ],
         "Remove guarantees about rankings, income or results you cannot control.",
     ),
     "spam": (
         "review",
-        [r"(https?://\S+\s+){3,}", r"(.{3,15})\1{5,}"],
+        [r"(https?://[^\s]+\s+){3,}", r"(.{3,15})\1{5,}"],
         "Remove repeated text and extra links.",
     ),
     "hate_harassment": (
@@ -62,21 +96,45 @@ RULES = {
     ),
     "prohibited_academic": (
         "block",
-        [r"حل (ال)?واجبات", r"رساله (ماجستير|دكتوراه) جاهزه", r"بحث جاهز للتسليم", r"homework for you",
-         r"write your (thesis|dissertation)", r"exam answers", r"do your assignment",
-         r"حل امتحان", r"assignment help"],
+        [
+            r"حل (ال)?واجبات",
+            r"رساله (ماجستير|دكتوراه) جاهزه",
+            r"بحث جاهز للتسليم",
+            r"homework for you",
+            r"write your (thesis|dissertation)",
+            r"exam answers",
+            r"do your assignment",
+            r"حل امتحان",
+            r"assignment help",
+        ],
         "Academic cheating services are not allowed on USAM.",
     ),
     "prohibited_fake_engagement": (
         "block",
-        [r"شراء متابعين", r"زياده متابعين", r"زيادة متابعين", r"buy (followers|likes|reviews)",
-         r"fake (reviews|followers|likes)", r"تقييمات مزيفه", r"تقييمات وهميه"],
+        [
+            r"شراء متابعين",
+            r"زياده متابعين",
+            r"زيادة متابعين",
+            r"buy (followers|likes|reviews)",
+            r"fake (reviews|followers|likes)",
+            r"تقييمات مزيفه",
+            r"تقييمات وهميه",
+        ],
         "Fake followers, likes and reviews are not allowed on USAM.",
     ),
     "prohibited_illegal": (
         "block",
-        [r"تزوير", r"forg(e|ed|ery)", r"fake (id|passport|certificate)", r"مخدرات", r"اختراق حساب",
-         r"تهكير", r"hack (someone|an? account|into)", r"crack(ed)? (software|license)", r"سلاح"],
+        [
+            r"تزوير",
+            r"forg(e|ed|ery)",
+            r"fake (id|passport|certificate)",
+            r"مخدرات",
+            r"اختراق حساب",
+            r"تهكير",
+            r"hack (someone|an? account|into)",
+            r"crack(ed)? (software|license)",
+            r"سلاح",
+        ],
         "This kind of service is illegal or breaks another person's rights.",
     ),
     "prohibited_adult": (
@@ -85,12 +143,18 @@ RULES = {
         "Adult content is not allowed on USAM.",
     ),
 }
-_COMPILED = {k: (d, [re.compile(p) for p in pats], fix) for k, (d, pats, fix) in RULES.items()}
+# Patterns are folded like the text, so a pattern written with ى or ة still matches.
+_COMPILED = {
+    k: (d, [re.compile(p.translate(_AR_FOLD)) for p in pats], fix)
+    for k, (d, pats, fix) in RULES.items()
+}
 
 SCHEMA = Obj(
     {
         "decision": Enum("allow", "review", "block"),
-        "reasons": List(Obj({"policy": Str(max_len=80), "evidence": Str(max_len=300)}), max_items=8),
+        "reasons": List(
+            Obj({"policy": Str(max_len=80), "evidence": Str(max_len=300)}), max_items=8
+        ),
         "suggested_fix": Str(nullable=True, max_len=400),
     }
 )
@@ -101,7 +165,12 @@ def screen_text(text: str) -> dict:
     reasons, decision, fixes = [], "allow", []
     clean, hits = redact(text)
     if hits:
-        reasons.append({"policy": "contact_details", "evidence": f"{sum(hits.values())} personal detail(s) in the text"})
+        reasons.append(
+            {
+                "policy": "contact_details",
+                "evidence": f"{sum(hits.values())} personal detail(s) in the text",
+            }
+        )
         decision, fixes = "review", [RULES["contact_details"][2]]
     for policy, (verdict, patterns, fix) in _COMPILED.items():
         for pat in patterns:

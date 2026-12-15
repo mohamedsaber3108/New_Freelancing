@@ -2,6 +2,7 @@
  * Service layer. UI never talks to the transport directly — only to these.
  * Each function maps 1:1 to a future Django REST endpoint.
  */
+import type { AiRunDescriptor } from "./ai";
 import { apiList, apiRequest } from "./api-client";
 import type {
   ClientRequest,
@@ -276,7 +277,7 @@ export const discoveryService = {
 
 export const engagementService = {
   analyze: (payload: { text: string; attachments: number }) =>
-    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn }>("/engagement/analyze", {
+    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn; ai?: AiRunDescriptor }>("/engagement/analyze", {
       method: "POST",
       body: payload,
     }),

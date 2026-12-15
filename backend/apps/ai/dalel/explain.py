@@ -14,12 +14,23 @@ from .base import define, no_new_numbers
 def _brief_with_intent(brief: dict) -> dict:
     brief = dict(brief or {})
     if "_intent" not in brief:
-        brief["_intent"] = extraction.classify_intent(brief.get("goal", "") or brief.get("scope", ""))
+        brief["_intent"] = extraction.classify_intent(
+            brief.get("goal", "") or brief.get("scope", "")
+        )
     return brief
 
 
 def _brief_line(brief: dict) -> str:
-    keep = ("goal", "skills", "industry", "budgetMin", "budgetMax", "currency", "timeline", "priority")
+    keep = (
+        "goal",
+        "skills",
+        "industry",
+        "budgetMin",
+        "budgetMax",
+        "currency",
+        "timeline",
+        "priority",
+    )
     return json.dumps({k: brief.get(k) for k in keep}, ensure_ascii=False)
 
 
@@ -49,7 +60,11 @@ def _route_baseline(payload: dict, actor) -> dict:
             for o in options
         ],
         "summary": next(
-            (f"Recommended path: {o['title']}. {o['bestWhen']}" for o in options if o["recommended"]),
+            (
+                f"Recommended path: {o['title']}. {o['bestWhen']}"
+                for o in options
+                if o["recommended"]
+            ),
             "",
         ),
     }
@@ -154,8 +169,12 @@ def _blueprint_merge(payload, baseline, ai):
     out["weeks"] = sum(m["weeks"] for m in out["milestones"])
     if ai["roles"]:
         out["roles"] = [
-            {"role": r["role"], "allocation": {"high": "full-time"}.get(r["effort"], "part-time"),
-             "seniority": "mid", "skills": r["skills"]}
+            {
+                "role": r["role"],
+                "allocation": {"high": "full-time"}.get(r["effort"], "part-time"),
+                "seniority": "mid",
+                "skills": r["skills"],
+            }
             for r in ai["roles"]
         ]
     if ai["risks"]:
@@ -197,7 +216,9 @@ SHORTLIST = 5
 def _match_one(c: dict) -> dict:
     reasons = [r for r in c.get("why", []) if r][:2]
     why = " ".join(r if r.endswith(".") else r + "." for r in reasons)
-    note = (c.get("risk") or {}).get("note") or "Confirm scope, price and start date in the interview."
+    note = (c.get("risk") or {}).get(
+        "note"
+    ) or "Confirm scope, price and start date in the interview."
     return {
         "id": c["id"],
         "name": c.get("name", ""),
@@ -207,7 +228,10 @@ def _match_one(c: dict) -> dict:
 
 
 def _match_baseline(payload: dict, actor) -> dict:
-    cands = matches_for(payload.get("brief") or {}, payload.get("path", "talent"))[:SHORTLIST]
+    cands = payload.get("_candidates")  # only the eval runner sets this; the API rejects "_" keys
+    if cands is None:
+        cands = matches_for(payload.get("brief") or {}, payload.get("path", "talent"))
+    cands = cands[:SHORTLIST]
     return {"items": [{**_match_one(c), "_facts": c} for c in cands]}
 
 

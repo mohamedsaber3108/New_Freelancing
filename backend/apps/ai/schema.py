@@ -83,7 +83,9 @@ def to_json_schema(f: Field) -> dict:
     elif f.kind == "enum":
         schema = {"type": "string", "enum": list(f.choices)}
     else:
-        schema = {"type": {"str": "string", "int": "integer", "num": "number", "bool": "boolean"}[f.kind]}
+        schema = {
+            "type": {"str": "string", "int": "integer", "num": "number", "bool": "boolean"}[f.kind]
+        }
     if f.nullable:
         schema = {"anyOf": [schema, {"type": "null"}]}
     return schema
@@ -108,8 +110,10 @@ def validate(f: Field, value, path: str = "$"):
     if f.kind == "map":
         if not isinstance(value, dict) or len(value) > f.max_items:
             raise SchemaError(f"{path}: expected a small string map")
-        if not all(isinstance(k, str) and isinstance(v, str) and len(v) <= f.max_len
-                   for k, v in value.items()):
+        if not all(
+            isinstance(k, str) and isinstance(v, str) and len(v) <= f.max_len
+            for k, v in value.items()
+        ):
             raise SchemaError(f"{path}: map values must be short strings")
         return {k: v.strip() for k, v in value.items()}
     if f.kind == "list":

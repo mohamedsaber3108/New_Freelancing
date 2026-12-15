@@ -51,6 +51,8 @@ def _freelancer_profile(user):
     """Return (provider, skill_names, verified_skill_names) for the user's own active profile."""
     from apps.talent.models import Provider
 
+    if user is None or not getattr(user, "pk", None):
+        return None, [], []
     provider = (
         Provider.objects.filter(owner_user=user, is_active=True)
         .prefetch_related("provider_skills__skill")

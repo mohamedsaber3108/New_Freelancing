@@ -25,7 +25,12 @@ from django.utils import timezone
 from .models import AIBudgetUsage, AIPricing
 
 _M = Decimal(1_000_000)
-DEFAULT_LIMITS = {"user_daily": 0.5, "org_monthly": 25.0, "engine_daily": 10.0, "global_monthly": 300.0}
+DEFAULT_LIMITS = {
+    "user_daily": 0.5,
+    "org_monthly": 25.0,
+    "engine_daily": 10.0,
+    "global_monthly": 300.0,
+}
 
 
 class NoPricing(Exception):

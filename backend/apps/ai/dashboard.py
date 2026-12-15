@@ -65,8 +65,12 @@ def overview(days: int = 14) -> dict:
         for d in calls.annotate(day=TruncDate("created_at"))
         .values("day")
         .annotate(
-            calls=Count("id"), cost=Sum("cost_usd"), tin=Sum("tokens_in"), tout=Sum("tokens_out"),
-            cached=Sum("tokens_cached"), hits=Count("id", filter=Q(cache_hit=True)),
+            calls=Count("id"),
+            cost=Sum("cost_usd"),
+            tin=Sum("tokens_in"),
+            tout=Sum("tokens_out"),
+            cached=Sum("tokens_cached"),
+            hits=Count("id", filter=Q(cache_hit=True)),
             failed=Count("id", filter=Q(outcome__in=_FAILED)),
             refused=Count("id", filter=Q(outcome="budget_exceeded")),
         )
@@ -76,13 +80,18 @@ def overview(days: int = 14) -> dict:
     def grouped(field):
         return [
             {field: g[field], **_row(g)}
-            for g in calls.values(field).annotate(
-                calls=Count("id"), cost=Sum("cost_usd"), tin=Sum("tokens_in"),
-                tout=Sum("tokens_out"), cached=Sum("tokens_cached"),
+            for g in calls.values(field)
+            .annotate(
+                calls=Count("id"),
+                cost=Sum("cost_usd"),
+                tin=Sum("tokens_in"),
+                tout=Sum("tokens_out"),
+                cached=Sum("tokens_cached"),
                 hits=Count("id", filter=Q(cache_hit=True)),
                 failed=Count("id", filter=Q(outcome__in=_FAILED)),
                 refused=Count("id", filter=Q(outcome="budget_exceeded")),
-            ).order_by(field)
+            )
+            .order_by(field)
         ]
 
     lim = budget.limits()
@@ -91,16 +100,27 @@ def overview(days: int = 14) -> dict:
 
     def used(scope, period, limit):
         u = usage.get((scope, period))
-        return {"scope": scope, "period": period, "limit_usd": str(limit),
-                "spent_usd": str(u.spent_usd if u else 0),
-                "reserved_usd": str(u.reserved_usd if u else 0)}
+        return {
+            "scope": scope,
+            "period": period,
+            "limit_usd": str(limit),
+            "spent_usd": str(u.spent_usd if u else 0),
+            "reserved_usd": str(u.reserved_usd if u else 0),
+        }
 
     configs = {c.engine: c for c in AIEngineConfig.objects.all()}
     engines = []
     for name in routing.ENGINE_NAMES:
         c = configs.get(name) or routing.get_config(name)
-        engines.append({"engine": name, "adapter": c.adapter, "model": c.model,
-                        "enabled": routing.is_live(c), "eval_threshold": c.eval_threshold})
+        engines.append(
+            {
+                "engine": name,
+                "adapter": c.adapter,
+                "model": c.model,
+                "enabled": routing.is_live(c),
+                "eval_threshold": c.eval_threshold,
+            }
+        )
 
     return {
         "days": days,
@@ -109,8 +129,11 @@ def overview(days: int = 14) -> dict:
         "by_engine": grouped("engine"),
         "by_model": grouped("model"),
         "budgets": [used("global", month, lim["global_monthly"])]
-        + [used(f"engine:{n}", day, lim["engine_daily"]) for n in routing.ENGINE_NAMES
-           if (f"engine:{n}", day) in usage],
+        + [
+            used(f"engine:{n}", day, lim["engine_daily"])
+            for n in routing.ENGINE_NAMES
+            if (f"engine:{n}", day) in usage
+        ],
         "engines": engines,
         "evals": eval_scores(),
     }

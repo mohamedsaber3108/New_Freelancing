@@ -18,9 +18,9 @@ from rest_framework.settings import api_settings
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from apps.core import audit
 from apps.ai.dalel import runtime as ai_runtime
 from apps.ai.dalel.brief import CLARIFY as ai_clarify
+from apps.core import audit
 from apps.core.events import emit
 
 from . import extraction, router
@@ -155,8 +155,9 @@ class ReplyView(APIView):
         if isinstance(brief, dict) and isinstance(data.get("text"), str):
             payload = {
                 "brief": brief,
-                "answers": [{"question": str(data.get("question", ""))[:300],
-                             "answer": data["text"][:4000]}],
+                "answers": [
+                    {"question": str(data.get("question", ""))[:300], "answer": data["text"][:4000]}
+                ],
             }
             updated = ai_clarify.baseline(payload, request.user)
             turn["brief"] = updated

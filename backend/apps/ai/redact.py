@@ -20,8 +20,10 @@ _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 _IBAN = re.compile(r"\bEG\d{2}(?:[ \-]?\d){25}\b", re.IGNORECASE)
-_NATIONAL_ID = re.compile(r"(?<![\d])[23]\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{7}(?![\d])")
-_EG_MOBILE = re.compile(r"(?<![\d])(?:\+?20|0020)?[ \-]?0?1[0125](?:[ \-]?\d){8}(?![\d])")
+_NATIONAL_ID = re.compile(
+    r"(?<![\d])[23]\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{7}(?![\d])"
+)
+_EG_MOBILE = re.compile(r"(?<![\d])(?:(?:\+?20|0020)[ \-]?)?0?1[0125](?:[ \-]?\d){8}(?![\d])")
 _INTL_PHONE = re.compile(r"(?<![\w])\+\d{1,3}(?:[ \-]?\d){7,12}(?![\d])")
 _CARD = re.compile(r"(?<![\d])(?:\d[ \-]?){13,19}(?![\d])")
 
@@ -58,7 +60,11 @@ def redact(text: str) -> tuple[str, dict]:
     sub(_EMAIL, "EMAIL")
     sub(_IBAN, "IBAN")
     sub(_NATIONAL_ID, "NATIONAL_ID")
-    sub(_CARD, "CARD", lambda s: _luhn(re.sub(r"\D", "", s)) and 13 <= len(re.sub(r"\D", "", s)) <= 19)
+    sub(
+        _CARD,
+        "CARD",
+        lambda s: _luhn(re.sub(r"\D", "", s)) and 13 <= len(re.sub(r"\D", "", s)) <= 19,
+    )
     sub(_EG_MOBILE, "PHONE")
     sub(_INTL_PHONE, "PHONE")
     return out, counts

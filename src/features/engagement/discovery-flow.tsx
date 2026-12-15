@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { AiRefined } from "@/components/ai/ai-refined";
 import { CardSkeleton, ErrorState } from "@/components/states/state-views";
 import { Panel, SectionHeading, Text } from "@/design-system/primitives";
 import { Badge } from "@/components/ui/badge";
@@ -55,6 +56,42 @@ const CHANNELS: { id: IntakeChannel; label: string; icon: typeof Bot; hint: stri
   { id: "voice", label: "Voice", icon: Mic, hint: "Speak it out — we transcribe and summarise." },
 ];
 
+/** The follow-up questions and assumptions of a model-refined brief. Nothing when it has none. */
+function RefinedQuestions({ brief }: { brief: ExtractedBrief }) {
+  const { tr } = useI18n();
+  const questions = brief.clarifications ?? [];
+  const assumptions = brief.aiAssumptions ?? [];
+  if (!questions.length && !assumptions.length) return null;
+  return (
+    <div className="space-y-2 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm">
+      {questions.length ? (
+        <div>
+          <Text as="h3" token="label">
+            {tr("Questions that would sharpen your brief")}
+          </Text>
+          <ul className="mt-1 list-disc space-y-1 ps-5">
+            {questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {assumptions.length ? (
+        <div>
+          <Text as="h3" token="label">
+            {tr("What we assumed")}
+          </Text>
+          <ul className="mt-1 list-disc space-y-1 ps-5 text-muted-foreground">
+            {assumptions.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /* ------------------------------- intake ---------------------------------- */
 
 export function DiscoveryIntake() {
@@ -68,6 +105,8 @@ export function DiscoveryIntake() {
   const { turns, attachments, addTurn, addAttachment, removeAttachment, setBrief, brief } =
     useEngagementStore();
   const analyze = useAnalyzeBrief();
+  // A model refinement of the brief, when one was queued. The brief above stays the baseline.
+  const [aiRun, setAiRun] = useState<{ id: string; baseline: ExtractedBrief } | null>(null);
 
   const active = CHANNELS.find((c) => c.id === channel) ?? CHANNELS[0]!;
 
@@ -82,6 +121,7 @@ export function DiscoveryIntake() {
         onSuccess: (result) => {
           addTurn(result.turn);
           setBrief(result.brief);
+          setAiRun(result.ai?.runId ? { id: result.ai.runId, baseline: result.brief } : null);
         },
       },
     );
@@ -170,6 +210,17 @@ export function DiscoveryIntake() {
             </li>
           ))}
         </ol>
+      ) : null}
+
+      {aiRun ? (
+        <AiRefined<ExtractedBrief>
+          runId={aiRun.id}
+          baseline={null}
+          render={(refined) => <RefinedQuestions brief={refined} />}
+          onChoose={(choice, refined) =>
+            setBrief(choice === "ai" && refined ? refined : aiRun.baseline)
+          }
+        />
       ) : null}
 
       {analyze.isPending ? <CardSkeleton rows={2} /> : null}

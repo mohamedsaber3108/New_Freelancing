@@ -18,9 +18,11 @@ from .base import define
 
 _IDS = List(Str(max_len=64), max_items=20)
 _POSITION = Obj(
-    {"claims": List(Str(max_len=500), max_items=20),
-     "supported": List(Str(max_len=500), max_items=20),
-     "unsupported": List(Str(max_len=500), max_items=20)}
+    {
+        "claims": List(Str(max_len=500), max_items=20),
+        "supported": List(Str(max_len=500), max_items=20),
+        "unsupported": List(Str(max_len=500), max_items=20),
+    }
 )
 SCHEMA = Obj(
     {
@@ -31,8 +33,13 @@ SCHEMA = Obj(
         "client_position": _POSITION,
         "provider_position": _POSITION,
         "criteria_check": List(
-            Obj({"criterion": Str(max_len=500), "status": Enum("met", "not_met", "unclear"),
-                 "evidence_ids": _IDS}),
+            Obj(
+                {
+                    "criterion": Str(max_len=500),
+                    "status": Enum("met", "not_met", "unclear"),
+                    "evidence_ids": _IDS,
+                }
+            ),
             max_items=20,
         ),
         "open_questions": List(Str(max_len=500), max_items=10),
@@ -58,12 +65,18 @@ def _baseline(payload: dict, actor) -> dict:
         for e in sorted(payload.get("evidence", []), key=lambda e: (e.get("date", ""), e["id"]))
     ]
     criteria = [
-        {"criterion": c["text"],
-         "status": {True: "met", False: "not_met"}.get(c.get("met"), "unclear"),
-         "evidence_ids": list(c.get("evidence_ids", []))}
+        {
+            "criterion": c["text"],
+            "status": {True: "met", False: "not_met"}.get(c.get("met"), "unclear"),
+            "evidence_ids": list(c.get("evidence_ids", [])),
+        }
         for c in payload.get("criteria", [])
     ]
-    open_q = [f"Criterion not yet assessed: {c['criterion']}" for c in criteria if c["status"] == "unclear"]
+    open_q = [
+        f"Criterion not yet assessed: {c['criterion']}"
+        for c in criteria
+        if c["status"] == "unclear"
+    ]
     for side in ("client", "provider"):
         for text in _position(payload, side)["unsupported"]:
             open_q.append(f"Evidence needed for the {side}'s claim: {text}")
@@ -114,17 +127,29 @@ def payload_from_dispute(d) -> dict:
         if not isinstance(item, dict):
             continue
         side = str(item.get("side") or item.get("by") or "").lower()
-        evidence.append({
-            "id": str(item.get("id") or f"E{i + 1}"),
-            "side": side if side in ("client", "provider") else "unknown",
-            "date": str(item.get("date") or item.get("at") or ""),
-            "text": str(item.get("text") or item.get("title") or item.get("label") or "")[:500],
-        })
+        evidence.append(
+            {
+                "id": str(item.get("id") or f"E{i + 1}"),
+                "side": side if side in ("client", "provider") else "unknown",
+                "date": str(item.get("date") or item.get("at") or ""),
+                "text": str(item.get("text") or item.get("title") or item.get("label") or "")[:500],
+            }
+        )
     claims = []
     if d.reason:
-        opener = "client" if d.project and d.opened_by_id == d.project.client_user_id else "provider"
-        claims.append({"side": opener, "text": d.reason[:500],
-                       "evidence_ids": [e["id"] for e in evidence if e["side"] == opener]})
-    criteria = [{"text": str(x)[:500], "met": None, "evidence_ids": []}
-                for x in (d.deliverables or []) if isinstance(x, (str, int, float))]
+        opener = (
+            "client" if d.project and d.opened_by_id == d.project.client_user_id else "provider"
+        )
+        claims.append(
+            {
+                "side": opener,
+                "text": d.reason[:500],
+                "evidence_ids": [e["id"] for e in evidence if e["side"] == opener],
+            }
+        )
+    criteria = [
+        {"text": str(x)[:500], "met": None, "evidence_ids": []}
+        for x in (d.deliverables or [])
+        if isinstance(x, (str, int, float))
+    ]
     return {"evidence": evidence, "claims": claims, "criteria": criteria}
