@@ -1236,4 +1236,5 @@ export const phrasesAr: Record<string, string> = {
     "سجل واحد للكفاءات الداخلية والمستقلين والموردين.",
   "The slot is held for you. Payment for consultations is not open yet, so nothing was charged and no call link exists yet.":
     "الموعد محجوز لك. الدفع للاستشارات غير متاح بعد، لذلك لم يُخصم أي مبلغ ولا يوجد رابط للمكالمة حتى الآن.",
+  "Upload images": "رفع الصور",
 };
