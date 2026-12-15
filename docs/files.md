@@ -7,6 +7,9 @@
 | `POST /api/v1/files/uploads` `{name,size,mime,scope,contextId}` | Checks type and size, creates a `StoredFile` (`uploading`). S3: returns `partSize` and presigned `parts`. Local: returns `uploadUrl`. |
 | `PUT <uploadUrl>` (local only) | The browser sends the raw bytes. More bytes than declared gives 413. |
 | `POST /api/v1/files/uploads/<id>/complete` `{parts:[{number,etag}], sha256?}` | S3: joins the parts and reads the real size. Checks it equals the declared size. Sets `ready` and `scan_status=pending`, then scans. |
+| `POST /api/v1/files/uploads/<id>/parts/sign` `{number}` | S3 only. One presigned URL for one part (for the Uppy multipart client). 1 to 10000. |
+| `GET /api/v1/files/uploads/<id>/parts` | S3 only. The parts S3 already holds (`number`, `etag`, `size`), all pages, so an upload can resume. |
+| `POST /api/v1/files/uploads/<id>/abort` | Cancels an unfinished upload, frees the S3 session or the local bytes. Safe to repeat. 204. |
 | `GET /api/v1/files/<id>/download[?inline=1]` | Permission check, then a short-lived link (300 s, `FILES_DOWNLOAD_TTL_S`). |
 
 Limits: images 20 MB, documents 100 MB, deliverables 2 GB. Executables are refused in every scope.
