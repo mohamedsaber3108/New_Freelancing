@@ -773,6 +773,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/consultations/{reference}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Pay the booking's server-side price upfront. The body carries no amount (only an
+         *     optional billing phone). The client only.
+         */
+        post: operations["api_v1_consultations_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consultations/{reference}/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Build the recap from text: JSON {text, kind} or a multipart `file` (.txt, .md). The
+         *     client or the expert. The deterministic recap comes back at once; `ai.runId` is polled at
+         *     GET /ai/runs/{id} when the meeting.recap engine is on.
+         */
+        post: operations["api_v1_consultations_recap_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consultations/bookings": {
         parameters: {
             query?: never;
@@ -4773,6 +4814,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/meeting-recaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET the recaps of a project. POST meeting notes or a transcript as JSON {text, kind} or a
+         *     multipart `file` (.txt or .md, up to 200 KB). The deterministic recap comes back at once.
+         */
+        get: operations["api_v1_projects_meeting_recaps_retrieve"];
+        put?: never;
+        /**
+         * @description GET the recaps of a project. POST meeting notes or a transcript as JSON {text, kind} or a
+         *     multipart `file` (.txt or .md, up to 200 KB). The deterministic recap comes back at once.
+         */
+        post: operations["api_v1_projects_meeting_recaps_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/risks": {
         parameters: {
             query?: never;
@@ -5132,6 +5197,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["api_v1_seo_meta_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seo/sector/{category}/{industry}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["api_v1_seo_sector_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7813,6 +7894,12 @@ export interface components {
             };
         };
         /**
+         * @description * `notes` - notes
+         *     * `transcript` - transcript
+         * @enum {string}
+         */
+        KindEnum: "notes" | "transcript";
+        /**
          * @description * `en` - en
          *     * `ar` - ar
          * @enum {string}
@@ -9601,6 +9688,11 @@ export interface components {
             /** Format: uuid */
             providerId: string;
         };
+        _MeetingTextRequest: {
+            text?: string;
+            /** @default notes */
+            kind: components["schemas"]["KindEnum"];
+        };
         _NotificationsRequest: {
             newMatches?: boolean;
             proposalUpdates?: boolean;
@@ -9660,6 +9752,11 @@ export interface components {
             reason: string;
             /** @default other */
             reasonCode: string;
+        };
+        _RecapTextInRequest: {
+            text?: string;
+            /** @default notes */
+            kind: components["schemas"]["KindEnum"];
         };
         _RefundRequest: {
             /** Format: decimal */
@@ -10851,6 +10948,51 @@ export interface operations {
                 "application/json": components["schemas"]["_CompleteInRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["_CompleteInRequest"];
                 "multipart/form-data": components["schemas"]["_CompleteInRequest"];
+            };
+        };
+        responses: {
+            /** @description ok */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_v1_consultations_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ok */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_v1_consultations_recap_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["_RecapTextInRequest"];
+                "multipart/form-data": components["schemas"]["_RecapTextInRequest"];
             };
         };
         responses: {
@@ -16809,6 +16951,51 @@ export interface operations {
             };
         };
     };
+    api_v1_projects_meeting_recaps_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_v1_projects_meeting_recaps_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["_MeetingTextRequest"];
+                "multipart/form-data": components["schemas"]["_MeetingTextRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     api_v1_projects_risks_retrieve: {
         parameters: {
             query?: never;
@@ -17353,6 +17540,30 @@ export interface operations {
             path: {
                 ident: string;
                 kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    api_v1_seo_sector_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category: string;
+                industry: string;
             };
             cookie?: never;
         };
