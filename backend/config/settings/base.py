@@ -545,6 +545,9 @@ WHATSAPP_PHONE_NUMBER_ID = config("WHATSAPP_PHONE_NUMBER_ID", default="")
 WHATSAPP_API_BASE = config("WHATSAPP_API_BASE", default="https://graph.facebook.com")
 WHATSAPP_API_VERSION = config("WHATSAPP_API_VERSION", default="v21.0")
 WHATSAPP_TIMEOUT_SECONDS = config("WHATSAPP_TIMEOUT_SECONDS", default=10, cast=int)
+# Lifecycle (marketing) messages on WhatsApp, spec 15 req 5. A second switch on top of
+# WHATSAPP_ENABLED, off by default: marketing needs the user's opt-in and Meta-approved templates.
+LIFECYCLE_WHATSAPP_ENABLED = config("LIFECYCLE_WHATSAPP_ENABLED", default=False, cast=bool)
 
 # ── Calls (Spec 07 task 11) ──────────────────────────────────────────────
 # Video calls through LiveKit. Off by default. The keys come from the environment only. With the

@@ -90,7 +90,7 @@ class CookiePreferenceSerializer(serializers.ModelSerializer):
 class MarketingPreferenceSerializer(serializers.ModelSerializer):
     class Meta:
         model = MarketingPreference
-        fields = ["email", "sms", "push", "partner", "suppressed"]
+        fields = ["email", "sms", "push", "partner", "whatsapp", "suppressed"]
 
 
 class PrivacyRequestSerializer(serializers.ModelSerializer):

@@ -96,7 +96,7 @@ class CookiePreferenceAdmin(admin.ModelAdmin):
 
 @admin.register(MarketingPreference)
 class MarketingPreferenceAdmin(admin.ModelAdmin):
-    list_display = ("user", "email", "sms", "push", "suppressed")
+    list_display = ("user", "email", "sms", "push", "whatsapp", "suppressed")
     raw_id_fields = ("user",)
 
 

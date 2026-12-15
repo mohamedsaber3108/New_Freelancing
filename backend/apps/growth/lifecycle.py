@@ -12,7 +12,12 @@ Safety properties, each covered by a test:
   unsubscribe link and List-Unsubscribe headers included. The unsubscribe link withdraws the
   marketing e-mail opt-in. The opt-in is checked again at the moment of sending. A provider
   failure leaves the message `queued`; the next scan sends it.
-* WhatsApp is a stub: no rule on that channel ever creates a message (BLOCKED-OWNER).
+* WhatsApp (apps.platform.whatsapp.send_marketing): only with LIFECYCLE_WHATSAPP_ENABLED (off by
+  default) and WHATSAPP_ENABLED, for a user who opted in to WhatsApp marketing (not suppressed)
+  and saved a valid number, using the rule's Meta-approved template. The opt-in is checked again
+  when sending. A transient failure leaves the message queued; a refusal cancels it.
+  BLOCKED-OWNER: a WhatsApp Business account and approved marketing templates; nothing here was
+  run against Meta (the tests mock the HTTP call).
 """
 
 from __future__ import annotations
@@ -95,7 +100,15 @@ TRIGGERS = {
 # ── Eligibility ──────────────────────────────────────────────────────────────
 def _may_receive(user, rule: LifecycleRule) -> bool:
     if rule.channel == LifecycleChannel.WHATSAPP:
-        return False  # stub, see the module docstring
+        from apps.platform import whatsapp
+
+        return bool(
+            settings.WHATSAPP_ENABLED
+            and settings.LIFECYCLE_WHATSAPP_ENABLED
+            and rule.whatsapp_template
+            and whatsapp.marketing_consent(user)
+            and whatsapp.valid_number(whatsapp._number_of(user))
+        )
     if rule.channel != LifecycleChannel.EMAIL:
         return True
     from apps.legal.models import MarketingPreference
@@ -149,6 +162,25 @@ def _deliver(message: LifecycleMessage) -> None:
             message.status = MessageStatus.CANCELLED
             message.save(update_fields=["status", "updated_at"])
             return
+    elif message.channel == LifecycleChannel.WHATSAPP:
+        from apps.platform import whatsapp
+
+        if not _may_receive(message.user, message.rule):  # opt-in withdrawn, or switched off
+            message.status = MessageStatus.CANCELLED
+            message.save(update_fields=["status", "updated_at"])
+            return
+        try:
+            state, detail = whatsapp.send_marketing(
+                message.user, message.rule.whatsapp_template, message.body
+            )
+        except whatsapp.WhatsAppRetry:
+            logger.warning("lifecycle whatsapp not sent, will retry message=%s", message.uuid)
+            return
+        if state != "sent":
+            logger.info("lifecycle whatsapp %s message=%s: %s", state, message.uuid, detail)
+            message.status = MessageStatus.CANCELLED
+            message.save(update_fields=["status", "updated_at"])
+            return
     else:
         return
     message.status = MessageStatus.DELIVERED
@@ -156,10 +188,13 @@ def _deliver(message: LifecycleMessage) -> None:
 
 
 def send_queued_email(limit: int | None = None) -> int:
-    """Send e-mail messages that are still queued (a first attempt failed, or staff approved a
-    draft). Returns how many were delivered."""
+    """Send e-mail and WhatsApp messages that are still queued (a first attempt failed, or staff
+    approved a draft). Returns how many were delivered."""
     qs = (
-        LifecycleMessage.objects.filter(channel=LifecycleChannel.EMAIL, status=MessageStatus.QUEUED)
+        LifecycleMessage.objects.filter(
+            channel__in=(LifecycleChannel.EMAIL, LifecycleChannel.WHATSAPP),
+            status=MessageStatus.QUEUED,
+        )
         .select_related("user", "rule")
         .order_by("created_at")
     )
