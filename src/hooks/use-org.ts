@@ -17,16 +17,15 @@ export const orgKeys = {
   procurement: ["org", "procurement"] as const,
 };
 
-const noRetry = { retry: false } as const;
 
 export const useOrgSection = (persona: OrgPersona, key: string) =>
-  useQuery({ queryKey: orgKeys.section(persona, key), queryFn: () => orgService.section(persona, key), ...noRetry });
+  useQuery({ queryKey: orgKeys.section(persona, key), queryFn: () => orgService.section(persona, key) });
 
 export const useOrgRequests = () =>
-  useQuery({ queryKey: orgKeys.requests, queryFn: orgService.requests, ...noRetry });
+  useQuery({ queryKey: orgKeys.requests, queryFn: orgService.requests });
 
 export const useOrgRequest = (id: string) =>
-  useQuery({ queryKey: orgKeys.request(id), queryFn: () => orgService.request(id), ...noRetry });
+  useQuery({ queryKey: orgKeys.request(id), queryFn: () => orgService.request(id) });
 
 export const useAnswerClarification = (id: string) => {
   const qc = useQueryClient();
@@ -37,10 +36,10 @@ export const useAnswerClarification = (id: string) => {
 };
 
 export const useProjectWorkspace = (id: string) =>
-  useQuery({ queryKey: orgKeys.project(id), queryFn: () => orgService.project(id), ...noRetry });
+  useQuery({ queryKey: orgKeys.project(id), queryFn: () => orgService.project(id) });
 
 export const useDisputes = () =>
-  useQuery({ queryKey: orgKeys.disputes, queryFn: orgService.disputes, ...noRetry });
+  useQuery({ queryKey: orgKeys.disputes, queryFn: orgService.disputes });
 
 export const useOpenDispute = () => {
   const qc = useQueryClient();
@@ -51,7 +50,7 @@ export const useOpenDispute = () => {
 };
 
 export const useIntegrations = () =>
-  useQuery({ queryKey: orgKeys.integrations, queryFn: orgService.integrations, ...noRetry });
+  useQuery({ queryKey: orgKeys.integrations, queryFn: orgService.integrations });
 
 export const useToggleIntegration = () => {
   const qc = useQueryClient();
@@ -62,7 +61,7 @@ export const useToggleIntegration = () => {
 };
 
 export const useOrgMembers = () =>
-  useQuery({ queryKey: orgKeys.members, queryFn: orgService.members, ...noRetry });
+  useQuery({ queryKey: orgKeys.members, queryFn: orgService.members });
 
 export const useInviteMember = () => {
   const qc = useQueryClient();
@@ -73,7 +72,7 @@ export const useInviteMember = () => {
   });
 };
 
-export const useOrgDirectory = () => useQuery({ queryKey: orgKeys.org, queryFn: orgService.org, ...noRetry });
+export const useOrgDirectory = () => useQuery({ queryKey: orgKeys.org, queryFn: orgService.org });
 
 export const useProcurement = () =>
-  useQuery({ queryKey: orgKeys.procurement, queryFn: orgService.procurement, ...noRetry });
+  useQuery({ queryKey: orgKeys.procurement, queryFn: orgService.procurement });

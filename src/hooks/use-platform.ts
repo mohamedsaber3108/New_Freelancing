@@ -30,25 +30,23 @@ export const platformKeys = {
   status: ["platform", "system-status"] as const,
 };
 
-const noRetry = { retry: false } as const;
 
 /* -------------------------------- messaging -------------------------------- */
 
 export const useConversations = () =>
-  useQuery({ queryKey: platformKeys.conversations, queryFn: platformService.conversations, ...noRetry });
+  useQuery({ queryKey: platformKeys.conversations, queryFn: platformService.conversations });
 
 export const useThread = (id: string) =>
   useQuery({
     queryKey: platformKeys.thread(id),
     queryFn: () => platformService.thread(id),
     enabled: Boolean(id),
-    ...noRetry,
   });
 
 /* ------------------------------ notifications ------------------------------ */
 
 export const useNotifications = () =>
-  useQuery({ queryKey: platformKeys.notifications, queryFn: platformService.notifications, ...noRetry });
+  useQuery({ queryKey: platformKeys.notifications, queryFn: platformService.notifications });
 
 export const useUpdateNotification = () => {
   const qc = useQueryClient();
@@ -70,7 +68,6 @@ export const useNotificationPreferences = () =>
   useQuery({
     queryKey: platformKeys.notificationPrefs,
     queryFn: platformService.notificationPreferences,
-    ...noRetry,
   });
 
 export const useSaveNotificationPreferences = () => {
@@ -85,18 +82,18 @@ export const useSaveNotificationPreferences = () => {
 /* ------------------------- calendar, docs, data room ------------------------ */
 
 export const useCalendar = () =>
-  useQuery({ queryKey: platformKeys.calendar, queryFn: platformService.calendar, ...noRetry });
+  useQuery({ queryKey: platformKeys.calendar, queryFn: platformService.calendar });
 
 export const useDocuments = () =>
-  useQuery({ queryKey: platformKeys.documents, queryFn: platformService.documents, ...noRetry });
+  useQuery({ queryKey: platformKeys.documents, queryFn: platformService.documents });
 
 export const useDataRoom = () =>
-  useQuery({ queryKey: platformKeys.dataRoom, queryFn: platformService.dataRoom, ...noRetry });
+  useQuery({ queryKey: platformKeys.dataRoom, queryFn: platformService.dataRoom });
 
 /* --------------------------- finance and contracts -------------------------- */
 
 export const useFinanceOverview = () =>
-  useQuery({ queryKey: platformKeys.finance, queryFn: platformService.finance, ...noRetry });
+  useQuery({ queryKey: platformKeys.finance, queryFn: platformService.finance });
 
 export const useFinanceRows = (
   kind: "invoices" | "payments" | "payouts" | "refunds" | "credits" | "history",
@@ -104,27 +101,25 @@ export const useFinanceRows = (
   useQuery({
     queryKey: platformKeys.financeRows(kind),
     queryFn: () => platformService.financeRows(kind),
-    ...noRetry,
   });
 
 export const useContracts = () =>
-  useQuery({ queryKey: platformKeys.contracts, queryFn: platformService.contracts, ...noRetry });
+  useQuery({ queryKey: platformKeys.contracts, queryFn: platformService.contracts });
 
 export const useContract = (id: string) =>
   useQuery({
     queryKey: platformKeys.contract(id),
     queryFn: () => platformService.contract(id),
     enabled: Boolean(id),
-    ...noRetry,
   });
 
 /* ---------------------------- trust and reviews ----------------------------- */
 
 export const useTrustProfile = () =>
-  useQuery({ queryKey: platformKeys.trust, queryFn: platformService.trust, ...noRetry });
+  useQuery({ queryKey: platformKeys.trust, queryFn: platformService.trust });
 
 export const useReviewSubjects = () =>
-  useQuery({ queryKey: platformKeys.reviews, queryFn: platformService.reviewSubjects, ...noRetry });
+  useQuery({ queryKey: platformKeys.reviews, queryFn: platformService.reviewSubjects });
 
 export const useSubmitReview = () =>
   useMutation({ mutationFn: (payload: Record<string, unknown>) => platformService.submitReview(payload) });
@@ -132,7 +127,7 @@ export const useSubmitReview = () =>
 /* ---------------------------------- support --------------------------------- */
 
 export const useSupport = () =>
-  useQuery({ queryKey: platformKeys.support, queryFn: platformService.support, ...noRetry });
+  useQuery({ queryKey: platformKeys.support, queryFn: platformService.support });
 
 export const useOpenTicket = () => {
   const qc = useQueryClient();
@@ -145,7 +140,7 @@ export const useOpenTicket = () => {
 /* --------------------------------- settings --------------------------------- */
 
 export const useProfileSettings = () =>
-  useQuery({ queryKey: platformKeys.profile, queryFn: platformService.profileSettings, ...noRetry });
+  useQuery({ queryKey: platformKeys.profile, queryFn: platformService.profileSettings });
 
 export const useSaveProfileSettings = () => {
   const qc = useQueryClient();
@@ -156,7 +151,7 @@ export const useSaveProfileSettings = () => {
 };
 
 export const usePrivacySettings = () =>
-  useQuery({ queryKey: platformKeys.privacy, queryFn: platformService.privacy, ...noRetry });
+  useQuery({ queryKey: platformKeys.privacy, queryFn: platformService.privacy });
 
 export const useSavePrivacySettings = () => {
   const qc = useQueryClient();
@@ -167,7 +162,7 @@ export const useSavePrivacySettings = () => {
 };
 
 export const useAIMemory = () =>
-  useQuery({ queryKey: platformKeys.memory, queryFn: platformService.aiMemory, ...noRetry });
+  useQuery({ queryKey: platformKeys.memory, queryFn: platformService.aiMemory });
 
 export const useSaveAIMemory = () => {
   const qc = useQueryClient();
@@ -188,4 +183,4 @@ export const useForgetMemory = () => {
 /* ---------------------------------- status ---------------------------------- */
 
 export const useSystemStatus = () =>
-  useQuery({ queryKey: platformKeys.status, queryFn: platformService.systemStatus, ...noRetry });
+  useQuery({ queryKey: platformKeys.status, queryFn: platformService.systemStatus });
