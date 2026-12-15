@@ -183,6 +183,12 @@ def search(
         items.sort(key=lambda x: (x["price"] or {}).get("amount", 0), reverse=True)
     else:  # match (default)
         items.sort(key=lambda x: x["matchScore"], reverse=True)
+        if mode == "talent":
+            from apps.search import postprocess  # lazy: apps.search imports discovery
+
+            items = postprocess.apply(
+                items
+            )  # Spec 10: Pro boost + exploration, both off by default
 
     total = len(items)
     facet_counts = _facets(items)

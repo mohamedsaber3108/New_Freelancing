@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
-import { Button } from "@/components/ui/button";
 import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel, StatCard } from "@/design-system/primitives";
-import { ConfirmAction, FreelancerShell, StatusPill, money } from "@/features/freelancer/kit";
+import { PaymentLinksPanel } from "@/features/freelancer/payment-links";
+import { FreelancerShell, StatusPill } from "@/features/freelancer/kit";
 import { useInvoices } from "@/hooks/use-freelancer";
 
 export const Route = createFileRoute("/freelancer/invoices")({
-  head: () => meta("Invoices — USAM freelancer", "Issued, due, paid and overdue invoices with reminders you control."),
+  head: () => meta("Invoices — USAM freelancer", "Issued, due, paid and overdue invoices, and payment links for clients without an account."),
   component: InvoicesPage,
 });
 
@@ -17,6 +17,7 @@ function InvoicesPage() {
   const invoices = useInvoices();
   return (
     <FreelancerShell title="Invoices" description="What has been billed, and what is still owed.">
+      <PaymentLinksPanel />
       <AsyncState query={invoices} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => {
           // Totals are per currency: adding EGP to USD would show a wrong number.
@@ -53,7 +54,6 @@ function InvoicesPage() {
                       <th scope="col" className="py-2 text-start">Due</th>
                       <th scope="col" className="py-2 text-end">Amount</th>
                       <th scope="col" className="py-2 text-end">Status</th>
-                      <th scope="col" className="py-2 text-end">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -67,29 +67,6 @@ function InvoicesPage() {
                         <td className="py-3 text-end font-medium"><MoneyAmount amount={invoice.amount} currency={invoice.currency} /></td>
                         <td className="py-3 text-end">
                           <StatusPill status={invoice.status} />
-                        </td>
-                        <td className="py-3 text-end">
-                          {invoice.status === "paid" ? (
-                            <span className="text-xs text-muted-foreground">Settled</span>
-                          ) : (
-                            <ConfirmAction
-                              trigger={
-                                <Button size="sm" variant="outline">
-                                  Send reminder
-                                </Button>
-                              }
-                              title="Send a payment reminder"
-                              description="The client receives an email about this invoice. Reminders are visible in the client's record."
-                              details={[
-                                { label: "Invoice", value: invoice.number },
-                                { label: "Client", value: invoice.client },
-                                { label: "Amount", value: money(invoice.amount, invoice.currency) },
-                              ]}
-                              acknowledgement="I want this client to receive a payment reminder now."
-                              confirmLabel="Send reminder"
-                              onConfirm={() => undefined}
-                            />
-                          )}
                         </td>
                       </tr>
                     ))}

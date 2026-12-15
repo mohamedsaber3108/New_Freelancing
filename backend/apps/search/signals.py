@@ -26,6 +26,7 @@ WATCHED = {
     "marketplace.TeamMember": ("team", "team"),
     "marketplace.Expert": ("expert", None),
     "marketplace.ConsultationType": ("expert", "expert"),
+    "engagement.ClientRequest": ("request", None),
 }
 
 

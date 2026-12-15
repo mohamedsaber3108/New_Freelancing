@@ -12,10 +12,11 @@ import hashlib
 import json
 
 from apps.discovery import cards, matching
+from apps.engagement.models import ClientRequest, RequestStatus
 from apps.marketplace.models import Expert, Service, ServiceStatus, Solution, Team
 from apps.talent.models import ProfileVisibility, Provider
 
-from .text import normalize_text
+from .text import alias_map, normalize_text, search_tokens
 
 _VISIBLE = (ProfileVisibility.PUBLIC, ProfileVisibility.MARKETPLACE)
 
@@ -24,11 +25,13 @@ PREFETCH = {
         "provider_skills__skill__aliases",
         "provider_skills__evidence",
         "industries",
+        "availability_plan",
     ),
     "service": ("packages", "provider", "category"),
     "solution": ("roles",),
     "team": ("members",),
     "expert": ("consultation_types", "provider"),
+    "request": (),
 }
 MODELS = {
     "provider": Provider,
@@ -36,6 +39,7 @@ MODELS = {
     "solution": Solution,
     "team": Team,
     "expert": Expert,
+    "request": ClientRequest,
 }
 
 
@@ -105,7 +109,7 @@ def build_provider(p: Provider) -> dict:
             "rating": p.rating,
             "reviews_count": p.review_count,
             "verification_level": p.verification_level,
-            "availability": p.availability,
+            "availability": features["availability"],
             "languages": _lower(p.languages),
             "location": p.location,
             "capacity_hours": p.capacity_pct,
@@ -209,10 +213,54 @@ def build_expert(e: Expert) -> dict:
     )
 
 
+# Requests that providers may answer: the same rule the live opportunities list uses.
+OPEN_REQUEST = (RequestStatus.MATCHING, RequestStatus.QUOTED)
+
+
+def skills_in_text(text: str) -> list[str]:
+    """Lower-cased canonical skill names a free text mentions (words, pairs, triples)."""
+    tokens = search_tokens(text)
+    mapping = alias_map()
+    found: list[str] = []
+    for n in (1, 2, 3):
+        for i in range(len(tokens) - n + 1):
+            name = mapping.get(" ".join(tokens[i : i + n]))
+            if name and name.lower() not in found:
+                found.append(name.lower())
+    return found
+
+
+def build_request(r: ClientRequest) -> dict:
+    text = f"{r.title} {r.problem}"
+    skills = skills_in_text(text)
+    return _finish(
+        "request",
+        r,
+        {
+            "is_visible": r.status in OPEN_REQUEST,
+            "title": r.title,
+            "body": r.problem,
+            "norm_text": normalize_text(r.title, r.problem),
+            "skills": skills,
+            "card": {
+                "id": str(r.uuid),
+                "title": r.title,
+                "summary": r.problem[:200],
+                "budgetText": r.budget,
+                "timeline": r.timeline,
+                "postedAt": r.created_at.isoformat(),
+                "clientName": r.owner_name,
+                "skills": skills,
+            },
+        },
+    )
+
+
 BUILDERS = {
     "provider": build_provider,
     "service": build_service,
     "solution": build_solution,
     "team": build_team,
     "expert": build_expert,
+    "request": build_request,
 }

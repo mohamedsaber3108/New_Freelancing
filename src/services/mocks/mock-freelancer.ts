@@ -912,25 +912,25 @@ export const mockRetainers: Retainer[] = [
 /* -------------------------------- launchpad --------------------------------- */
 
 export const mockLaunchpad: LaunchpadState = {
-  applicationStatus: "accepted",
-  stage: "Supervised delivery — stage 2 of 4",
-  mentor: { name: "Yara Fouad", role: "Principal growth consultant", nextSession: dateOnly(3) },
-  learningModules: [
-    { title: "Scoping without underquoting", status: "done" },
-    { title: "Client communication under pressure", status: "done" },
-    { title: "Evidence and proof of work", status: "active" },
-    { title: "Pricing your first outcome deal", status: "locked" },
+  applicationStatus: "not_started",
+  stage: "first_proposal",
+  isNew: true,
+  mentor: null,
+  learningModules: [],
+  supervisedWork: [],
+  steps: [
+    { id: "portfolio", done: false, href: "/freelancer/portfolio" },
+    { id: "headline", done: true, href: "/freelancer/settings" },
   ],
-  supervisedWork: [
-    { title: "Funnel audit for Loopcart", reviewer: "Yara Fouad", status: "approved" },
-    { title: "Onboarding copy rewrite", reviewer: "Yara Fouad", status: "in review" },
-  ],
+  profileScore: 60,
   progression: [
-    { level: "Verified junior", requirement: "Complete 2 supervised deliveries", met: true },
-    { level: "Independent", requirement: "Reach 4.6 reputation over 5 engagements", met: false },
-    { level: "Specialist track", requirement: "Publish 2 verified case studies", met: false },
+    { level: "first_proposal", requirement: "Send your first proposal", met: false },
+    { level: "first_win", requirement: "Have a proposal accepted", met: false },
+    { level: "first_delivery", requirement: "Deliver a project", met: false },
+    { level: "first_review", requirement: "Receive a client review", met: false },
   ],
-  portfolioEvidence: ["Loopcart funnel audit (mentor-reviewed)", "Onboarding rewrite draft"],
+  portfolioEvidence: [],
+  quickServiceTemplates: ["landing_page", "logo_basic", "translation_ar_en", "social_posts", "data_entry"],
 };
 
 /* --------------------------------- settings --------------------------------- */
@@ -1143,12 +1143,27 @@ export function freelancerHandler(
       return pageOf(mockFreelancerProjects);
     }
     case "leads":
+      if (id) return { id: id === "create" ? `lead_${Date.now()}` : id, notes: [], ...body };
       return pageOf(mockLeads);
     case "clients":
+      if (id) return { id: id === "create" ? `client_${Date.now()}` : id, notes: [], ...body };
       return pageOf(mockClients);
+    case "profile-strength":
+      return { score: 0, items: [], nextActions: [] };
+    case "entitlements":
+      return {
+        pro: { enabled: false, prices: [], active: false, entitlements: [] },
+        proposals: { unlimited: true, limit: null, used: 0, remaining: null },
+      };
+    case "saved-searches":
+      return pageOf([]);
+    case "pricing-stats":
+      return { available: false, sample: 0, minSample: 10, reason: "no_data" };
     case "invoices":
       return pageOf(mockInvoices);
     case "earnings":
+      if (id === "summary") return { currencies: [], years: [], taxNote: "" };
+      if (id === "export") return { filename: "earnings.csv", csv: "" };
       return mockEarnings;
     case "analytics":
       return mockAnalytics;
@@ -1159,6 +1174,9 @@ export function freelancerHandler(
     case "capacity":
       return mockCapacity;
     case "portfolio":
+      if (id === "import") {
+        throw { status: 404, code: "not_found", message: "Import is off in demo mode", fieldErrors: null };
+      }
       return pageOf(mockPortfolio);
     case "case-studies":
       return pageOf(mockCaseStudies);

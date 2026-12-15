@@ -16,7 +16,9 @@ import {
   Section,
   money,
 } from "@/features/freelancer/kit";
+import { PlanPanel, ProfileStrengthCard } from "@/features/freelancer/growth";
 import { useFreelancerOverview } from "@/hooks/use-freelancer";
+import { IS_MOCK_TRANSPORT } from "@/services/api-client";
 
 export const Route = createFileRoute("/freelancer/")({
   head: () =>
@@ -55,6 +57,11 @@ function FreelancerDashboard() {
                 {data.availability === "limited" ? "Limited availability" : data.availability}
               </Badge>
             </Panel>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <ProfileStrengthCard />
+              <PlanPanel />
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {data.metrics.map((metric) => (
@@ -185,10 +192,12 @@ function FreelancerDashboard() {
                     ))}
                   </div>
                 </Section>
-                <Panel variant="muted" className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                  This workspace uses demonstration data. No money moves and nothing is sent to a client in this phase.
-                </Panel>
+                {IS_MOCK_TRANSPORT ? (
+                  <Panel variant="muted" className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                    This workspace uses demonstration data. No money moves and nothing is sent to a client in this phase.
+                  </Panel>
+                ) : null}
               </div>
             </div>
           </div>

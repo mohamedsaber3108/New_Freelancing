@@ -28,6 +28,7 @@ KIND_FOR_MODE = {
     "teams": DocKind.TEAM,
     "experts": DocKind.EXPERT,
 }
+MODE_EXPLORE = "talent:explore"  # impressions of exploration slots (Spec 10), logged apart
 _MIN_TALENT_SCORE = 5  # same cut-off as matching.rank_providers
 _NO_RATING_FILTER = ("solutions",)
 
@@ -97,7 +98,7 @@ def log_impressions(mode, filters, items, ranking_version, offset=0, user=None) 
         SearchEvent(
             query_id=query_id,
             kind=SearchEventKind.IMPRESSION,
-            mode=mode,
+            mode=MODE_EXPLORE if item.get("exploration") else mode,
             entity_uuid=item["id"],
             position=pos,
             ranking_version=ranking_version,

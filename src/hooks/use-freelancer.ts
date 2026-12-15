@@ -29,6 +29,12 @@ export const freelancerKeys = {
   retainers: ["freelancer", "retainers"] as const,
   launchpad: ["freelancer", "launchpad"] as const,
   settings: ["freelancer", "settings"] as const,
+  strength: ["freelancer", "profile-strength"] as const,
+  entitlements: ["freelancer", "entitlements"] as const,
+  savedSearches: ["freelancer", "saved-searches"] as const,
+  pricingStats: (requestId: string) => ["freelancer", "pricing-stats", requestId] as const,
+  earningsSummary: ["freelancer", "earnings-summary"] as const,
+  paymentLinks: ["freelancer", "payment-links"] as const,
 };
 
 
@@ -157,3 +163,118 @@ export function useSaveFreelancerSettings() {
 }
 
 export const useFreelancerAgent = () => useMutation({ mutationFn: freelancerService.ask });
+
+/* ------------------------------ growth OS (Spec 10) ------------------------------ */
+
+export const useProfileStrength = () =>
+  useQuery({ queryKey: freelancerKeys.strength, queryFn: freelancerService.profileStrength });
+
+export const useEntitlements = () =>
+  useQuery({ queryKey: freelancerKeys.entitlements, queryFn: freelancerService.entitlements });
+
+export const useSavedSearches = () =>
+  useQuery({ queryKey: freelancerKeys.savedSearches, queryFn: freelancerService.savedSearches });
+
+export const useSaveSearch = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.saveSearch,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.savedSearches }),
+  });
+};
+
+export const useUpdateSavedSearch = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; active?: boolean; alertMode?: "instant" | "digest" }) =>
+      freelancerService.updateSavedSearch(v.id, {
+        ...(v.active === undefined ? {} : { active: v.active }),
+        ...(v.alertMode === undefined ? {} : { alertMode: v.alertMode }),
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.savedSearches }),
+  });
+};
+
+export const useDeleteSavedSearch = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.deleteSavedSearch,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.savedSearches }),
+  });
+};
+
+export const usePricingStats = (requestId: string | null) =>
+  useQuery({
+    queryKey: freelancerKeys.pricingStats(requestId ?? ""),
+    queryFn: () => freelancerService.pricingStats(requestId as string),
+    enabled: Boolean(requestId),
+  });
+
+export const useImportPortfolio = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.importPortfolio,
+    onSuccess: (_data, vars) => {
+      if (vars.save) void qc.invalidateQueries({ queryKey: freelancerKeys.portfolio });
+    },
+  });
+};
+
+export const useCreateDraftProposal = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.createDraftProposal,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: freelancerKeys.proposals });
+      void qc.invalidateQueries({ queryKey: freelancerKeys.entitlements });
+    },
+  });
+};
+
+export const useSaveLead = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string | null; data: Record<string, unknown> }) =>
+      freelancerService.saveLead(v.id, v.data),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.leads }),
+  });
+};
+
+export const useDeleteLead = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.deleteLead,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.leads }),
+  });
+};
+
+export const useSaveClient = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string | null; data: Record<string, unknown> }) =>
+      freelancerService.saveClient(v.id, v.data),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.clients }),
+  });
+};
+
+export const useDeleteClient = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.deleteClient,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.clients }),
+  });
+};
+
+export const useEarningsSummary = () =>
+  useQuery({ queryKey: freelancerKeys.earningsSummary, queryFn: freelancerService.earningsSummary });
+
+export const usePaymentLinks = () =>
+  useQuery({ queryKey: freelancerKeys.paymentLinks, queryFn: freelancerService.paymentLinks });
+
+export const useCreatePaymentLink = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.createPaymentLink,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.paymentLinks }),
+  });
+};

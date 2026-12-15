@@ -65,7 +65,7 @@ export type Opportunity = {
   engagementType: string;
   matchScore: number;
   whyMatched: string[];
-  budget: { min: number; max: number; currency: string; model: string };
+  budget: { min: number; max: number; currency: string; model: string; text?: string };
   timeline: string;
   startsAt: string;
   client: { name: string; type: string; country: string; verified: boolean; hires: number; rating: number };
@@ -347,12 +347,93 @@ export type Retainer = {
 
 export type LaunchpadState = {
   applicationStatus: "not_started" | "in_review" | "accepted";
+  /** profile | first_proposal | first_project | established */
   stage: string;
+  isNew: boolean;
+  /** No mentor program has data yet, so this is null until one exists. */
   mentor: { name: string; role: string; nextSession: string } | null;
   learningModules: { title: string; status: string }[];
   supervisedWork: { title: string; reviewer: string; status: string }[];
+  steps: { id: string; done: boolean; href: string }[];
+  profileScore: number;
+  /** level is an id: first_proposal | first_win | first_delivery | first_review */
   progression: { level: string; requirement: string; met: boolean }[];
   portfolioEvidence: string[];
+  quickServiceTemplates: string[];
+};
+
+export type ProfileStrength = {
+  score: number;
+  items: { id: string; done: boolean; weight: number; href: string }[];
+  nextActions: string[];
+};
+
+export type SavedSearch = {
+  id: string;
+  name: string;
+  filters: { query?: string; skills?: string[]; minBudget?: number };
+  alertMode: "instant" | "digest";
+  active: boolean;
+  createdAt: string;
+};
+
+export type Entitlements = {
+  pro: {
+    enabled: boolean;
+    prices: { interval: string; amount: string; currency: string }[];
+    active: boolean;
+    entitlements: string[];
+  };
+  proposals: { unlimited: boolean; limit: number | null; used: number; remaining: number | null };
+};
+
+export type PricingStat =
+  | { available: false; sample: number; minSample: number; reason: string }
+  | {
+      available: true;
+      sample: number;
+      minSample: number;
+      currency: string;
+      p25: string;
+      p50: string;
+      p75: string;
+      scopeSize: string;
+      skillCluster: string;
+    };
+
+export type PortfolioImportPreview = {
+  kind: string;
+  sourceUrl: string;
+  title: string;
+  description: string;
+};
+
+export type EarningsBlock = {
+  currency: string;
+  available: number;
+  held: number;
+  inTransit: number;
+  paidOut: number;
+  inEscrow: number;
+  fees: number;
+  earned: number;
+};
+
+export type EarningsSummary = {
+  currencies: EarningsBlock[];
+  years: { year: number; currency: string; earned: number; fees: number; gross: number; paidOut: number }[];
+  taxNote: string;
+};
+
+export type PaymentLinkRow = {
+  id: string;
+  token: string;
+  title: string;
+  description: string;
+  amount: string;
+  currency: string;
+  status: string;
+  expiresAt: string | null;
 };
 
 export type AgentMessage = {
