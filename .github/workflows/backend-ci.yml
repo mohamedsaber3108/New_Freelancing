@@ -77,6 +77,17 @@ jobs:
       - name: Django system check
         run: python manage.py check
 
+      # Spec 02 Req 1.4: production settings must pass `check --deploy` with no errors and no
+      # security.W* finding. The dummy key is 50+ characters and is not a secret. The
+      # drf_spectacular notes are API-doc gaps, not deploy-security findings (docs/local-ci.md).
+      - name: Deploy check (production settings)
+        env:
+          SECRET_KEY: dummy-check-key-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
+        run: |
+          pip install -r requirements/production.txt
+          python manage.py check --deploy --fail-level ERROR --settings=config.settings.production > deploy-check.log 2>&1 || { cat deploy-check.log; exit 1; }
+          if grep -q "security\.W" deploy-check.log; then grep "security\.W" deploy-check.log; exit 1; fi
+
       - name: Migration drift check
         run: python manage.py makemigrations --check --dry-run
 

@@ -25,9 +25,27 @@ _BATCH = 100
 _OPEN = (OutboxEvent.STATUS_PENDING, OutboxEvent.STATUS_FAILED)
 
 
-@shared_task(name="usam.core.publish_outbox")
-def publish_outbox(min_age_s: int = 0) -> int:
-    """Publish unpublished outbox events older than `min_age_s`. Returns the number published."""
+def _due(min_age_s: int):
+    cutoff = timezone.now() - timedelta(seconds=min_age_s)
+    return OutboxEvent.objects.filter(status__in=_OPEN, available_at__lte=cutoff)
+
+
+@shared_task(bind=True, name="usam.core.publish_outbox")
+def publish_outbox(self, min_age_s: int = 0, run_uuid: str | None = None) -> int:
+    """Publish unpublished outbox events older than `min_age_s`. Returns the number published.
+
+    Runs as the registered engine `core.publish_outbox` (an EngineRun row per sweep). A tick with
+    nothing to publish returns 0 without a row, so the 10 s beat does not write 8,640 empty runs
+    a day.
+    """
+    from apps.engine.tasks import run_scheduled
+
+    if run_uuid is None and not _due(min_age_s).exists():
+        return 0
+    return run_scheduled(self, "core.publish_outbox", {"min_age_s": min_age_s}, run_uuid=run_uuid)
+
+
+def sweep_outbox(min_age_s: int = 0) -> int:
     from apps.engine.dispatch import publish_event
 
     cutoff = timezone.now() - timedelta(seconds=min_age_s)
@@ -81,3 +99,23 @@ def check_tls_expiry() -> float | None:
     if days < DEFAULT_MIN_DAYS:
         logger.error("TLS certificate for %s expires in %.1f days", host, days)
     return days
+
+
+@shared_task(name="usam.core.weekly_slow_query_report")
+def weekly_slow_query_report() -> int:
+    """Log the 20 slowest queries (pg_stat_statements). Returns how many rows were reported."""
+    from .pgstats import slow_query_report
+
+    rows = slow_query_report(20)
+    if rows is None:
+        logger.info("Slow query report skipped: pg_stat_statements not available")
+        return 0
+    for r in rows:
+        logger.info(
+            "slow_query total_ms=%s calls=%s mean_ms=%s query=%s",
+            r["total_ms"],
+            r["calls"],
+            r["mean_ms"],
+            r["query"],
+        )
+    return len(rows)

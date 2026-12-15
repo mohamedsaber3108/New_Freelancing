@@ -22,6 +22,7 @@ import {
   type ModerationCard,
 } from "@/services/staff-control";
 
+import { ContentModeration } from "./content-moderation";
 import { Heading, LiveOnly, ReasonDialog, codeLabel, failToast } from "./users-pages";
 
 const STATUSES = ["review", "published", "paused"] as const;
@@ -229,12 +230,36 @@ function Queue({ status }: { status: (typeof STATUSES)[number] }) {
   );
 }
 
+const KINDS = ["service", "review", "message", "profile"] as const;
+
 export function AdminModerationPage() {
   const t = useAdminT();
   const [status, setStatus] = useState<(typeof STATUSES)[number]>("review");
+  const [kind, setKind] = useState<(typeof KINDS)[number]>("service");
   return (
     <LiveOnly id="moderation">
       <Heading title={t("admin.ctl.mod.title")} lead={t("admin.ctl.mod.lead")} />
+      <div role="tablist" aria-label={t("admin.ctl.mod.title")} className="flex flex-wrap gap-2">
+        {KINDS.map((k) => (
+          <Button
+            key={k}
+            role="tab"
+            aria-selected={k === kind}
+            variant={k === kind ? "default" : "outline"}
+            size="sm"
+            onClick={() => setKind(k)}
+          >
+            {t(`admin.cmod.kind.${k}`)}
+          </Button>
+        ))}
+      </div>
+      {kind !== "service" ? (
+        <>
+          <p className="text-sm text-muted-foreground">{t("admin.cmod.lead")}</p>
+          <ContentModeration key={kind} kind={kind} />
+        </>
+      ) : (
+        <>
       <div role="tablist" aria-label={t("admin.ctl.mod.tabs")} className="flex gap-2">
         {STATUSES.map((s) => (
           <Button
@@ -250,6 +275,8 @@ export function AdminModerationPage() {
         ))}
       </div>
       <Queue key={status} status={status} />
+        </>
+      )}
     </LiveOnly>
   );
 }

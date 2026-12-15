@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views_contracts as vc
+from . import views_interviews as vi
 from . import views_workspace as vw
 from .proposals import (
     FreelancerProposalDetailView,
@@ -101,10 +102,18 @@ urlpatterns = [
     path("offers/<uuid:message_id>/decline", vc.OfferDeclineView.as_view()),
     path("contracts", vc.ContractsView.as_view(), name="contracts"),
     path("contracts/<uuid:contract_id>", vc.ContractDetailView.as_view(), name="contract"),
+    path("interviews", vi.InterviewsView.as_view()),
+    path("interviews/<uuid:interview_id>/confirm", vi.InterviewConfirmView.as_view()),
+    path("interviews/<uuid:interview_id>/decline", vi.InterviewDeclineView.as_view()),
+    path("interviews/<uuid:interview_id>/cancel", vi.InterviewCancelView.as_view()),
+    path("interviews/<uuid:interview_id>/link", vi.InterviewLinkView.as_view()),
+    path("contracts/<uuid:contract_id>/rehire", vc.ContractRehireView.as_view()),
+    path("contracts/<uuid:contract_id>/retainer", vc.ContractRetainerView.as_view()),
     path("contracts/<uuid:contract_id>/send", vc.ContractSendView.as_view()),
     path("contracts/<uuid:contract_id>/sign", vc.ContractSignView.as_view()),
     path("contracts/<uuid:contract_id>/fund", vc.ContractFundView.as_view()),
     path("contracts/<uuid:contract_id>/document", vc.ContractDocumentView.as_view()),
+    path("contracts/<uuid:contract_id>/pdf", vc.ContractPdfView.as_view()),
     path("contracts/<uuid:contract_id>/versions", vc.ContractVersionView.as_view()),
     path("contracts/<uuid:contract_id>/diff", vc.ContractDiffView.as_view()),
     path("contracts/<uuid:contract_id>/timesheets", vw.TimesheetsView.as_view()),

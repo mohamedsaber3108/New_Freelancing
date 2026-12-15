@@ -501,6 +501,9 @@ class ContractRecord(BaseModel):
     content = models.JSONField(default=list, blank=True)
     content_sha256 = models.CharField(max_length=64, blank=True, default="")
     legal_review_required = models.BooleanField(default=True)
+    # The service was sold with a replacement guarantee (Spec 08 req 8.3): if the client ends the
+    # contract, the replacement shortlist gets the shorter REPLACEMENT_GUARANTEE_SLA_HOURS.
+    replacement_guarantee = models.BooleanField(default=False)
     ended_at = models.DateTimeField(null=True, blank=True)
     end_reason = models.CharField(max_length=500, blank=True, default="")
 
@@ -510,9 +513,9 @@ class ContractRecord(BaseModel):
 
 
 # ── Dispute ────────────────────────────────────────────────────────────────────
-class Dispute(BaseModel):
+class Dispute(FSMModelMixin, BaseModel):
     """Status moves through the transition methods below (open -> evidence -> mediation ->
-    escalated -> resolved). The field is not `protected` yet: legacy code assigns it directly."""
+    escalated -> resolved). The field is `protected`: assigning it directly raises."""
 
     project = models.ForeignKey(
         Project, on_delete=models.SET_NULL, null=True, blank=True, related_name="disputes"
@@ -526,7 +529,9 @@ class Dispute(BaseModel):
     )
     project_label = models.CharField(max_length=255, blank=True, default="")
     reason = models.TextField(blank=True, default="")
-    status = FSMField(max_length=12, default="open")  # open|evidence|mediation|escalated|resolved
+    status = FSMField(  # open|evidence|mediation|escalated|resolved
+        max_length=12, default="open", protected=True
+    )
     amount = models.CharField(max_length=120, blank=True, default="")
     evidence = models.JSONField(default=list, blank=True)
     deliverables = models.JSONField(default=list, blank=True)
@@ -609,7 +614,7 @@ class ProposalStatus(models.TextChoices):
 PROPOSAL_LIVE = (ProposalStatus.SENT, ProposalStatus.SHORTLISTED)
 
 
-class Proposal(BaseModel):
+class Proposal(FSMModelMixin, BaseModel):
     """A freelancer's offer on a client request. No money moves here (payments are stubbed).
 
     Price and currency are typed by the freelancer; both are required before sending and are
@@ -624,9 +629,13 @@ class Proposal(BaseModel):
     price = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
     currency = models.CharField(max_length=3, blank=True, default="")
     timeline = models.CharField(max_length=120, blank=True, default="")
-    # Moves through the transition methods below. Not `protected` yet: the freelancer views
-    # still assign it directly and write their own audit rows.
-    status = FSMField(max_length=12, choices=ProposalStatus.choices, default=ProposalStatus.DRAFT)
+    # Moves through the transition methods below (protected: no direct assignment).
+    status = FSMField(
+        max_length=12,
+        choices=ProposalStatus.choices,
+        default=ProposalStatus.DRAFT,
+        protected=True,
+    )
     sent_at = models.DateTimeField(null=True, blank=True)
     withdrawn_at = models.DateTimeField(null=True, blank=True)
     # Spec 08: the client's decision and the date after which an unanswered proposal expires.
@@ -755,6 +764,9 @@ class Signature(BaseModel):
     ip = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=300, blank=True, default="")
     step_up_ref = models.CharField(max_length=64, blank=True, default="")  # sha256 of the proof
+    # SHA-256 of the English agreement PDF as it was when this person signed (no signature block).
+    # Empty when the host could not render a PDF at that moment.
+    document_sha256 = models.CharField(max_length=64, blank=True, default="")
     content_sha256 = models.CharField(max_length=64)
 
     class Meta:
@@ -844,4 +856,38 @@ class HandoverPack(BaseModel):
 
     class Meta:
         db_table = "engagement_handover_pack"
+        ordering = ["-created_at"]
+
+
+class InterviewStatus(models.TextChoices):
+    PROPOSED = "proposed", "Waiting for the provider"
+    CONFIRMED = "confirmed", "Confirmed"
+    DECLINED = "declined", "Declined"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+class InterviewSchedule(BaseModel):
+    """An interview the client proposes to a provider (Spec 11 task 8, Req 3.2).
+
+    No video is built. The client offers up to three time slots; the provider picks one. Both
+    people get a calendar entry, and either side can add a meeting link (any https address).
+    """
+
+    client = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="interviews_proposed"
+    )
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, related_name="interviews"
+    )
+    slots = models.JSONField(default=list)  # [{start, end}] ISO, UTC
+    chosen_start = models.DateTimeField(null=True, blank=True, db_index=True)
+    chosen_end = models.DateTimeField(null=True, blank=True)
+    meeting_link = models.URLField(max_length=300, blank=True, default="")
+    note = models.CharField(max_length=500, blank=True, default="")
+    status = models.CharField(
+        max_length=10, choices=InterviewStatus.choices, default=InterviewStatus.PROPOSED
+    )
+
+    class Meta:
+        db_table = "engagement_interview_schedule"
         ordering = ["-created_at"]

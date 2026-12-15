@@ -93,6 +93,7 @@ async function rawFetch<T>(
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Request-ID": requestId(),
+    ...options.headers,
   };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;

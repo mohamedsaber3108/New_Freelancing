@@ -87,6 +87,14 @@ export type GrowthFunnel = {
   weeks: { week: string; steps: GrowthFunnelStep[] }[];
   cohorts: { week: string; size: number; retained: number[] }[];
 };
+export type ReferralReviewRow = {
+  uuid: string;
+  status: string;
+  flags: string[];
+  referrer: string;
+  referred: string;
+  createdAt: string;
+};
 export type LifecycleRuleRow = {
   uuid: string;
   key: string;
@@ -205,6 +213,18 @@ export const staffService = {
     apiRequest<LifecycleRuleRow>(`/staff/growth/lifecycle-rules/${uuid}/enabled`, {
       method: "POST",
       body: { enabled, reason },
+    }),
+  heldReferrals: async (): Promise<ReferralReviewRow[]> => {
+    const body = await apiRequest<{ results: ReferralReviewRow[] }>("/staff/growth/referrals", {
+      query: { status: "held" },
+    });
+    return body.results;
+  },
+  /** Release or reject a held referral. Needs a fresh step-up; the reason is audited. */
+  reviewReferral: (uuid: string, decision: "release" | "reject", reason: string) =>
+    apiRequest<ReferralReviewRow>(`/staff/growth/referrals/${uuid}/review`, {
+      method: "POST",
+      body: { decision, reason },
     }),
   aiOverview: () => apiRequest<StaffAiOverview>("/staff/ai/overview"),
   engineRuns: (query: StaffListQuery) => apiList<StaffEngineRun>("/staff/engine-runs", { query }),

@@ -1,4 +1,6 @@
 /** Shared shell, formatting and confirmation primitives for the hiring journey. */
+import { formatMoney } from "@/design-system/money-format";
+import { usePreferencesStore } from "@/stores/preferences-store";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
@@ -22,9 +24,7 @@ import { JOURNEY_STEPS } from "@/stores/engagement-store";
 import { cn } from "@/lib/utils";
 
 export const money = (amount: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(
-    amount,
-  );
+  formatMoney(amount, currency, usePreferencesStore.getState().locale, 0);
 
 export function JourneyPage({
   step,

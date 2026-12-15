@@ -10,13 +10,15 @@ import { usePaymentStatus } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 
+import { paymentReturnView } from "./payment-state";
+
 export function PaymentReturn({ intentId }: { intentId: string | undefined }) {
   const { tr } = useI18n();
   const status = usePaymentStatus(intentId);
-  const state = status.data?.status;
+  const view = paymentReturnView(intentId, status.isError, status.data?.status);
 
   let body;
-  if (!intentId) {
+  if (view === "none") {
     body = (
       <Panel variant="outline" padding="lg" className="space-y-2 text-center">
         <Text as="h2" token="h4">
@@ -27,7 +29,7 @@ export function PaymentReturn({ intentId }: { intentId: string | undefined }) {
         </Text>
       </Panel>
     );
-  } else if (status.isError) {
+  } else if (view === "error") {
     body = (
       <Panel variant="outline" padding="lg" className="space-y-3 text-center" role="alert">
         <AlertTriangle className="mx-auto size-6 text-warning" aria-hidden />
@@ -40,7 +42,7 @@ export function PaymentReturn({ intentId }: { intentId: string | undefined }) {
         <Button onClick={() => void status.refetch()}>{tr("Try again")}</Button>
       </Panel>
     );
-  } else if (state === "succeeded") {
+  } else if (view === "succeeded") {
     body = (
       <Panel variant="outline" padding="lg" className="space-y-3 text-center" role="status">
         <CheckCircle2 className="mx-auto size-6 text-success" aria-hidden />
@@ -55,7 +57,7 @@ export function PaymentReturn({ intentId }: { intentId: string | undefined }) {
         </Button>
       </Panel>
     );
-  } else if (state === "failed" || state === "refunded") {
+  } else if (view === "failed") {
     body = (
       <Panel variant="outline" padding="lg" className="space-y-3 text-center" role="alert">
         <AlertTriangle className="mx-auto size-6 text-destructive" aria-hidden />
@@ -70,7 +72,7 @@ export function PaymentReturn({ intentId }: { intentId: string | undefined }) {
         </Button>
       </Panel>
     );
-  } else if (state === "needs_review") {
+  } else if (view === "review") {
     body = (
       <Panel variant="outline" padding="lg" className="space-y-2 text-center" role="status">
         <AlertTriangle className="mx-auto size-6 text-warning" aria-hidden />

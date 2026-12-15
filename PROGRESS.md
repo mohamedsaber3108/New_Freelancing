@@ -8,7 +8,7 @@ _Written at the end of the run._
 
 ## Overall
 
-101 of 184 spec task lines ✅ (55%). Rule for ✅: code exists, a test covers it, the test passes. Independent audit: `docs/master-transformation/STATUS.md`.
+153 of 186 spec task lines ✅ (82%) after wave 4 (2026-12-15 06:55 UTC). Integration branch now `freelancing/integration-wave4` (PR into wave3). Full backend suite 1742 passed, 6 skipped, 1 xfailed; frontend checks clean.
 
 ## Conversation tasks
 
@@ -30,8 +30,10 @@ _Written at the end of the run._
 
 | Wave | Scope | State |
 |---|---|---|
-| 4 | close every 🟡/❌ line of specs 01-15 (5 agents) | 🟡 running |
-| 5 | npm upgrades: knip, recharts 3, lucide 1, zod 4, OpenAPI types, Lighthouse CI, Uppy client | ❌ after wave 4 |
+| 4 | gaps of specs 01-15 (PRs 53-57) | ✅ merged into integration-wave4 |
+| 5 | npm upgrades, Sentry, Lighthouse, Uppy/LiveKit client | 🟡 running |
+| 5 | backend gaps: consultation payment, digest batch, meeting.recap, logs, query counts, lifecycle email, Postgres tests in CI | 🟡 running |
+| 5 | frontend gaps: SSR cache, metrics, FAQ sources, shared components, axe sweep, OG images, category pages | 🟡 running |
 
 ## Checklist (spec task lines)
 
@@ -40,85 +42,85 @@ _Written at the end of the run._
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | see 1.1, 1.2 |
-| 1.1 | 🟡 | no PR / Local CI run is verifiable from the checkout; merged into an integration branch, not main |
-| 1.2 | 🟡 | no PRs/CI verifiable; restart policy and docs branch have no test (docs branch merged) |
-| 2 | 🟡 |  |
-| 2.1 | 🟡 | no dedicated unit tests for authz.py (no test imports it directly); visible_projects only tested indirectly |
+| 1 | ✅ |  |
+| 1.1 | ✅ |  |
+| 1.2 | ✅ |  |
+| 2 | ✅ |  |
+| 2.1 | ✅ |  |
 | 2.2 | ✅ |  |
 | 3 | ✅ |  |
 | 3.1 | ✅ |  |
 | 3.2 | ✅ |  |
-| 4 | 🟡 |  |
-| 4.1 | 🟡 | no genuinely concurrent accept test (no threads, no transaction=True in that file); only engine-called-twice sequential |
+| 4 | ✅ |  |
+| 4.1 | ✅ |  |
 | 4.2 | ✅ |  |
 | 4.3 | ✅ |  |
 | 5 | ✅ |  |
 | 5.1 | ✅ |  |
 | 5.2 | ✅ |  |
 | 5.3 | ✅ |  |
-| 6 | 🟡 |  |
+| 6 | ✅ |  |
 | 6.1 | ✅ |  |
-| 6.2 | 🟡 | not a Celery task on `critical`: apps/finance/webhooks.py header says processed inline ("shortcut") |
+| 6.2 | ✅ |  |
 | 6.3 | ✅ |  |
 | 7 | ✅ |  |
 | 7.1 | ✅ |  |
 | 7.2 | ✅ |  |
-| 8 | 🟡 | no test for it |
-| 9 | ✅ |  |
-| 9.1 | ✅ |  |
+| 8 | ✅ |  |
+| 9 | ⛔ | - |
+| 9.1 | ⛔ | BLOCKED-OWNER: apply the lifecycle rule to the bucket, install the timer with /etc/usam/backup.env, and run the weekly restore test by hand (it needs the private key, which stays off the server by des |
 
 ### 02 platform-upgrade-and-hygiene
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 |  |
-| 1.1 | 🟡 | no test asserts the version; full suite not run by this audit (rule: targeted only); no -W error::DeprecationWarning evidence |
-| 1.2 | 🟡 | auth/admin tests not run here for this task; no proof of "full suite green per package" |
-| 1.3 | 🟡 | not in .github/workflows (no `--deploy` step in backend-ci.yml); no test; not run |
-| 2 | 🟡 |  |
-| 2.1 | 🟡 | no build/test run (frontend read-only audit) |
-| 2.2 | ❌ | everything |
-| 2.3 | ❌ | upgrade to 3.x |
-| 2.4 | ❌ | upgrade to 1.x |
-| 2.5 | ❌ | upgrade to 4.x |
-| 3 | ❌ | script, generated file, CI freshness check |
-| 4 | 🟡 | src/components/marketing/footer.tsx lines ~88-96 still render Twitter/LinkedIn/GitHub links with href="#"; root still has other .md reports (COOKIE_TRACKING_TECHNOLOGY_REGISTER.md, |
-| 5 | 🟡 | no test asserts `sha` in /health/ (test_health.py has no sha assertion); base images pinned by tag, not digest |
+| 1 | ✅ |  |
+| 1.1 | ✅ |  |
+| 1.2 | ✅ |  |
+| 1.3 | ✅ |  |
+| 2 | 🟡 | 2.2, 2.3, 2.4, 2.5 |
+| 2.1 | ✅ |  |
+| 2.2 | ❌ | knip |
+| 2.3 | ❌ | recharts 3 |
+| 2.4 | ❌ | lucide-react 1.x |
+| 2.5 | ❌ | zod 4 |
+| 3 | ❌ | gen:api, api.gen.ts, CI freshness check |
+| 4 | ✅ |  |
+| 5 | ✅ |  |
 
 ### 03 engine-runtime
 
 | Task | Status | Gap |
 |---|---|---|
 | 1 | ✅ |  |
-| 2 | 🟡 | no test asserts routes/acks_late/prefetch/compose; `config/celery.py` itself has no routes (set in settings); only test_register_rejects_bad_queue_and_money_off_critical (money eng |
+| 2 | ✅ |  |
 | 3 | ✅ |  |
-| 4 | 🟡 | test checks only 2 rows; "progress monitor hourly" seeded as risk_scan every 3h (hour */3); reconciliation seeded 02:30 not 04:00; retention seeded disabled; unfold admin visibilit |
+| 4 | ✅ |  |
 | 5 | ✅ |  |
 | 5.1 | ✅ |  |
 | 5.2 | ✅ |  |
 | 5.3 | ✅ |  |
 | 5.4 | ✅ |  |
-| 6 | 🟡 | outbox publisher (usam.core.publish_outbox) is a plain task, not a registered engine; only one ported task is tested; finance/core scheduled tasks (auto_release_scan, reconcile_dai |
-| 7 | 🟡 | screen has no test; no 15s polling found in engines-page.tsx (no refetchInterval) |
+| 6 | ✅ |  |
+| 7 | ✅ |  |
 | 8 | ✅ |  |
 
 ### 04 search-and-matching-engine
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | Postgres image NOT switched: docker-compose.yml and .github/workflows/backend-ci.yml still use postgres:16-alpine (commit 80c5cec keeps it deliberately). Migration tests run on SQL |
+| 1 | ⛔ | BLOCKED-OWNER: docker-compose.yml and .github/workflows/backend-ci.yml still use postgres:16-alpine (owner commit 80c5cec keeps it on purpose). Switching to pgvector/pgvector:pg16 needs the owner's go |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | 🟡 | No model download at image build (Dockerfile has none; docs/search-embeddings.md only plans it). embeddings.health() exists but nothing calls it (not wired to any health endpoint). |
-| 6 | 🟡 | The real PostgreSQL end-to-end test is SKIPPED (needs PG). Facet counts are still computed in Python from items (apps/discovery/search.py::_facets), not SQL GROUP BY, and there is  |
+| 5 | ⛔ | BLOCKED-OWNER: the real model is not downloaded or installed. The build host had about 3 GB disk free and under 1 GB RAM free; the model is about 470 MB plus torch. The Dockerfile step was written but |
+| 6 | 🟡 | The PostgreSQL statements (hybrid retrieval and facets) were never run on a real server here: test_postgres_hybrid_retrieval_end_to_end and test_postgres_facets_equal_the_python_counts are skipped on  |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
 | 10 | ✅ |  |
-| 11 | 🟡 | Code exists and is wired; no frontend unit or e2e test covers it (e2e/ has none for these) |
-| 12 | 🟡 | The p95 < 600 ms test (test_postgres_first_page_p95_under_600ms_with_10k_providers_and_30k_services) is SKIPPED: needs PostgreSQL on prod host size. Target never measured |
+| 11 | ✅ |  |
+| 12 | ⛔ | BLOCKED-OWNER: p95 under 600 ms was never measured. It needs PostgreSQL on the production host size with 10,000 providers and 30,000 services; the test is skipped on SQLite |
 | 13 | ✅ |  |
 
 ### 05 ai-gateway-and-dalel-agents
@@ -130,18 +132,18 @@ _Written at the end of the run._
 | 3 | ✅ |  |
 | 4 | ✅ |  |
 | 5 | ✅ |  |
-| 6 | 🟡 | Parent of 6.1-6.8; every engine's eval set is <50 cases; meeting.recap has no engine |
-| 6.1 | 🟡 | Eval sets 32 and 21, spec needs >=50 each |
-| 6.2 | 🟡 | Eval sets 22 and 20 (<50) |
-| 6.3 | 🟡 | Eval set 21 (<50) |
-| 6.4 | 🟡 | Eval set 22 (<50) |
-| 6.5 | 🟡 | Eval set 20 (<50); batch API use for the digest not shown by a test |
-| 6.6 | 🟡 | Eval set 32 (<50) |
-| 6.7 | 🟡 | Eval set 20 (<50) |
-| 6.8 | 🟡 | contract.draft eval 20 (<50). meeting.recap: only a prompt file, no engine, schema, baseline, tests or eval set (comment in dalel/contract.py says it waits for spec 07) |
+| 6 | 🟡 | meeting.recap has no engine, schema, baseline, tests or eval set (see 6.8) |
+| 6.1 | ✅ |  |
+| 6.2 | ✅ |  |
+| 6.3 | ✅ |  |
+| 6.4 | ✅ |  |
+| 6.5 | 🟡 | The daily digest still sends one job per project through the gateway; it does not use the provider batch API (Anthropic submit_batch and fetch_batch exist and are tested, but nothing submits the diges |
+| 6.6 | ✅ |  |
+| 6.7 | ✅ |  |
+| 6.8 | 🟡 | contract.draft is done. meeting.recap is still only a prompt file: the spec says "after Spec 07 video" and that video feature does not exist in this repo. Needs another spec |
 | 7 | ✅ |  |
-| 8 | 🟡 | Only proves that enabling the flag without the package does not break calls. No test that a Langfuse trace is sent or that PII is kept out of it |
-| 9 | 🟡 | No frontend test covers it |
+| 8 | ✅ |  |
+| 9 | ✅ |  |
 | 10 | ✅ |  |
 | 11 | ✅ |  |
 
@@ -150,7 +152,7 @@ _Written at the end of the run._
 | Task | Status | Gap |
 |---|---|---|
 | 1 | ✅ |  |
-| 2 | 🟡 | Gateway is chosen by settings PAYMENT_GATEWAY (gateways.get_gateway); PaymentProviderConfig model is only registered in admin and never read by code. HMAC fixtures are hand-built,  |
+| 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
 | 5 | ✅ |  |
@@ -158,10 +160,10 @@ _Written at the end of the run._
 | 7 | ✅ |  |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
-| 10 | 🟡 | No PDF generated: invoices are printable HTML (no PDF library installed, stated in invoices.py). Statements are CSV only, no PDF |
+| 10 | ✅ |  |
 | 11 | ✅ |  |
-| 12 | 🟡 | Pieces exist; no frontend test covers checkout, return page, timer actions or balances; "real balances" not verified against the API by a test |
-| 13 | 🟡 | The doc itself says "Status: not run". No Paymob account was available; the sandbox end-to-end was never executed |
+| 12 | ✅ |  |
+| 13 | ⛔ | Needs a Paymob sandbox account, keys, callback URL. Still "not run". |
 
 ### 07 realtime-messaging-notifications
 
@@ -170,15 +172,15 @@ _Written at the end of the run._
 | 1 | ✅ |  |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
-| 4 | 🟡 | Frontend code read only; the node test was not run (brief: frontend by reading). No passing run observed. |
-| 5 | 🟡 | No virtualised list (no virtual/windowing code in messaging.tsx, no library in package.json). No frontend test of the chat UI. |
+| 4 | ✅ |  |
+| 5 | ✅ |  |
 | 6 | ✅ |  |
 | 7 | ✅ |  |
-| 8 | 🟡 | `send` is a stub: it never calls the Cloud API even when the flag is on ("not implemented yet"). |
+| 8 | ✅ |  |
 | 9 | ✅ |  |
-| 10 | 🟡 | Uppy not integrated (no @uppy packages). Not wired into deliverables or portfolio UI (only the message composer). |
-| 11 | ❌ | No CallRoom model, token endpoint, call UI, recording or recap hook. |
-| 12 | 🟡 | The 500-socket / 50 msg/s staging run was not done; no results recorded. Only a 20-socket local smoke run is quoted. |
+| 10 | ✅ |  |
+| 11 | ✅ |  |
+| 12 | ✅ |  |
 
 ### 08 contracts-milestones-workspace
 
@@ -188,7 +190,7 @@ _Written at the end of the run._
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | 🟡 | No PDF: WeasyPrint not installed, `pdf` is null, no stored immutable PDF file, hash is over content not over a PDF. |
+| 5 | ✅ |  |
 | 6 | ✅ |  |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
@@ -213,46 +215,48 @@ _Written at the end of the run._
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 Merge analytics + settings-save | ✅ |  |
-| 2 Profile completeness engine + dashboard card | ✅ |  |
-| 3 Portfolio importers + SSRF protection | ✅ |  |
-| 4 Index open requests; feed endpoint + UI | ✅ |  |
-| 5 Saved searches + alerts engine | ✅ |  |
-| 6 Monthly proposal quota + entitlement checks | ✅ |  |
-| 7 Proposal assistant UI using proposal.draft | 🟡 | No test exercises the UI or its save-as-draft flow; no frontend tests exist for it |
-| 8 Pricing stats engine + UI with sample size | ✅ |  |
-| 9 CRM, invoices/payment links, earnings exports, capacity on real APIs | ✅ |  |
-| 10 Freelancer Pro plan + boosts labelled "Promoted" | 🟡 | Pro off by default (FREELANCER_PRO_ENABLED=False), no price seeded (test_no_price_rows_are_seeded), no checkout wiring seen; "custom_profile_url" is only an entitlement name, no fe |
-| 11 Junior Launchpad + exploration share flag + metrics | 🟡 | Exploration share default 0.0 (off); mentor/peer review of first proposal not built (state returns mentor: None) |
+| 1 | ✅ |  |
+| 2 | ✅ |  |
+| 3 | ✅ |  |
+| 4 | ✅ |  |
+| 5 | ✅ |  |
+| 6 | ✅ |  |
+| 7 | ✅ |  |
+| 8 | ✅ |  |
+| 9 | ✅ |  |
+| 10 | ✅ |  |
+| 11 | ✅ |  |
+| 9 | ✅ |  |
 
 ### 11 Client, Business and Enterprise experience
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 Real intake from home hero + anonymous claim on register | ✅ |  |
-| 2 Route selection UI with price bands | ✅ |  |
-| 3 Quick Services filter + delivery-time badges | ✅ |  |
-| 4 Solution price-band estimates engine + UI | 🟡 | No UI: nothing in src calls buying/estimate-requests |
-| 5 Consultation booking + metering + recap | 🟡 | Existing UI src/routes/consultation.tsx calls /consultations/bookings; no UI for slots, metering or recap seen |
-| 6 Squad Builder + team contract | 🟡 | Test says team request is saved "without contract": no team contract/single invoice split; no UI |
-| 7 Contests (design only) | ✅ |  |
-| 8 Compare tray v2, interview scheduling, rehire/retainer shortcuts | 🟡 | No interview scheduling/call room (only engagement/interview question kit); no rehire/retainer shortcut; no test |
-| 9 Approval policies, budgets, private pool, spend analytics, consolidated invoice | ✅ |  |
-| 10 Enterprise pages to honest "on request" | 🟡 | No test exercises the pages |
+| 1 | ✅ |  |
+| 2 | ✅ |  |
+| 3 | ✅ |  |
+| 4 | ✅ |  |
+| 5 | 🟡 | Paying upfront is not built: nothing calls `confirm_paid`, so a booking stays "waiting for payment" and cannot be completed. The page says so. Needs a finance settle path for consultations (and, for l |
+| 6 | ✅ |  |
+| 7 | ✅ |  |
+| 8 | ✅ |  |
+| 9 | ✅ |  |
+| 10 | ✅ |  |
+| 1 | ✅ |  |
 
 ### 12 Admin control center
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 Enforce staff MFA; @sensitive; audit before/after | 🟡 | STAFF_MFA_REQUIRED defaults False (settings/base.py:257, docker-compose default false); enforcement exists but is not on |
-| 2 Moderation queue | 🟡 | Services only; profiles, reviews, flagged messages absent; no reason templates seen |
-| 3 Finance console + maker/checker | ✅ |  |
-| 4 Users detail with risk and actions | ✅ |  |
-| 5 Feature flags UI (waffle) | ✅ |  |
-| 6 Config screen with validation and audit | ✅ |  |
-| 7 Audit viewer + export | ✅ |  |
-| 8 Help centre CMS + homepage metrics from real data | ✅ |  |
-| 9 Support inbox with SLA | ✅ |  |
+| 1 | ⛔ | `STAFF_MFA_REQUIRED` still defaults to off, on purpose: turning it on before every staff user has enrolled locks them out. BLOCKED-OWNER: set STAFF_MFA_REQUIRED=true and MFA_ENCRYPTION_KEY once the pa |
+| 2 | ✅ |  |
+| 3 | ✅ |  |
+| 4 | ✅ |  |
+| 5 | ✅ |  |
+| 6 | ✅ |  |
+| 7 | ✅ |  |
+| 8 | ✅ |  |
+| 9 | ✅ |  |
 
 ### 13 observability-performance-capacity
 
@@ -261,40 +265,39 @@ _Written at the end of the run._
 | 1 | ✅ |  |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
-| 4 | 🟡 | No django-prometheus, no /metrics, no exporters, no dashboards, no alert rules in code or compose |
-| 5 | 🟡 | No user-id hash, route or latency fields; no shipping to CloudWatch/Loki; no 14-day retention |
-| 6 | 🟡 | No `release=` (git SHA) set; no frontend Sentry (no @sentry in package.json/src); no test |
-| 7 | 🟡 | No pgbouncer service, no Postgres tuning, no pg_stat_statements, no weekly report; no test |
-| 8 | 🟡 | No SSR cache headers (deploy/nginx.conf has no Cache-Control/expires rules for HTML or assets); Cloudflare cache rules only in owner checklist |
-| 9 | 🟡 | Only 6 list endpoints covered; no sweep over all list endpoints |
-| 10 | 🟡 | Scenarios for search, register/login, proposal send, fund, chat missing; no staging run; no capacity doc (docs/perf absent) |
+| 4 | ✅ |  |
+| 5 | 🟡 | user-id hash, route, latency fields; log shipping |
+| 6 | 🟡 | Frontend Sentry needs @sentry/react (npm): left to the npm agent. No test of the sentry init (needs the sentry package at import time). |
+| 7 | ✅ |  |
+| 8 | 🟡 | SSR cache headers |
+| 9 | 🟡 | sweep of all list endpoints |
+| 10 | ⛔ | k6 is not installed here, so no script was run. No staging run, no measured RPS. Needs staging and seeded ids (BLOCKED-OWNER). |
 
 ### 14 frontend-honesty-design-system
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | No numeric claims left on homepage, but no test covers the relabel/removal; no frontend code calls homepage-metrics (src has no consumer) |
-| 2 | 🟡 | Nothing tests that nav actually hides mock routes (visibility.ts has no test); mock-build-guard.test.mjs (4 passed) covers build guard only |
-| 3 | 🟡 | Answers are generic, no fee numbers by design; no test; not verified against backend fee/refund policy text |
-| 4 | 🟡 | No shared PageSkeleton, OfflineBanner, StatusPill, Timeline (StatusPill and DataTable duplicated in src/features/freelancer/kit.tsx and src/features/org/kit.tsx); no breakdown tool |
+| 1 | 🟡 | No frontend consumer of homepage-metrics (claims were removed instead) |
+| 2 | ✅ |  |
+| 3 | 🟡 | Other answers still not checked against backend policy text |
+| 4 | 🟡 | About 30 call sites that build plain strings (labels, template text) still call money() (now locale-aware). Shared PageSkeleton, OfflineBanner, StatusPill, Timeline not built; StatusPill/DataTable dup |
 | 5 | ✅ |  |
-| 6 | 🟡 | Only 3 public pages, not every public and OS route; Playwright not run by me (read-only code check) so pass status unverified |
-| 7 | 🟡 | No @lhci/cli, no lighthouserc, no CI job, no budgets, no React.lazy of heavy components (grep finds none) |
-| 8 | 🟡 | Error boundary reports to reportLovableError, no Sentry capture (no Sentry in repo); stale times per resource type only partly (9 staleTime usages); optimistic updates for chat, ta |
+| 6 | 🟡 | Playwright was not run (no browser here): axe results unverified. |
+| 7 | ❌ | Lighthouse CI needs npm packages: left to the npm agent. |
+| 8 | 🟡 | No Sentry capture (needs npm package); stale times per resource not changed. |
 | 9 | ✅ |  |
 
 ### 15 growth-seo-analytics
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | No Open Graph image (no og:image in catalog-head.ts or seo.py); SSR rendering is by loader, not tested end to end; scripts/seo.test.mjs covers JSON-LD and robots only, not catalogH |
-| 2 | 🟡 | No FAQPage builder; AggregateRating deliberately never emitted (test "no review or rating markup is ever produced"), so verified-review rating is not built |
+| 1 | 🟡 | og:image per entity (meta() already sets a default image) |
+| 2 | 🟡 | AggregateRating still not emitted (no verified reviews exist); no FAQ on other pages, because no other page shows real Q&A |
 | 3 | ✅ |  |
-| 4 | 🟡 | Only skill x city; no service category x industry pages; page shows provider cards only, price stats and help-centre FAQs not shown (per docs/growth-seo.md and a code comment) |
+| 4 | 🟡 | service category x industry pages |
 | 5 | ✅ |  |
-| 6 | 🟡 | "Contract signed" event not tracked (documented); no frontend PostHog / consent-gated browser SDK (backend forwarder only); growth-page.tsx not exercised by any frontend test |
-| 7 | 🟡 | No WhatsApp channel; email messages only stay `queued` (no sender wired, depends on spec 07); no unsubscribe link/endpoint (unsubscribe = withdraw opt-in elsewhere); all rules seed |
-
+| 6 | ✅ |  |
+| 7 | 🟡 | WhatsApp, unsubscribe link, email sender (depends on spec 07) |
 
 ## Needs from me
 

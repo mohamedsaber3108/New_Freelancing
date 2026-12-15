@@ -115,6 +115,17 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# ── Metrics (spec 13 task 4): off by default, see apps/core/metrics.py ───────────────────────
+METRICS_ENABLED = config("METRICS_ENABLED", default=False, cast=bool)
+METRICS_TOKEN = config("METRICS_TOKEN", default="")
+if METRICS_ENABLED:
+    INSTALLED_APPS = INSTALLED_APPS + ["django_prometheus"]
+    MIDDLEWARE = (
+        ["django_prometheus.middleware.PrometheusBeforeMiddleware"]
+        + MIDDLEWARE
+        + ["django_prometheus.middleware.PrometheusAfterMiddleware"]
+    )
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
@@ -147,6 +158,11 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+# pgbouncer in transaction mode (compose profile `pooling`, spec 13 task 7) cannot keep
+# server-side cursors. Off by default; set DB_USE_PGBOUNCER=true together with the pgbouncer URL.
+if config("DB_USE_PGBOUNCER", default=False, cast=bool):
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -217,6 +233,8 @@ REST_FRAMEWORK = {
         "ai_run": "30/min",
         "thread_post": "30/min",
         "file_upload": "60/min",
+        "calls": "30/min",
+        "calls_webhook": "300/min",
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
         "proposal_write": "30/min",
@@ -374,11 +392,16 @@ SEARCH_USE_INDEX = config("SEARCH_USE_INDEX", default=False, cast=bool)
 SEARCH_AB_ENABLED = config("SEARCH_AB_ENABLED", default=False, cast=bool)
 SEARCH_LOG_EVENTS = config("SEARCH_LOG_EVENTS", default=False, cast=bool)
 SEARCH_EMBEDDINGS_ENABLED = config("SEARCH_EMBEDDINGS_ENABLED", default=False, cast=bool)
+# Seconds to cache indexed facet counts per filter hash (0 = off). An index change drops them.
+SEARCH_FACET_CACHE_SECONDS = config("SEARCH_FACET_CACHE_SECONDS", default=60, cast=int)
 # Dotted path to an encoder class (see apps/search/embeddings.py). Empty = vector search is skipped.
 SEARCH_EMBEDDING_ENCODER = config("SEARCH_EMBEDDING_ENCODER", default="")
 SEARCH_EMBEDDING_MODEL_PATH = config("SEARCH_EMBEDDING_MODEL_PATH", default="")
 # Recruiter shortlist (match.shortlist): SLA, invites sent, confirmations that end it early.
 MATCH_SLA_HOURS = config("MATCH_SLA_HOURS", default=6, cast=int)
+# Shortlist deadline when a contract sold with a replacement guarantee ends (Spec 08 req 8.3).
+# Default taken, owner may change: shorter than the normal SLA above.
+REPLACEMENT_GUARANTEE_SLA_HOURS = config("REPLACEMENT_GUARANTEE_SLA_HOURS", default=2, cast=int)
 MATCH_INVITE_COUNT = config("MATCH_INVITE_COUNT", default=8, cast=int)
 MATCH_CONFIRMED_TARGET = config("MATCH_CONFIRMED_TARGET", default=5, cast=int)
 
@@ -414,6 +437,11 @@ PAYMOB_HMAC_SECRET = config("PAYMOB_HMAC_SECRET", default="")
 PAYMOB_API_KEY = config("PAYMOB_API_KEY", default="")  # only for the transaction inquiry call
 PAYMOB_INTEGRATION_IDS = config("PAYMOB_INTEGRATION_IDS", default="")
 PAYMOB_TIMEOUT_SECONDS = config("PAYMOB_TIMEOUT_SECONDS", default=10, cast=int)
+# Currencies the Paymob account can take. EGP only until Paymob confirms USD for the account
+# (spec 06 req 1.4). A payment in another currency is refused before any call is made.
+PAYMOB_CURRENCIES = [
+    c.strip().upper() for c in config("PAYMOB_CURRENCIES", default="EGP").split(",") if c.strip()
+]
 # Public origin Paymob redirects the buyer to and calls back (HTTPS in production).
 PAYMENT_RETURN_URL = config("PAYMENT_RETURN_URL", default="")
 PAYMENT_NOTIFICATION_URL = config("PAYMENT_NOTIFICATION_URL", default="")
@@ -478,6 +506,9 @@ else:
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 # A socket that has not sent a valid `auth` message this many seconds after connecting is closed.
 REALTIME_AUTH_TIMEOUT_S = config("REALTIME_AUTH_TIMEOUT_S", default=10, cast=int)
+# Seconds a socket trusts its last "still a member" answer before asking the database again.
+# 0 = ask for every delivery (a removed member stops at once). See docs/realtime.md load run.
+REALTIME_MEMBER_RECHECK_S = config("REALTIME_MEMBER_RECHECK_S", default=0, cast=int)
 # Edits are allowed this long after sending (Spec 07 req 2.1).
 MESSAGE_EDIT_WINDOW_MIN = config("MESSAGE_EDIT_WINDOW_MIN", default=15, cast=int)
 
@@ -494,9 +525,32 @@ ANYMAIL = {
 }
 # Signed unsubscribe links; the public path to build them on.
 SITE_URL = config("SITE_URL", default=FRONTEND_URL)
-# WhatsApp Cloud API channel. A stub: no HTTP call is made while this is off, and none is
-# written yet (see docs/notifications.md).
+# WhatsApp Cloud API channel (template messages). No HTTP call is made while this is off.
+# Keys come from the environment only (see docs/notifications.md).
 WHATSAPP_ENABLED = config("WHATSAPP_ENABLED", default=False, cast=bool)
+WHATSAPP_ACCESS_TOKEN = config("WHATSAPP_ACCESS_TOKEN", default="")
+WHATSAPP_PHONE_NUMBER_ID = config("WHATSAPP_PHONE_NUMBER_ID", default="")
+WHATSAPP_API_BASE = config("WHATSAPP_API_BASE", default="https://graph.facebook.com")
+WHATSAPP_API_VERSION = config("WHATSAPP_API_VERSION", default="v21.0")
+WHATSAPP_TIMEOUT_SECONDS = config("WHATSAPP_TIMEOUT_SECONDS", default=10, cast=int)
+
+# ── Calls (Spec 07 task 11) ──────────────────────────────────────────────
+# Video calls through LiveKit. Off by default. The keys come from the environment only. With the
+# switch on but no keys, the token endpoint answers 503 and issues nothing.
+CALLS_ENABLED = config("CALLS_ENABLED", default=False, cast=bool)
+LIVEKIT_URL = config("LIVEKIT_URL", default="")  # wss://… the client connects here
+LIVEKIT_API_URL = config("LIVEKIT_API_URL", default="")  # https://… server API (egress)
+LIVEKIT_API_KEY = config("LIVEKIT_API_KEY", default="")
+LIVEKIT_API_SECRET = config("LIVEKIT_API_SECRET", default="")
+CALL_TOKEN_TTL_SECONDS = config("CALL_TOKEN_TTL_SECONDS", default=600, cast=int)
+CALL_MAX_MINUTES = config("CALL_MAX_MINUTES", default=240, cast=int)  # billing cap per call
+# Recording needs an S3 bucket for LiveKit Egress to write to, with its own access keys.
+CALL_RECORDING_BUCKET = config("CALL_RECORDING_BUCKET", default="")
+CALL_RECORDING_REGION = config("CALL_RECORDING_REGION", default="eu-west-1")
+CALL_RECORDING_ACCESS_KEY = config("CALL_RECORDING_ACCESS_KEY", default="")
+CALL_RECORDING_SECRET = config("CALL_RECORDING_SECRET", default="")
+# "" = no transcription provider: a recording waits with recap_status needs_transcript.
+CALL_TRANSCRIPTION_PROVIDER = config("CALL_TRANSCRIPTION_PROVIDER", default="")
 
 # ── Files (Spec 07) ──────────────────────────────────────────────────────
 # "local" stores under MEDIA_ROOT/private; "s3" needs FILES_S3_BUCKET and AWS credentials.
@@ -586,9 +640,10 @@ LIFECYCLE_SCAN_BATCH = config("LIFECYCLE_SCAN_BATCH", default=500, cast=int)
 FREELANCER_FEED_USE_INDEX = config("FREELANCER_FEED_USE_INDEX", default=False, cast=bool)
 # Saved-search alerts when a request opens.
 FREELANCER_ALERTS_ENABLED = config("FREELANCER_ALERTS_ENABLED", default=False, cast=bool)
-# Free proposals sent per calendar month. 0 = no limit. The number is an owner decision (open).
+# Free proposals sent per calendar month (spec default 30, 0 = no limit). Enforced only while
+# FREELANCER_PRO_ENABLED is on.
 FREELANCER_FREE_PROPOSALS_PER_MONTH = config(
-    "FREELANCER_FREE_PROPOSALS_PER_MONTH", default=0, cast=int
+    "FREELANCER_FREE_PROPOSALS_PER_MONTH", default=30, cast=int
 )
 # Freelancer Pro. Prices are set by the owner in the database; none are seeded.
 FREELANCER_PRO_ENABLED = config("FREELANCER_PRO_ENABLED", default=False, cast=bool)

@@ -69,6 +69,8 @@ export type LegalContract = {
   parentId: string | null;
   financeContractId: string | null;
   pdf: null;
+  /** The project of this contract was accepted: the client may rehire or start a retainer. */
+  completedProject?: boolean;
 };
 
 export type ContractDiff = {
@@ -247,8 +249,9 @@ export const engagementService = {
     post<{ accepted: boolean }>("/engagement/milestone-accept", { milestoneId: id }),
   requestChanges: (id: string, comments: string) =>
     post<MilestoneState>(`/engagement/milestones/${id}/changes`, { comments }),
-  disputeMilestone: (id: string, reason: string) =>
-    post<{ disputeId: string }>(`/engagement/milestones/${id}/dispute`, { reason }),
+  /** Goes to the Spec 09 dispute function on the server (negotiation deadline, Dispute Desk). */
+  disputeMilestone: (id: string, reason: string, reasonCode = "other") =>
+    post<{ disputeId: string }>(`/engagement/milestones/${id}/dispute`, { reason, reasonCode }),
   // workspace
   workspace: (id: string) => apiRequest<Workspace>(`/projects/${id}/workspace`),
   activity: (id: string) => apiRequest<{ results: ActivityRow[] }>(`/projects/${id}/activity`),

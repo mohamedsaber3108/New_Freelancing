@@ -353,7 +353,7 @@ def test_auto_approve_after_five_days_unless_disputed(hourly):
     )
     Timesheet.objects.filter(pk=new.pk).update(auto_approve_at=timezone.now() - timedelta(hours=1))
     run = runner.execute("engagement.auto_approve_timesheets", {"run_key": "ts1"})
-    assert run.result == {"approved": 1}
+    assert run.result == {"approved": 1, "billed": 0}  # billing retry was added to this engine
     old.refresh_from_db(), new.refresh_from_db()
     assert old.status == "approved" and old.approved_by_system and new.status == "disputed"
 

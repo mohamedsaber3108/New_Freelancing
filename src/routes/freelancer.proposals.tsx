@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Send, Sparkles } from "lucide-react";
@@ -80,7 +81,7 @@ function ProposalsPage() {
                         {proposal.currency ? (
                           <>
                             {" · "}
-                            <bdi>{money(proposal.value, proposal.currency)}</bdi>
+                            <bdi><MoneyAmount amount={proposal.value} currency={proposal.currency} maximumFractionDigits={0} /></bdi>
                           </>
                         ) : null}
                       </p>
@@ -241,12 +242,12 @@ function ProposalBuilder({
           {proposal.price.map((line) => (
             <li key={line.line} className="flex justify-between py-2">
               <span>{line.line}</span>
-              <span className="font-medium">{money(line.amount, proposal.currency)}</span>
+              <span className="font-medium"><MoneyAmount amount={line.amount} currency={proposal.currency} maximumFractionDigits={0} /></span>
             </li>
           ))}
           <li className="flex justify-between py-2 text-base font-semibold">
             <span>Total</span>
-            <span>{money(total, proposal.currency)}</span>
+            <span><MoneyAmount amount={total} currency={proposal.currency} maximumFractionDigits={0} /></span>
           </li>
         </ul>
       </Panel>

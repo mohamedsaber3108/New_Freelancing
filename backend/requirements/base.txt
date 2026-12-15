@@ -70,3 +70,5 @@ channels==4.3.2                                 # WebSocket consumers, groups (s
 channels-redis==4.3.0                           # Redis channel layer shared by web, workers and asgi
 daphne==4.2.3                                   # ASGI server for the asgi service
 django-anymail==15.3                            # SES email backend + bounce/complaint webhooks
+django-prometheus==2.5.0                         # /metrics for Prometheus; loaded only when METRICS_ENABLED (spec 13)
+prometheus-client==0.26.0                        # metrics registry used by django-prometheus

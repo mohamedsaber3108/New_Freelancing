@@ -16,6 +16,8 @@ export type RequestOptions = {
   signal?: AbortSignal;
   /** Proof from POST /auth/step-up, sent as X-Step-Up-Token. Set by the transport on the retry. */
   stepUpToken?: string;
+  /** Extra request headers (for example X-Device-Id). Cannot override Authorization or Content-Type. */
+  headers?: Record<string, string>;
 };
 
 /**

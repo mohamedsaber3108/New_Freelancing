@@ -199,18 +199,29 @@ def post_refund(
     currency: str = "EGP",
     memo: str = "",
     enforce: bool = True,
+    provider_fee: Decimal = ZERO,
+    fee_bearer: str = "platform",
 ) -> LedgerTransaction:
     """Refund held funds to the client: client_funds DR, escrow CR (money leaves custody).
     `enforce=False` skips the not-below-zero check (the refund-case workflow, which is approved
-    by staff and has no funding record to check against)."""
+    by staff and has no funding record to check against).
+
+    `provider_fee` is the processing fee the provider keeps on the refund (spec 06 req 5.3).
+    bearer "client": the client gets amount - fee back and the fee is booked as recovered
+    (processing_fees CR). bearer "platform": the client gets the full amount and the platform
+    books the fee as an expense (processing_fees DR, escrow CR for amount + fee)."""
     client = _acct(CLIENT_FUNDS, AccountType.LIABILITY, client_user, currency)
     escrow = _acct(ESCROW, AccountType.ASSET, None, currency)
-    txn = post(
-        reference,
-        [(client, amount, ZERO), (escrow, ZERO, amount)],
-        kind="refund",
-        memo=memo or "Refund of escrow",
-    )
+    entries = [(client, amount, ZERO)]
+    if provider_fee > ZERO:
+        fees_acct = _acct(PROCESSING_FEES, AccountType.EXPENSE, None, currency)
+        if fee_bearer == "client":
+            entries += [(escrow, ZERO, amount - provider_fee), (fees_acct, ZERO, provider_fee)]
+        else:
+            entries += [(fees_acct, provider_fee, ZERO), (escrow, ZERO, amount + provider_fee)]
+    else:
+        entries.append((escrow, ZERO, amount))
+    txn = post(reference, entries, kind="refund", memo=memo or "Refund of escrow")
     if enforce:
         _check_not_negative(client)
     return txn

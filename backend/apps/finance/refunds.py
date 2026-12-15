@@ -6,9 +6,9 @@ Every path: lock the milestone, move it through its state machine, post the ledg
 If the provider call fails, the ledger posting is rolled back with the rest of the transaction, so
 money is never reversed on our books while the buyer has not been paid back.
 
-shortcut: spec 06 req 5.3 says to record provider fees per RefundPolicyVersion. The owner has not
-decided who absorbs the processing fee on a refund (open question Q6), so the full amount goes
-back to the client and the fee is not booked.
+Provider fee (spec 06 req 5.3): read from the published milestone RefundPolicyVersion
+(`provider_fee_rule`). Who bears it and at what percentage is the owner's decision (open question
+Q6); until a version carries the rule the fee is zero and the client gets everything back.
 """
 
 from __future__ import annotations
@@ -55,18 +55,46 @@ def _paying_intent(ms) -> PaymentIntent | None:
     return order.payment_intents.filter(status=PaymentStatus.SUCCEEDED).first()
 
 
+def provider_fee_rule(amount: Decimal) -> tuple[Decimal, str]:
+    """The processing fee on a refund, from the published milestone RefundPolicyVersion.
+
+    The rule lives in `rules["provider_fee"]` as {"pct": "2.5", "bearer": "client"|"platform"}.
+    With no published version or no such rule the fee is zero and the client gets everything
+    back (the behaviour before this rule existed). The percentage is the owner's to set in the
+    policy: this code carries no processor rate."""
+    from .models import RefundPolicy
+
+    policy = RefundPolicy.objects.filter(engagement_type="milestone", active=True).first()
+    version = policy.current_version() if policy else None
+    rule = (version.rules or {}).get("provider_fee") if version else None
+    if not isinstance(rule, dict):
+        return Decimal("0.00"), "platform"
+    try:
+        pct = Decimal(str(rule.get("pct", "0")))
+    except ArithmeticError:
+        return Decimal("0.00"), "platform"
+    bearer = "client" if rule.get("bearer") == "client" else "platform"
+    if pct <= 0 or pct > 100:
+        return Decimal("0.00"), bearer
+    return (amount * pct / 100).quantize(Decimal("0.01")), bearer
+
+
 def _return_money(ms, amount: Decimal, kind: str) -> None:
     """Ledger reversal first, then the provider. Any failure raises and rolls both back."""
+    fee, bearer = provider_fee_rule(amount)
     ledger.post_refund(
         f"RFD-{kind}-{ms.uuid.hex.upper()}",
         client_user=ms.project.client_user,
         amount=amount,
         currency=ms.currency,
         memo=f"Refund ({kind}) for milestone {ms.name}",
+        provider_fee=fee,
+        fee_bearer=bearer,
     )
     intent = _paying_intent(ms)
     if intent is not None:
-        gateways.get_gateway(intent.gateway).refund(intent, amount)
+        paid_back = amount - fee if bearer == "client" else amount
+        gateways.get_gateway(intent.gateway).refund(intent, paid_back)
         intent.refresh_from_db()
         if amount >= intent.amount and can_proceed(intent.refund):
             intent.refund()

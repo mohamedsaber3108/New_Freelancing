@@ -84,6 +84,26 @@ class AnthropicAdapter(Adapter):
             data=data, model=req.model, tokens_in=tin, tokens_out=tout, tokens_cached=cached
         )
 
+    def stream(self, req: AdapterRequest):
+        """Text answers streamed with the SDK's `messages.stream`; usage from the final message."""
+        try:
+            with self._client().messages.stream(**_params(req)) as stream:
+                parts = []
+                for piece in stream.text_stream:
+                    parts.append(piece)
+                    yield piece
+                message = stream.get_final_message()
+            tin, tout, cached = _usage(message)
+        except Exception as exc:  # noqa: BLE001
+            raise AdapterError(f"{type(exc).__name__}: {exc}") from exc
+        return AdapterResponse(
+            data="".join(parts),
+            model=req.model,
+            tokens_in=tin,
+            tokens_out=tout,
+            tokens_cached=cached,
+        )
+
     def submit_batch(self, requests: dict[str, AdapterRequest]) -> str:
         """requests: custom_id -> request. Returns the provider batch id."""
         try:

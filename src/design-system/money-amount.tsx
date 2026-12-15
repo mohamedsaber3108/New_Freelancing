@@ -1,5 +1,7 @@
 import { useI18n } from "@/i18n/provider";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { formatBreakdown, formatMoney, type MoneyBreakdownLine } from "./money-format";
 
 /**
  * The one way to show a money amount.
@@ -10,6 +12,7 @@ export function MoneyAmount({
   amount,
   currency,
   maximumFractionDigits,
+  breakdown,
   className,
 }: {
   amount: number;
@@ -17,21 +20,37 @@ export function MoneyAmount({
   currency: string;
   /** Defaults to the currency's own precision (2 for USD/EUR/EGP). */
   maximumFractionDigits?: number;
+  /** When given, hover or focus shows how the amount is made up (for example subtotal, fee, tax). */
+  breakdown?: MoneyBreakdownLine[];
   className?: string;
 }) {
   const { locale } = useI18n();
-  let text: string;
-  try {
-    text = new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
-      style: "currency",
-      currency,
-      ...(maximumFractionDigits === undefined ? {} : { maximumFractionDigits }),
-    }).format(amount);
-  } catch {
-    // Unknown currency code: show the plain number and the code rather than a wrong symbol.
-    text = `${new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(amount)} ${currency}`;
+  const text = formatMoney(amount, currency, locale, maximumFractionDigits);
+  if (!breakdown || breakdown.length === 0) {
+    return <bdi className={cn("tabular-nums", className)}>{text}</bdi>;
   }
-  return <bdi className={cn("tabular-nums", className)}>{text}</bdi>;
+  const lines = formatBreakdown(breakdown, currency, locale, maximumFractionDigits);
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <bdi tabIndex={0} className={cn("tabular-nums cursor-help underline decoration-dotted underline-offset-4", className)}>
+          {text}
+        </bdi>
+      </TooltipTrigger>
+      <TooltipContent>
+        <dl className="space-y-1">
+          {lines.map((l) => (
+            <div key={l.label} className="flex justify-between gap-4">
+              <dt>{l.label}</dt>
+              <dd className="tabular-nums">
+                <bdi>{l.text}</bdi>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 const SYMBOL_CURRENCY: Record<string, string> = { $: "USD", "€": "EUR", "£": "GBP" };

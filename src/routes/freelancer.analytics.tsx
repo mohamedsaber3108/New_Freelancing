@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
@@ -54,7 +55,7 @@ function AnalyticsPage() {
                       <div key={row.month} className="space-y-1">
                         <div className="flex justify-between text-xs text-muted-foreground">
                           <span>{row.month}</span>
-                          <span>{money(row.value)}</span>
+                          <span><MoneyAmount amount={row.value} currency={"USD"} maximumFractionDigits={0} /></span>
                         </div>
                         <div className="h-2.5 overflow-hidden rounded-full bg-muted">
                           <div

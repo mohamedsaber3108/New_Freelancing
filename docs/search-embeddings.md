@@ -19,7 +19,24 @@ model is not installed and not downloaded. Nothing here pulls torch.
 - Engine `search.embed_documents` (queue `bulk`) fills documents that have no embedding. A changed
   document loses its embedding at re-index, so the engine refills it.
 
-## Real model plan (not done in this PR)
+## Health and the download helper
+
+- `GET /api/v1/health/ready/` now carries `checks.embeddings`: `off` (flag off, no query run),
+  `no_encoder` (flag on, no encoder loaded: search falls back to keywords), `partial` (some visible
+  documents have no vector yet) or `ok`. It is information only; it never turns readiness into a 503.
+- `python manage.py fetch_embedding_model --path <folder>` (or `python -m apps.search.model_fetch
+  <folder>`) downloads the model. It refuses to start with less than 4 GB free and says so. The
+  Dockerfile runs it only with `--build-arg PRELOAD_EMBEDDING_MODEL=true`
+  (installs `requirements/embeddings.txt` first). That step is untested: no image was built.
+
+## Real model plan (BLOCKED-OWNER: not downloaded)
+
+The build host had about 3 GB of disk free and under 1 GB of free RAM, so the model, torch and
+`sentence-transformers` were not installed or downloaded. To enable it, on a host with room (at
+least 4 GB free disk, 2 GB free RAM for the `bulk` worker): build the image with
+`PRELOAD_EMBEDDING_MODEL=true`, set `SEARCH_EMBEDDING_MODEL_PATH`, `SEARCH_EMBEDDINGS_ENABLED=true`
+and `SEARCH_EMBEDDING_ENCODER=apps.search.embeddings.SentenceTransformerEncoder`, then run
+`search.embed_documents` until `checks.embeddings` is `ok`.
 
 | Item | Value | Source |
 |---|---|---|

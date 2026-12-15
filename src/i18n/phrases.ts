@@ -725,6 +725,7 @@ export const phrasesAr: Record<string, string> = {
   "Uploading": "جارٍ الرفع",
   "Replying to": "رد على",
   "Load older messages": "تحميل رسائل أقدم",
+  "Thread": "المحادثة",
   "This message was deleted": "تم حذف هذه الرسالة",
   "Delete this message?": "حذف هذه الرسالة؟",
   "Write something before sending.": "اكتب شيئًا قبل الإرسال.",
@@ -1105,6 +1106,40 @@ export const phrasesAr: Record<string, string> = {
     "لا يظهر الصرف حسب الفريق لأن المشاريع غير مرتبطة بالفرق بعد.",
   "Stops at":
     "يتوقف عند",
+  "Subtotal":
+    "المجموع الفرعي",
+  "Platform fee":
+    "رسوم المنصة",
+  "Taxes":
+    "الضرائب",
+  "Referrals are not available right now.":
+    "الإحالات غير متاحة حاليًا.",
+  "When the programme is on, your code and link appear here.":
+    "عند تشغيل البرنامج يظهر رمزك ورابطك هنا.",
+  "Invite people":
+    "دعوة الآخرين",
+  "Share your code. A reward is paid after the person you invite has their first milestone accepted.":
+    "شارك رمزك. تُصرف المكافأة بعد قبول أول مرحلة للشخص الذي تدعوه.",
+  "Your referral code":
+    "رمز الإحالة الخاص بك",
+  "Link copied":
+    "تم نسخ الرابط",
+  "Could not copy the link":
+    "تعذّر نسخ الرابط",
+  "People who joined with your code":
+    "من انضم برمزك",
+  "Waiting for a first accepted milestone":
+    "بانتظار قبول أول مرحلة",
+  "Rewarded":
+    "تم صرف المكافأة",
+  "Some referrals are checked by our team before a reward is paid.":
+    "يراجع فريقنا بعض الإحالات قبل صرف المكافأة.",
+  "Referrals":
+    "الإحالات",
+  "Invite people and earn credit":
+    "ادعُ الآخرين",
+  "Share your code and see who joined.":
+    "شارك رمزك وتابع من انضم.",
   "Total":
     "الإجمالي",
   "Turn off":

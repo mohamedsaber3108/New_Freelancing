@@ -21,6 +21,7 @@ import {
   useThread,
 } from "@/hooks/use-platform";
 import { useConversationTopic, useMarkRead, useRealtimeStatus, useTyping } from "@/hooks/use-realtime";
+import { VirtualThread } from "@/features/platform/virtual-thread";
 import { OfferCard, SendOfferForm } from "@/features/workspace/offer-card";
 import { useI18n } from "@/i18n/provider";
 import { fileLink, uploadFile } from "@/services/files";
@@ -485,21 +486,25 @@ function ThreadPanel({
                   {tr("Load older messages")}
                 </Button>
               ) : null}
-              {data.messages.map((message) => (
-                <MessageBubble
-                  key={message.id}
-                  message={message}
-                  quoted={message.replyTo ? data.messages.find((m) => m.id === message.replyTo) : undefined}
-                  onReply={setReplyTo}
-                  onEdit={async (m, body) => {
-                    const done = await edit.mutateAsync({ messageId: m.id, body });
-                    if (done.maskedNotice) setNotice(true);
-                  }}
-                  onDelete={async (m) => {
-                    await remove.mutateAsync(m.id);
-                  }}
-                />
-              ))}
+              <VirtualThread
+                items={data.messages}
+                label={tr("Thread")}
+                render={(message) => (
+                  <MessageBubble
+                    key={message.id}
+                    message={message}
+                    quoted={message.replyTo ? data.messages.find((m) => m.id === message.replyTo) : undefined}
+                    onReply={setReplyTo}
+                    onEdit={async (m, body) => {
+                      const done = await edit.mutateAsync({ messageId: m.id, body });
+                      if (done.maskedNotice) setNotice(true);
+                    }}
+                    onDelete={async (m) => {
+                      await remove.mutateAsync(m.id);
+                    }}
+                  />
+                )}
+              />
               {someoneTyping ? (
                 <p className="text-xs text-muted-foreground" role="status">
                   {tr("Typing…")}

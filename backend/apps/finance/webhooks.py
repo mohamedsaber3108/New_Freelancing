@@ -5,8 +5,8 @@ Each verified event is stored once in PaymentWebhookEvent (unique provider + eve
 returns without reprocessing. Amount and currency are checked against our own PaymentIntent, and a
 disagreement parks the intent as NEEDS_REVIEW instead of settling it.
 
-shortcut: events are processed inline in the request. The design wants a Celery task on the
-`critical` queue; that queue and its worker are not set up yet. Move `_process` into a task then.
+Applying an event is the `payment.process_event` engine on the `critical` queue, queued by the
+view after the event row is stored (Paymob uses `payment.process_webhook` the same way).
 """
 
 from __future__ import annotations
@@ -48,28 +48,37 @@ def _process(event, provider: str, etype: str, obj: dict) -> None:
         emit("payment.failed", "payment_intent", gateway_ref, {})
 
 
-def handle_event(provider: str, event: dict, *, verified: bool, raw: dict | None = None) -> bool:
-    """Store and process one event. Returns False for a replay (already stored).
+def store_event(provider: str, event: dict, *, verified: bool, raw: dict | None = None):
+    """Store one provider event once. Returns (row, created); a replay returns created=False.
 
     `verified` is True only when the provider signature was checked; `raw` is the JSON body.
+    Nothing is applied here: the `payment.process_event` engine (queue `critical`) does that.
     """
     etype = event.get("type", "")
     obj = (event.get("data", {}) or {}).get("object", {}) or {}
     event_id = str(event.get("id") or f"{etype}:{obj.get('id', '')}")
+    return governance.ingest_webhook(
+        provider,
+        event_id,
+        event_type=etype,
+        signature_verified=verified,
+        payload=raw if raw is not None else dict(event),
+    )
+
+
+def process_event(event_pk) -> str:
+    """Apply one stored provider event. Safe to run twice: a processed event is skipped."""
+    from .models import PaymentWebhookEvent
+
     with transaction.atomic():
-        row, created = governance.ingest_webhook(
-            provider,
-            event_id,
-            event_type=etype,
-            signature_verified=verified,
-            payload=raw if raw is not None else dict(event),
-        )
-        if not created:
-            return False
-        _process(row, provider, etype, obj)
+        row = PaymentWebhookEvent.objects.select_for_update().get(uuid=event_pk)
+        if row.processed:
+            return "already_processed"
+        obj = ((row.payload or {}).get("data", {}) or {}).get("object", {}) or {}
+        _process(row, row.provider, row.event_type, obj)
         row.processed = True
         row.save(update_fields=["processed", "updated_at"])
-    return True
+    return "processed"
 
 
 # ── Paymob (spec 06 task 3) ───────────────────────────────────────────────────

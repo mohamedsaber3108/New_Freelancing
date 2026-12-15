@@ -178,6 +178,76 @@ class AIRunDetailView(APIView):
         return Response(runtime.read_run(job))
 
 
+STREAM_MAX_SECONDS = 30  # then the client goes back to polling GET /ai/runs/{id}
+STREAM_POLL_SECONDS = 1.0
+
+
+def _run_frames(run_id, user_id):
+    """Server-sent events for one run: the current state at once, then again whenever it changes,
+    until it is done or failed. Async, so under ASGI a waiting stream holds no worker thread
+    (requirement 1.4 allows streaming endpoints on the ASGI process only)."""
+    import asyncio
+    import json
+
+    from asgiref.sync import sync_to_async
+
+    from .dalel import runtime
+    from .models import AIJob
+
+    @sync_to_async
+    def read():
+        job = AIJob.objects.filter(uuid=run_id, actor_id=user_id).first()
+        return None if job is None else runtime.read_run(job)
+
+    async def frames():
+        waited, last = 0.0, None
+        while True:
+            state = await read()
+            if state is None:
+                yield b"event: error\ndata: {}\n\n"
+                return
+            snapshot = json.dumps(state, sort_keys=True, default=str)
+            if snapshot != last:
+                last = snapshot
+                yield f"event: run\ndata: {snapshot}\n\n".encode()
+            if state["status"] in ("done", "failed"):
+                yield b"event: end\ndata: {}\n\n"
+                return
+            if waited >= STREAM_MAX_SECONDS:
+                yield b"event: timeout\ndata: {}\n\n"  # keep polling GET /ai/runs/{id}
+                return
+            yield b": waiting\n\n"
+            await asyncio.sleep(STREAM_POLL_SECONDS)
+            waited += STREAM_POLL_SECONDS
+
+    return frames()
+
+
+@extend_schema(
+    tags=["ai"], responses={200: OpenApiResponse(description="text/event-stream of run states")}
+)
+class AIRunStreamView(APIView):
+    """GET /ai/runs/{id}/stream: the same run as the poll endpoint, pushed as server-sent events.
+    Only the user who started the run can read it."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, run_id):
+        from django.http import StreamingHttpResponse
+        from rest_framework.exceptions import NotFound
+
+        from .models import AIJob
+
+        if not AIJob.objects.filter(uuid=run_id, actor=request.user).exists():
+            raise NotFound("Run not found.")
+        resp = StreamingHttpResponse(
+            _run_frames(run_id, request.user.pk), content_type="text/event-stream"
+        )
+        resp["Cache-Control"] = "no-cache"
+        resp["X-Accel-Buffering"] = "no"  # nginx: do not hold the frames back
+        return resp
+
+
 @extend_schema(
     tags=["ai"],
     request=inline_serializer(

@@ -20,8 +20,8 @@ from apps.core import audit
 from apps.core.staff_actions import sensitive
 from apps.staffapi.permissions import IsStaffWithPermission
 
-from . import analytics, lifecycle
-from .models import LifecycleMessage, LifecycleRule, MessageStatus
+from . import analytics, lifecycle, referrals
+from .models import LifecycleMessage, LifecycleRule, MessageStatus, Referral, ReferralStatus
 
 
 class _StaffRead(APIView):
@@ -139,3 +139,67 @@ class StaffLifecycleDraftApproveView(_StaffWrite):
             raise NotFound()
         message = lifecycle.approve_draft(message, request.user)
         return Response({"uuid": str(message.uuid), "status": message.status})
+
+
+def _referral_row(r: Referral) -> dict:
+    return {
+        "uuid": str(r.uuid),
+        "status": r.status,
+        "flags": r.flags,
+        "referrer": r.referrer.email,
+        "referred": r.referred.email,
+        "createdAt": r.created_at.isoformat(),
+    }
+
+
+class StaffReferralsView(_StaffRead):
+    """GET /staff/growth/referrals?status=held: referrals for review (default: held ones)."""
+
+    @extend_schema(tags=["staff"], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        wanted = request.query_params.get("status", ReferralStatus.HELD)
+        if wanted not in ReferralStatus.values:
+            raise ValidationError({"status": "Unknown status."})
+        audit.record(
+            "staff.growth.referrals.list", resource_type="referral", actor=request.user,
+            ip=request.META.get("REMOTE_ADDR") or None,
+        )  # fmt: skip
+        rows = (
+            Referral.objects.filter(status=wanted)
+            .select_related("referrer", "referred")
+            .order_by("-created_at")[:200]
+        )
+        return Response({"results": [_referral_row(r) for r in rows]})
+
+
+class ReferralReviewSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["release", "reject"])
+    reason = serializers.CharField(min_length=3, max_length=500)
+
+
+class StaffReferralReviewView(_StaffWrite):
+    """POST /staff/growth/referrals/<uuid>/review {decision, reason}. Held referrals never pay out
+    by themselves; this is the only way out of the hold."""
+
+    @extend_schema(
+        tags=["staff"], request=ReferralReviewSerializer, responses={200: OpenApiTypes.OBJECT}
+    )
+    @sensitive("config.manage", action="growth.referral.reviewed", resource_type="referral")
+    def post(self, request, uuid):
+        data = ReferralReviewSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        referral = Referral.objects.select_related("referrer", "referred").filter(uuid=uuid).first()
+        if referral is None:
+            raise NotFound()
+        before = {"status": referral.status}
+        try:
+            referral = referrals.review_held(referral, data.validated_data["decision"])
+        except referrals.ReferralError as exc:
+            raise ValidationError({"decision": [exc.message]}) from None
+        request.staff_action.change(
+            resource_type="referral",
+            resource_id=referral.uuid,
+            before=before,
+            after={"status": referral.status},
+        )
+        return Response(_referral_row(referral))

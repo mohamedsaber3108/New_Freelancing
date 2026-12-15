@@ -347,13 +347,31 @@ export type Retainer = {
   status: "active" | "paused" | "ending";
 };
 
+export type ReviewRequest = {
+  id: string;
+  status: "open" | "done" | "cancelled";
+  comment: string;
+  createdAt: string;
+  reviewedAt: string | null;
+  /** Only in the reviewer queue. */
+  coverLetter?: string;
+};
+
+export type MentorState = {
+  request: ReviewRequest | null;
+  canRequest: boolean;
+  /** The first proposal, when a review can be asked for it. */
+  proposalId: string | null;
+  canReview: boolean;
+};
+
 export type LaunchpadState = {
   applicationStatus: "not_started" | "in_review" | "accepted";
   /** profile | first_proposal | first_project | established */
   stage: string;
   isNew: boolean;
-  /** No mentor program has data yet, so this is null until one exists. */
-  mentor: { name: string; role: string; nextSession: string } | null;
+  /** Optional peer review of the first proposal. null in the demo adapter. */
+  mentor: MentorState | null;
   learningModules: { title: string; status: string }[];
   supervisedWork: { title: string; reviewer: string; status: string }[];
   steps: { id: string; done: boolean; href: string }[];

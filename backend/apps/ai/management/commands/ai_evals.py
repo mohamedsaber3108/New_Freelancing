@@ -30,9 +30,15 @@ class Command(BaseCommand):
         parser.add_argument("--sample", type=int, default=None, help="cases per engine")
         parser.add_argument("--live", action="store_true", help="use the configured model")
         parser.add_argument("--write", action="store_true", help="write evals/scores.json")
+        parser.add_argument(
+            "--against",
+            help="scores.json of the version to compare with (for example the one on main): "
+            "an engine may not score more than 1 point under it (Spec 05 requirement 3.2)",
+        )
 
     def handle(self, *args, **opts):
         floors = {e["engine"]: e["floor"] for e in eval_scores()}
+        previous = score.load_scores(opts["against"]) if opts.get("against") else {}
         results, bad = [], False
         for engine in opts["engine"] or routing.ENGINE_NAMES:
             r = score.evaluate(engine, sample=opts["sample"], live=opts["live"])
@@ -45,6 +51,13 @@ class Command(BaseCommand):
                 bad = True
                 self.stdout.write(
                     self.style.ERROR(f"    below the recorded floor {floors[engine]:.0%}")
+                )
+            if engine in previous and not score.passes_gate(r["score"], previous[engine]):
+                bad = True
+                self.stdout.write(
+                    self.style.ERROR(
+                        f"    more than 1 point under the compared version ({previous[engine]:.1%})"
+                    )
                 )
         if opts["write"] and not opts["live"] and not opts["sample"] and not opts["engine"]:
             data = {

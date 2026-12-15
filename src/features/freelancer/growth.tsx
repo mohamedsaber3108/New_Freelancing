@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/design-system/primitives";
 import { MetricBar, Section } from "@/features/freelancer/kit";
+import { draftPayload, canSaveDraft, quotaBlocked } from "@/features/freelancer/growth-logic";
+import { ProActions, ProfileUrlForm } from "@/features/freelancer/pro-panels";
 import {
   useCreateDraftProposal,
   useDeleteSavedSearch,
@@ -121,6 +123,8 @@ export function PlanPanel() {
                     <li key={b}>{tr(b)}</li>
                   ))}
                 </ul>
+                <ProActions pro={data.pro} />
+                {data.pro.entitlements.includes("custom_profile_url") ? <ProfileUrlForm /> : null}
                 {data.pro.prices.length === 0 ? (
                   <p className="text-muted-foreground">{tr("No price has been set for Freelancer Pro.")}</p>
                 ) : (
@@ -455,8 +459,8 @@ export function ProposalAssistant({ opportunity }: { opportunity: Opportunity })
   const run = useAiRun<{ proposal?: string }>(draft.data?.ai.runId);
   const refinedLetter = run.refined?.proposal ?? null;
   const quota = ent.data?.proposals;
-  const blocked = quota ? !quota.unlimited && quota.remaining === 0 : false;
-  const canSave = letter.trim().length >= 20 && Number(price) > 0 && /^[A-Za-z]{3}$/.test(currency);
+  const blocked = quotaBlocked(quota);
+  const canSave = canSaveDraft(letter, price, currency);
 
   if (!open) {
     return (
@@ -577,13 +581,7 @@ export function ProposalAssistant({ opportunity }: { opportunity: Opportunity })
               disabled={!canSave || save.isPending || saved}
               onClick={() =>
                 save.mutate(
-                  {
-                    requestId: opportunity.id,
-                    coverLetter: letter,
-                    price,
-                    currency,
-                    ...(timeline.trim() ? { timeline: timeline.trim() } : {}),
-                  },
+                  draftPayload({ requestId: opportunity.id, letter, price, currency, timeline }),
                   { onSuccess: () => setSaved(true) },
                 )
               }

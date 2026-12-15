@@ -34,6 +34,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FreelancerRouteImport } from './routes/freelancer'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as InterviewsRouteImport } from './routes/interviews'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as MessagesRouteImport } from './routes/messages'
@@ -71,6 +72,7 @@ import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
 import { Route as AdminEnginesRouteImport } from './routes/admin.engines'
 import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
 import { Route as AdminFlagsRouteImport } from './routes/admin.flags'
+import { Route as AdminFraudRouteImport } from './routes/admin.fraud'
 import { Route as AdminGrowthRouteImport } from './routes/admin.growth'
 import { Route as AdminModerationRouteImport } from './routes/admin.moderation'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
@@ -78,6 +80,7 @@ import { Route as AdminStaffMfaRouteImport } from './routes/admin.staff-mfa'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
+import { Route as AdminVettingRouteImport } from './routes/admin.vetting'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as BusinessIndexRouteImport } from './routes/business.index'
@@ -113,6 +116,7 @@ import { Route as ClientRetainersRouteImport } from './routes/client.retainers'
 import { Route as ClientServicesRouteImport } from './routes/client.services'
 import { Route as ClientSettingsRouteImport } from './routes/client.settings'
 import { Route as ClientSolutionsRouteImport } from './routes/client.solutions'
+import { Route as ClientSquadRouteImport } from './routes/client.squad'
 import { Route as ClientTalentRouteImport } from './routes/client.talent'
 import { Route as ClientTeamsRouteImport } from './routes/client.teams'
 import { Route as ConsultationOutcomeReferenceRouteImport } from './routes/consultation-outcome.$reference'
@@ -154,8 +158,10 @@ import { Route as FreelancerAvailabilityRouteImport } from './routes/freelancer.
 import { Route as FreelancerCapacityRouteImport } from './routes/freelancer.capacity'
 import { Route as FreelancerCaseStudiesRouteImport } from './routes/freelancer.case-studies'
 import { Route as FreelancerClientsRouteImport } from './routes/freelancer.clients'
+import { Route as FreelancerConsultationsRouteImport } from './routes/freelancer.consultations'
 import { Route as FreelancerCrmRouteImport } from './routes/freelancer.crm'
 import { Route as FreelancerEarningsRouteImport } from './routes/freelancer.earnings'
+import { Route as FreelancerEstimatesRouteImport } from './routes/freelancer.estimates'
 import { Route as FreelancerGrowthRouteImport } from './routes/freelancer.growth'
 import { Route as FreelancerInvoicesRouteImport } from './routes/freelancer.invoices'
 import { Route as FreelancerJuniorLaunchpadRouteImport } from './routes/freelancer.junior-launchpad'
@@ -168,6 +174,7 @@ import { Route as FreelancerReputationRouteImport } from './routes/freelancer.re
 import { Route as FreelancerRetainersRouteImport } from './routes/freelancer.retainers'
 import { Route as FreelancerSettingsRouteImport } from './routes/freelancer.settings'
 import { Route as FreelancerSkillsRouteImport } from './routes/freelancer.skills'
+import { Route as HelpSlugRouteImport } from './routes/help_.$slug'
 import { Route as HelpDeliverySuccessScoreRouteImport } from './routes/help_.delivery-success-score'
 import { Route as LegalIndexRouteImport } from './routes/legal.index'
 import { Route as LegalAcceptableUseRouteImport } from './routes/legal.acceptable-use'
@@ -194,6 +201,7 @@ import { Route as SettingsAiMemoryRouteImport } from './routes/settings.ai-memor
 import { Route as SettingsNotificationsRouteImport } from './routes/settings.notifications'
 import { Route as SettingsPrivacyRouteImport } from './routes/settings.privacy'
 import { Route as SettingsProfileRouteImport } from './routes/settings.profile'
+import { Route as SettingsReferralsRouteImport } from './routes/settings.referrals'
 import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
@@ -347,6 +355,11 @@ const HelpRoute = HelpRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterviewsRoute = InterviewsRouteImport.update({
+  id: '/interviews',
+  path: '/interviews',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -534,6 +547,11 @@ const AdminFlagsRoute = AdminFlagsRouteImport.update({
   path: '/flags',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminFraudRoute = AdminFraudRouteImport.update({
+  id: '/fraud',
+  path: '/fraud',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminGrowthRoute = AdminGrowthRouteImport.update({
   id: '/growth',
   path: '/growth',
@@ -567,6 +585,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
 const AdminVerificationRoute = AdminVerificationRouteImport.update({
   id: '/verification',
   path: '/verification',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVettingRoute = AdminVettingRouteImport.update({
+  id: '/vetting',
+  path: '/vetting',
   getParentRoute: () => AdminRoute,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -742,6 +765,11 @@ const ClientSettingsRoute = ClientSettingsRouteImport.update({
 const ClientSolutionsRoute = ClientSolutionsRouteImport.update({
   id: '/solutions',
   path: '/solutions',
+  getParentRoute: () => ClientRoute,
+} as any)
+const ClientSquadRoute = ClientSquadRouteImport.update({
+  id: '/squad',
+  path: '/squad',
   getParentRoute: () => ClientRoute,
 } as any)
 const ClientTalentRoute = ClientTalentRouteImport.update({
@@ -950,6 +978,11 @@ const FreelancerClientsRoute = FreelancerClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const FreelancerConsultationsRoute = FreelancerConsultationsRouteImport.update({
+  id: '/consultations',
+  path: '/consultations',
+  getParentRoute: () => FreelancerRoute,
+} as any)
 const FreelancerCrmRoute = FreelancerCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -958,6 +991,11 @@ const FreelancerCrmRoute = FreelancerCrmRouteImport.update({
 const FreelancerEarningsRoute = FreelancerEarningsRouteImport.update({
   id: '/earnings',
   path: '/earnings',
+  getParentRoute: () => FreelancerRoute,
+} as any)
+const FreelancerEstimatesRoute = FreelancerEstimatesRouteImport.update({
+  id: '/estimates',
+  path: '/estimates',
   getParentRoute: () => FreelancerRoute,
 } as any)
 const FreelancerGrowthRoute = FreelancerGrowthRouteImport.update({
@@ -1020,6 +1058,11 @@ const FreelancerSkillsRoute = FreelancerSkillsRouteImport.update({
   id: '/skills',
   path: '/skills',
   getParentRoute: () => FreelancerRoute,
+} as any)
+const HelpSlugRoute = HelpSlugRouteImport.update({
+  id: '/help_/$slug',
+  path: '/help/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const HelpDeliverySuccessScoreRoute =
   HelpDeliverySuccessScoreRouteImport.update({
@@ -1151,6 +1194,11 @@ const SettingsPrivacyRoute = SettingsPrivacyRouteImport.update({
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsReferralsRoute = SettingsReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
   getParentRoute: () => SettingsRoute,
 } as any)
 const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
@@ -1328,6 +1376,7 @@ export interface FileRoutesByFullPath {
   '/freelancer': typeof FreelancerRouteWithChildren
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/interviews': typeof InterviewsRoute
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/messages': typeof MessagesRoute
@@ -1364,6 +1413,7 @@ export interface FileRoutesByFullPath {
   '/admin/engines': typeof AdminEnginesRoute
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/flags': typeof AdminFlagsRoute
+  '/admin/fraud': typeof AdminFraudRoute
   '/admin/growth': typeof AdminGrowthRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
@@ -1371,6 +1421,7 @@ export interface FileRoutesByFullPath {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
+  '/admin/vetting': typeof AdminVettingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/approvals': typeof BusinessApprovalsRoute
@@ -1402,6 +1453,7 @@ export interface FileRoutesByFullPath {
   '/client/services': typeof ClientServicesRoute
   '/client/settings': typeof ClientSettingsRoute
   '/client/solutions': typeof ClientSolutionsRoute
+  '/client/squad': typeof ClientSquadRoute
   '/client/talent': typeof ClientTalentRoute
   '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
@@ -1437,8 +1489,10 @@ export interface FileRoutesByFullPath {
   '/freelancer/capacity': typeof FreelancerCapacityRoute
   '/freelancer/case-studies': typeof FreelancerCaseStudiesRoute
   '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/consultations': typeof FreelancerConsultationsRoute
   '/freelancer/crm': typeof FreelancerCrmRoute
   '/freelancer/earnings': typeof FreelancerEarningsRoute
+  '/freelancer/estimates': typeof FreelancerEstimatesRoute
   '/freelancer/growth': typeof FreelancerGrowthRoute
   '/freelancer/invoices': typeof FreelancerInvoicesRoute
   '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
@@ -1451,6 +1505,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help/$slug': typeof HelpSlugRoute
   '/help/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
@@ -1474,6 +1529,7 @@ export interface FileRoutesByFullPath {
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/privacy': typeof SettingsPrivacyRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/referrals': typeof SettingsReferralsRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
@@ -1539,6 +1595,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/interviews': typeof InterviewsRoute
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/messages': typeof MessagesRoute
@@ -1574,6 +1631,7 @@ export interface FileRoutesByTo {
   '/admin/engines': typeof AdminEnginesRoute
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/flags': typeof AdminFlagsRoute
+  '/admin/fraud': typeof AdminFraudRoute
   '/admin/growth': typeof AdminGrowthRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
@@ -1581,6 +1639,7 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
+  '/admin/vetting': typeof AdminVettingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/approvals': typeof BusinessApprovalsRoute
@@ -1612,6 +1671,7 @@ export interface FileRoutesByTo {
   '/client/services': typeof ClientServicesRoute
   '/client/settings': typeof ClientSettingsRoute
   '/client/solutions': typeof ClientSolutionsRoute
+  '/client/squad': typeof ClientSquadRoute
   '/client/talent': typeof ClientTalentRoute
   '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
@@ -1647,8 +1707,10 @@ export interface FileRoutesByTo {
   '/freelancer/capacity': typeof FreelancerCapacityRoute
   '/freelancer/case-studies': typeof FreelancerCaseStudiesRoute
   '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/consultations': typeof FreelancerConsultationsRoute
   '/freelancer/crm': typeof FreelancerCrmRoute
   '/freelancer/earnings': typeof FreelancerEarningsRoute
+  '/freelancer/estimates': typeof FreelancerEstimatesRoute
   '/freelancer/growth': typeof FreelancerGrowthRoute
   '/freelancer/invoices': typeof FreelancerInvoicesRoute
   '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
@@ -1661,6 +1723,7 @@ export interface FileRoutesByTo {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help/$slug': typeof HelpSlugRoute
   '/help/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
@@ -1684,6 +1747,7 @@ export interface FileRoutesByTo {
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/privacy': typeof SettingsPrivacyRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/referrals': typeof SettingsReferralsRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
@@ -1755,6 +1819,7 @@ export interface FileRoutesById {
   '/freelancer': typeof FreelancerRouteWithChildren
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/interviews': typeof InterviewsRoute
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/messages': typeof MessagesRoute
@@ -1791,6 +1856,7 @@ export interface FileRoutesById {
   '/admin/engines': typeof AdminEnginesRoute
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/flags': typeof AdminFlagsRoute
+  '/admin/fraud': typeof AdminFraudRoute
   '/admin/growth': typeof AdminGrowthRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
@@ -1798,6 +1864,7 @@ export interface FileRoutesById {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
+  '/admin/vetting': typeof AdminVettingRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/business/analytics': typeof BusinessAnalyticsRoute
   '/business/approvals': typeof BusinessApprovalsRoute
@@ -1829,6 +1896,7 @@ export interface FileRoutesById {
   '/client/services': typeof ClientServicesRoute
   '/client/settings': typeof ClientSettingsRoute
   '/client/solutions': typeof ClientSolutionsRoute
+  '/client/squad': typeof ClientSquadRoute
   '/client/talent': typeof ClientTalentRoute
   '/client/teams': typeof ClientTeamsRoute
   '/consultation-outcome/$reference': typeof ConsultationOutcomeReferenceRoute
@@ -1864,8 +1932,10 @@ export interface FileRoutesById {
   '/freelancer/capacity': typeof FreelancerCapacityRoute
   '/freelancer/case-studies': typeof FreelancerCaseStudiesRoute
   '/freelancer/clients': typeof FreelancerClientsRoute
+  '/freelancer/consultations': typeof FreelancerConsultationsRoute
   '/freelancer/crm': typeof FreelancerCrmRoute
   '/freelancer/earnings': typeof FreelancerEarningsRoute
+  '/freelancer/estimates': typeof FreelancerEstimatesRoute
   '/freelancer/growth': typeof FreelancerGrowthRoute
   '/freelancer/invoices': typeof FreelancerInvoicesRoute
   '/freelancer/junior-launchpad': typeof FreelancerJuniorLaunchpadRoute
@@ -1878,6 +1948,7 @@ export interface FileRoutesById {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help_/$slug': typeof HelpSlugRoute
   '/help_/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
@@ -1901,6 +1972,7 @@ export interface FileRoutesById {
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/privacy': typeof SettingsPrivacyRoute
   '/settings/profile': typeof SettingsProfileRoute
+  '/settings/referrals': typeof SettingsReferralsRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/talent/$username': typeof TalentUsernameRoute
@@ -1973,6 +2045,7 @@ export interface FileRouteTypes {
     | '/freelancer'
     | '/help'
     | '/how-it-works'
+    | '/interviews'
     | '/login'
     | '/maintenance'
     | '/messages'
@@ -2009,6 +2082,7 @@ export interface FileRouteTypes {
     | '/admin/engines'
     | '/admin/finance'
     | '/admin/flags'
+    | '/admin/fraud'
     | '/admin/growth'
     | '/admin/moderation'
     | '/admin/organizations'
@@ -2016,6 +2090,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
+    | '/admin/vetting'
     | '/blog/$slug'
     | '/business/analytics'
     | '/business/approvals'
@@ -2047,6 +2122,7 @@ export interface FileRouteTypes {
     | '/client/services'
     | '/client/settings'
     | '/client/solutions'
+    | '/client/squad'
     | '/client/talent'
     | '/client/teams'
     | '/consultation-outcome/$reference'
@@ -2082,8 +2158,10 @@ export interface FileRouteTypes {
     | '/freelancer/capacity'
     | '/freelancer/case-studies'
     | '/freelancer/clients'
+    | '/freelancer/consultations'
     | '/freelancer/crm'
     | '/freelancer/earnings'
+    | '/freelancer/estimates'
     | '/freelancer/growth'
     | '/freelancer/invoices'
     | '/freelancer/junior-launchpad'
@@ -2096,6 +2174,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help/$slug'
     | '/help/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
@@ -2119,6 +2198,7 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/settings/privacy'
     | '/settings/profile'
+    | '/settings/referrals'
     | '/settings/security'
     | '/solutions/$slug'
     | '/talent/$username'
@@ -2184,6 +2264,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/help'
     | '/how-it-works'
+    | '/interviews'
     | '/login'
     | '/maintenance'
     | '/messages'
@@ -2219,6 +2300,7 @@ export interface FileRouteTypes {
     | '/admin/engines'
     | '/admin/finance'
     | '/admin/flags'
+    | '/admin/fraud'
     | '/admin/growth'
     | '/admin/moderation'
     | '/admin/organizations'
@@ -2226,6 +2308,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
+    | '/admin/vetting'
     | '/blog/$slug'
     | '/business/analytics'
     | '/business/approvals'
@@ -2257,6 +2340,7 @@ export interface FileRouteTypes {
     | '/client/services'
     | '/client/settings'
     | '/client/solutions'
+    | '/client/squad'
     | '/client/talent'
     | '/client/teams'
     | '/consultation-outcome/$reference'
@@ -2292,8 +2376,10 @@ export interface FileRouteTypes {
     | '/freelancer/capacity'
     | '/freelancer/case-studies'
     | '/freelancer/clients'
+    | '/freelancer/consultations'
     | '/freelancer/crm'
     | '/freelancer/earnings'
+    | '/freelancer/estimates'
     | '/freelancer/growth'
     | '/freelancer/invoices'
     | '/freelancer/junior-launchpad'
@@ -2306,6 +2392,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help/$slug'
     | '/help/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
@@ -2329,6 +2416,7 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/settings/privacy'
     | '/settings/profile'
+    | '/settings/referrals'
     | '/settings/security'
     | '/solutions/$slug'
     | '/talent/$username'
@@ -2399,6 +2487,7 @@ export interface FileRouteTypes {
     | '/freelancer'
     | '/help'
     | '/how-it-works'
+    | '/interviews'
     | '/login'
     | '/maintenance'
     | '/messages'
@@ -2435,6 +2524,7 @@ export interface FileRouteTypes {
     | '/admin/engines'
     | '/admin/finance'
     | '/admin/flags'
+    | '/admin/fraud'
     | '/admin/growth'
     | '/admin/moderation'
     | '/admin/organizations'
@@ -2442,6 +2532,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
+    | '/admin/vetting'
     | '/blog/$slug'
     | '/business/analytics'
     | '/business/approvals'
@@ -2473,6 +2564,7 @@ export interface FileRouteTypes {
     | '/client/services'
     | '/client/settings'
     | '/client/solutions'
+    | '/client/squad'
     | '/client/talent'
     | '/client/teams'
     | '/consultation-outcome/$reference'
@@ -2508,8 +2600,10 @@ export interface FileRouteTypes {
     | '/freelancer/capacity'
     | '/freelancer/case-studies'
     | '/freelancer/clients'
+    | '/freelancer/consultations'
     | '/freelancer/crm'
     | '/freelancer/earnings'
+    | '/freelancer/estimates'
     | '/freelancer/growth'
     | '/freelancer/invoices'
     | '/freelancer/junior-launchpad'
@@ -2522,6 +2616,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help_/$slug'
     | '/help_/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
@@ -2545,6 +2640,7 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/settings/privacy'
     | '/settings/profile'
+    | '/settings/referrals'
     | '/settings/security'
     | '/solutions/$slug'
     | '/talent/$username'
@@ -2616,6 +2712,7 @@ export interface RootRouteChildren {
   FreelancerRoute: typeof FreelancerRouteWithChildren
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  InterviewsRoute: typeof InterviewsRoute
   LoginRoute: typeof LoginRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MessagesRoute: typeof MessagesRoute
@@ -2658,6 +2755,7 @@ export interface RootRouteChildren {
   FinancePaymentsRoute: typeof FinancePaymentsRoute
   FinancePayoutsRoute: typeof FinancePayoutsRoute
   FinanceRefundsRoute: typeof FinanceRefundsRoute
+  HelpSlugRoute: typeof HelpSlugRoute
   HelpDeliverySuccessScoreRoute: typeof HelpDeliverySuccessScoreRoute
   LegalAcceptableUseRoute: typeof LegalAcceptableUseRoute
   LegalAiDataUseRoute: typeof LegalAiDataUseRoute
@@ -2876,6 +2974,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interviews': {
+      id: '/interviews'
+      path: '/interviews'
+      fullPath: '/interviews'
+      preLoaderRoute: typeof InterviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -3137,6 +3242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFlagsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/fraud': {
+      id: '/admin/fraud'
+      path: '/fraud'
+      fullPath: '/admin/fraud'
+      preLoaderRoute: typeof AdminFraudRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/growth': {
       id: '/admin/growth'
       path: '/growth'
@@ -3184,6 +3296,13 @@ declare module '@tanstack/react-router' {
       path: '/verification'
       fullPath: '/admin/verification'
       preLoaderRoute: typeof AdminVerificationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/vetting': {
+      id: '/admin/vetting'
+      path: '/vetting'
+      fullPath: '/admin/vetting'
+      preLoaderRoute: typeof AdminVettingRouteImport
       parentRoute: typeof AdminRoute
     }
     '/blog/': {
@@ -3429,6 +3548,13 @@ declare module '@tanstack/react-router' {
       path: '/solutions'
       fullPath: '/client/solutions'
       preLoaderRoute: typeof ClientSolutionsRouteImport
+      parentRoute: typeof ClientRoute
+    }
+    '/client/squad': {
+      id: '/client/squad'
+      path: '/squad'
+      fullPath: '/client/squad'
+      preLoaderRoute: typeof ClientSquadRouteImport
       parentRoute: typeof ClientRoute
     }
     '/client/talent': {
@@ -3718,6 +3844,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerClientsRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/freelancer/consultations': {
+      id: '/freelancer/consultations'
+      path: '/consultations'
+      fullPath: '/freelancer/consultations'
+      preLoaderRoute: typeof FreelancerConsultationsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
     '/freelancer/crm': {
       id: '/freelancer/crm'
       path: '/crm'
@@ -3730,6 +3863,13 @@ declare module '@tanstack/react-router' {
       path: '/earnings'
       fullPath: '/freelancer/earnings'
       preLoaderRoute: typeof FreelancerEarningsRouteImport
+      parentRoute: typeof FreelancerRoute
+    }
+    '/freelancer/estimates': {
+      id: '/freelancer/estimates'
+      path: '/estimates'
+      fullPath: '/freelancer/estimates'
+      preLoaderRoute: typeof FreelancerEstimatesRouteImport
       parentRoute: typeof FreelancerRoute
     }
     '/freelancer/growth': {
@@ -3815,6 +3955,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/freelancer/skills'
       preLoaderRoute: typeof FreelancerSkillsRouteImport
       parentRoute: typeof FreelancerRoute
+    }
+    '/help_/$slug': {
+      id: '/help_/$slug'
+      path: '/help/$slug'
+      fullPath: '/help/$slug'
+      preLoaderRoute: typeof HelpSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/help_/delivery-success-score': {
       id: '/help_/delivery-success-score'
@@ -3996,6 +4143,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/settings/profile'
       preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/referrals': {
+      id: '/settings/referrals'
+      path: '/referrals'
+      fullPath: '/settings/referrals'
+      preLoaderRoute: typeof SettingsReferralsRouteImport
       parentRoute: typeof SettingsRoute
     }
     '/settings/security': {
@@ -4215,6 +4369,7 @@ interface AdminRouteChildren {
   AdminEnginesRoute: typeof AdminEnginesRoute
   AdminFinanceRoute: typeof AdminFinanceRoute
   AdminFlagsRoute: typeof AdminFlagsRoute
+  AdminFraudRoute: typeof AdminFraudRoute
   AdminGrowthRoute: typeof AdminGrowthRoute
   AdminModerationRoute: typeof AdminModerationRoute
   AdminOrganizationsRoute: typeof AdminOrganizationsRoute
@@ -4222,6 +4377,7 @@ interface AdminRouteChildren {
   AdminSupportRoute: typeof AdminSupportRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
+  AdminVettingRoute: typeof AdminVettingRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -4236,6 +4392,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEnginesRoute: AdminEnginesRoute,
   AdminFinanceRoute: AdminFinanceRoute,
   AdminFlagsRoute: AdminFlagsRoute,
+  AdminFraudRoute: AdminFraudRoute,
   AdminGrowthRoute: AdminGrowthRoute,
   AdminModerationRoute: AdminModerationRoute,
   AdminOrganizationsRoute: AdminOrganizationsRoute,
@@ -4243,6 +4400,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSupportRoute: AdminSupportRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVerificationRoute: AdminVerificationRoute,
+  AdminVettingRoute: AdminVettingRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -4311,6 +4469,7 @@ interface ClientRouteChildren {
   ClientServicesRoute: typeof ClientServicesRoute
   ClientSettingsRoute: typeof ClientSettingsRoute
   ClientSolutionsRoute: typeof ClientSolutionsRoute
+  ClientSquadRoute: typeof ClientSquadRoute
   ClientTalentRoute: typeof ClientTalentRoute
   ClientTeamsRoute: typeof ClientTeamsRoute
   ClientIndexRoute: typeof ClientIndexRoute
@@ -4335,6 +4494,7 @@ const ClientRouteChildren: ClientRouteChildren = {
   ClientServicesRoute: ClientServicesRoute,
   ClientSettingsRoute: ClientSettingsRoute,
   ClientSolutionsRoute: ClientSolutionsRoute,
+  ClientSquadRoute: ClientSquadRoute,
   ClientTalentRoute: ClientTalentRoute,
   ClientTeamsRoute: ClientTeamsRoute,
   ClientIndexRoute: ClientIndexRoute,
@@ -4394,8 +4554,10 @@ interface FreelancerRouteChildren {
   FreelancerCapacityRoute: typeof FreelancerCapacityRoute
   FreelancerCaseStudiesRoute: typeof FreelancerCaseStudiesRoute
   FreelancerClientsRoute: typeof FreelancerClientsRoute
+  FreelancerConsultationsRoute: typeof FreelancerConsultationsRoute
   FreelancerCrmRoute: typeof FreelancerCrmRoute
   FreelancerEarningsRoute: typeof FreelancerEarningsRoute
+  FreelancerEstimatesRoute: typeof FreelancerEstimatesRoute
   FreelancerGrowthRoute: typeof FreelancerGrowthRoute
   FreelancerInvoicesRoute: typeof FreelancerInvoicesRoute
   FreelancerJuniorLaunchpadRoute: typeof FreelancerJuniorLaunchpadRoute
@@ -4424,8 +4586,10 @@ const FreelancerRouteChildren: FreelancerRouteChildren = {
   FreelancerCapacityRoute: FreelancerCapacityRoute,
   FreelancerCaseStudiesRoute: FreelancerCaseStudiesRoute,
   FreelancerClientsRoute: FreelancerClientsRoute,
+  FreelancerConsultationsRoute: FreelancerConsultationsRoute,
   FreelancerCrmRoute: FreelancerCrmRoute,
   FreelancerEarningsRoute: FreelancerEarningsRoute,
+  FreelancerEstimatesRoute: FreelancerEstimatesRoute,
   FreelancerGrowthRoute: FreelancerGrowthRoute,
   FreelancerInvoicesRoute: FreelancerInvoicesRoute,
   FreelancerJuniorLaunchpadRoute: FreelancerJuniorLaunchpadRoute,
@@ -4456,6 +4620,7 @@ interface SettingsRouteChildren {
   SettingsNotificationsRoute: typeof SettingsNotificationsRoute
   SettingsPrivacyRoute: typeof SettingsPrivacyRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
+  SettingsReferralsRoute: typeof SettingsReferralsRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
@@ -4465,6 +4630,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsNotificationsRoute: SettingsNotificationsRoute,
   SettingsPrivacyRoute: SettingsPrivacyRoute,
   SettingsProfileRoute: SettingsProfileRoute,
+  SettingsReferralsRoute: SettingsReferralsRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }
@@ -4499,6 +4665,7 @@ const rootRouteChildren: RootRouteChildren = {
   FreelancerRoute: FreelancerRouteWithChildren,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
+  InterviewsRoute: InterviewsRoute,
   LoginRoute: LoginRoute,
   MaintenanceRoute: MaintenanceRoute,
   MessagesRoute: MessagesRoute,
@@ -4541,6 +4708,7 @@ const rootRouteChildren: RootRouteChildren = {
   FinancePaymentsRoute: FinancePaymentsRoute,
   FinancePayoutsRoute: FinancePayoutsRoute,
   FinanceRefundsRoute: FinanceRefundsRoute,
+  HelpSlugRoute: HelpSlugRoute,
   HelpDeliverySuccessScoreRoute: HelpDeliverySuccessScoreRoute,
   LegalAcceptableUseRoute: LegalAcceptableUseRoute,
   LegalAiDataUseRoute: LegalAiDataUseRoute,

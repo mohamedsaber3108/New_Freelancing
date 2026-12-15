@@ -77,6 +77,8 @@ class NotificationPreference(BaseModel):
     channels = models.JSONField(default=list, blank=True)  # [NotificationChannelPrefs]
     digest = models.CharField(max_length=8, default="daily")  # off|daily|weekly
     quiet_hours = models.JSONField(default=dict, blank=True)
+    # E.164 number for the WhatsApp channel. Used only when the user opted in per category.
+    whatsapp_number = models.CharField(max_length=20, blank=True, default="")
 
     class Meta:
         db_table = "platform_notification_preference"
@@ -431,3 +433,29 @@ class FreelancerPlanPrice(BaseModel):
         constraints = [
             models.UniqueConstraint(fields=["plan", "interval"], name="uniq_plan_interval")
         ]
+
+
+class ProposalReviewRequest(BaseModel):
+    """A new freelancer asks an experienced one to read their first proposal (Spec 10 task 11).
+    Optional and free. The reviewer sees only the cover letter, never the client or the price."""
+
+    proposal = models.OneToOneField(
+        "engagement.Proposal", on_delete=models.CASCADE, related_name="review_request"
+    )
+    requester = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="proposal_review_requests"
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="proposal_reviews_given",
+    )
+    status = models.CharField(max_length=10, default="open", db_index=True)  # open|done|cancelled
+    comment = models.TextField(blank=True, default="")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "platform_proposal_review_request"
+        ordering = ["created_at"]

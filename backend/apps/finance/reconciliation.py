@@ -135,6 +135,82 @@ def reconcile_paymob(*, days: int = 3, gateway=None) -> ReconciliationRun:
     return run
 
 
+@transaction.atomic
+def reconcile_settlement_report(rows: list[dict], *, provider: str = "paymob") -> ReconciliationRun:
+    """Compare a provider settlement report with our payments (spec 06 req 6.1).
+
+    `rows` is the parsed report, one dict per provider transaction with `transaction_id`,
+    `amount_cents`, `currency` and `success`. The provider's file format is not confirmed, so
+    parsing it into these keys is the caller's job (`parse_settlement_csv` reads a plain CSV with
+    those column names). Each row is matched to a PaymentIntent by the stored transaction id.
+    Mismatch kinds: a row we have no payment for (missing_internal), amount, currency or status
+    that differ, and a succeeded payment in the report's window that the report does not list
+    (missing_provider). Open mismatches are not repeated, and each new one emits
+    `finance.reconciliation.mismatch` for finance staff."""
+    run = ReconciliationRun.objects.create(provider=provider, status="running")
+    by_txn = {
+        str((i.provider_data or {}).get("transaction_id")): i
+        for i in PaymentIntent.objects.filter(gateway=provider).exclude(provider_data={})
+        if (i.provider_data or {}).get("transaction_id")
+    }
+    seen: set[str] = set()
+    found = 0
+
+    def flag(intent, kind, detail, provider_ref=""):
+        nonlocal found
+        found += 1
+        if intent is not None and _already_open(intent, kind):
+            return
+        if intent is None:
+            ReconciliationMismatch.objects.create(
+                run=run, mismatch_type=kind, provider_reference=provider_ref, detail=detail[:255]
+            )
+            emit("finance.reconciliation.mismatch", "provider_txn", provider_ref, {"type": kind})
+        else:
+            _mismatch(run, kind, intent, detail)
+
+    for row in rows:
+        txn_id = str(row.get("transaction_id", ""))
+        seen.add(txn_id)
+        intent = by_txn.get(txn_id)
+        if intent is None:
+            flag(None, "missing_internal", f"provider transaction {txn_id} has no payment", txn_id)
+            continue
+        cents = row.get("amount_cents")
+        if cents is not None and Decimal(int(cents)) / 100 != intent.amount:
+            flag(intent, "amount_mismatch", f"internal={intent.amount} report={cents}")
+        if str(row.get("currency") or intent.currency).upper() != intent.currency.upper():
+            flag(intent, "currency_mismatch", f"report={row.get('currency')}")
+        if bool(row.get("success")) != (intent.status == PaymentStatus.SUCCEEDED):
+            flag(intent, "status_mismatch", f"report success={row.get('success')}")
+    for txn_id, intent in by_txn.items():
+        if txn_id not in seen and intent.status == PaymentStatus.SUCCEEDED:
+            flag(intent, "missing_provider", "succeeded payment is not in the settlement report")
+    run.items_checked = len(rows)
+    run.mismatches_found = found
+    run.status = "completed"
+    run.save(update_fields=["items_checked", "mismatches_found", "status", "updated_at"])
+    return run
+
+
+def parse_settlement_csv(text: str) -> list[dict]:
+    """Read a CSV with the columns transaction_id, amount_cents, currency, success."""
+    import csv
+    import io
+
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        out.append(
+            {
+                "transaction_id": (r.get("transaction_id") or "").strip(),
+                "amount_cents": int(r["amount_cents"]) if r.get("amount_cents") else None,
+                "currency": (r.get("currency") or "").strip(),
+                "success": str(r.get("success", "")).strip().lower() in ("true", "1", "yes"),
+            }
+        )
+    return out
+
+
 def blocked_provider_ids() -> set:
     """User ids whose payouts are blocked: they earn from a payment with an open mismatch."""
     from apps.engagement.models import Milestone

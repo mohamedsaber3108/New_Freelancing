@@ -56,6 +56,71 @@ bandit, pip-audit. These never ship in the production image.
 `src/`, `e2e/` or `scripts/` imports them. Frontend versions are in `package.json`.
 `bun.lock` still lists them until someone with bun regenerates it; the Docker build uses npm.
 
+### Runtime dependencies (`dependencies` in `package.json`)
+
+The range is what `package.json` allows; the installed version is in `package-lock.json`. A test
+(`scripts/hygiene.test.mjs`) fails when a runtime dependency is missing from this table.
+
+| Package | Range | Purpose | Licence |
+|---|---|---|---|
+| @fontsource/inter-tight | ^5.3.0 | Latin UI font, served from our own files (no remote font host). | OFL-1.1 |
+| @fontsource/readex-pro | ^5.3.0 | Arabic UI font, served from our own files. | OFL-1.1 |
+| @hookform/resolvers | ^5.2.2 | Connects zod schemas to react-hook-form. | MIT |
+| @radix-ui/react-accordion | ^1.2.12 | Accessible accordion primitive (Radix UI). | MIT |
+| @radix-ui/react-alert-dialog | ^1.1.15 | Accessible alert dialog primitive (Radix UI). | MIT |
+| @radix-ui/react-aspect-ratio | ^1.1.8 | Accessible aspect ratio primitive (Radix UI). | MIT |
+| @radix-ui/react-avatar | ^1.1.11 | Accessible avatar primitive (Radix UI). | MIT |
+| @radix-ui/react-checkbox | ^1.3.3 | Accessible checkbox primitive (Radix UI). | MIT |
+| @radix-ui/react-collapsible | ^1.1.12 | Accessible collapsible primitive (Radix UI). | MIT |
+| @radix-ui/react-context-menu | ^2.2.16 | Accessible context menu primitive (Radix UI). | MIT |
+| @radix-ui/react-dialog | ^1.1.15 | Accessible dialog primitive (Radix UI). | MIT |
+| @radix-ui/react-dropdown-menu | ^2.1.16 | Accessible dropdown menu primitive (Radix UI). | MIT |
+| @radix-ui/react-hover-card | ^1.1.15 | Accessible hover card primitive (Radix UI). | MIT |
+| @radix-ui/react-label | ^2.1.8 | Accessible label primitive (Radix UI). | MIT |
+| @radix-ui/react-menubar | ^1.1.16 | Accessible menubar primitive (Radix UI). | MIT |
+| @radix-ui/react-navigation-menu | ^1.2.14 | Accessible navigation menu primitive (Radix UI). | MIT |
+| @radix-ui/react-popover | ^1.1.15 | Accessible popover primitive (Radix UI). | MIT |
+| @radix-ui/react-progress | ^1.1.8 | Accessible progress primitive (Radix UI). | MIT |
+| @radix-ui/react-radio-group | ^1.3.8 | Accessible radio group primitive (Radix UI). | MIT |
+| @radix-ui/react-scroll-area | ^1.2.10 | Accessible scroll area primitive (Radix UI). | MIT |
+| @radix-ui/react-select | ^2.2.6 | Accessible select primitive (Radix UI). | MIT |
+| @radix-ui/react-separator | ^1.1.8 | Accessible separator primitive (Radix UI). | MIT |
+| @radix-ui/react-slider | ^1.3.6 | Accessible slider primitive (Radix UI). | MIT |
+| @radix-ui/react-slot | ^1.2.4 | Accessible slot primitive (Radix UI). | MIT |
+| @radix-ui/react-switch | ^1.2.6 | Accessible switch primitive (Radix UI). | MIT |
+| @radix-ui/react-tabs | ^1.1.13 | Accessible tabs primitive (Radix UI). | MIT |
+| @radix-ui/react-toggle | ^1.1.10 | Accessible toggle primitive (Radix UI). | MIT |
+| @radix-ui/react-toggle-group | ^1.1.11 | Accessible toggle group primitive (Radix UI). | MIT |
+| @radix-ui/react-tooltip | ^1.2.8 | Accessible tooltip primitive (Radix UI). | MIT |
+| @tailwindcss/vite | ^4.2.1 | Tailwind CSS plugin for the Vite build. | MIT |
+| @tanstack/react-query | ^5.101.1 | Server-state cache, retries and polling for API calls. | MIT |
+| @tanstack/react-router | 1.170.18 | File-based, type-safe routing. | MIT |
+| @tanstack/react-start | 1.168.32 | Full-stack app framework around the router (SSR build). | MIT |
+| @tanstack/router-plugin | 1.168.23 | Generates the route tree at build time. | MIT |
+| @tanstack/zod-adapter | ^1.167.0 | Validates route search params with zod. | MIT |
+| class-variance-authority | ^0.7.1 | Variant classes for UI components. | Apache-2.0 |
+| clsx | ^2.1.1 | Joins class names conditionally. | MIT |
+| cmdk | ^1.1.1 | Command palette component. | MIT |
+| date-fns | ^4.1.0 | Date formatting and maths. | MIT |
+| embla-carousel-react | ^8.6.0 | Carousel component. | MIT |
+| input-otp | ^1.4.2 | One-time-code input. | MIT |
+| lucide-react | ^0.575.0 | Icon set. | ISC |
+| motion | ^13.2.0 | Animation. | MIT |
+| react | ~19.2.0 | UI library. | MIT |
+| react-day-picker | ^9.14.0 | Date picker calendar. | MIT |
+| react-dom | ~19.2.0 | React renderer for the browser and server. | MIT |
+| react-hook-form | ^7.71.2 | Form state and validation. | MIT |
+| react-resizable-panels | ^4.6.5 | Resizable split panels. | MIT |
+| recharts | ^2.15.4 | Charts. | MIT |
+| sonner | ^2.0.7 | Toast notifications. | MIT |
+| tailwind-merge | ^3.5.0 | Resolves conflicting Tailwind classes. | MIT |
+| tailwindcss | ^4.2.1 | Utility CSS framework and design tokens. | MIT |
+| tw-animate-css | ^1.3.4 | Animation utilities for Tailwind. | MIT |
+| vaul | ^1.1.2 | Drawer / bottom-sheet component. | MIT |
+| vite-tsconfig-paths | ^6.0.2 | Lets Vite use the tsconfig path aliases. | MIT |
+| zod | ^3.25.76 | Runtime schema validation for forms and API data. | MIT |
+| zustand | ^5.0.15 | Small client-side state stores. | MIT |
+
 # Dependencies added by programme specs
 
 | Package | Version | Purpose | Licence | Alternative | Runtime cost |
@@ -85,3 +150,15 @@ Infrastructure change in the same spec: the `db` image moves from `postgres:16-a
 | django-anymail | 15.3 (2026-11-24) | SES email backend and bounce/complaint webhooks (Spec 07). Inactive unless `EMAIL_BACKEND` names an anymail backend. | BSD-3-Clause | boto3 `send_raw_email` by hand (no webhook parsing) | Pure Python; webhook route is mounted only when `ANYMAIL_WEBHOOK_SECRET` is set |
 All four were published at least 7 days before they were pinned. `pip check` is clean with
 Django 5.2.20 and redis 5.2.1.
+
+## embeddings.txt (optional, not installed in CI or in the default image)
+
+| Package | Pin | Why |
+|---|---|---|
+| sentence-transformers | 6.3.0 | Loads `intfloat/multilingual-e5-small` for semantic search (Spec 04 task 5). Apache-2.0. Uploaded 2026-11-11 (older than 7 days on 2026-12-15). Alternative: keep `HashingEncoder` for tests and run keyword search only. Runtime cost: pulls torch (hundreds of MB), about 0.5 GB RAM for the weights. Only the image built with `PRELOAD_EMBEDDING_MODEL=true` installs it. |
+## Observability (Spec 13)
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| django-prometheus | 2.5.0 (2026-05-26) | `/metrics` endpoint and request middleware. Loaded only when `METRICS_ENABLED=true`; the route answers 404 otherwise and is internal-only (see `apps/core/metrics.py`). | Apache-2.0 | Hand-written exporter on prometheus-client | Small per-request timing; nothing when off |
+| prometheus-client | 0.26.0 (2026-07-24) | Metrics registry used by django-prometheus. | Apache-2.0 | none needed | Few MB RAM |

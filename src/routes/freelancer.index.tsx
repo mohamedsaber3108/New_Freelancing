@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, CalendarClock, Sparkles } from "lucide-react";
 
@@ -85,7 +86,7 @@ function FreelancerDashboard() {
                         <div className="flex justify-between text-xs text-muted-foreground">
                           <span>{row.month}</span>
                           <span>
-                            {money(row.earned)} earned · {money(row.pipeline)} pipeline
+                            <MoneyAmount amount={row.earned} currency={"USD"} maximumFractionDigits={0} /> earned · <MoneyAmount amount={row.pipeline} currency={"USD"} maximumFractionDigits={0} /> pipeline
                           </span>
                         </div>
                         <div className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-muted">

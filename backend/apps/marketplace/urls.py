@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from .content_moderation import ContentDecisionView, ContentQueueView
 from .moderation import ModerationServiceDecisionView, ModerationServiceQueueView
 from .views import (
     ExpertProfileView,
@@ -27,6 +28,13 @@ urlpatterns = [
         "staff/moderation/services/<uuid:service_id>/decision",
         ModerationServiceDecisionView.as_view(),
         name="moderation-service-decision",
+    ),
+    # Reviews, chat messages and profiles (Spec 12 task 2)
+    path("staff/moderation/content", ContentQueueView.as_view(), name="moderation-content"),
+    path(
+        "staff/moderation/content/<str:kind>/<uuid:uuid>/decision",
+        ContentDecisionView.as_view(),
+        name="moderation-content-decision",
     ),
     # Catalog lists (catalogService)
     path("services", ServiceListView.as_view(), name="services"),

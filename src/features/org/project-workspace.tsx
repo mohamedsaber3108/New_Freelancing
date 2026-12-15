@@ -28,6 +28,7 @@ import { WorkspacePanel } from "@/features/workspace/workspace-panel";
 import { wsFor } from "@/i18n/workspace";
 import { useFundMilestone, useRequestChanges } from "@/hooks/use-platform-data";
 import { useProjectWorkspace } from "@/hooks/use-org";
+import { autoReleaseDaysLeft } from "@/features/engagement/payment-state";
 import { useI18n } from "@/i18n/provider";
 import { EMPTY_EXECUTION, useProjectExecutionStore, type StatusUpdate } from "@/stores/project-execution-store";
 import type { OrgPersona } from "@/types/org";
@@ -787,9 +788,8 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
 /** Counts down to the date the platform accepts for the client if nobody answers. */
 function AutoReleaseNotice({ at }: { at: string }) {
   const { tr } = useI18n();
-  const ms = new Date(at).getTime() - Date.now();
-  if (Number.isNaN(ms)) return null;
-  const days = Math.ceil(ms / 86_400_000);
+  const days = autoReleaseDaysLeft(at, Date.now());
+  if (days === null) return null;
   return (
     <p className="text-xs text-muted-foreground" role="status">
       {days > 0

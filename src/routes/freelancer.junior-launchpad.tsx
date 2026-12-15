@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Panel } from "@/design-system/primitives";
 import { Bullets, FreelancerShell, MetricBar, Section } from "@/features/freelancer/kit";
 import { STEP_LABEL, STAGE_LABEL, TEMPLATE_TEXT, PROGRESSION_LABEL } from "@/features/freelancer/launchpad-text";
+import { MentorReview } from "@/features/freelancer/pro-panels";
 import { useLaunchpad } from "@/hooks/use-freelancer";
 import { useI18n } from "@/i18n/provider";
 
@@ -85,12 +86,11 @@ function LaunchpadPage() {
               </div>
             </Section>
 
+            {data.mentor ? (
+              <MentorReview mentor={data.mentor} firstProposalId={data.mentor.proposalId} />
+            ) : null}
+
             <div className="grid gap-4 lg:grid-cols-2">
-              <Section title={tr("Mentor and peer review")}>
-                <Panel className="text-sm text-muted-foreground">
-                  {data.mentor ? data.mentor.name : tr("No mentor or peer reviewer is assigned to your account.")}
-                </Panel>
-              </Section>
               <Section title={tr("Supervised work")}>
                 <Panel className="text-sm text-muted-foreground">
                   {data.supervisedWork.length === 0

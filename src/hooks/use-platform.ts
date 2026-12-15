@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { platformService } from "@/services";
+import { markAllNotificationsRead, patchNotification } from "./optimistic";
 import type {
   AIMemorySettings,
   ChatMessage,
@@ -145,19 +146,45 @@ export const useLoadOlder = (conversationId: string) => {
 export const useNotifications = () =>
   useQuery({ queryKey: platformKeys.notifications, queryFn: platformService.notifications });
 
+type NotificationList = Parameters<typeof markAllNotificationsRead>[0];
+
+/** Read or archive shows at once; a failed save puts the old list back, then the list is refetched. */
 export const useUpdateNotification = () => {
   const qc = useQueryClient();
+  const key = platformKeys.notifications;
   return useMutation({
     mutationFn: platformService.updateNotification,
-    onSuccess: () => void qc.invalidateQueries({ queryKey: platformKeys.notifications }),
+    onMutate: async (payload) => {
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<NotificationList>(key);
+      if (previous) {
+        const { id, ...patch } = payload;
+        qc.setQueryData<NotificationList>(key, patchNotification(previous, id, patch));
+      }
+      return { previous };
+    },
+    onError: (_e, _p, context) => {
+      if (context?.previous) qc.setQueryData(key, context.previous);
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: key }),
   });
 };
 
 export const useReadAllNotifications = () => {
   const qc = useQueryClient();
+  const key = platformKeys.notifications;
   return useMutation({
     mutationFn: platformService.readAllNotifications,
-    onSuccess: () => void qc.invalidateQueries({ queryKey: platformKeys.notifications }),
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<NotificationList>(key);
+      if (previous) qc.setQueryData<NotificationList>(key, markAllNotificationsRead(previous));
+      return { previous };
+    },
+    onError: (_e, _p, context) => {
+      if (context?.previous) qc.setQueryData(key, context.previous);
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: key }),
   });
 };
 

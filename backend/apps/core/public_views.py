@@ -59,6 +59,10 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.trust.api.DssFormulaView": (
         "help centre: the published DSS formula and level thresholds, no user data"
     ),
+    "apps.realtime.call_views.LiveKitWebhookView": (
+        "LiveKit room and egress events; proves itself with a JWT signed by our API secret "
+        "that carries the body digest, and answers 404 while calls are off"
+    ),
     "apps.finance.views.QuoteView": (
         "public price quote preview, computed server side, nothing stored"
     ),

@@ -5,7 +5,9 @@ import { motion } from "motion/react";
 import { CTABanner, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { faqPageJsonLd } from "@/components/seo/json-ld";
 import { pricingPlans } from "@/features/marketing/content";
+import { pricingFaqs } from "@/features/marketing/pricing-faqs";
 import { fadeUp, stagger } from "@/animations/presets";
 import { PublicShell } from "@/layouts/public-shell";
 import { cn } from "@/lib/utils";
@@ -15,30 +17,10 @@ export const Route = createFileRoute("/pricing")({
     meta(
       "Pricing — you pay for outcomes, not for access",
       "Free to start, a business plan for teams running several engagements, and negotiated enterprise terms.",
+      { path: "/pricing", jsonLd: faqPageJsonLd(pricingFaqs) ?? [] },
     ),
   component: PricingPage,
 });
-
-// Answers repeat what the contract and checkout already say. No fee numbers here: the quote
-// shows the fee and taxes before anyone funds a project.
-const faqs = [
-  {
-    q: "When am I charged?",
-    a: "You fund the project before work starts. The money is held, and released milestone by milestone after you accept the work.",
-  },
-  {
-    q: "What if scope changes?",
-    a: "Scope changes are written down as a change order. Nothing changes silently.",
-  },
-  {
-    q: "Can I cancel mid-engagement?",
-    a: "Either side may cancel with 7 days notice. Funds that were not spent are refunded. The contract you sign has the exact terms.",
-  },
-  {
-    q: "What fees will I see?",
-    a: "The quote shows the platform fee and any taxes before you fund. Nothing is charged before you fund.",
-  },
-];
 
 function PricingPage() {
   return (
@@ -89,7 +71,7 @@ function PricingPage() {
       <Section muted>
         <SectionIntro title="Questions people ask before signing" />
         <Accordion type="single" collapsible className="mt-8 max-w-3xl">
-          {faqs.map((faq) => (
+          {pricingFaqs.map((faq) => (
             <AccordionItem key={faq.q} value={faq.q}>
               <AccordionTrigger>{faq.q}</AccordionTrigger>
               <AccordionContent className="text-muted-foreground">{faq.a}</AccordionContent>

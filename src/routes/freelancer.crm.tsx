@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
@@ -90,7 +91,7 @@ function CrmPage() {
                         <Panel key={lead.id} padding="sm" className="space-y-2">
                           <p className="text-sm font-medium">{lead.name}</p>
                           <p className="text-xs text-muted-foreground">{lead.company}</p>
-                          <p className="text-sm font-semibold">{money(lead.value)}</p>
+                          <p className="text-sm font-semibold"><MoneyAmount amount={lead.value} currency={"USD"} maximumFractionDigits={0} /></p>
                           <p className="text-xs text-muted-foreground">
                             Next: {lead.nextStep} · {lead.nextStepAt}
                           </p>
@@ -135,7 +136,7 @@ function CrmPage() {
                   <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                     <span className="font-medium">{invoice.number}</span>
                     <span className="text-muted-foreground">{invoice.client}</span>
-                    <span>{money(invoice.amount, invoice.currency)}</span>
+                    <span><MoneyAmount amount={invoice.amount} currency={invoice.currency} maximumFractionDigits={0} /></span>
                     <span className="text-muted-foreground">Due {invoice.dueAt}</span>
                     <StatusPill status={invoice.status} />
                   </li>

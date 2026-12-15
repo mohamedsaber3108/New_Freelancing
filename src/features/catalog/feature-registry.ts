@@ -5,7 +5,7 @@
  * registry powers:
  *   - the public Features / Explore discovery page (`/features`, `/explore`),
  *   - cross-platform discoverability (nav, footer, related-feature sections),
- *   - the USAM Master Ecosystem integration catalogue (USAM-MASTER-FEATURE-LINKS.md + .json),
+ *   - the USAM Master Ecosystem integration catalogue (docs/archive/USAM-MASTER-FEATURE-LINKS.md + .json),
  *     which is generated to match this file.
  *
  * Rules this registry follows (do not break them):
