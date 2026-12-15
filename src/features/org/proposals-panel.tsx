@@ -25,15 +25,16 @@ const STATUS_KEY: Record<ProposalStatus, keyof WsText> = {
 
 const LIVE: ProposalStatus[] = ["sent", "shortlisted"];
 
+/** What the decline button sends: the proposal id and the client's reason (may be empty). */
+export const declineProposal = (a: { id: string; reason: string }) => engagementService.decline(a.id, a.reason);
+
 function ProposalCard({ p, w }: { p: ClientProposal; w: WsText }) {
   const { formatDate } = useI18n();
   const [mode, setMode] = useState<"idle" | "accept" | "decline">("idle");
   const [reason, setReason] = useState("");
   const [contractId, setContractId] = useState<string | null>(null);
   const shortlist = useEngagementMutation(engagementService.shortlist);
-  const decline = useEngagementMutation((a: { id: string; reason: string }) =>
-    engagementService.decline(a.id, a.reason),
-  );
+  const decline = useEngagementMutation(declineProposal);
   const accept = useEngagementMutation(engagementService.accept);
   const busy = shortlist.isPending || decline.isPending || accept.isPending;
   const failed = shortlist.isError || decline.isError || accept.isError;
