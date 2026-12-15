@@ -130,6 +130,27 @@ class ModerationDecision(BaseModel):
         ordering = ["-created_at"]
 
 
+class ContentModerationDecision(BaseModel):
+    """Append-only record of one staff decision on a review, a chat message or a profile
+    (Spec 12 task 2). Content is never deleted: the decision only changes a status or a flag,
+    and the row keeps who decided, what changed and why."""
+
+    kind = models.CharField(max_length=10, db_index=True)  # review | message | profile
+    subject_uuid = models.UUIDField(db_index=True)
+    reviewer = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    action = models.CharField(max_length=10)  # approve | reject | hide | restore | dismiss | remove
+    from_status = models.CharField(max_length=16, blank=True, default="")
+    to_status = models.CharField(max_length=16, blank=True, default="")
+    reason = models.TextField(blank=True, default="")
+
+    class Meta:
+        db_table = "marketplace_content_moderation_decision"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["kind", "subject_uuid", "-created_at"])]
+
+
 class ServicePackageTier(models.TextChoices):
     BASIC = "basic", "Basic"
     STANDARD = "standard", "Standard"
