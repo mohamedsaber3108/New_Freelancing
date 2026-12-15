@@ -21,7 +21,7 @@ Run date: 2026-12-15 (UTC). Run by the final frontend round on branch `freelanci
 | Signed in | ar (RTL) | 20 | 20 | 0 |
 | Total | | 96 | 96 | 0 |
 
-Duration 336 s. No test was retried, skipped or flaky. Nothing needed fixing, so no component changed for this task.
+The sweep ran twice: first on the round's first commits (336 s), then again on the final code of this branch after the code-splitting changes (288 s, same 96 of 96, 0 violations). No test was retried, skipped or flaky. Nothing needed fixing, so no component changed for this task.
 
 ## Limits
 
