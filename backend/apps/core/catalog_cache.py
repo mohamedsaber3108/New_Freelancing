@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import uuid
 
 from django.conf import settings
@@ -16,6 +17,8 @@ from django.core.cache import cache
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models.signals import post_delete, post_save
 from rest_framework.response import Response
+
+logger = logging.getLogger(__name__)
 
 VERSION_KEY = "catalog:version"
 # app_label.ModelName of every model whose rows appear in a cached catalog list.
@@ -43,7 +46,11 @@ def _version() -> str:
 
 
 def invalidate_catalog(**_kwargs) -> None:
-    cache.set(VERSION_KEY, uuid.uuid4().hex, None)
+    # A cache outage must never break a save. Stale entries then expire within the TTL.
+    try:
+        cache.set(VERSION_KEY, uuid.uuid4().hex, None)
+    except Exception:  # noqa: BLE001 - any cache backend error
+        logger.warning("catalog cache invalidation failed", exc_info=True)
 
 
 def connect_signals() -> None:
@@ -67,14 +74,21 @@ class CachedCatalogListMixin:
         if not ttl or request.method != "GET" or request.user.is_authenticated:
             return super().list(request, *args, **kwargs)
         digest = hashlib.sha256(request.get_full_path().encode()).hexdigest()
-        key = f"catalog:{_version()}:{self.__class__.__name__}:{digest}"
-        data = cache.get(key)
+        try:
+            key = f"catalog:{_version()}:{self.__class__.__name__}:{digest}"
+            data = cache.get(key)
+        except Exception:  # noqa: BLE001 - cache down: serve straight from the database
+            logger.warning("catalog cache read failed", exc_info=True)
+            return super().list(request, *args, **kwargs)
         if data is None:
             response = super().list(request, *args, **kwargs)
             if response.status_code != 200:
                 return response
             data = json.loads(json.dumps(response.data, cls=DjangoJSONEncoder))
-            cache.set(key, data, ttl)
+            try:
+                cache.set(key, data, ttl)
+            except Exception:  # noqa: BLE001
+                logger.warning("catalog cache write failed", exc_info=True)
         response = Response(data)
         # Edge/SSR caches may hold it for the TTL; browsers always revalidate.
         response["Cache-Control"] = f"public, max-age=0, s-maxage={ttl}"

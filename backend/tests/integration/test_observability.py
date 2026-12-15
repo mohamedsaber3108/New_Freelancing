@@ -280,3 +280,18 @@ def test_staff_users_list_query_count(db, django_assert_max_num_queries):
     with django_assert_max_num_queries(10):
         resp = api.get("/api/v1/staff/users")
     assert resp.status_code == 200
+
+
+def test_cache_outage_serves_from_database_and_saves_still_work(db, cache_on, monkeypatch):
+    """Redis down must not break the public catalog or a save."""
+    from django.core.cache import cache
+
+    def boom(*_a, **_k):
+        raise ConnectionError("redis down")
+
+    monkeypatch.setattr(cache, "get", boom)
+    monkeypatch.setattr(cache, "set", boom)
+    _make_service(1)  # save -> invalidation fails quietly
+    resp = APIClient().get("/api/v1/services")
+    assert resp.status_code == 200
+    assert resp.json()["data"]["count"] == 1
