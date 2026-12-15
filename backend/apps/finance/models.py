@@ -375,6 +375,9 @@ class PaymentIntent(FSMModelMixin, BaseModel):
         blank=True,
         related_name="payment_intents",
     )
+    # Reference of the consultation booking this intent pays (spec 11 task 5). A plain string:
+    # buying already depends on finance, so a FK would be a migration cycle.
+    consultation_ref = models.CharField(max_length=32, blank=True, default="", db_index=True)
     # Provider fields we need later: client_secret for the checkout, transaction id for
     # refund/void. Never card data.
     provider_data = models.JSONField(default=dict, blank=True)

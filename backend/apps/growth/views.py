@@ -93,6 +93,15 @@ class LandingPageView(APIView):
         return Response(seo.landing_page(skill[:120], city[:60]))
 
 
+class SectorPageView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [SeoFeedThrottle]
+
+    @extend_schema(tags=["seo"], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request, category, industry):
+        return Response(seo.sector_page(category[:120], industry[:120]))
+
+
 # ── Referrals ────────────────────────────────────────────────────────────────
 class ReferralMeView(APIView):
     permission_classes = [IsAuthenticated]

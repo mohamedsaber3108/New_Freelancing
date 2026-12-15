@@ -194,6 +194,7 @@ export const ROUTE_STATUS: Record<string, RouteStatus> = {
   "/security": "real",
   "/server-error": "hidden",
   "/services/$slug": "real",
+  "/services/for/$category/$industry": "real",
   "/services": "real",
   "/session-expired": "hidden",
   "/settings/ai-memory": "real",

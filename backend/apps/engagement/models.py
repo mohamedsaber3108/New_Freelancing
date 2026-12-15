@@ -859,6 +859,23 @@ class HandoverPack(BaseModel):
         ordering = ["-created_at"]
 
 
+class ProjectMeetingRecap(BaseModel):
+    """A recap of a meeting about a project, built from text a member pasted or uploaded (Spec 05
+    meeting.recap, no video needed). The text itself is not kept, only the recap. The handover
+    pack carries these recaps to the next provider."""
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="meeting_recaps")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    kind = models.CharField(max_length=12, default="notes")  # notes | transcript
+    recap = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        db_table = "engagement_project_meeting_recap"
+        ordering = ["created_at"]
+
+
 class InterviewStatus(models.TextChoices):
     PROPOSED = "proposed", "Waiting for the provider"
     CONFIRMED = "confirmed", "Confirmed"

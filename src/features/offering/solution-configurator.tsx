@@ -131,6 +131,7 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
             <Label htmlFor="team-size">Team size — {teamSize} people</Label>
             <Slider
               id="team-size"
+              aria-label="Team size"
               value={[teamSize]}
               min={2}
               max={Math.max(baseTeam + 4, 8)}

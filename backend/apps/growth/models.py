@@ -119,6 +119,9 @@ class LifecycleTrigger(models.TextChoices):
 class LifecycleChannel(models.TextChoices):
     IN_APP = "in_app", "In-app notification"
     EMAIL = "email", "Email (needs marketing opt-in)"
+    # Stub: nothing is ever created or sent on this channel (BLOCKED-OWNER: a WhatsApp Business
+    # account, a Meta-approved marketing template and the user's WhatsApp opt-in).
+    WHATSAPP = "whatsapp", "WhatsApp (not available yet)"
 
 
 class ContentSource(models.TextChoices):
@@ -156,8 +159,8 @@ class LifecycleRule(BaseModel):
 
 class MessageStatus(models.TextChoices):
     DRAFT = "draft", "Draft (needs staff approval)"
-    QUEUED = "queued", "Queued for the notification layer"
-    DELIVERED = "delivered", "Delivered in app"
+    QUEUED = "queued", "Queued (e-mail waits for the sender)"
+    DELIVERED = "delivered", "Delivered"
     CANCELLED = "cancelled", "Cancelled"
 
 

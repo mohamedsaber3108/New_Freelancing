@@ -10,9 +10,34 @@ Request-scoped middleware:
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import logging
+import time
 import uuid
 
+from django.conf import settings
+
 from . import context
+
+access_log = logging.getLogger("usam.access")
+
+
+def hashed_user_id(user) -> str:
+    """A stable 16-hex pseudonym of the user id (HMAC with SECRET_KEY). Logs never carry the raw
+    id, e-mail or name; the same user gives the same value, so a trace can still be followed."""
+    if user is None or not getattr(user, "is_authenticated", False):
+        return ""
+    digest = hmac.new(settings.SECRET_KEY.encode(), str(user.pk).encode(), hashlib.sha256)
+    return digest.hexdigest()[:16]
+
+
+def route_name(request) -> str:
+    """The URL pattern name (or the view name), never the raw path: no ids, no query string."""
+    match = getattr(request, "resolver_match", None)
+    if match is None:
+        return "unmatched"
+    return match.view_name or match.route or "unnamed"
 
 
 class RequestContextMiddleware:
@@ -25,12 +50,22 @@ class RequestContextMiddleware:
         context.set_request_id(request_id)
         context.set_correlation_id(correlation_id)
         request.request_id = request_id
-        try:
-            response = self.get_response(request)
-        finally:
-            pass
+        started = time.monotonic()
+        response = self.get_response(request)
         response["X-Request-ID"] = request_id
         response["X-Correlation-ID"] = correlation_id
+        if getattr(settings, "ACCESS_LOG_ENABLED", True):
+            # Spec 13 task 5: one line per request with who (hashed), what (route name), how long.
+            access_log.info(
+                "request",
+                extra={
+                    "method": request.method,
+                    "route": route_name(request),
+                    "status": response.status_code,
+                    "latency_ms": int((time.monotonic() - started) * 1000),
+                    "user_hash": hashed_user_id(getattr(request, "user", None)),
+                },
+            )
         return response
 
 

@@ -39,9 +39,24 @@ and a keyword block on a listing that only mentions fake reviews to warn against
 CI runs every case of every engine on the baseline and fails if a score drops below `floor` in
 `scores.json`. Refresh it with `manage.py ai_evals --write`.
 
+## Digest through the provider batch API
+`AI_DIGEST_USE_BATCH=true` (default false) sends the daily progress digests as one provider batch
+when `progress.digest` is live on an adapter that supports batches (Anthropic). The jobs wait in
+status `batched` with `AIJob.batch_id`; the engine `progress.digest_poll` (queue bulk, beat every
+10 minutes) reads finished batches, checks each answer with the same schema and number rule as a
+normal call, and writes the AICall rows. A failed item, an invalid answer or a batch older than
+26 hours ends with the deterministic digest. If the batch cannot be submitted (no price row,
+budget, provider error) the per-project path runs instead. Never run against the real provider.
+
+## meeting.recap (text, no video)
+Input is text that a person pastes or uploads (meeting notes or a transcript). Baseline:
+`apps/realtime/recap.py` (marked lines such as "Decision:", "Action:"). The engine may write a
+better summary and find decisions in unmarked text; an answer with a number that is not in the
+text is dropped. Used by `POST /consultations/<ref>/recap` (Spec 11) and
+`POST /projects/<id>/meeting-recaps` (Spec 08 handover pack, field `meetingRecaps`). The eval set
+has 50 cases; the baseline scores 0.84 because 8 cases use unmarked text only a model can read.
+
 ## Not built yet
-`stream()` and `embed()` in the gateway; polling of provider batch jobs (`submit_batch` and
-`fetch_batch` exist and are tested, the gateway runs batch engines one call at a time);
-`meeting.recap` (waits for video); contract clause text (the library has codes and variables only,
+`stream()` and `embed()` in the gateway; contract clause text (the library has codes and variables only,
 `approved: false`, legal must supply wording); Presidio (regex recognisers instead, names and
 addresses are not redacted); Langfuse is a flag only (no package installed).

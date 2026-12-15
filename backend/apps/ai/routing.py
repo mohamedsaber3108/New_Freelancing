@@ -15,6 +15,7 @@ ENGINE_NAMES = (
     "dispute.summarise",
     "moderation.screen",
     "vetting.score",
+    "meeting.recap",
 )
 
 

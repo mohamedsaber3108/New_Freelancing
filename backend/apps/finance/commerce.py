@@ -283,6 +283,10 @@ def settle_intent(intent: PaymentIntent, status: str) -> PaymentIntent:
         from . import funding
 
         return funding.settle_link_intent(intent)
+    if intent.consultation_ref:
+        from . import funding
+
+        return funding.settle_consultation_intent(intent)
 
     if order is not None and order.status == OrderStatus.FUNDED:
         return intent  # already settled

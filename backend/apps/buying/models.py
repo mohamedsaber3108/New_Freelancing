@@ -133,7 +133,10 @@ class ConsultationBooking(BaseModel):
     actual_minutes = models.PositiveIntegerField(null=True, blank=True)
     billed_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     refund_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
-    notes = models.JSONField(default=list, blank=True)  # the expert's notes: the only recap source
+    notes = models.JSONField(default=list, blank=True)  # the expert's own notes
+    # Spec 05 meeting.recap built from pasted or uploaded text (notes or a transcript). Empty
+    # until someone submits text; the recap then reads from here instead of the notes alone.
+    recap = models.JSONField(default=dict, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

@@ -8,7 +8,7 @@ _Written at the end of the run._
 
 ## Overall
 
-153 of 186 spec task lines ✅ (82%) after wave 4 (2026-12-15 06:55 UTC). Integration branch now `freelancing/integration-wave4` (PR into wave3). Full backend suite 1742 passed, 6 skipped, 1 xfailed; frontend checks clean.
+Final independent audit of `freelancing/integration-wave5` (2026-12-15 09:00 UTC): 151 of 184 ✅ (82%), 5 ⛔ waiting on you, 28 🟡 being closed by wave 6. Backend 1808 passed; CI frontend, api-types, secrets green.
 
 ## Conversation tasks
 
@@ -30,21 +30,21 @@ _Written at the end of the run._
 
 | Wave | Scope | State |
 |---|---|---|
-| 4 | gaps of specs 01-15 (PRs 53-57) | ✅ merged into integration-wave4 |
-| 5 | npm upgrades, Sentry, Lighthouse, Uppy/LiveKit client | 🟡 running |
-| 5 | backend gaps: consultation payment, digest batch, meeting.recap, logs, query counts, lifecycle email, Postgres tests in CI | 🟡 running |
-| 5 | frontend gaps: SSR cache, metrics, FAQ sources, shared components, axe sweep, OG images, category pages | 🟡 running |
+| 5 | PRs 59-61 merged into integration-wave5 (PR 62) | ✅ |
+| 6 | last frontend items (dnd-kit, axe sweep, code splitting, hire-page stats, case-study numbers removed) | 🟡 running |
+| 6 | frontend tests and UIs (login-before-checkout, AI dashboard, payout destinations, timers, chat, compare tray) | 🟡 running |
+| 6 | backend (plan fees, real-text Arabic PDF, off-platform invoices, per-minute billing, interview rooms, metrics, log collector, Sentry, k6 register, WhatsApp adapter) | 🟡 running |
 
-## Checklist (spec task lines)
+## Checklist (spec task lines, final audit)
 
 
 ### 01 p0-money-and-access-fixes
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | ✅ |  |
-| 1.1 | ✅ |  |
-| 1.2 | ✅ |  |
+| 1 | 🟡 | process task (rebase, Local CI, PR); see sub-lines |
+| 1.1 | 🟡 | no PR or Local CI run is verifiable from the checkout |
+| 1.2 | 🟡 | no PRs/Local CI verifiable; docs branch untested |
 | 2 | ✅ |  |
 | 2.1 | ✅ |  |
 | 2.2 | ✅ |  |
@@ -63,12 +63,12 @@ _Written at the end of the run._
 | 6.1 | ✅ |  |
 | 6.2 | ✅ |  |
 | 6.3 | ✅ |  |
-| 7 | ✅ |  |
-| 7.1 | ✅ |  |
+| 7 | 🟡 | - |
+| 7.1 | 🟡 | no test exercises the frontend login-before-checkout flow |
 | 7.2 | ✅ |  |
 | 8 | ✅ |  |
-| 9 | ⛔ | - |
-| 9.1 | ⛔ | BLOCKED-OWNER: apply the lifecycle rule to the bucket, install the timer with /etc/usam/backup.env, and run the weekly restore test by hand (it needs the private key, which stays off the server by des |
+| 9 | ✅ |  |
+| 9.1 | ✅ |  |
 
 ### 02 platform-upgrade-and-hygiene
 
@@ -78,13 +78,13 @@ _Written at the end of the run._
 | 1.1 | ✅ |  |
 | 1.2 | ✅ |  |
 | 1.3 | ✅ |  |
-| 2 | 🟡 | 2.2, 2.3, 2.4, 2.5 |
+| 2 | ✅ |  |
 | 2.1 | ✅ |  |
-| 2.2 | ❌ | knip |
-| 2.3 | ❌ | recharts 3 |
-| 2.4 | ❌ | lucide-react 1.x |
-| 2.5 | ❌ | zod 4 |
-| 3 | ❌ | gen:api, api.gen.ts, CI freshness check |
+| 2.2 | ✅ |  |
+| 2.3 | ✅ |  |
+| 2.4 | ✅ |  |
+| 2.5 | ✅ |  |
+| 3 | ✅ |  |
 | 4 | ✅ |  |
 | 5 | ✅ |  |
 
@@ -105,25 +105,25 @@ _Written at the end of the run._
 | 7 | ✅ |  |
 | 8 | ✅ |  |
 
-### 04 search-and-matching-engine
+### 04 Search and matching engine
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | ⛔ | BLOCKED-OWNER: docker-compose.yml and .github/workflows/backend-ci.yml still use postgres:16-alpine (owner commit 80c5cec keeps it on purpose). Switching to pgvector/pgvector:pg16 needs the owner's go |
+| 1 | 🟡 | docker-compose.yml `db` still `postgres:16-alpine` (deliberate, comment points to deploy/RUNBOOK.md); image not switched to pgvector/pgvector:pg16; migration never run against real Postgres |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | ⛔ | BLOCKED-OWNER: the real model is not downloaded or installed. The build host had about 3 GB disk free and under 1 GB RAM free; the model is about 470 MB plus torch. The Dockerfile step was written but |
-| 6 | 🟡 | The PostgreSQL statements (hybrid retrieval and facets) were never run on a real server here: test_postgres_hybrid_retrieval_end_to_end and test_postgres_facets_equal_the_python_counts are skipped on  |
+| 5 | 🟡 | Model download in image build is off by default and the Dockerfile step was written without building an image (comment says so); real SentenceTransformer encoder never run, only a missing-package test |
+| 6 | ⛔ | A PostgreSQL+pgvector server: ::test_postgres_hybrid_retrieval_end_to_end and test_search_gaps.py::test_postgres_facets_equal_the_python_counts are SKIPPED (need Postgres); only SQL shape and the SQLi |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
 | 10 | ✅ |  |
 | 11 | ✅ |  |
-| 12 | ⛔ | BLOCKED-OWNER: p95 under 600 ms was never measured. It needs PostgreSQL on the production host size with 10,000 providers and 30,000 services; the test is skipped on SQLite |
+| 12 | ⛔ | Production-size PostgreSQL server: ::test_postgres_first_page_p95_under_600ms_with_10k_providers_and_30k_services SKIPPED; p95 < 600 ms never measured |
 | 13 | ✅ |  |
 
-### 05 ai-gateway-and-dalel-agents
+### 05 AI gateway and Dalel agents
 
 | Task | Status | Gap |
 |---|---|---|
@@ -132,22 +132,22 @@ _Written at the end of the run._
 | 3 | ✅ |  |
 | 4 | ✅ |  |
 | 5 | ✅ |  |
-| 6 | 🟡 | meeting.recap has no engine, schema, baseline, tests or eval set (see 6.8) |
+| 6 | ✅ |  |
 | 6.1 | ✅ |  |
 | 6.2 | ✅ |  |
 | 6.3 | ✅ |  |
 | 6.4 | ✅ |  |
-| 6.5 | 🟡 | The daily digest still sends one job per project through the gateway; it does not use the provider batch API (Anthropic submit_batch and fetch_batch exist and are tested, but nothing submits the diges |
+| 6.5 | ✅ |  |
 | 6.6 | ✅ |  |
 | 6.7 | ✅ |  |
-| 6.8 | 🟡 | contract.draft is done. meeting.recap is still only a prompt file: the spec says "after Spec 07 video" and that video feature does not exist in this repo. Needs another spec |
+| 6.8 | ✅ |  |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
-| 10 | ✅ |  |
+| 10 | 🟡 | The frontend page has no test of any kind (no script or e2e references it) |
 | 11 | ✅ |  |
 
-### 06 payments-escrow-egypt
+### 06 Payments, escrow and payouts (Egypt)
 
 | Task | Status | Gap |
 |---|---|---|
@@ -156,16 +156,16 @@ _Written at the end of the run._
 | 3 | ✅ |  |
 | 4 | ✅ |  |
 | 5 | ✅ |  |
-| 6 | ✅ |  |
-| 7 | ✅ |  |
+| 6 | 🟡 | Warranty part done. Fee by plan (Individual 5%, Business 3%) is NOT implemented: no plan model or per-plan percentage; fees.py states this as a shortcut pending owner question Q6 |
+| 7 | 🟡 | Backend (destinations, safety rules, weekly batch, bank-file maker/checker) done; no frontend for adding/changing payout destinations (grep of src finds only api.gen.ts); no provider payout API (bank- |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
 | 10 | ✅ |  |
 | 11 | ✅ |  |
-| 12 | ✅ |  |
-| 13 | ⛔ | Needs a Paymob sandbox account, keys, callback URL. Still "not run". |
+| 12 | 🟡 | Checkout, return page and timer helper are tested at source level; no test of the milestone timer action buttons or of the real-balances screen; payout destination UI missing (see 7) |
+| 13 | ⛔ | A Paymob test-mode account, its keys (secret, public, HMAC, API, integration ids) and a public HTTPS staging URL; nothing was run against Paymob |
 
-### 07 realtime-messaging-notifications
+### 07 Real-time messaging, notifications, files and calls
 
 | Task | Status | Gap |
 |---|---|---|
@@ -173,16 +173,16 @@ _Written at the end of the run._
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | ✅ |  |
+| 5 | 🟡 | no test renders or drives the chat UI: typing indicator, read receipts, edit/delete UI and optimistic send are covered only by source-text matching; backend side is tested |
 | 6 | ✅ |  |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
 | 10 | ✅ |  |
-| 11 | ✅ |  |
-| 12 | ✅ |  |
+| 11 | ⛔ | outside party: a LiveKit server/project with URL + API key/secret, an S3 bucket for Egress, a transcription provider (none ships; recap waits at needs_transcript), and counsel-approved recording conse |
+| 12 | ⛔ | outside party: a staging host with Redis layer, Celery worker, Postgres, test users. Local result does not meet target (500 sockets never received; 250 sockets at 10 msg/s p95 7 s). Presence N-squared |
 
-### 08 contracts-milestones-workspace
+### 08 Proposals, contracts, milestones and workspace
 
 | Task | Status | Gap |
 |---|---|---|
@@ -190,14 +190,14 @@ _Written at the end of the run._
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | ✅ |  |
+| 5 | 🟡 | WeasyPrint is not used or installed; PDFs come from a small Pillow writer; Arabic pages are raster images (text not selectable/searchable); no Arabic-capable font on host makes /pdf answer 503 |
 | 6 | ✅ |  |
-| 7 | ✅ |  |
+| 7 | 🟡 | dnd-kit is not installed; the board uses native HTML drag and drop (scripts/task-board.test.mjs asserts this on purpose) |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
 | 10 | ✅ |  |
 
-### 09 trust-reputation-disputes
+### 09 Trust, reputation, verification and disputes
 
 | Task | Status | Gap |
 |---|---|---|
@@ -223,10 +223,9 @@ _Written at the end of the run._
 | 6 | ✅ |  |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
-| 9 | ✅ |  |
+| 9 | 🟡 | no endpoint for a freelancer to create an invoice for an off-platform client (FreelancerInvoicesView is GET list only; only payment links can be created); invoice list has only a query-count test |
 | 10 | ✅ |  |
 | 11 | ✅ |  |
-| 9 | ✅ |  |
 
 ### 11 Client, Business and Enterprise experience
 
@@ -236,19 +235,18 @@ _Written at the end of the run._
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | 🟡 | Paying upfront is not built: nothing calls `confirm_paid`, so a booking stays "waiting for payment" and cannot be completed. The page says so. Needs a finance settle path for consultations (and, for l |
+| 5 | 🟡 | per-minute billing uses minutes typed by the user when finishing (1-480), not measured from a call (Spec 07 duration); UI text still says payment "not switched on" (gaps-11.test.mjs asserts it) althou |
 | 6 | ✅ |  |
 | 7 | ✅ |  |
-| 8 | ✅ |  |
+| 8 | 🟡 | interview scheduling stores a pasted link only ("calendar slot and a link field, no video"); no call room is created (Req 3.2); compare tray has no render test |
 | 9 | ✅ |  |
 | 10 | ✅ |  |
-| 1 | ✅ |  |
 
 ### 12 Admin control center
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | ⛔ | `STAFF_MFA_REQUIRED` still defaults to off, on purpose: turning it on before every staff user has enrolled locks them out. BLOCKED-OWNER: set STAFF_MFA_REQUIRED=true and MFA_ENCRYPTION_KEY once the pa |
+| 1 | 🟡 | enforcement is code-complete but `STAFF_MFA_REQUIRED` still defaults to False (backend/config/settings/base.py:275, docker-compose.yml:70 default false); not turned on; a startup warning is tested ins |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
@@ -265,39 +263,39 @@ _Written at the end of the run._
 | 1 | ✅ |  |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
-| 4 | ✅ |  |
-| 5 | 🟡 | user-id hash, route, latency fields; log shipping |
-| 6 | 🟡 | Frontend Sentry needs @sentry/react (npm): left to the npm agent. No test of the sentry init (needs the sentry package at import time). |
+| 4 | 🟡 | Missing metrics: WebSocket connections, Celery task latency per queue, DB query count per request. Burn-rate alert assumes 99.5% SLO, not read from 00_ANALYSIS/06 s5.1. Alert delivery channels left to |
+| 5 | 🟡 | Shipping to CloudWatch/Loki is off by default; no collector config in repo (docs/ops/log-shipping.md only); 14-day retention not configured |
+| 6 | 🟡 | No test for the backend Sentry init; Dockerfile.frontend/docker-compose do not pass VITE_GIT_SHA (frontend release falls back to git/unknown); needs DSN from owner |
 | 7 | ✅ |  |
-| 8 | 🟡 | SSR cache headers |
-| 9 | 🟡 | sweep of all list endpoints |
-| 10 | ⛔ | k6 is not installed here, so no script was run. No staging run, no measured RPS. Needs staging and seeded ids (BLOCKED-OWNER). |
+| 8 | ✅ |  |
+| 9 | ✅ |  |
+| 10 | 🟡 | No register scenario; no staging run; capacity doc says "not measured yet", no RPS figure. Pre-release run is not wired into deploy |
 
 ### 14 frontend-honesty-design-system
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | No frontend consumer of homepage-metrics (claims were removed instead) |
+| 1 | 🟡 | Case studies kept invented figures (src/features/marketing/content.ts: "Live in 41 days, 1,240 orders", "cut first-response time by 71%") and only carry an "Example" badge, not removed. Endpoint is `/ |
 | 2 | ✅ |  |
-| 3 | 🟡 | Other answers still not checked against backend policy text |
-| 4 | 🟡 | About 30 call sites that build plain strings (labels, template text) still call money() (now locale-aware). Shared PageSkeleton, OfflineBanner, StatusPill, Timeline not built; StatusPill/DataTable dup |
+| 3 | ✅ |  |
+| 4 | 🟡 | Only money formatting has tests; no test for the other components. Migration incomplete: ~20 files still use raw `<table>`/`<Table>`, AiRefined used in 1 file, Timeline in 2, OfflineBanner in 1, PageS |
 | 5 | ✅ |  |
-| 6 | 🟡 | Playwright was not run (no browser here): axe results unverified. |
-| 7 | ❌ | Lighthouse CI needs npm packages: left to the npm agent. |
-| 8 | 🟡 | No Sentry capture (needs npm package); stale times per resource not changed. |
+| 6 | 🟡 | Playwright sweep not run in this audit (needs dev server/browser; instructions forbid build); no evidence of a passing run. helper is a smoke check (wcag2a/aa tags) |
+| 7 | 🟡 | docs/lighthouse-plan.md baseline: LCP 3.6-17.3 s, script ~1.5 MB per route, all routes fail budget; job is report-only. No code-splitting of editor/charts shown; no test |
+| 8 | ✅ |  |
 | 9 | ✅ |  |
 
 ### 15 growth-seo-analytics
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | og:image per entity (meta() already sets a default image) |
-| 2 | 🟡 | AggregateRating still not emitted (no verified reviews exist); no FAQ on other pages, because no other page shows real Q&A |
+| 1 | ✅ |  |
+| 2 | ✅ |  |
 | 3 | ✅ |  |
-| 4 | 🟡 | service category x industry pages |
+| 4 | 🟡 | Req 2.2 content missing: src/routes/hire.$skill.$city.tsx comment says "Price statistics and help-centre FAQs are not shown yet"; only provider cards |
 | 5 | ✅ |  |
 | 6 | ✅ |  |
-| 7 | 🟡 | WhatsApp, unsubscribe link, email sender (depends on spec 07) |
+| 7 | 🟡 | WhatsApp channel is a stub (lifecycle.py line 15 "BLOCKED-OWNER"): no sender, no test of it; needs a WhatsApp Business provider account/templates plus an adapter (adapter code also not written) |
 
 ## Needs from me
 

@@ -12,7 +12,9 @@ A contract with `replacement_guarantee` gets the shorter REPLACEMENT_GUARANTEE_S
 shortlist. Where that flag is set from (the service catalogue) belongs to the catalogue spec: for
 now it is a field on the contract that staff set in admin.
 
-The pack's `callDecisions` come from the recaps of the project's calls (Spec 07 task 11).
+The pack's `callDecisions` come from the recaps of the project's calls (Spec 07 task 11); its
+`meetingRecaps` come from meeting notes or transcripts a member pasted or uploaded (Spec 05
+meeting.recap, no video needed).
 """
 
 from __future__ import annotations
@@ -81,6 +83,17 @@ def build_content(project: Project) -> dict:
                 "actionItems": r.recap.get("action_items", []),
             }
             for r in project.call_rooms.filter(recap_status="ready").order_by("created_at")[:50]
+        ],
+        "meetingRecaps": [
+            {
+                "date": r.created_at.date().isoformat(),
+                "summary": r.recap.get("summary", ""),
+                "decisions": r.recap.get("decisions", []),
+                "actionItems": r.recap.get("action_items", []),
+                "proposedChanges": r.recap.get("proposed_changes", []),
+                "openQuestions": r.recap.get("open_questions", []),
+            }
+            for r in project.meeting_recaps.order_by("created_at")[:50]
         ],
         "fundsHeld": [
             {"name": m.name, "amount": str(m.amount), "currency": m.currency, "state": m.state}

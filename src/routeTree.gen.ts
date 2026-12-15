@@ -231,6 +231,7 @@ import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.c
 import { Route as SitemapsKindPageRouteImport } from './routes/sitemaps.$kind.$page'
 import { Route as FreelancerServicesIdIndexRouteImport } from './routes/freelancer.services.$id.index'
 import { Route as FreelancerServicesIdEditRouteImport } from './routes/freelancer.services.$id.edit'
+import { Route as ServicesForCategoryIndustryRouteImport } from './routes/services.for.$category.$industry'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -1349,6 +1350,12 @@ const FreelancerServicesIdEditRoute =
     path: '/services/$id/edit',
     getParentRoute: () => FreelancerRoute,
   } as any)
+const ServicesForCategoryIndustryRoute =
+  ServicesForCategoryIndustryRouteImport.update({
+    id: '/services/for/$category/$industry',
+    path: '/services/for/$category/$industry',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1572,6 +1579,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/projects/': typeof FreelancerProjectsIndexRoute
   '/freelancer/services/': typeof FreelancerServicesIndexRoute
   '/freelancer/services/$id/edit': typeof FreelancerServicesIdEditRoute
+  '/services/for/$category/$industry': typeof ServicesForCategoryIndustryRoute
   '/freelancer/services/$id/': typeof FreelancerServicesIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -1790,6 +1798,7 @@ export interface FileRoutesByTo {
   '/freelancer/projects': typeof FreelancerProjectsIndexRoute
   '/freelancer/services': typeof FreelancerServicesIndexRoute
   '/freelancer/services/$id/edit': typeof FreelancerServicesIdEditRoute
+  '/services/for/$category/$industry': typeof ServicesForCategoryIndustryRoute
   '/freelancer/services/$id': typeof FreelancerServicesIdIndexRoute
 }
 export interface FileRoutesById {
@@ -2015,6 +2024,7 @@ export interface FileRoutesById {
   '/freelancer/projects/': typeof FreelancerProjectsIndexRoute
   '/freelancer/services/': typeof FreelancerServicesIndexRoute
   '/freelancer/services/$id/edit': typeof FreelancerServicesIdEditRoute
+  '/services/for/$category/$industry': typeof ServicesForCategoryIndustryRoute
   '/freelancer/services/$id/': typeof FreelancerServicesIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -2241,6 +2251,7 @@ export interface FileRouteTypes {
     | '/freelancer/projects/'
     | '/freelancer/services/'
     | '/freelancer/services/$id/edit'
+    | '/services/for/$category/$industry'
     | '/freelancer/services/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -2459,6 +2470,7 @@ export interface FileRouteTypes {
     | '/freelancer/projects'
     | '/freelancer/services'
     | '/freelancer/services/$id/edit'
+    | '/services/for/$category/$industry'
     | '/freelancer/services/$id'
   id:
     | '__root__'
@@ -2683,6 +2695,7 @@ export interface FileRouteTypes {
     | '/freelancer/projects/'
     | '/freelancer/services/'
     | '/freelancer/services/$id/edit'
+    | '/services/for/$category/$industry'
     | '/freelancer/services/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -2797,6 +2810,7 @@ export interface RootRouteChildren {
   OauthGoogleCallbackRoute: typeof OauthGoogleCallbackRoute
   SitemapsKindPageRoute: typeof SitemapsKindPageRoute
   ExpertsExpertIdIndexRoute: typeof ExpertsExpertIdIndexRoute
+  ServicesForCategoryIndustryRoute: typeof ServicesForCategoryIndustryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -4355,6 +4369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerServicesIdEditRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/services/for/$category/$industry': {
+      id: '/services/for/$category/$industry'
+      path: '/services/for/$category/$industry'
+      fullPath: '/services/for/$category/$industry'
+      preLoaderRoute: typeof ServicesForCategoryIndustryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -4750,6 +4771,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthGoogleCallbackRoute: OauthGoogleCallbackRoute,
   SitemapsKindPageRoute: SitemapsKindPageRoute,
   ExpertsExpertIdIndexRoute: ExpertsExpertIdIndexRoute,
+  ServicesForCategoryIndustryRoute: ServicesForCategoryIndustryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

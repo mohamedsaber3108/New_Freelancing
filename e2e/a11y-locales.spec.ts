@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 import { expectNoSeriousA11yViolations } from "./helpers/axe";
+import { waitForMotionToSettle } from "./helpers/settle";
+import { PUBLIC_SWEEP } from "./helpers/public-routes";
 
 /**
- * axe sweep (spec 14, task 6): three public pages in English and Arabic.
+ * axe sweep (spec 14, task 6): every static public page in English and Arabic (see helpers/public-routes.ts).
  * The locale is set the way the app stores it (zustand persist, key "platform-preferences"),
  * so the page renders in that language from the first paint.
  */
-const PAGES = ["/", "/pricing", "/how-it-works"];
+const PAGES = PUBLIC_SWEEP;
 
 for (const locale of ["en", "ar"] as const) {
   for (const path of PAGES) {
@@ -31,6 +33,7 @@ for (const locale of ["en", "ar"] as const) {
         ),
       );
       await page.waitForTimeout(1500); // JS-driven entrance transitions (cookie banner) are not in getAnimations
+      await waitForMotionToSettle(page);
       await expectNoSeriousA11yViolations(page, `${path} (${locale})`);
     });
   }

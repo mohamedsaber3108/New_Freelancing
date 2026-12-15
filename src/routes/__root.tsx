@@ -19,6 +19,7 @@ import {
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppProviders } from "../app/providers";
 import { StepUpDialog } from "@/features/auth/step-up-dialog";
+import { OfflineBanner } from "../components/states/state-views";
 import { CommandPalette } from "../components/navigation/command-palette";
 
 function NotFoundComponent() {
@@ -146,6 +147,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
+        <OfflineBanner />
         <CommandPalette />
         <StepUpDialog />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

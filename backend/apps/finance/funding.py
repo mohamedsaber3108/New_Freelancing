@@ -235,3 +235,68 @@ def settle_link_intent(intent: PaymentIntent) -> PaymentIntent:
     link.save(update_fields=["status", "paid_at", "updated_at"])
     emit("payment_link.paid", "payment_link", str(link.uuid), {"amount": str(link.amount)})
     return intent
+
+
+# ── Consultation bookings (spec 11 task 5) ───────────────────────────────────
+def pay_consultation(booking, user, billing: dict) -> PaymentIntent:
+    """Take the upfront price of a booking through the configured gateway. The amount and
+    currency come from the booking snapshot, never from the request. With the mock gateway
+    the payment settles at once; a real provider settles it later through its webhook."""
+    from apps.buying.models import BookingStatus
+
+    with transaction.atomic():
+        intent = (
+            PaymentIntent.objects.select_for_update()
+            .filter(consultation_ref=booking.reference, status=PaymentStatus.PROCESSING)
+            .first()
+        )
+        if intent is None:
+            if booking.status != BookingStatus.PENDING_PAYMENT:
+                return PaymentIntent.objects.filter(consultation_ref=booking.reference).first()
+            intent = PaymentIntent.objects.create(
+                user=user,
+                reference=commerce._ref("PAY"),
+                amount=booking.price,
+                currency=booking.currency,
+                status=PaymentStatus.PROCESSING,
+                consultation_ref=booking.reference,
+            )
+            intent = charge(intent, billing)
+        if intent.status == PaymentStatus.SUCCEEDED:
+            commerce.settle_intent(intent, PaymentStatus.SUCCEEDED)
+        elif intent.status == PaymentStatus.FAILED:
+            commerce.settle_intent(intent, PaymentStatus.FAILED)
+        return intent
+
+
+def settle_consultation_intent(intent: PaymentIntent) -> PaymentIntent:
+    """A succeeded consultation payment: post it to the ledger and confirm the booking."""
+    from apps.buying import services as buying
+    from apps.buying.models import BookingStatus, ConsultationBooking
+
+    booking = (
+        ConsultationBooking.objects.select_for_update()
+        .select_related("expert__provider")
+        .filter(reference=intent.consultation_ref)
+        .first()
+    )
+    if intent.status in _DEAD:
+        return intent
+    if booking is None or (booking.price, booking.currency) != (intent.amount, intent.currency):
+        commerce._flag_for_review(intent, "Payment does not match the consultation booking.")
+        return intent
+    if booking.status not in (BookingStatus.PENDING_PAYMENT, BookingStatus.CONFIRMED):
+        commerce._flag_for_review(intent, f"Consultation is {booking.status}; payment not applied.")
+        return intent
+    if can_proceed(intent.succeed):
+        intent.succeed()
+        intent.save(update_fields=["status", "updated_at"])
+    ledger.post_consultation_payment(
+        intent.reference,
+        provider_user=booking.expert.provider.owner_user,
+        amount=intent.amount,
+        currency=intent.currency,
+    )
+    buying.confirm_paid(booking.pk)
+    emit("consultation.paid", "consultation", booking.reference, {"amount": str(intent.amount)})
+    return intent

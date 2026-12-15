@@ -613,6 +613,12 @@ export const phrasesAr: Record<string, string> = {
     "لا يوجد مقدّمو خدمات معلنون لهذه المهارة وهذه المدينة بعد.",
   "No reviews yet": "لا توجد تقييمات بعد",
   "View profile": "عرض الملف الشخصي",
+  "Published services in this category from providers who work in this industry.":
+    "خدمات منشورة في هذا التصنيف من مقدّمي خدمات يعملون في هذا القطاع.",
+  "No services listed yet": "لا توجد خدمات معلنة بعد",
+  "No published services match this category and industry yet.":
+    "لا توجد خدمات منشورة لهذا التصنيف وهذا القطاع بعد.",
+  "View service": "عرض الخدمة",
 
   // ── Search and matching (Spec 04): shortlist, invitations, semantic fallback ──
   "Semantic search is unavailable. Showing keyword results.":
@@ -1236,4 +1242,15 @@ export const phrasesAr: Record<string, string> = {
     "سجل واحد للكفاءات الداخلية والمستقلين والموردين.",
   "The slot is held for you. Payment for consultations is not open yet, so nothing was charged and no call link exists yet.":
     "الموعد محجوز لك. الدفع للاستشارات غير متاح بعد، لذلك لم يُخصم أي مبلغ ولا يوجد رابط للمكالمة حتى الآن.",
+  "Upload images": "رفع الصور",
+  "Start video call": "بدء مكالمة فيديو",
+  "Allow this call to be recorded": "السماح بتسجيل هذه المكالمة",
+  "Join call": "الانضمام إلى المكالمة",
+  "Leave call": "مغادرة المكالمة",
+  "Video call": "مكالمة فيديو",
+  "Mute": "كتم الصوت",
+  "Unmute": "إلغاء الكتم",
+  "Camera on": "تشغيل الكاميرا",
+  "Camera off": "إيقاف الكاميرا",
+  "Could not start the call. Try again.": "تعذّر بدء المكالمة. حاول مرة أخرى.",
 };

@@ -78,6 +78,13 @@
       "arabic_cases": 49,
       "baseline_score": 0.98,
       "floor": 0.98
+    },
+    {
+      "engine": "meeting.recap",
+      "cases": 50,
+      "arabic_cases": 25,
+      "baseline_score": 0.84,
+      "floor": 0.84
     }
   ]
 }

@@ -38,6 +38,7 @@ from .models import (
 logger = logging.getLogger("usam")
 
 UNSUB_SALT = "notify.unsubscribe"
+MARKETING = "marketing"  # unsubscribe category of lifecycle e-mail: withdraws the marketing opt-in
 # Security mail is never held for a digest and has no unsubscribe link.
 ALWAYS_IMMEDIATE = {"security"}
 _DEFAULT_CHANNELS = {"email": True, "push": True, "inApp": True, "whatsapp": False}
@@ -120,6 +121,9 @@ def apply_unsubscribe(token: str):
     user = get_user_model().objects.filter(uuid=data.get("u")).first()
     if user is None or category in ALWAYS_IMMEDIATE:
         return None
+    if category == MARKETING:
+        _withdraw_marketing_email(user)
+        return user, category
     prefs = pj.notification_preferences(user)
     channels = [dict(c) for c in prefs["channels"]]
     if category == "all":  # the digest's link: stop every email except security
@@ -134,6 +138,22 @@ def apply_unsubscribe(token: str):
         row["email"] = False
     pj.save_notification_preferences(user, {"channels": channels})
     return user, category
+
+
+def _withdraw_marketing_email(user) -> None:
+    """The link in a lifecycle e-mail: withdraw the marketing e-mail opt-in (and so the consent)."""
+    from apps.legal import services as legal
+    from apps.legal.models import MarketingPreference
+
+    pref = MarketingPreference.objects.filter(user=user).first()
+    legal.save_marketing_preferences(
+        user,
+        email=False,
+        sms=bool(pref and pref.sms),
+        push=bool(pref and pref.push),
+        partner=bool(pref and pref.partner),
+        source="unsubscribe_link",
+    )
 
 
 # ── email ───────────────────────────────────────────────────────────────────────
@@ -162,6 +182,25 @@ def _send_mail(user, subject: str, text: str, templates: list[str], context: dic
     )
     msg.attach_alternative(html, "text/html")
     CircuitBreaker("email").call(msg.send)  # open circuit: the fan-out engine retries later
+
+
+def send_marketing_email(user, subject: str, body: str) -> bool:
+    """One marketing (lifecycle) e-mail through the same sender as every other e-mail: the
+    suppression list is honoured and the signed unsubscribe link and the List-Unsubscribe headers
+    are added. The caller has already checked the marketing opt-in. Returns False when the
+    address is missing or suppressed (nothing sent). A provider failure raises, so the caller can
+    leave the message queued and try again."""
+    if not user.email or _suppressed(user.email):
+        return False
+    _send_mail(
+        user,
+        subject,
+        f"{body}\n\n{unsubscribe_url(user, MARKETING)}",
+        ["emails/lifecycle.{lang}.html"],
+        {"body": body},
+        MARKETING,
+    )
+    return True
 
 
 def _record(n: PlatformNotification, channel: str, status: str, detail: str = "") -> bool:

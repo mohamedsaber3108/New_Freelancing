@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { expectNoSeriousA11yViolations } from "./helpers/axe";
+import { waitForMotionToSettle } from "./helpers/settle";
 import { SWEEP } from "./helpers/authenticated-routes";
 
 /**
@@ -57,6 +58,7 @@ for (const locale of ["en", "ar"] as const) {
               .map((a) => a.finished.catch(() => null)),
           ),
         );
+        await waitForMotionToSettle(page);
         await expectNoSeriousA11yViolations(page, `${role} ${path} (${locale})`);
       });
     }

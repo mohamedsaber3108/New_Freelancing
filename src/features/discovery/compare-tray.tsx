@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { money } from "@/design-system/money-text";
 import { GitCompareArrows, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,11 +20,13 @@ import type { ComparePoints, DiscoveryItem } from "@/types/discovery";
  */
 type Row = { key: string; label: string; value: (item: DiscoveryItem) => string };
 
-const money = (item: DiscoveryItem) =>
-  item.price ? `${item.price.amount} ${item.price.currency}${item.priceSuffix}` : "";
+const priceText = (item: DiscoveryItem) =>
+  item.price
+    ? `${money(Number(item.price.amount), item.price.currency, undefined)}${item.priceSuffix}`
+    : "";
 
 const BASE_ROWS: Row[] = [
-  { key: "price", label: "Price", value: (i) => money(i) || i.compare?.price || "" },
+  { key: "price", label: "Price", value: (i) => priceText(i) || i.compare?.price || "" },
   {
     key: "rating",
     label: "Rating",

@@ -1,10 +1,14 @@
 import { createRouter } from "@tanstack/react-router";
 import { RouteErrorBoundary } from "@/components/states/route-error";
+import { PageSkeleton } from "@/components/states/state-views";
 import { createQueryClient } from "@/lib/query-client";
+import { initSentry } from "@/lib/sentry";
 
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
+  // Browser only, and only when VITE_SENTRY_DSN was set at build time.
+  void initSentry().catch(() => undefined);
   const queryClient = createQueryClient();
 
   const router = createRouter({
@@ -13,6 +17,7 @@ export const getRouter = () => {
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: RouteErrorBoundary,
+    defaultPendingComponent: PageSkeleton,
   });
 
   return router;
