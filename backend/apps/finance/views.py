@@ -17,7 +17,7 @@ from rest_framework.views import APIView
 from apps.core import audit
 from apps.core.events import emit
 
-from . import commerce, pricing, projections
+from . import commerce, pricing, projections, webhooks
 
 
 def _user(request):
@@ -62,7 +62,7 @@ class QuoteView(APIView):
     responses={200: OpenApiResponse(description="ContractSummary")},
 )
 class ContractView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         result = commerce.build_contract(request.data or {}, user=_user(request))
@@ -78,7 +78,7 @@ class ContractView(APIView):
     responses={200: OpenApiResponse(description="CheckoutSummary")},
 )
 class CheckoutView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "payment"
 
@@ -110,8 +110,11 @@ class FundView(APIView):
 
     def post(self, request):
         result = commerce.fund_order(request.data or {}, user=_user(request))
-        emit("order.funded", "order", result["reference"], {"amount": result["fundedAmount"]})
-        audit.record("order.funded", resource_type="order", resource_id=result["projectId"])
+        if result["status"] == "failed":
+            raise commerce.PaymentFailed()
+        if result["status"] == "funded":
+            emit("order.funded", "order", result["reference"], {"amount": result["fundedAmount"]})
+            audit.record("order.funded", resource_type="order", resource_id=result["projectId"])
         return Response(result)
 
 
@@ -179,7 +182,6 @@ class FreelancerPricingView(APIView):
 
 # ── Stripe webhook (async settlement) ────────────────────────────────────────
 from django.conf import settings  # noqa: E402
-from rest_framework.permissions import AllowAny  # noqa: E402
 
 
 @extend_schema(
@@ -196,8 +198,6 @@ class StripeWebhookView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        from . import gateways
-
         secret = getattr(settings, "STRIPE_WEBHOOK_SECRET", "") or ""
         payload = request.body
         event = None
@@ -215,13 +215,13 @@ class StripeWebhookView(APIView):
             # No signing secret: refuse, never trust an unsigned body.
             return Response({"received": False}, status=503)
 
-        etype = event.get("type", "")
-        obj = (event.get("data", {}) or {}).get("object", {}) or {}
-        gateway_ref = obj.get("id", "")
-        if etype == "payment_intent.succeeded":
-            gateways.StripeGateway().settle_from_webhook(gateway_ref, "succeeded")
-            emit("payment.succeeded", "payment_intent", gateway_ref, {})
-        elif etype == "payment_intent.payment_failed":
-            gateways.StripeGateway().settle_from_webhook(gateway_ref, "failed")
-            emit("payment.failed", "payment_intent", gateway_ref, {})
-        return Response({"received": True})
+        import json
+
+        try:
+            raw = json.loads(payload or b"{}")
+        except ValueError:
+            raw = None
+        first_time = webhooks.handle_event(
+            "stripe", event, verified=bool(secret), raw=raw if isinstance(raw, dict) else None
+        )
+        return Response({"received": True, "duplicate": not first_time})

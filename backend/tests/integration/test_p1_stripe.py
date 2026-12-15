@@ -79,7 +79,11 @@ def test_stripe_async_intent_settled_by_webhook(monkeypatch):
     # No webhook secret set -> body is trusted directly (dev mode).
     resp = api.post(
         "/api/v1/webhooks/stripe",
-        {"type": "payment_intent.succeeded", "data": {"object": {"id": "pi_async"}}},
+        {
+            "id": "evt_async",
+            "type": "payment_intent.succeeded",
+            "data": {"object": {"id": "pi_async", "amount": 5000, "currency": "usd"}},
+        },
         format="json",
     )
     assert resp.status_code == 200

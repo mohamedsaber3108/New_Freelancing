@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCreateCheckout, useFundProject } from "@/hooks/use-platform-data";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { useEngagementStore } from "@/stores/engagement-store";
 
 import { Bullets, ConfirmAction, KeyValue, StepGate, money } from "./journey-kit";
@@ -18,6 +19,7 @@ export function ContractReview() {
   const navigate = useNavigate();
   const { contract, quote, contractAccepted, acceptContract, setCheckout } = useEngagementStore();
   const createCheckout = useCreateCheckout();
+  const requireLogin = useRequireLogin();
 
   if (!contract || !quote)
     return (
@@ -39,6 +41,7 @@ export function ContractReview() {
   ];
 
   const proceed = () => {
+    if (!requireLogin()) return;
     acceptContract(true);
     createCheckout.mutate(
       { contract, quote },
@@ -134,7 +137,9 @@ export function FundingCheckout() {
   const navigate = useNavigate();
   const { checkout, contract, setFunding } = useEngagementStore();
   const fund = useFundProject();
+  const requireLogin = useRequireLogin();
   const [method, setMethod] = useState("card");
+  const [confirming, setConfirming] = useState(false);
 
   if (!checkout || !contract)
     return (
@@ -146,7 +151,8 @@ export function FundingCheckout() {
       />
     );
 
-  const submit = () =>
+  const submit = () => {
+    if (!requireLogin()) return;
     fund.mutate(
       {
         checkoutId: checkout.id,
@@ -158,11 +164,18 @@ export function FundingCheckout() {
       },
       {
         onSuccess: (result) => {
+          // The server answers "processing" while the provider has not confirmed the payment.
+          // Nothing is funded yet, so stay here instead of showing a funded project.
+          if (result.status === "processing") {
+            setConfirming(true);
+            return;
+          }
           setFunding(result);
           void navigate({ to: "/checkout/success" });
         },
       },
     );
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -259,6 +272,11 @@ export function FundingCheckout() {
           error={fund.isError ? "The payment could not be authorised. No funds were taken." : null}
           onConfirm={submit}
         />
+        {confirming && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Your payment is being confirmed. The project is funded once it clears.
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">
           You will see a final confirmation before anything is charged.
         </p>

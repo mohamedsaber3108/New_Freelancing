@@ -94,6 +94,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # USAM: attach request_id + correlation to every request/log line.
     "apps.core.middleware.RequestContextMiddleware",
+    # USAM: 64 KB body limit on the views listed in apps/core/public_views.py.
+    "apps.core.public_views.PublicBodyLimitMiddleware",
     # USAM: resolve tenant/workspace context from authenticated identity.
     "apps.core.middleware.TenantContextMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -189,7 +191,7 @@ REST_FRAMEWORK = {
     # REMOTE_ADDR (a client cannot spoof it). Set to the real proxy count in deploy.
     "NUM_PROXIES": config("NUM_PROXIES", default=0, cast=int),
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "60/min",
+        "anon": config("THROTTLE_ANON", default="30/min"),
         "user": "1000/min",
         # T5 stricter per-endpoint scopes (owner may change; see plan DECISIONS).
         "auth_login": config("THROTTLE_AUTH_LOGIN", default="10/min"),

@@ -146,13 +146,14 @@ class StripeGateway(PaymentGateway):
         return intent
 
     def settle_from_webhook(self, gateway_ref: str, status: str) -> PaymentIntent | None:
-        """Called by the webhook handler to finalize an async payment."""
+        """Called by the webhook handler to finalize an async payment (via settle_intent)."""
+        from .commerce import settle_intent
+
         intent = PaymentIntent.objects.filter(gateway_ref=gateway_ref).first()
         if not intent:
             return None
-        intent.status = PaymentStatus.SUCCEEDED if status == "succeeded" else PaymentStatus.FAILED
-        intent.save(update_fields=["status", "updated_at"])
-        return intent
+        verdict = PaymentStatus.SUCCEEDED if status == "succeeded" else PaymentStatus.FAILED
+        return settle_intent(intent, verdict)
 
 
 _GATEWAYS = {"mock": MockGateway(), "stripe": StripeGateway()}
