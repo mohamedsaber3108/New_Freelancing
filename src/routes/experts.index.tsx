@@ -5,7 +5,7 @@ import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/experts/")({
-  head: () => meta("Experts — diagnosis and second opinions on demand", "Book specialists for consultations and diagnosis, with specialty, experience, consultation rate, availability and rating shown before you book."),
+  head: () => meta("Experts — diagnosis and second opinions on demand", "Book specialists for consultations and diagnosis, with specialty, experience, consultation rate, availability and rating shown before you book.", { path: "/experts" }),
   component: Page,
 });
 

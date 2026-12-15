@@ -18,6 +18,8 @@ from rest_framework.settings import api_settings
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.ai.dalel import runtime as ai_runtime
+from apps.ai.dalel.brief import CLARIFY as ai_clarify
 from apps.core import audit
 from apps.core.events import emit
 
@@ -29,6 +31,23 @@ from .models import DiscoverySession, DiscoveryTurn, MatchFeedback, MatchRequest
 # Search scans rows in Python per request: rate-limit it by scope name ("search").
 # Keeps the global anon/user classes (empty in test settings) and adds the scoped one.
 SEARCH_THROTTLES = [*api_settings.DEFAULT_THROTTLE_CLASSES, ScopedRateThrottle]
+
+
+def _subject(request) -> str:
+    """Stable id for picking a ranking version in an A/B test. Never stored."""
+    if request.user and request.user.is_authenticated:
+        return f"user:{request.user.pk}"
+    return f"ip:{request.META.get('REMOTE_ADDR', '')}"
+
+
+def _search_response(request, filters):
+    trace: dict = {}
+    result = search_engine.search(filters, subject=_subject(request), trace=trace)
+    response = Response(result)
+    if trace:  # headers, not body: the response shape is unchanged
+        response["X-Search-Query-Id"] = trace["query_id"]
+        response["X-Ranking-Version"] = trace["ranking_version"]
+    return response
 
 
 def _now_iso():
@@ -50,8 +69,7 @@ class DiscoverySearchView(APIView):
     throttle_scope = "search"
 
     def post(self, request):
-        result = search_engine.search(search_engine.parse_filters(request.data))
-        return Response(result)
+        return _search_response(request, search_engine.parse_filters(request.data))
 
 
 @extend_schema(tags=["discovery"], responses={200: OpenApiResponse(description="DiscoveryItem")})
@@ -121,7 +139,10 @@ class AnalyzeView(APIView):
             "suggestions": brief["clarifications"][:3],
         }
         # _intent is kept internal; the frontend brief shape has no intent field.
-        return Response({"brief": brief, "turn": turn})
+        # The brief above is the deterministic reading. `ai` says whether a model refinement
+        # was queued (Spec 05): poll GET /ai/runs/{runId}. No model runs in this request.
+        ai = ai_runtime.submit("brief.extract", {"text": text}, actor=request.user, baseline=brief)
+        return Response({"brief": brief, "turn": turn, "ai": ai})
 
 
 @extend_schema(
@@ -143,6 +164,22 @@ class ReplyView(APIView):
             "at": _now_iso(),
             "suggestions": ["Show me options", "Find matches", "Adjust budget"],
         }
+        # With the current brief and the answer, also return the re-read brief (deterministic)
+        # and queue the model refinement (brief.clarify). Without a brief the reply is unchanged.
+        data = request.data or {}
+        brief = data.get("brief")
+        if isinstance(brief, dict) and isinstance(data.get("text"), str):
+            payload = {
+                "brief": brief,
+                "answers": [
+                    {"question": str(data.get("question", ""))[:300], "answer": data["text"][:4000]}
+                ],
+            }
+            updated = ai_clarify.baseline(payload, request.user)
+            turn["brief"] = updated
+            turn["ai"] = ai_runtime.submit(
+                "brief.clarify", payload, actor=request.user, baseline=updated
+            )
         return Response(turn)
 
 
@@ -194,11 +231,20 @@ class MatchesView(APIView):
         data = request.data or {}
         brief = data.get("brief", {})
         path = data.get("path", "talent")
-        candidates = matches_for(brief, path)
+        from apps.search import ranking
+
+        subject = str(request.user.pk) if request.user.is_authenticated else None
+        config = ranking.resolve(subject)
+        candidates = matches_for(brief, path, config)
 
         # Persist the match request + candidates when authenticated.
         if request.user and request.user.is_authenticated:
-            mr = MatchRequest.objects.create(user=request.user, mode=path, filters={"brief": brief})
+            mr = MatchRequest.objects.create(
+                user=request.user,
+                mode=path,
+                filters={"brief": brief},
+                ranking_version=config.version,
+            )
             from .models import CandidateMatch
 
             for i, c in enumerate(candidates):
@@ -211,6 +257,7 @@ class MatchesView(APIView):
                     rank=i,
                     risk_level=c["risk"]["level"],
                     risk_note=c["risk"]["note"],
+                    ranking_version=config.version,
                 )
             emit("match.generated", "match_request", str(mr.uuid), {"count": len(candidates)})
         return Response(
@@ -237,7 +284,7 @@ class UnifiedSearchView(APIView):
         for key in ("page", "pageSize", "minRating", "maxPrice"):
             if key in params:
                 raw[key] = params[key]
-        return Response(search_engine.search(search_engine.parse_filters(raw)))
+        return _search_response(request, search_engine.parse_filters(raw))
 
 
 @extend_schema(
@@ -261,6 +308,14 @@ class MatchFeedbackView(APIView):
             candidate_uuid=data.get("candidateId", ""),
             kind=data.get("kind", "click"),
             reason=data.get("reason", ""),
+        )
+        from apps.search import service
+
+        service.record_feedback(
+            data.get("queryId"),
+            data.get("candidateId", ""),
+            data.get("kind", "click"),
+            request.user,
         )
         return Response({"recorded": True})
 

@@ -168,10 +168,10 @@ def _risks(brief, path):
 
 
 # ── match candidates ──────────────────────────────────────────────────────────
-def matches_for(brief: dict, path: str) -> list[dict]:
+def matches_for(brief: dict, path: str, config=None) -> list[dict]:
     """Rank the visible provider corpus for the brief; return MatchCandidate[]."""
     providers = list(_visible_providers())
-    ranked = matching.rank_providers(providers, brief, limit=12)
+    ranked = matching.rank_providers(providers, brief, limit=12, config=config)
 
     candidates: list[dict] = []
     for provider, result in ranked:

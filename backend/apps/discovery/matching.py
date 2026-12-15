@@ -43,39 +43,71 @@ def _skill_overlap(required: list[str], provider_skills: list[str]) -> tuple[flo
     return (len(matched) / len(req)) if req else 0.0, missing
 
 
+def provider_features(provider, verified: int | None = None) -> dict:
+    """Plain-data ranking inputs for a provider (JSON-safe; stored on the search document).
+
+    `verified` is the count of skills with verified evidence. Pass it when the caller already
+    has it from prefetched rows; otherwise it is read from the database, one query per skill.
+    """
+    pskills = list(provider.provider_skills.all())
+    if verified is None:
+        verified = sum(1 for ps in pskills if ps.is_verified)
+    price = provider.starting_price_amount or provider.hourly_rate_amount or 0
+    return {
+        "skills": [ps.skill.name for ps in pskills],
+        "industries": [i.name for i in provider.industries.all()],
+        "verified": verified,
+        "completed_projects": provider.completed_projects,
+        "availability": provider.availability,
+        "price": float(price),
+        "success_rate": provider.success_rate,
+        "rating": provider.rating,
+        "review_count": provider.review_count,
+    }
+
+
+def _weights(config) -> dict:
+    if config is None:
+        return WEIGHTS
+    return config.get("weights", config) if isinstance(config, dict) else config.weights
+
+
 def match_provider(provider, brief: dict) -> MatchResult:
-    """Score a talent.Provider against a structured brief."""
-    provider_skills = [ps.skill.name for ps in provider.provider_skills.all()]
+    """Score a talent.Provider against a structured brief (thin adapter over the pure ranker)."""
+    return rank_from_features(provider_features(provider), brief)
+
+
+def rank_from_features(features: dict, brief: dict, config=None) -> MatchResult:
+    """Pure ranker: score a feature dict (see `provider_features`) against a brief.
+
+    `config` is None (built-in WEIGHTS), a weights dict, or an object with `.weights`
+    (a search.RankingConfig row). No database access.
+    """
+    weights = _weights(config)
+    provider_skills = features["skills"]
     required = brief.get("skills") or []
 
     skill_fit, missing = _skill_overlap(required, provider_skills)
 
     industry_fit = (
-        1.0
-        if (brief.get("industry") and provider.industries.filter(name=brief["industry"]).exists())
-        else 0.5
+        1.0 if (brief.get("industry") and brief["industry"] in features["industries"]) else 0.5
     )
 
     # Evidence: verified skills + completed projects proxy.
-    verified = sum(1 for ps in provider.provider_skills.all() if ps.is_verified)
-    evidence_fit = min(1.0, 0.3 + 0.1 * verified + min(0.4, provider.completed_projects / 100))
+    verified = features["verified"]
+    completed = features["completed_projects"]
+    evidence_fit = min(1.0, 0.3 + 0.1 * verified + min(0.4, completed / 100))
 
     availability_fit = {"available": 1.0, "limited": 0.7, "booked": 0.3, "unavailable": 0.1}.get(
-        provider.availability, 0.5
+        features["availability"], 0.5
     )
 
-    budget_fit, budget_note = _budget_fit(provider, brief)
+    budget_fit, budget_note = _budget_fit(features["price"], brief)
 
-    reliability_fit = min(
-        1.0,
-        (
-            (provider.success_rate / 100)
-            if provider.success_rate
-            else (provider.rating / 5 if provider.rating else 0.5)
-        ),
-    )
+    success, rating = features["success_rate"], features["rating"]
+    reliability_fit = min(1.0, (success / 100) if success else (rating / 5 if rating else 0.5))
 
-    recency_fit = min(1.0, 0.5 + (0.5 * min(1.0, provider.completed_projects / 50)))
+    recency_fit = min(1.0, 0.5 + (0.5 * min(1.0, completed / 50)))
 
     parts = {
         "skill": skill_fit,
@@ -86,23 +118,23 @@ def match_provider(provider, brief: dict) -> MatchResult:
         "reliability": reliability_fit,
         "recency": recency_fit,
     }
-    score = round(sum(parts[k] * WEIGHTS[k] for k in WEIGHTS) * 100, 1)
+    score = round(sum(parts[k] * weights[k] for k in WEIGHTS) * 100, 1)
 
     # Confidence: how much evidence backs the score (verified skills + review volume).
-    confidence = round(min(100, 40 + verified * 12 + min(30, provider.review_count)), 1)
+    review_count = features["review_count"]
+    confidence = round(min(100, 40 + verified * 12 + min(30, review_count)), 1)
 
-    risk_level, risk_note = _risk(provider, skill_fit, availability_fit, missing)
+    risk_level, risk_note = _risk(review_count, skill_fit, availability_fit, missing)
 
-    reasons = _reasons(parts, required, provider_skills, provider, brief, budget_note)
+    reasons = _reasons(parts, required, provider_skills, features, brief, budget_note)
 
     return MatchResult(score, confidence, risk_level, risk_note, reasons, missing)
 
 
-def _budget_fit(provider, brief) -> tuple[float, str]:
+def _budget_fit(price: float, brief) -> tuple[float, str]:
     bmax = brief.get("budgetMax") or 0
     if not bmax:
         return 0.7, "within"
-    price = float(provider.starting_price_amount or provider.hourly_rate_amount or 0)
     if price == 0:
         return 0.6, "within"
     if price <= bmax * 0.8:
@@ -112,30 +144,28 @@ def _budget_fit(provider, brief) -> tuple[float, str]:
     return 0.35, "above"
 
 
-def _risk(provider, skill_fit, availability_fit, missing) -> tuple[str, str]:
+def _risk(review_count, skill_fit, availability_fit, missing) -> tuple[str, str]:
     if skill_fit < 0.4 or availability_fit < 0.4:
         return "high", ("Missing key skills" if skill_fit < 0.4 else "Limited availability")
-    if provider.review_count < 3 or missing:
+    if review_count < 3 or missing:
         return "medium", (
-            "Limited track record"
-            if provider.review_count < 3
-            else f"Missing: {', '.join(missing[:2])}"
+            "Limited track record" if review_count < 3 else f"Missing: {', '.join(missing[:2])}"
         )
     return "low", "Strong fit with evidence"
 
 
-def _reasons(parts, required, provider_skills, provider, brief, budget_note) -> list[dict]:
+def _reasons(parts, required, provider_skills, features, brief, budget_note) -> list[dict]:
     reasons: list[dict] = []
     matched = [s for s in required if s.lower() in {p.lower() for p in provider_skills}]
     if matched:
         reasons.append({"type": "skill", "label": f"{len(matched)} required skills match"})
     if parts["industry"] >= 1.0:
         reasons.append({"type": "industry", "label": f"Experience in {brief['industry']}"})
-    if provider.completed_projects:
+    if features["completed_projects"]:
         reasons.append(
             {
                 "type": "similar_project",
-                "label": f"{provider.completed_projects} completed projects",
+                "label": f"{features['completed_projects']} completed projects",
             }
         )
     if parts["availability"] >= 0.9:
@@ -146,17 +176,20 @@ def _reasons(parts, required, provider_skills, provider, brief, budget_note) -> 
         reasons.append(
             {
                 "type": "reliability",
-                "label": f"{provider.success_rate or int(provider.rating*20)}% success rate",
+                "label": f"{features['success_rate'] or int(features['rating']*20)}% success rate",
             }
         )
     return reasons or [{"type": "experience", "label": "Relevant experience"}]
 
 
-def rank_providers(providers, brief: dict, limit: int = 20):
-    """Return [(provider, MatchResult)] ranked, dropping hard-constraint failures."""
+def rank_providers(providers, brief: dict, limit: int = 20, config=None):
+    """Return [(provider, MatchResult)] ranked, dropping hard-constraint failures.
+
+    `config` selects the weights (see `rank_from_features`); None keeps the built-in ones.
+    """
     scored = []
     for p in providers:
-        result = match_provider(p, brief)
+        result = rank_from_features(provider_features(p), brief, config)
         # Hard constraint: exclude only if score is near-zero (no meaningful fit).
         if result.score < 5:
             continue

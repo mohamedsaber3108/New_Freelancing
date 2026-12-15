@@ -5,9 +5,10 @@ GET and save share paths for prefs/settings/privacy/ai-memory (differentiated by
 
 from __future__ import annotations
 
+from django.db.models import Count, Q
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -16,7 +17,7 @@ from rest_framework.views import APIView
 from apps.core import audit
 
 from . import freelancer_projections as fp
-from . import freelancer_settings
+from . import freelancer_settings, messaging
 from . import projections as pj
 from .freelancer_settings import FreelancerSettingsSerializer
 from .models import Conversation, PlatformNotification
@@ -35,8 +36,18 @@ class ConversationsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = Conversation.objects.filter(members=request.user)
-        return Response(_list([pj.conversation(c) for c in qs]))
+        # One query for all unread counts. Rows copied from the old JSON list count as read.
+        unread = Count(
+            "rows",
+            filter=Q(
+                rows__read_at__isnull=True,
+                rows__legacy__isnull=True,
+                rows__deleted_at__isnull=True,
+            )
+            & ~Q(rows__sender=request.user),
+        )
+        qs = Conversation.objects.filter(members=request.user).annotate(n_unread=unread)
+        return Response(_list([pj.conversation(c, c.n_unread) for c in qs]))
 
 
 @extend_schema(
@@ -77,9 +88,70 @@ class ThreadView(APIView):
         if not isinstance(request.data, dict):  # a JSON list or string body
             raise ValidationError({"body": "Send a JSON object."})
         body = request.data.get("body")
-        if not isinstance(body, str) or not body.strip() or len(body) > 5000:
+        attachments = request.data.get("attachments") or []
+        if body is None and attachments:
+            body = ""
+        if not isinstance(body, str) or len(body) > messaging.MAX_BODY:
             raise ValidationError({"body": "Write 1 to 5000 characters."})
-        return Response(pj.post_message(c, request.user, body.strip()), status=201)
+        try:
+            out = messaging.post(
+                c,
+                request.user,
+                body,
+                reply_to=request.data.get("replyTo"),
+                attachments=attachments,
+            )
+        except messaging.MessageError as exc:
+            raise _message_error(exc) from exc
+        return Response(out, status=201)
+
+
+def _message_error(exc):
+    if exc.status == 404:
+        return NotFound(exc.message)
+    if exc.status == 409:
+        return Conflict(exc.message)
+    return ValidationError({exc.field: exc.message})
+
+
+class Conflict(APIException):
+    status_code = 409
+    default_code = "conflict"
+
+
+@extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="ChatMessage")})
+class ThreadMessageView(APIView):
+    """Edit (PATCH, within the edit window) or soft delete (DELETE) your own message."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_scope = "thread_post"
+
+    def get_throttles(self):
+        return [*super().get_throttles(), ScopedRateThrottle()]
+
+    def _conversation(self, request, thread_id):
+        c = Conversation.objects.filter(uuid=thread_id, members=request.user).first()
+        if not c:
+            raise NotFound("Conversation not found.")
+        return c
+
+    @extend_schema(request=_JsonBody, responses={200: OpenApiResponse(description="ChatMessage")})
+    def patch(self, request, thread_id, message_id):
+        c = self._conversation(request, thread_id)
+        body = request.data.get("body") if isinstance(request.data, dict) else None
+        if not isinstance(body, str) or len(body) > messaging.MAX_BODY:
+            raise ValidationError({"body": "Write 1 to 5000 characters."})
+        try:
+            return Response(messaging.edit(c, request.user, message_id, body))
+        except messaging.MessageError as exc:
+            raise _message_error(exc) from exc
+
+    def delete(self, request, thread_id, message_id):
+        c = self._conversation(request, thread_id)
+        try:
+            return Response(messaging.delete(c, request.user, message_id))
+        except messaging.MessageError as exc:
+            raise _message_error(exc) from exc
 
 
 @extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="Notification list")})

@@ -20,6 +20,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.ai import hooks as ai_hooks
 from apps.core import audit
 from apps.core.catalog_cache import CachedCatalogListMixin
 from apps.core.events import emit
@@ -276,4 +277,8 @@ class SaveServiceView(APIView):
             if svc.status == ServiceStatus.PUBLISHED and data.get("status") == "published":
                 emit("service.published", "service", str(svc.uuid), {"title": svc.title})
             audit.record("service.updated", resource_type="service", resource_id=str(svc.uuid))
+        if svc.status == ServiceStatus.REVIEW:
+            # Advice for the staff queue only (Spec 05 moderation.screen). Never blocks the save
+            # and never changes the status: a human decides.
+            ai_hooks.screen_service(svc)
         return Response(FreelancerServiceSerializer(svc).data)

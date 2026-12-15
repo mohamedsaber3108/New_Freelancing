@@ -5,7 +5,7 @@ import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/talent/")({
-  head: () => meta("Talent — freelancers, specialists and experts, matched to your problem", "Browse verified independent professionals matched on the problem you need solved, with explained reasoning and proof of past outcomes."),
+  head: () => meta("Talent — freelancers, specialists and experts, matched to your problem", "Browse verified independent professionals matched on the problem you need solved, with explained reasoning and proof of past outcomes.", { path: "/talent" }),
   component: Page,
 });
 

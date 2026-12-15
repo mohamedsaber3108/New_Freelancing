@@ -3,7 +3,10 @@
 # Usage:  docker compose up -d --build     (site on http://<host>/  via nginx :80)
 services:
   db:
-    image: postgres:16-alpine
+    # Postgres 16 plus the pgvector extension (Spec 04). Same major version as the old
+    # postgres:16-alpine, so the existing pgdata volume mounts unchanged: no dump or restore.
+    # The image is Debian-based, not alpine; the data format is the same for the same major.
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: usam
       POSTGRES_USER: usam
@@ -57,6 +60,8 @@ services:
       # requirement only after every staff user has enrolled.
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
       STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-false}
+      # Channel layer shared by web, workers and asgi (Spec 07). Redis DB 3: DB 2 is Celery results.
+      REALTIME_REDIS_URL: redis://redis:6379/3
     expose:
       - "8000"
     depends_on:
@@ -67,6 +72,21 @@ services:
     volumes:
       - staticfiles:/app/staticfiles
       - media:/app/media
+
+  # WebSocket service (Spec 07). nginx sends /ws/ here. Sockets are in memory, so a restart makes
+  # clients reconnect and fetch what they missed over HTTP. Memory limit is a starting value.
+  asgi:
+    build:
+      context: ./backend
+    command: ["asgi"]
+    restart: unless-stopped
+    environment: *django_env
+    mem_limit: 512m
+    expose:
+      - "8001"
+    depends_on:
+      - web
+      - redis
 
   # One worker service per queue (Spec 03). Payment and escrow work only runs on `critical`.
   # CELERY_QUEUES picks the queue (backend/entrypoint.sh); prefetch 1 on critical and ai so a
@@ -148,6 +168,10 @@ services:
     # SSR server calls the API same-origin (/api/v1) via nginx; nothing to publish directly.
     expose:
       - "3000"
+    environment:
+      # Server-side rendering reads page meta and sitemaps straight from Django (Spec 15).
+      # ALLOWED_HOSTS must include "web".
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://web:8000}
     restart: unless-stopped
 
   nginx:
@@ -163,6 +187,7 @@ services:
       - media:/app/media:ro
     depends_on:
       - web
+      - asgi
       - frontend
     restart: unless-stopped
 

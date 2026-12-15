@@ -260,6 +260,7 @@ export async function mockAdapter<T>(
           searchDiscovery((options.body ?? { mode: "talent" }) as never) as unknown as T,
         );
       }
+      if (id === "match-requests" || id === "match-invites") return envelope(page([]) as unknown as T);
       const found = allDiscoveryItems.find((item) => item.id === id);
       if (!found) fail("not_found", "Listing not found", 404);
       return envelope(found as unknown as T);

@@ -1,0 +1,22 @@
+{"id":"re-01","tags":["en","build"],"input":{"brief_text":"We want to build a mobile app for tutoring, budget 12000 USD, 3 months"},"checks":[["routes.0.route","eq","team"],["routes.0.recommended","eq",true],["routes","len_gte",2],["summary","startswith","Recommended path"]]}
+{"id":"re-02","tags":["ar","build"],"input":{"brief_text":"عايز أبني موقع لشركتي وميزانيتي ٢٠ ألف جنيه"},"checks":[["routes.0.route","eq","team"],["routes.0.recommended","eq",true],["routes.1.recommended","eq",false],["routes.0.tradeoff","truthy",null]]}
+{"id":"re-03","tags":["ar","consultation"],"input":{"brief_text":"محتاج استشارة سريعة بخصوص تسعير خدماتي"},"checks":[["routes.0.route","eq","consultation"],["routes.0.recommended","eq",true],["summary","truthy",null]]}
+{"id":"re-04","tags":["en","fix"],"input":{"brief_text":"My WordPress site is broken, please fix it, $300"},"checks":[["routes.0.route","eq","talent"],["routes.0.recommended","eq",true],["routes.0.why","contains","WordPress"]]}
+{"id":"re-05","tags":["ar","egyptian","fix"],"input":{"brief_text":"الموقع مش شغال ومحتاج حد يصلحه بسرعة"},"checks":[["routes.0.route","eq","talent"],["routes.0.why","truthy",null]]}
+{"id":"re-06","tags":["en","team"],"input":{"brief_text":"We need a team of designers and developers for a platform"},"checks":[["routes.0.route","eq","team"],["routes.1.route","eq","agency"]]}
+{"id":"re-07","tags":["ar","team"],"input":{"brief_text":"محتاجين فريق متكامل لتطوير منصة تعليمية"},"checks":[["routes.0.route","eq","team"],["routes.0.recommended","eq",true]]}
+{"id":"re-08","tags":["en","continue"],"input":{"brief_text":"Please continue the existing project, the previous developer left"},"checks":[["routes.0.route","eq","continuation"],["routes.1.route","eq","talent"]]}
+{"id":"re-09","tags":["ar","continue"],"input":{"brief_text":"عايز استكمال مشروع موجود من مطور سابق"},"checks":[["routes.0.route","eq","continuation"]]}
+{"id":"re-10","tags":["en","managed"],"input":{"brief_text":"Handle everything end to end for our e-commerce launch"},"checks":[["routes.0.route","eq","managed_outcome"],["routes.1.route","eq","team"]]}
+{"id":"re-11","tags":["ar","managed"],"input":{"brief_text":"عايز تسليم مفتاح لمتجر إلكتروني من الألف للياء"},"checks":[["routes.0.route","eq","managed_outcome"]]}
+{"id":"re-12","tags":["en","service"],"input":{"brief_text":"I want a ready-made logo package"},"checks":[["routes","len_gte",2],["routes.0.recommended","eq",true]]}
+{"id":"re-13","tags":["en","no-new-numbers"],"input":{"brief_text":"Need a Shopify store in 4 weeks for 5000 USD"},"checks":[["summary","no_digits_outside",null],["routes.0.why","no_digits_outside",null]]}
+{"id":"re-14","tags":["ar","no-new-numbers"],"input":{"brief_text":"عايز تطبيق موبايل في ٣ شهور بـ ٥٠ ألف جنيه"},"checks":[["summary","no_digits_outside",null],["routes.0.tradeoff","no_digits_outside",null]]}
+{"id":"re-15","tags":["en","vague"],"input":{"brief_text":"help me"},"checks":[["routes.0.why","contains","Low-confidence"],["routes","len_gte",2]]}
+{"id":"re-16","tags":["ar","vague"],"input":{"brief_text":"عايز أزود مبيعاتي"},"checks":[["routes.0.why","contains","Low-confidence"],["routes.0.recommended","eq",true]]}
+{"id":"re-17","tags":["en","diagnose"],"input":{"brief_text":"Audit our checkout flow and tell us what's wrong"},"checks":[["routes.0.route","eq","consultation"],["routes.1.route","eq","service"]]}
+{"id":"re-18","tags":["ar","diagnose"],"input":{"brief_text":"محتاج تشخيص لأداء الموقع وتدقيق على الإعلانات"},"checks":[["routes.0.route","eq","consultation"]]}
+{"id":"re-19","tags":["en","retainer"],"input":{"brief_text":"We need ongoing monthly social media management"},"checks":[["routes.0.route","eq","talent"],["routes.0.recommended","eq",true]]}
+{"id":"re-20","tags":["ar","retainer"],"input":{"brief_text":"محتاج مصمم شهريا بشكل مستمر لتصميمات السوشيال"},"checks":[["routes.0.route","eq","talent"]]}
+{"id":"re-21","tags":["en","only-one-recommended"],"input":{"brief_text":"Build a platform and launch an MVP in 8 weeks, $20000"},"checks":[["routes.0.recommended","eq",true],["routes.1.recommended","eq",false],["routes.2.recommended","eq",false]]}
+{"id":"re-22","tags":["ar","skills-reason"],"input":{"brief_text":"محتاج مبرمج بايثون لتطوير أداة تحليل بيانات"},"checks":[["routes.0.why","contains","Python"],["routes.0.recommended","eq",true]]}

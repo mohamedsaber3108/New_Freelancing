@@ -2,6 +2,7 @@
  * Service layer. UI never talks to the transport directly — only to these.
  * Each function maps 1:1 to a future Django REST endpoint.
  */
+import type { AiRunDescriptor } from "./ai";
 import { apiList, apiRequest } from "./api-client";
 import type {
   ClientRequest,
@@ -62,6 +63,8 @@ import type {
   FundingResult,
   InterviewKit,
   MatchCandidate,
+  PaymentLinkView,
+  PaymentStatus,
   ProposalDraft,
   RoutePathId,
   RoutingOption,
@@ -98,8 +101,11 @@ import type {
 import type {
   AIMemorySettings,
   CalendarData,
+  ChatMessage,
   Conversation,
   ConversationThread,
+  MissedEvents,
+  UnreadCounts,
   DataRoom,
   DocumentsData,
   FinanceOverview,
@@ -276,7 +282,7 @@ export const discoveryService = {
 
 export const engagementService = {
   analyze: (payload: { text: string; attachments: number }) =>
-    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn }>("/engagement/analyze", {
+    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn; ai?: AiRunDescriptor }>("/engagement/analyze", {
       method: "POST",
       body: payload,
     }),
@@ -317,7 +323,33 @@ export const engagementService = {
     engagement: string;
     amount: number;
     currency: string;
+    /** Mobile number the payment provider requires. Only used when paying through a provider. */
+    phone?: string;
   }) => apiRequest<FundingResult>("/engagement/fund", { method: "POST", body: payload }),
+};
+
+/* ------------------------------------------------------------------ */
+/* Payments and escrow (spec 06)                                       */
+/* ------------------------------------------------------------------ */
+
+export const paymentService = {
+  intentStatus: (intentId: string) =>
+    apiRequest<PaymentStatus>(`/finance/payment-intents/${intentId}`),
+  fundMilestone: (payload: { milestoneId: string; phone?: string }) =>
+    apiRequest<FundingResult>("/finance/milestones/fund", { method: "POST", body: payload }),
+  requestChanges: (payload: { milestoneId: string }) =>
+    apiRequest<{ milestoneId: string; state: string }>("/finance/milestones/request-changes", {
+      method: "POST",
+      body: payload,
+    }),
+  paymentLink: (token: string) => apiRequest<PaymentLinkView>(`/finance/payment-links/${token}`),
+  payLink: (token: string, payload: { phone?: string; email?: string }) =>
+    apiRequest<{ intentId: string; status: string; checkout: FundingResult["checkout"] }>(
+      `/finance/payment-links/${token}/pay`,
+      { method: "POST", body: payload },
+    ),
+  linkStatus: (intentId: string) =>
+    apiRequest<{ status: PaymentStatus["status"] }>(`/finance/payment-links/status/${intentId}`),
 };
 
 /* ------------------------------------------------------------------ */
@@ -397,7 +429,23 @@ export const orgService = {
 
 export const platformService = {
   conversations: () => apiList<Conversation>("/platform/conversations"),
-  thread: (id: string) => apiRequest<ConversationThread>(`/platform/thread/${id}`),
+  thread: (id: string, query?: { before?: number; limit?: number }) =>
+    apiRequest<ConversationThread>(`/platform/thread/${id}`, query ? { query } : {}),
+  postMessage: (id: string, payload: { body: string; replyTo?: string; attachments?: string[] }) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}`, { method: "POST", body: payload }),
+  editMessage: (id: string, messageId: string, body: string) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}/messages/${messageId}`, {
+      method: "PATCH",
+      body: { body },
+    }),
+  deleteMessage: (id: string, messageId: string) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}/messages/${messageId}`, { method: "DELETE" }),
+  /** What a reconnecting client missed in one conversation (Spec 07). */
+  missed: (conversation: string, afterSeq: number, since?: string) =>
+    apiRequest<MissedEvents>("/realtime/missed", {
+      query: { conversation, after_seq: afterSeq, ...(since ? { since } : {}) },
+    }),
+  unread: () => apiRequest<UnreadCounts>("/platform/unread"),
   notifications: () => apiList<PlatformNotification>("/platform/notifications"),
   updateNotification: (payload: { id: string; read?: boolean; archived?: boolean }) =>
     apiRequest<PlatformNotification>("/platform/notification-update", { method: "POST", body: payload }),

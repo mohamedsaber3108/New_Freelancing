@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { platformService } from "@/services";
 import type {
   AIMemorySettings,
+  ChatMessage,
+  ConversationThread,
   NotificationPreferences,
   PrivacySettings,
   ProfileSettings,
@@ -42,6 +44,101 @@ export const useThread = (id: string) =>
     queryFn: () => platformService.thread(id),
     enabled: Boolean(id),
   });
+
+/** Send a message. It shows at once (pending), then the server copy replaces it. */
+export const useSendMessage = (conversationId: string) => {
+  const qc = useQueryClient();
+  const key = platformKeys.thread(conversationId);
+  return useMutation({
+    mutationFn: (payload: { body: string; replyTo?: string; attachments?: string[] }) =>
+      platformService.postMessage(conversationId, payload),
+    onMutate: async (payload) => {
+      await qc.cancelQueries({ queryKey: key });
+      const tempId = `pending-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      qc.setQueryData<ConversationThread>(key, (thread) =>
+        thread
+          ? {
+              ...thread,
+              messages: [
+                ...thread.messages,
+                {
+                  id: tempId,
+                  author: "",
+                  authorRole: "",
+                  at: new Date().toISOString(),
+                  body: payload.body,
+                  mine: true,
+                  pending: true,
+                  replyTo: payload.replyTo ?? null,
+                },
+              ],
+            }
+          : thread,
+      );
+      return { tempId };
+    },
+    onSuccess: (message, _payload, context) => {
+      qc.setQueryData<ConversationThread>(key, (thread) => {
+        if (!thread) return thread;
+        const rest = thread.messages.filter((m) => m.id !== context?.tempId && m.id !== message.id);
+        return {
+          ...thread,
+          messages: [...rest, { ...message, mine: true }].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0)),
+        };
+      });
+      void qc.invalidateQueries({ queryKey: platformKeys.conversations });
+    },
+    onError: (_error, _payload, context) => {
+      qc.setQueryData<ConversationThread>(key, (thread) =>
+        thread ? { ...thread, messages: thread.messages.filter((m) => m.id !== context?.tempId) } : thread,
+      );
+    },
+  });
+};
+
+const replaceMessage = (thread: ConversationThread | undefined, message: ChatMessage) =>
+  thread
+    ? { ...thread, messages: thread.messages.map((m) => (m.id === message.id ? { ...message, mine: true } : m)) }
+    : thread;
+
+export const useEditMessage = (conversationId: string) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { messageId: string; body: string }) =>
+      platformService.editMessage(conversationId, payload.messageId, payload.body),
+    onSuccess: (message) =>
+      qc.setQueryData<ConversationThread>(platformKeys.thread(conversationId), (t) => replaceMessage(t, message)),
+  });
+};
+
+export const useDeleteMessage = (conversationId: string) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: string) => platformService.deleteMessage(conversationId, messageId),
+    onSuccess: (message) =>
+      qc.setQueryData<ConversationThread>(platformKeys.thread(conversationId), (t) => replaceMessage(t, message)),
+  });
+};
+
+/** Older messages, one page at a time (the thread GET returns the newest page only). */
+export const useLoadOlder = (conversationId: string) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const key = platformKeys.thread(conversationId);
+      const current = qc.getQueryData<ConversationThread>(key);
+      const before = current?.page?.nextBefore;
+      if (!current || before === null || before === undefined) return;
+      const older = await platformService.thread(conversationId, { before });
+      qc.setQueryData<ConversationThread>(key, (thread) => {
+        if (!thread) return thread;
+        const known = new Set(thread.messages.map((m) => m.id));
+        const fresh = older.messages.filter((m) => !known.has(m.id));
+        return { ...thread, messages: [...fresh, ...thread.messages], page: older.page };
+      });
+    },
+  });
+};
 
 /* ------------------------------ notifications ------------------------------ */
 

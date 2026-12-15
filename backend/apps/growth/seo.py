@@ -1,0 +1,383 @@
+"""
+SEO feeds (Spec 15, requirements 1 and 2): sitemap, per-page meta, programmatic landing rule.
+
+Everything is read from the same querysets the public catalog uses, so a page that is hidden from
+the catalog (private, suspended, unpublished) is never listed. Static pages are the routes that
+docs/route-matrix.md marks `real` and that carry no account data.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime
+from xml.sax.saxutils import escape
+
+from django.conf import settings
+from django.utils.text import slugify
+
+# Public marketing pages. A test checks each is `real` (not mock or hidden) in docs/route-matrix.md.
+STATIC_PUBLIC_PATHS = (
+    "/",
+    "/explore",
+    "/talent",
+    "/services",
+    "/solutions",
+    "/teams",
+    "/experts",
+    "/consultation",
+    "/categories",
+    "/how-it-works",
+    "/for-freelancers",
+    "/for-business",
+    "/enterprise",
+    "/pricing",
+    "/case-studies",
+    "/trust",
+    "/about",
+    "/contact",
+    "/help",
+    "/blog",
+    "/status",
+    "/legal",
+    "/legal/terms",
+    "/legal/privacy",
+    "/legal/cookies",
+    "/legal/community",
+    "/legal/payments",
+)
+
+INDIVIDUAL_TYPES = ("freelancer", "specialist", "expert", "consultant")
+KINDS = ("pages", "talent", "services", "solutions", "teams", "experts", "landing")
+LANGS = ("en", "ar")
+
+
+def site_url() -> str:
+    return settings.SITE_PUBLIC_URL.rstrip("/")
+
+
+# ── Programmatic landing rule (requirement 2.1) ──────────────────────────────
+def landing_decision(visible_providers: int) -> dict:
+    """The rule: index a (skill x city) page only with at least SEO_MIN_PROVIDERS_FOR_LANDING
+    visible providers. Below that the page may exist for users but carries `noindex` and is
+    kept out of the sitemap."""
+    minimum = settings.SEO_MIN_PROVIDERS_FOR_LANDING
+    indexable = visible_providers >= minimum
+    return {
+        "indexable": indexable,
+        "robots": "index, follow" if indexable else "noindex, nofollow",
+        "providers": visible_providers,
+        "minimum": minimum,
+    }
+
+
+def city_of(location: str) -> str:
+    """First part of 'Cairo, Egypt' as a slug. Empty when the provider gave no location."""
+    first = (location or "").split(",")[0].strip()
+    return slugify(first, allow_unicode=False)[:60]
+
+
+def _provider_rows():
+    from apps.talent.views import _discoverable
+
+    return _discoverable().values_list("id", "location")
+
+
+def landing_groups() -> dict[tuple[str, str], list[int]]:
+    """{(skill_key, city_slug): [provider ids]} over visible providers.
+
+    shortcut: built in Python over visible providers on each call (the sitemap and the landing
+    API are cached by the CDN). Move to a grouped SQL query or a stored table when the provider
+    count passes a few tens of thousands.
+    """
+    from apps.talent.models import ProviderSkill
+
+    cities = {pid: city_of(loc) for pid, loc in _provider_rows()}
+    groups: dict[tuple[str, str], set[int]] = {}
+    pairs = ProviderSkill.objects.filter(provider_id__in=list(cities)).values_list(
+        "provider_id", "skill__key"
+    )
+    for pid, skill_key in pairs:
+        city = cities.get(pid)
+        if city and skill_key:
+            groups.setdefault((skill_key, city), set()).add(pid)
+    return {k: sorted(v) for k, v in groups.items()}
+
+
+def landing_page(skill_key: str, city_slug: str) -> dict:
+    from apps.talent.views import _discoverable
+
+    ids = landing_groups().get((skill_key, city_slug), [])
+    providers = list(_discoverable().filter(id__in=ids).order_by("-rating", "name")[:24])
+    decision = landing_decision(len(ids))
+    skill_name = ""
+    if providers:
+        from apps.skills.models import Skill
+
+        skill_name = (
+            Skill.objects.filter(key=skill_key).values_list("name", flat=True).first() or ""
+        )
+    city_name = ""
+    for p in providers:
+        city_name = (p.location or "").split(",")[0].strip()
+        if city_name:
+            break
+    # Cards use only fields the public profile shows. Unknown skill or city: empty and noindex.
+    return {
+        "indexable": decision["indexable"],
+        "robots": decision["robots"],
+        "minimum": decision["minimum"],
+        "providerCount": len(ids),
+        "skill": {"key": skill_key, "name": skill_name},
+        "city": {"slug": city_slug, "name": city_name},
+        "path": f"/hire/{skill_key}/{city_slug}",
+        "providers": [
+            {
+                "slug": p.slug,
+                "name": p.name,
+                "headline": p.headline,
+                "rating": p.rating,
+                "reviewCount": p.review_count,
+                "verification": p.verification_level,
+            }
+            for p in providers
+        ],
+    }
+
+
+# ── Sitemap ──────────────────────────────────────────────────────────────────
+def _entries(kind: str) -> list[tuple[str, datetime | None]]:
+    """All (path, lastmod) pairs of `kind`, stable order."""
+    from apps.marketplace.models import Expert, Service, ServiceStatus, Solution, Team
+    from apps.talent.views import _discoverable
+
+    if kind == "pages":
+        return [(p, None) for p in STATIC_PUBLIC_PATHS]
+    if kind == "talent":
+        qs = _discoverable().order_by("slug").values_list("slug", "updated_at")
+        return [(f"/talent/{s}", ts) for s, ts in qs]
+    if kind == "services":
+        qs = (
+            Service.objects.filter(status=ServiceStatus.PUBLISHED)
+            .order_by("slug")
+            .values_list("slug", "updated_at")
+        )
+        return [(f"/services/{s}", ts) for s, ts in qs]
+    if kind == "solutions":
+        qs = (
+            Solution.objects.filter(status=ServiceStatus.PUBLISHED)
+            .order_by("slug")
+            .values_list("slug", "updated_at")
+        )
+        return [(f"/solutions/{s}", ts) for s, ts in qs]
+    if kind == "teams":
+        qs = Team.objects.filter(is_active=True).order_by("uuid").values_list("uuid", "updated_at")
+        return [(f"/teams/{u}", ts) for u, ts in qs]
+    if kind == "experts":
+        qs = (
+            Expert.objects.filter(is_active=True).order_by("uuid").values_list("uuid", "updated_at")
+        )
+        return [(f"/experts/{u}", ts) for u, ts in qs]
+    if kind == "landing":
+        return [
+            (f"/hire/{skill}/{city}", None)
+            for (skill, city), ids in sorted(landing_groups().items())
+            if landing_decision(len(ids))["indexable"]
+        ]
+    raise KeyError(kind)
+
+
+def _lastmod(ts) -> str:
+    return f"<lastmod>{ts.date().isoformat()}</lastmod>" if ts else ""
+
+
+def index_xml() -> str:
+    base = site_url()
+    rows = []
+    for kind in KINDS:
+        entries = _entries(kind)
+        if not entries:
+            continue
+        size = settings.SEO_SITEMAP_PAGE_SIZE
+        for page in range(1, max(1, -(-len(entries) // size)) + 1):
+            part = entries[(page - 1) * size : page * size]
+            newest = max((t for _, t in part if t), default=None)
+            rows.append(
+                f"  <sitemap><loc>{escape(f'{base}/sitemaps/{kind}/{page}')}</loc>"
+                f"{_lastmod(newest)}</sitemap>"
+            )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(rows)
+        + "\n</sitemapindex>\n"
+    )
+
+
+def urlset_xml(kind: str, page: int) -> str | None:
+    """XML for one page of one kind, or None when the kind or page does not exist."""
+    if kind not in KINDS or page < 1:
+        return None
+    entries = _entries(kind)
+    size = settings.SEO_SITEMAP_PAGE_SIZE
+    part = entries[(page - 1) * size : page * size]
+    if not part and not (page == 1 and kind == "pages"):
+        return None
+    base = site_url()
+    rows = []
+    for path, ts in part:
+        loc = f"{base}{path}"
+        alts = "".join(
+            f'<xhtml:link rel="alternate" hreflang="{lang}" href="{escape(loc)}?lang={lang}"/>'
+            for lang in LANGS
+        )
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{escape(loc)}"/>'
+        rows.append(f"  <url><loc>{escape(loc)}</loc>{_lastmod(ts)}{alts}</url>")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n"
+    )
+
+
+# ── Per-page meta (requirement 1.1) ──────────────────────────────────────────
+_TAG = re.compile(r"<[^>]+>")
+
+
+def _plain(text: str, limit: int = 160) -> str:
+    text = " ".join(_TAG.sub(" ", text or "").split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _pick(lang: str, en: str, ar: str = "") -> str:
+    return ar if lang == "ar" and ar else en
+
+
+def _crumbs(lang: str, section: str, section_path: str, name: str, path: str) -> list[dict]:
+    home = "الرئيسية" if lang == "ar" else "Home"
+    return [
+        {"name": home, "path": "/"},
+        {"name": section, "path": section_path},
+        {"name": name, "path": path},
+    ]
+
+
+def page_meta(kind: str, ident: str, lang: str = "en") -> dict | None:
+    """Meta for one public detail page, or None when it does not exist or is not public."""
+    lang = lang if lang in LANGS else "en"
+    ar = lang == "ar"
+    from apps.marketplace.models import Expert, Service, ServiceStatus, Solution, Team
+    from apps.talent.views import _discoverable
+
+    if kind == "talent":
+        p = _discoverable().filter(slug=ident).first()
+        if p is None:
+            return None
+        name = _pick(lang, p.name, p.name_ar)
+        headline = _pick(lang, p.headline, p.headline_ar) or p.title
+        path = f"/talent/{p.slug}"
+        skills = [ps.skill.name for ps in p.provider_skills.all()][:12]
+        return {
+            "kind": kind,
+            "title": f"{name} — {headline}" if headline else name,
+            "description": _plain(p.about or headline or name),
+            "path": path,
+            "ogType": "profile",
+            "noindex": False,
+            "breadcrumbs": _crumbs(lang, "المواهب" if ar else "Talent", "/talent", name, path),
+            "entity": {
+                "type": "Person" if p.provider_type in INDIVIDUAL_TYPES else "Organization",
+                "name": name,
+                "jobTitle": p.title,
+                "description": _plain(p.about),
+                "location": (p.location or "").strip(),
+                "skills": skills,
+            },
+        }
+    if kind == "service":
+        s = (
+            Service.objects.filter(slug=ident, status=ServiceStatus.PUBLISHED)
+            .select_related("provider")
+            .prefetch_related("packages")
+            .first()
+        )
+        if s is None:
+            return None
+        title = _pick(lang, s.title, s.title_ar)
+        path = f"/services/{s.slug}"
+        prices = [pk.price_amount for pk in s.packages.all() if pk.price_amount]
+        return {
+            "kind": kind,
+            "title": title,
+            "description": _plain(s.summary or s.description or title),
+            "path": path,
+            "ogType": "website",
+            "noindex": False,
+            "breadcrumbs": _crumbs(lang, "الخدمات" if ar else "Services", "/services", title, path),
+            "entity": {
+                "type": "Service",
+                "name": title,
+                "description": _plain(s.summary or s.description),
+                "providerName": s.provider.name if s.provider_id else "",
+                "providerPath": f"/talent/{s.provider.slug}" if s.provider_id else "",
+                "priceFrom": str(min(prices)) if prices else "",
+                "currency": s.currency,
+            },
+        }
+    if kind == "solution":
+        sol = Solution.objects.filter(slug=ident, status=ServiceStatus.PUBLISHED).first()
+        if sol is None:
+            return None
+        title = _pick(lang, sol.title, sol.title_ar)
+        path = f"/solutions/{sol.slug}"
+        return {
+            "kind": kind,
+            "title": title,
+            "description": _plain(sol.problem or sol.outcome or title),
+            "path": path,
+            "ogType": "website",
+            "noindex": False,
+            "breadcrumbs": _crumbs(
+                lang, "الحلول" if ar else "Solutions", "/solutions", title, path
+            ),
+            "entity": None,
+        }
+    if kind == "team":
+        t = Team.objects.filter(uuid=_uuid(ident), is_active=True).first()
+        if t is None:
+            return None
+        path = f"/teams/{t.uuid}"
+        return {
+            "kind": kind,
+            "title": t.name,
+            "description": _plain(t.about or t.focus or t.name),
+            "path": path,
+            "ogType": "website",
+            "noindex": False,
+            "breadcrumbs": _crumbs(lang, "الفرق" if ar else "Teams", "/teams", t.name, path),
+            "entity": None,
+        }
+    if kind == "expert":
+        e = Expert.objects.filter(uuid=_uuid(ident), is_active=True).first()
+        if e is None:
+            return None
+        path = f"/experts/{e.uuid}"
+        return {
+            "kind": kind,
+            "title": f"{e.name} — {e.title}" if e.title else e.name,
+            "description": _plain(e.about or e.specialty or e.name),
+            "path": path,
+            "ogType": "profile",
+            "noindex": False,
+            "breadcrumbs": _crumbs(lang, "الخبراء" if ar else "Experts", "/experts", e.name, path),
+            "entity": None,
+        }
+    return None
+
+
+def _uuid(value: str):
+    import uuid
+
+    try:
+        return uuid.UUID(str(value))
+    except ValueError:
+        return uuid.UUID(int=0)

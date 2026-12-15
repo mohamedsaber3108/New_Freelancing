@@ -92,12 +92,16 @@ class MilestoneNotFunded(APIException):
 
 
 @transaction.atomic
-def accept_milestone(milestone, *, user=None, note="") -> Acceptance:
+def accept_milestone(milestone, *, user=None, note="", system=False) -> Acceptance:
     """Accept a milestone: mark accepted, release escrow to provider via the ledger.
 
     Safe to call twice and from two requests at once. The milestone row is locked for the whole
     operation. A milestone that is already accepted returns its existing acceptance and posts
     nothing. A milestone that is not funded is refused.
+
+    `system=True` is the auto-release engine accepting for the client. It takes the same path
+    (same lock, same once-only rule, same ledger posting). The acceptance records
+    `decided_by_system` and the note says why.
     """
     from apps.engagement.models import Milestone
 
@@ -112,62 +116,103 @@ def accept_milestone(milestone, *, user=None, note="") -> Acceptance:
 
     acceptance = Acceptance.objects.create(
         milestone=milestone,
-        decided_by=user if (user and getattr(user, "is_authenticated", False)) else None,
+        decided_by=(
+            user if (not system and user and getattr(user, "is_authenticated", False)) else None
+        ),
         decision=AcceptanceDecision.ACCEPTED,
         note=note,
+        decided_by_system=system,
     )
     milestone.acceptance = "accepted"
     milestone.payment = "released"
     milestone.progress = 100
-    milestone.save(update_fields=["acceptance", "payment", "progress", "updated_at"])
+    milestone.auto_release_at = None
+    milestone.save(
+        update_fields=["acceptance", "payment", "progress", "auto_release_at", "updated_at"]
+    )
 
     _release_escrow(milestone)
     # Legacy writer: keep the milestone state machine in step with payment/acceptance above.
     from apps.engine.fsm import sync_milestone_state
 
     sync_milestone_state(milestone)
+    _close_order_if_done(milestone.project)
 
     project = milestone.project
     _recompute_project_progress(project)
 
-    emit("milestone.accepted", "milestone", str(milestone.uuid), {"amount": str(milestone.amount)})
-    audit.record("milestone.accepted", resource_type="milestone", resource_id=str(milestone.uuid))
+    emit(
+        "milestone.accepted",
+        "milestone",
+        str(milestone.uuid),
+        {"amount": str(milestone.amount), "decided_by": "system" if system else "client"},
+    )
+    audit.record(
+        "milestone.accepted",
+        resource_type="milestone",
+        resource_id=str(milestone.uuid),
+        reason="auto_release" if system else "",
+    )
     return acceptance
+
+
+def _close_order_if_done(project) -> None:
+    """When every milestone of the order is released, the order is released."""
+    order = project.order if project.order_id else None
+    if order is None or order.status != "funded":
+        return
+    if not project.milestones.exclude(payment="released").exists():
+        order.release()
+        order.save(update_fields=["status", "updated_at"])
 
 
 def _release_escrow(milestone):
     """
-    Move the milestone amount from client-held funds to provider earnings.
-    Escrow (asset) is offset by client_funds (liability) at funding time; on acceptance the
-    obligation transfers to provider_earnings (liability). Debit client_funds (reduce the
-    client-held obligation), credit provider_earnings (money now owed to the provider).
+    Move the milestone amount from client-held funds to the provider and the platform.
+    One balanced posting (apps.finance.ledger.post_release): client_funds DR gross;
+    provider_earnings CR net; platform_revenue CR fee; tax_payable CR tax; warranty_hold CR the
+    held part (0 unless the owner sets a warranty percentage). Split maths: apps.finance.fees.
     """
     if milestone.amount <= 0:
         return
-    from apps.finance import ledger
-    from apps.finance.models import AccountType
+    from datetime import timedelta
 
-    amount = Decimal(str(milestone.amount))
+    from django.utils import timezone
+
+    from apps.finance import fees, invoices, ledger
+
     project = milestone.project
-    client_user = project.client_user
-    client_funds = ledger.get_account(
-        "client_funds", AccountType.LIABILITY, user=client_user, currency=milestone.currency
-    )
+    parts = fees.release_breakdown(milestone)
     provider = project.provider
     provider_user = provider.owner_user if provider else None
-    provider_acct = ledger.get_account(
-        "provider_earnings", AccountType.LIABILITY, user=provider_user, currency=milestone.currency
-    )
-    ledger.post(
+    ledger.post_release(
         f"REL-{milestone.uuid.hex.upper()}",
-        [
-            (client_funds, amount, Decimal("0.00")),  # debit: reduce client-held liability
-            (provider_acct, Decimal("0.00"), amount),
-        ],  # credit: increase provider earnings
-        kind="release",
+        client_user=project.client_user,
+        provider_user=provider_user,
+        gross=parts["gross"],
+        fee=parts["fee"],
+        tax=parts["tax"],
+        warranty=parts["warranty"],
+        currency=milestone.currency,
         memo=f"Release milestone {milestone.name}",
     )
-    project = milestone.project
+    now = timezone.now()
+    milestone.platform_fee = parts["fee"]
+    milestone.released_at = now
+    update = ["platform_fee", "released_at", "updated_at"]
+    if parts["warranty"] > 0:
+        milestone.warranty_held = parts["warranty"]
+        milestone.warranty_until = now + timedelta(days=parts["warranty_days"])
+        update += ["warranty_held", "warranty_until"]
+    milestone.save(update_fields=update)
+    if project.client_user_id:
+        invoices.issue_fee_invoice(
+            milestone=milestone,
+            client_user=project.client_user,
+            fee=parts["fee"],
+            tax=parts["tax"],
+            currency=milestone.currency,
+        )
     project.paid_amount = (project.paid_amount or Decimal("0")) + milestone.amount
     project.save(update_fields=["paid_amount", "updated_at"])
 

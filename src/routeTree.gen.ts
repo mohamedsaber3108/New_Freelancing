@@ -60,11 +60,13 @@ import { Route as TrustCenterRouteImport } from './routes/trust-center'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
 import { Route as AdminEnginesRouteImport } from './routes/admin.engines'
+import { Route as AdminGrowthRouteImport } from './routes/admin.growth'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
@@ -86,6 +88,7 @@ import { Route as BusinessTalentRouteImport } from './routes/business.talent'
 import { Route as BusinessTeamsRouteImport } from './routes/business.teams'
 import { Route as BusinessVendorsRouteImport } from './routes/business.vendors'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
+import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as ClientIndexRouteImport } from './routes/client.index'
 import { Route as ClientCalendarRouteImport } from './routes/client.calendar'
@@ -174,6 +177,7 @@ import { Route as LegalProviderTermsRouteImport } from './routes/legal.provider-
 import { Route as LegalSecurityRouteImport } from './routes/legal.security'
 import { Route as LegalSubprocessorsRouteImport } from './routes/legal.subprocessors'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
+import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
@@ -205,7 +209,9 @@ import { Route as FreelancerProjectsIndexRouteImport } from './routes/freelancer
 import { Route as FreelancerProjectsIdRouteImport } from './routes/freelancer.projects.$id'
 import { Route as FreelancerServicesIndexRouteImport } from './routes/freelancer.services.index'
 import { Route as FreelancerServicesNewRouteImport } from './routes/freelancer.services.new'
+import { Route as HireSkillCityRouteImport } from './routes/hire.$skill.$city'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
+import { Route as SitemapsKindPageRouteImport } from './routes/sitemaps.$kind.$page'
 import { Route as FreelancerServicesIdIndexRouteImport } from './routes/freelancer.services.$id.index'
 import { Route as FreelancerServicesIdEditRouteImport } from './routes/freelancer.services.$id.edit'
 
@@ -464,6 +470,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAiRoute = AdminAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAuditRoute = AdminAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
@@ -487,6 +498,11 @@ const AdminDisputesRoute = AdminDisputesRouteImport.update({
 const AdminEnginesRoute = AdminEnginesRouteImport.update({
   id: '/engines',
   path: '/engines',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGrowthRoute = AdminGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOrganizationsRoute = AdminOrganizationsRouteImport.update({
@@ -592,6 +608,11 @@ const BusinessVendorsRoute = BusinessVendorsRouteImport.update({
 const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
   id: '/checkout/',
   path: '/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutReturnRoute = CheckoutReturnRouteImport.update({
+  id: '/checkout/return',
+  path: '/checkout/return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
@@ -1037,6 +1058,11 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
   path: '/legal/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PayTokenRoute = PayTokenRouteImport.update({
+  id: '/pay/$token',
+  path: '/pay/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
   id: '/services/',
   path: '/services/',
@@ -1193,9 +1219,19 @@ const FreelancerServicesNewRoute = FreelancerServicesNewRouteImport.update({
   path: '/services/new',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const HireSkillCityRoute = HireSkillCityRouteImport.update({
+  id: '/hire/$skill/$city',
+  path: '/hire/$skill/$city',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthGoogleCallbackRoute = OauthGoogleCallbackRouteImport.update({
   id: '/oauth/google/callback',
   path: '/oauth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapsKindPageRoute = SitemapsKindPageRouteImport.update({
+  id: '/sitemaps/$kind/$page',
+  path: '/sitemaps/$kind/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FreelancerServicesIdIndexRoute =
@@ -1262,11 +1298,13 @@ export interface FileRoutesByFullPath {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1285,6 +1323,7 @@ export interface FileRoutesByFullPath {
   '/business/talent': typeof BusinessTalentRoute
   '/business/teams': typeof BusinessTeamsRoute
   '/business/vendors': typeof BusinessVendorsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/client/calendar': typeof ClientCalendarRoute
   '/client/consultations': typeof ClientConsultationsRoute
@@ -1365,6 +1404,7 @@ export interface FileRoutesByFullPath {
   '/legal/security': typeof LegalSecurityRoute
   '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/pay/$token': typeof PayTokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
@@ -1401,7 +1441,9 @@ export interface FileRoutesByFullPath {
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
+  '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects/': typeof BusinessProjectsIndexRoute
   '/business/requests/': typeof BusinessRequestsIndexRoute
   '/client/projects/': typeof ClientProjectsIndexRoute
@@ -1457,11 +1499,13 @@ export interface FileRoutesByTo {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1480,6 +1524,7 @@ export interface FileRoutesByTo {
   '/business/talent': typeof BusinessTalentRoute
   '/business/teams': typeof BusinessTeamsRoute
   '/business/vendors': typeof BusinessVendorsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/client/calendar': typeof ClientCalendarRoute
   '/client/consultations': typeof ClientConsultationsRoute
@@ -1560,6 +1605,7 @@ export interface FileRoutesByTo {
   '/legal/security': typeof LegalSecurityRoute
   '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/pay/$token': typeof PayTokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
@@ -1596,7 +1642,9 @@ export interface FileRoutesByTo {
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
+  '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects': typeof BusinessProjectsIndexRoute
   '/business/requests': typeof BusinessRequestsIndexRoute
   '/client/projects': typeof ClientProjectsIndexRoute
@@ -1659,11 +1707,13 @@ export interface FileRoutesById {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1682,6 +1732,7 @@ export interface FileRoutesById {
   '/business/talent': typeof BusinessTalentRoute
   '/business/teams': typeof BusinessTeamsRoute
   '/business/vendors': typeof BusinessVendorsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/client/calendar': typeof ClientCalendarRoute
   '/client/consultations': typeof ClientConsultationsRoute
@@ -1762,6 +1813,7 @@ export interface FileRoutesById {
   '/legal/security': typeof LegalSecurityRoute
   '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/pay/$token': typeof PayTokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
@@ -1798,7 +1850,9 @@ export interface FileRoutesById {
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
+  '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects/': typeof BusinessProjectsIndexRoute
   '/business/requests/': typeof BusinessRequestsIndexRoute
   '/client/projects/': typeof ClientProjectsIndexRoute
@@ -1862,11 +1916,13 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/growth'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -1885,6 +1941,7 @@ export interface FileRouteTypes {
     | '/business/talent'
     | '/business/teams'
     | '/business/vendors'
+    | '/checkout/return'
     | '/checkout/success'
     | '/client/calendar'
     | '/client/consultations'
@@ -1965,6 +2022,7 @@ export interface FileRouteTypes {
     | '/legal/security'
     | '/legal/subprocessors'
     | '/legal/terms'
+    | '/pay/$token'
     | '/services/$slug'
     | '/settings/ai-memory'
     | '/settings/notifications'
@@ -2001,7 +2059,9 @@ export interface FileRouteTypes {
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
+    | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/sitemaps/$kind/$page'
     | '/business/projects/'
     | '/business/requests/'
     | '/client/projects/'
@@ -2057,11 +2117,13 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/growth'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2080,6 +2142,7 @@ export interface FileRouteTypes {
     | '/business/talent'
     | '/business/teams'
     | '/business/vendors'
+    | '/checkout/return'
     | '/checkout/success'
     | '/client/calendar'
     | '/client/consultations'
@@ -2160,6 +2223,7 @@ export interface FileRouteTypes {
     | '/legal/security'
     | '/legal/subprocessors'
     | '/legal/terms'
+    | '/pay/$token'
     | '/services/$slug'
     | '/settings/ai-memory'
     | '/settings/notifications'
@@ -2196,7 +2260,9 @@ export interface FileRouteTypes {
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
+    | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/sitemaps/$kind/$page'
     | '/business/projects'
     | '/business/requests'
     | '/client/projects'
@@ -2258,11 +2324,13 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/growth'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2281,6 +2349,7 @@ export interface FileRouteTypes {
     | '/business/talent'
     | '/business/teams'
     | '/business/vendors'
+    | '/checkout/return'
     | '/checkout/success'
     | '/client/calendar'
     | '/client/consultations'
@@ -2361,6 +2430,7 @@ export interface FileRouteTypes {
     | '/legal/security'
     | '/legal/subprocessors'
     | '/legal/terms'
+    | '/pay/$token'
     | '/services/$slug'
     | '/settings/ai-memory'
     | '/settings/notifications'
@@ -2397,7 +2467,9 @@ export interface FileRouteTypes {
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
+    | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/sitemaps/$kind/$page'
     | '/business/projects/'
     | '/business/requests/'
     | '/client/projects/'
@@ -2461,6 +2533,7 @@ export interface RootRouteChildren {
   VerificationRoute: typeof VerificationRoute
   WorkspaceRoute: typeof WorkspaceRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CheckoutReturnRoute: typeof CheckoutReturnRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   ConsultationOutcomeReferenceRoute: typeof ConsultationOutcomeReferenceRoute
   ContractsContractIdRoute: typeof ContractsContractIdRoute
@@ -2491,6 +2564,7 @@ export interface RootRouteChildren {
   LegalSecurityRoute: typeof LegalSecurityRoute
   LegalSubprocessorsRoute: typeof LegalSubprocessorsRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  PayTokenRoute: typeof PayTokenRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   TalentUsernameRoute: typeof TalentUsernameRoute
@@ -2510,7 +2584,9 @@ export interface RootRouteChildren {
   VerifyEmailIndexRoute: typeof VerifyEmailIndexRoute
   DiscoverInterviewCandidateIdRoute: typeof DiscoverInterviewCandidateIdRoute
   ExpertsExpertIdBookRoute: typeof ExpertsExpertIdBookRoute
+  HireSkillCityRoute: typeof HireSkillCityRoute
   OauthGoogleCallbackRoute: typeof OauthGoogleCallbackRoute
+  SitemapsKindPageRoute: typeof SitemapsKindPageRoute
   ExpertsExpertIdIndexRoute: typeof ExpertsExpertIdIndexRoute
 }
 
@@ -2873,6 +2949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/ai': {
+      id: '/admin/ai'
+      path: '/ai'
+      fullPath: '/admin/ai'
+      preLoaderRoute: typeof AdminAiRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/audit': {
       id: '/admin/audit'
       path: '/audit'
@@ -2906,6 +2989,13 @@ declare module '@tanstack/react-router' {
       path: '/engines'
       fullPath: '/admin/engines'
       preLoaderRoute: typeof AdminEnginesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/growth': {
+      id: '/admin/growth'
+      path: '/growth'
+      fullPath: '/admin/growth'
+      preLoaderRoute: typeof AdminGrowthRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/organizations': {
@@ -3053,6 +3143,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout/'
       preLoaderRoute: typeof CheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/return': {
+      id: '/checkout/return'
+      path: '/checkout/return'
+      fullPath: '/checkout/return'
+      preLoaderRoute: typeof CheckoutReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/success': {
@@ -3671,6 +3768,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pay/$token': {
+      id: '/pay/$token'
+      path: '/pay/$token'
+      fullPath: '/pay/$token'
+      preLoaderRoute: typeof PayTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/': {
       id: '/services/'
       path: '/services'
@@ -3888,11 +3992,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerServicesNewRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/hire/$skill/$city': {
+      id: '/hire/$skill/$city'
+      path: '/hire/$skill/$city'
+      fullPath: '/hire/$skill/$city'
+      preLoaderRoute: typeof HireSkillCityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/google/callback': {
       id: '/oauth/google/callback'
       path: '/oauth/google/callback'
       fullPath: '/oauth/google/callback'
       preLoaderRoute: typeof OauthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemaps/$kind/$page': {
+      id: '/sitemaps/$kind/$page'
+      path: '/sitemaps/$kind/$page'
+      fullPath: '/sitemaps/$kind/$page'
+      preLoaderRoute: typeof SitemapsKindPageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/freelancer/services/$id/': {
@@ -3913,11 +4031,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAiRoute: typeof AdminAiRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminBriefsRoute: typeof AdminBriefsRoute
   AdminContractsRoute: typeof AdminContractsRoute
   AdminDisputesRoute: typeof AdminDisputesRoute
   AdminEnginesRoute: typeof AdminEnginesRoute
+  AdminGrowthRoute: typeof AdminGrowthRoute
   AdminOrganizationsRoute: typeof AdminOrganizationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
@@ -3925,11 +4045,13 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAiRoute: AdminAiRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminBriefsRoute: AdminBriefsRoute,
   AdminContractsRoute: AdminContractsRoute,
   AdminDisputesRoute: AdminDisputesRoute,
   AdminEnginesRoute: AdminEnginesRoute,
+  AdminGrowthRoute: AdminGrowthRoute,
   AdminOrganizationsRoute: AdminOrganizationsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVerificationRoute: AdminVerificationRoute,
@@ -4215,6 +4337,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificationRoute: VerificationRoute,
   WorkspaceRoute: WorkspaceRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CheckoutReturnRoute: CheckoutReturnRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   ConsultationOutcomeReferenceRoute: ConsultationOutcomeReferenceRoute,
   ContractsContractIdRoute: ContractsContractIdRoute,
@@ -4245,6 +4368,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalSecurityRoute: LegalSecurityRoute,
   LegalSubprocessorsRoute: LegalSubprocessorsRoute,
   LegalTermsRoute: LegalTermsRoute,
+  PayTokenRoute: PayTokenRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   TalentUsernameRoute: TalentUsernameRoute,
@@ -4264,7 +4388,9 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailIndexRoute: VerifyEmailIndexRoute,
   DiscoverInterviewCandidateIdRoute: DiscoverInterviewCandidateIdRoute,
   ExpertsExpertIdBookRoute: ExpertsExpertIdBookRoute,
+  HireSkillCityRoute: HireSkillCityRoute,
   OauthGoogleCallbackRoute: OauthGoogleCallbackRoute,
+  SitemapsKindPageRoute: SitemapsKindPageRoute,
   ExpertsExpertIdIndexRoute: ExpertsExpertIdIndexRoute,
 }
 export const routeTree = rootRouteImport

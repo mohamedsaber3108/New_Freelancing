@@ -45,6 +45,8 @@ DJANGO_APPS = [
 ]
 
 THIRD_PARTY_APPS = [
+    "anymail",  # email via SES webhooks (Spec 07); inert unless EMAIL_BACKEND is an anymail one
+    "channels",  # WebSocket transport (Spec 07); served by the `asgi` compose service
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
@@ -72,6 +74,7 @@ LOCAL_APPS = [
     "apps.talent",  # providers, talent profiles, availability/capacity, portfolio, proof (M2)
     "apps.marketplace",  # services, solutions, teams, experts, catalog (M3)
     "apps.discovery",  # discovery, solution router, explainable matching, search (M4)
+    "apps.search",  # search index, hybrid retrieval, ranking, recruiter shortlist (Spec 04)
     "apps.finance",  # ledger, wallet, quote, contract, checkout, payments, invoices (M5)
     "apps.engagement",  # projects, milestones, deliverables, contracts, disputes, procurement (M6)
     "apps.trust",  # QA, acceptance, outcome verification, reputation, proof-of-work (M7)
@@ -80,6 +83,9 @@ LOCAL_APPS = [
     "apps.ai",  # AI layer: provider abstraction + reply/suggestion + refinement (M9)
     "apps.legal",  # legal/privacy/consent/data-governance (policy, consent, cookies, requests)
     "apps.staffapi",  # read-only staff API (no models)
+    "apps.growth",  # referrals, server-side analytics, lifecycle rules, SEO feeds (Spec 15)
+    "apps.realtime",  # WebSocket consumers, masking, missed-event sync (Spec 07)
+    "apps.files",  # uploads, scan, signed downloads (Spec 07)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -205,7 +211,9 @@ REST_FRAMEWORK = {
         "staff_read": config("THROTTLE_STAFF_READ", default="120/min"),
         "staff_write": config("THROTTLE_STAFF_WRITE", default="30/min"),
         "ai_proposal": "20/min",
+        "ai_run": "30/min",
         "thread_post": "30/min",
+        "file_upload": "60/min",
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
         "proposal_write": "30/min",
@@ -311,6 +319,7 @@ CELERY_TASK_ROUTES = {
     "usam.ai.*": {"queue": "ai"},
     "usam.search.*": {"queue": "bulk"},
     "usam.privacy.*": {"queue": "bulk"},
+    "usam.notify.*": {"queue": "bulk"},
     "usam.core.*": {"queue": "default"},
     "usam.engine.*": {"queue": "default"},
 }
@@ -333,6 +342,22 @@ PUBLIC_DOMAIN = config("PUBLIC_DOMAIN", default="")
 # Seconds to cache anonymous public catalog list GETs (0 = off). Saves invalidate instantly.
 CATALOG_CACHE_TTL = config("CATALOG_CACHE_TTL", default=60, cast=int)
 
+# ── Search and matching (Spec 04) ───────────────────────────────────────────
+# Every flag is OFF by default: with none set, search behaves exactly as before.
+# Rollout: SEARCH_INDEXING_ENABLED -> `manage.py reindex_search` -> SEARCH_USE_INDEX.
+SEARCH_INDEXING_ENABLED = config("SEARCH_INDEXING_ENABLED", default=False, cast=bool)
+SEARCH_USE_INDEX = config("SEARCH_USE_INDEX", default=False, cast=bool)
+SEARCH_AB_ENABLED = config("SEARCH_AB_ENABLED", default=False, cast=bool)
+SEARCH_LOG_EVENTS = config("SEARCH_LOG_EVENTS", default=False, cast=bool)
+SEARCH_EMBEDDINGS_ENABLED = config("SEARCH_EMBEDDINGS_ENABLED", default=False, cast=bool)
+# Dotted path to an encoder class (see apps/search/embeddings.py). Empty = vector search is skipped.
+SEARCH_EMBEDDING_ENCODER = config("SEARCH_EMBEDDING_ENCODER", default="")
+SEARCH_EMBEDDING_MODEL_PATH = config("SEARCH_EMBEDDING_MODEL_PATH", default="")
+# Recruiter shortlist (match.shortlist): SLA, invites sent, confirmations that end it early.
+MATCH_SLA_HOURS = config("MATCH_SLA_HOURS", default=6, cast=int)
+MATCH_INVITE_COUNT = config("MATCH_INVITE_COUNT", default=8, cast=int)
+MATCH_CONFIRMED_TARGET = config("MATCH_CONFIRMED_TARGET", default=5, cast=int)
+
 # ── Currency ─────────────────────────────────────────────────────────────────
 # Canonical base / default reporting currency. EGP per the USAM financial spec. This is the
 # default for NEW money fields and the reporting currency; it does NOT convert historical
@@ -349,6 +374,22 @@ STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
 # Dev and tests only. Never set this in production: it makes the webhook trust unsigned bodies.
 STRIPE_WEBHOOK_ALLOW_UNSIGNED = config("STRIPE_WEBHOOK_ALLOW_UNSIGNED", default=False, cast=bool)
 
+# Paymob (Egypt). Off unless PAYMENT_GATEWAY=paymob. Secrets come from the environment only.
+# PAYMOB_INTEGRATION_IDS maps a method to its Paymob integration id: "card:123,wallet:456".
+PAYMOB_BASE_URL = config("PAYMOB_BASE_URL", default="https://accept.paymob.com")
+PAYMOB_SECRET_KEY = config("PAYMOB_SECRET_KEY", default="")
+PAYMOB_PUBLIC_KEY = config("PAYMOB_PUBLIC_KEY", default="")
+PAYMOB_HMAC_SECRET = config("PAYMOB_HMAC_SECRET", default="")
+PAYMOB_API_KEY = config("PAYMOB_API_KEY", default="")  # only for the transaction inquiry call
+PAYMOB_INTEGRATION_IDS = config("PAYMOB_INTEGRATION_IDS", default="")
+PAYMOB_TIMEOUT_SECONDS = config("PAYMOB_TIMEOUT_SECONDS", default=10, cast=int)
+# Public origin Paymob redirects the buyer to and calls back (HTTPS in production).
+PAYMENT_RETURN_URL = config("PAYMENT_RETURN_URL", default="")
+PAYMENT_NOTIFICATION_URL = config("PAYMENT_NOTIFICATION_URL", default="")
+# Weekly payout batches need a second person (checker) to approve before a bank file is exported.
+# Off keeps the earlier behaviour (the weekly job pays every eligible balance at once).
+PAYOUT_REQUIRE_APPROVAL = config("PAYOUT_REQUIRE_APPROVAL", default=False, cast=bool)
+
 # ── AI layer (M9) ──────────────────────────────────────────────────────────
 # Default = deterministic provider: no external key required, fully offline + testable.
 # Set AI_PROVIDER=llm AND AI_API_KEY=... to enable a real LLM (falls back to deterministic).
@@ -357,6 +398,18 @@ AI_API_KEY = config("AI_API_KEY", default="")
 AI_BASE_URL = config("AI_BASE_URL", default="https://api.openai.com/v1")  # OpenAI-compatible
 AI_MODEL = config("AI_MODEL", default="gpt-4o-mini")
 AI_TIMEOUT_SECONDS = config("AI_TIMEOUT_SECONDS", default=12, cast=int)
+# AI gateway (Spec 05). Every Dalel engine is seeded deterministic and OFF: a model is called only
+# after staff set an AIEngineConfig row (adapter, model, enabled) and an AIPricing row for it.
+ANTHROPIC_API_KEY = config("ANTHROPIC_API_KEY", default="")  # env only, never in code
+# USD budgets; calls over a limit get the deterministic answer ("budget_exceeded").
+AI_BUDGETS_USD = {
+    "user_daily": config("AI_BUDGET_USER_DAILY_USD", default=0.5, cast=float),
+    "org_monthly": config("AI_BUDGET_ORG_MONTHLY_USD", default=25.0, cast=float),
+    "engine_daily": config("AI_BUDGET_ENGINE_DAILY_USD", default=10.0, cast=float),
+    "global_monthly": config("AI_BUDGET_GLOBAL_MONTHLY_USD", default=300.0, cast=float),
+}
+# Forward call metadata (never raw text) to Langfuse. Needs the `langfuse` package; off by default.
+LANGFUSE_ENABLED = config("LANGFUSE_ENABLED", default=False, cast=bool)
 
 # ── Email ────────────────────────────────────────────────────────────────
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
@@ -377,6 +430,51 @@ SERVICE_APPROVAL_REQUIRED = config("SERVICE_APPROVAL_REQUIRED", default=True, ca
 # SV-01: review time target. Staff queue shows reviewDueAt = submitted + this many hours.
 SERVICE_REVIEW_TARGET_HOURS = config("SERVICE_REVIEW_TARGET_HOURS", default=48, cast=int)
 AI_PROVIDER = config("AI_PROVIDER", default="none")
+
+# ── Real-time (Spec 07) ──────────────────────────────────────────────────
+# Channel layer. Empty URL = in-process layer (dev, tests, one process). Set REALTIME_REDIS_URL
+# (compose uses Redis DB 3: DB 2 is already the Celery result backend) so the web workers,
+# Celery workers and the asgi service share one layer.
+REALTIME_REDIS_URL = config("REALTIME_REDIS_URL", default="")
+if REALTIME_REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REALTIME_REDIS_URL], "capacity": 1000, "expiry": 30},
+        }
+    }
+else:
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+# A socket that has not sent a valid `auth` message this many seconds after connecting is closed.
+REALTIME_AUTH_TIMEOUT_S = config("REALTIME_AUTH_TIMEOUT_S", default=10, cast=int)
+# Edits are allowed this long after sending (Spec 07 req 2.1).
+MESSAGE_EDIT_WINDOW_MIN = config("MESSAGE_EDIT_WINDOW_MIN", default=15, cast=int)
+
+# ── Notifications (Spec 07) ──────────────────────────────────────────────
+# Same (user, type, entity) inside this window is one notification, not many.
+NOTIFY_DEDUPE_WINDOW_MIN = config("NOTIFY_DEDUPE_WINDOW_MIN", default=10, cast=int)
+# A new chat message also creates a notification (off: only the live unread count changes).
+MESSAGE_NOTIFICATIONS_ENABLED = config("MESSAGE_NOTIFICATIONS_ENABLED", default=False, cast=bool)
+# Email goes through django-anymail only when EMAIL_BACKEND names an anymail backend, for
+# example anymail.backends.amazon_ses.EmailBackend. The default stays the console backend.
+ANYMAIL = {
+    "WEBHOOK_SECRET": config("ANYMAIL_WEBHOOK_SECRET", default=""),
+    "AMAZON_SES_CLIENT_PARAMS": {"region_name": config("AWS_SES_REGION", default="eu-west-1")},
+}
+# Signed unsubscribe links; the public path to build them on.
+SITE_URL = config("SITE_URL", default=FRONTEND_URL)
+# WhatsApp Cloud API channel. A stub: no HTTP call is made while this is off, and none is
+# written yet (see docs/notifications.md).
+WHATSAPP_ENABLED = config("WHATSAPP_ENABLED", default=False, cast=bool)
+
+# ── Files (Spec 07) ──────────────────────────────────────────────────────
+# "local" stores under MEDIA_ROOT/private; "s3" needs FILES_S3_BUCKET and AWS credentials.
+FILES_BACKEND = config("FILES_BACKEND", default="local")
+FILES_S3_BUCKET = config("FILES_S3_BUCKET", default="")
+FILES_S3_REGION = config("FILES_S3_REGION", default="eu-west-1")
+FILES_DOWNLOAD_TTL_S = config("FILES_DOWNLOAD_TTL_S", default=300, cast=int)
+# Scan engine: "noop" (marks files clean after the MIME and extension checks) or a dotted path.
+FILES_SCANNER = config("FILES_SCANNER", default="apps.files.scanning.NoopScanner")
 
 # ── Unfold admin theme — USAM Deep Teal (NOT purple) ─────────────────────
 UNFOLD = {
@@ -429,3 +527,25 @@ LOGGING = {
         "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
     },
 }
+
+# ── Growth, SEO and analytics (Spec 15) ──────────────────────────────────
+# Public origin used in sitemaps, canonical links and structured data.
+SITE_PUBLIC_URL = config("SITE_PUBLIC_URL", default="https://freelancing-platform.usamif.com")
+# Referral programme: off until the owner sets the reward. Amount 0 never posts to the ledger.
+REFERRALS_ENABLED = config("REFERRALS_ENABLED", default=False, cast=bool)
+REFERRAL_REWARD_AMOUNT = config("REFERRAL_REWARD_AMOUNT", default="0")
+REFERRAL_REWARD_CURRENCY = config("REFERRAL_REWARD_CURRENCY", default="USD")
+REFERRAL_MAX_REWARDS_PER_REFERRER = config(
+    "REFERRAL_MAX_REWARDS_PER_REFERRER", default=10, cast=int
+)
+REFERRAL_MAX_PER_IP_PER_DAY = config("REFERRAL_MAX_PER_IP_PER_DAY", default=3, cast=int)
+REFERRAL_ATTACH_WINDOW_DAYS = config("REFERRAL_ATTACH_WINDOW_DAYS", default=7, cast=int)
+# Programmatic landing pages are indexable only with at least this many visible providers.
+SEO_MIN_PROVIDERS_FOR_LANDING = config("SEO_MIN_PROVIDERS_FOR_LANDING", default=3, cast=int)
+SEO_SITEMAP_PAGE_SIZE = config("SEO_SITEMAP_PAGE_SIZE", default=45000, cast=int)
+# Analytics forwarder. Off by default; no PostHog package is used (plain HTTPS call).
+ANALYTICS_FORWARD_ENABLED = config("ANALYTICS_FORWARD_ENABLED", default=False, cast=bool)
+POSTHOG_HOST = config("POSTHOG_HOST", default="")
+POSTHOG_PROJECT_KEY = config("POSTHOG_PROJECT_KEY", default="")
+# Lifecycle messaging: the scan runs hourly but each rule is off until staff enable it.
+LIFECYCLE_SCAN_BATCH = config("LIFECYCLE_SCAN_BATCH", default=500, cast=int)

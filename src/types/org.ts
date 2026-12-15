@@ -126,8 +126,10 @@ export type Milestone = {
   due: string;
   progress: number;
   amount: string;
-  payment: "unfunded" | "funded" | "released";
+  payment: "unfunded" | "funded" | "released" | "refunded";
   acceptance: "pending" | "in_review" | "accepted";
+  /** When the platform accepts for the client if nobody answers. Null when no timer runs. */
+  autoReleaseAt?: string | null;
   deliverables: string[];
 };
 

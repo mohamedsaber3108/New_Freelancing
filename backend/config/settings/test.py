@@ -48,6 +48,7 @@ REST_FRAMEWORK = {
         "payment": "100000/min",
         "mfa_enrol": "100000/min",
         "search": "100000/min",
+        "ai_run": "100000/min",
     },
 }
 

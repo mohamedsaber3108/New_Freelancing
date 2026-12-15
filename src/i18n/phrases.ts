@@ -606,4 +606,132 @@ export const phrasesAr: Record<string, string> = {
   "Staff accounts must set up two-step verification first.":
     "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
   "Set it up": "إعداده",
+  "Providers who list this skill and work from this city.":
+    "مقدّمو خدمات يذكرون هذه المهارة ويعملون من هذه المدينة.",
+  "No providers listed yet": "لا يوجد مقدّمو خدمات بعد",
+  "No public providers match this skill and city yet.":
+    "لا يوجد مقدّمو خدمات معلنون لهذه المهارة وهذه المدينة بعد.",
+  "No reviews yet": "لا توجد تقييمات بعد",
+  "View profile": "عرض الملف الشخصي",
+
+  // ── Search and matching (Spec 04): shortlist, invitations, semantic fallback ──
+  "Semantic search is unavailable. Showing keyword results.":
+    "البحث الدلالي غير متاح حاليًا. نعرض نتائج البحث بالكلمات المفتاحية.",
+  "Shortlist in progress": "القائمة المختصرة قيد الإعداد",
+  "Collecting confirmations": "جارٍ جمع التأكيدات",
+  "We asked providers to confirm they are available. The shortlist is published at the deadline, or sooner once enough providers confirm.":
+    "طلبنا من مقدمي الخدمة تأكيد توفرهم. تُنشر القائمة المختصرة عند الموعد النهائي، أو قبله عند تأكيد عدد كافٍ منهم.",
+  "Providers invited": "مقدمو الخدمة المدعوون",
+  "Confirmed so far": "أكدوا حتى الآن",
+  "Time left": "الوقت المتبقي",
+  "Shortlist ready": "القائمة المختصرة جاهزة",
+  "Fewer than 3 providers confirmed before the deadline.":
+    "أكد أقل من 3 من مقدمي الخدمة قبل الموعد النهائي.",
+  "To get more confirmations, you can:": "للحصول على تأكيدات أكثر، يمكنك:",
+  "Raise the budget": "رفع الميزانية",
+  "Ask for fewer required skills": "تقليل المهارات المطلوبة",
+  "Allow more time": "منح وقت أطول",
+  "Earliest start": "أقرب موعد للبدء",
+  "No shortlist requests yet. When you ask for a shortlist it appears here.":
+    "لا توجد طلبات قوائم مختصرة بعد. عند طلب قائمة مختصرة ستظهر هنا.",
+  "Invitations to confirm": "دعوات بانتظار تأكيدك",
+  "No invitations right now. When a client asks for a shortlist and you fit, it shows here.":
+    "لا توجد دعوات حاليًا. عندما يطلب عميل قائمة مختصرة وتناسبه، ستظهر هنا.",
+  "You confirmed": "أكدت توفرك",
+  "You declined": "اعتذرت",
+  "Closed": "مغلق",
+  "I am interested": "أنا مهتم",
+  "Not available": "غير متاح",
+  "Your answer could not be saved. This request may have closed.":
+    "تعذر حفظ إجابتك. ربما أُغلق هذا الطلب.",
+  "Mobile number":
+    "رقم الجوال",
+  "Needed by the payment provider when you pay by card or wallet.":
+    "يطلبه مزود الدفع عند الدفع بالبطاقة أو المحفظة.",
+  "Requested by":
+    "مطلوب من",
+  "Amount":
+    "المبلغ",
+  "This payment link has been paid.":
+    "تم دفع رابط الدفع هذا.",
+  "This payment link can no longer be paid.":
+    "لم يعد بالإمكان الدفع عبر رابط الدفع هذا.",
+  "Payment received. Thank you.":
+    "تم استلام الدفعة. شكراً لك.",
+  "Your payment is being confirmed.":
+    "جارٍ تأكيد دفعتك.",
+  "Email for your receipt":
+    "البريد الإلكتروني لإيصالك",
+  "Pay":
+    "ادفع",
+  "The payment could not start. Nothing was charged.":
+    "تعذّر بدء الدفع. لم يتم خصم أي مبلغ.",
+  "No payment to show":
+    "لا توجد دفعة لعرضها",
+  "Open this page from the payment you just made, or check your projects.":
+    "افتح هذه الصفحة من الدفعة التي أجريتها للتو، أو راجع مشاريعك.",
+  "We could not check your payment":
+    "تعذّر التحقق من دفعتك",
+  "Your payment is safe. Try again in a moment.":
+    "دفعتك في أمان. حاول مرة أخرى بعد قليل.",
+  "Payment received":
+    "تم استلام الدفعة",
+  "The money is held in escrow until you accept the work.":
+    "المبلغ محفوظ في الضمان إلى أن تقبل العمل.",
+  "Go to my projects":
+    "الذهاب إلى مشاريعي",
+  "The payment did not go through":
+    "لم تتم عملية الدفع",
+  "Nothing was taken, or it was returned. You can try again.":
+    "لم يُخصم أي مبلغ، أو تم رده. يمكنك المحاولة مرة أخرى.",
+  "Back to checkout":
+    "العودة إلى الدفع",
+  "We are checking your payment":
+    "نراجع دفعتك",
+  "Our team is reviewing it. You do not need to pay again.":
+    "يراجعها فريقنا. لا حاجة للدفع مرة أخرى.",
+  "Confirming your payment":
+    "جارٍ تأكيد دفعتك",
+  "This usually takes a few seconds. Keep this page open.":
+    "يستغرق ذلك عادةً بضع ثوانٍ. أبقِ هذه الصفحة مفتوحة.",
+  "Milestone funded into escrow.":
+    "تم تمويل المرحلة في الضمان.",
+  "Request changes":
+    "طلب تعديلات",
+  "Auto-approves if you do not respond:":
+    "تُقبل تلقائياً إن لم تردّ:",
+  "day left":
+    "يوم متبقٍ",
+  "days left":
+    "أيام متبقية",
+  "Auto-approval is due. Accept or request changes now.":
+    "حان موعد القبول التلقائي. اقبل أو اطلب تعديلات الآن.",
+  // ── AI refinement (Spec 05) ──────────────────────────────────────────────
+  "Drafted with AI": "صيغ بالذكاء الاصطناعي",
+  "Refining with AI…": "جارٍ التحسين بالذكاء الاصطناعي…",
+  "Revert to the original": "الرجوع إلى النص الأصلي",
+  "Use the AI version": "استخدام نسخة الذكاء الاصطناعي",
+  "Questions that would sharpen your brief": "أسئلة تساعد على توضيح طلبك",
+  "What we assumed": "ما افترضناه",
+  // ── Messages: live chat (Spec 07) ───────────────────────────────────────
+  "You": "أنت",
+  "Reply": "رد",
+  "Edited": "تم التعديل",
+  "Sent": "أُرسلت",
+  "Seen": "تمت القراءة",
+  "Sending…": "جارٍ الإرسال…",
+  "Typing…": "يكتب الآن…",
+  "Reconnecting…": "جارٍ إعادة الاتصال…",
+  "Uploading": "جارٍ الرفع",
+  "Replying to": "رد على",
+  "Load older messages": "تحميل رسائل أقدم",
+  "This message was deleted": "تم حذف هذه الرسالة",
+  "Delete this message?": "حذف هذه الرسالة؟",
+  "Write something before sending.": "اكتب شيئًا قبل الإرسال.",
+  "Could not send. Try again.": "تعذّر الإرسال. حاول مرة أخرى.",
+  "Could not upload the file. Try again.": "تعذّر رفع الملف. حاول مرة أخرى.",
+  "Could not save the change. Try again.": "تعذّر حفظ التغيير. حاول مرة أخرى.",
+  "Could not open the file.": "تعذّر فتح الملف.",
+  "Phone numbers, emails and links are hidden until you have a contract on USAM. Your message was sent with that part hidden.":
+    "أرقام الهواتف والبريد الإلكتروني والروابط تظل مخفية إلى أن يكون بينكما عقد على أُسام. أُرسلت رسالتك مع إخفاء هذا الجزء.",
 };

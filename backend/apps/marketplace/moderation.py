@@ -24,6 +24,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.ai import hooks as ai_hooks
 from apps.core import audit
 from apps.core.events import emit
 from apps.legal.permissions import HasPlatformPermission
@@ -43,11 +44,14 @@ QUEUE_STATUSES = {S.REVIEW, S.PUBLISHED, S.PAUSED}
 MAX_REASON = 2000
 
 
+_UNSET = object()
+
+
 class CanModerate(HasPlatformPermission):
     required_permissions = ("moderation.manage",)
 
 
-def _card(svc: Service) -> dict:
+def _card(svc: Service, screen=_UNSET) -> dict:
     last = svc.moderation.first()
     return {
         "id": str(svc.uuid),
@@ -61,6 +65,8 @@ def _card(svc: Service) -> dict:
             svc.updated_at + timedelta(hours=settings.SERVICE_REVIEW_TARGET_HOURS)
         ).isoformat(),
         "lastDecision": _decision(last) if last else None,
+        # Advice from the AI screen (rules, plus a model when enabled). Staff decide.
+        "aiScreen": ai_hooks.latest_screen(svc.uuid) if screen is _UNSET else screen,
     }
 
 
@@ -115,7 +121,9 @@ class ModerationServiceQueueView(APIView):
             .prefetch_related("moderation")
             .order_by("updated_at")  # oldest waiting first
         )
-        data = [_card(s) for s in qs[:200]]
+        rows = list(qs[:200])
+        screens = ai_hooks.latest_screens([s.uuid for s in rows])
+        data = [_card(s, screens.get(str(s.uuid))) for s in rows]
         return Response({"count": len(data), "next": None, "previous": None, "results": data})
 
 

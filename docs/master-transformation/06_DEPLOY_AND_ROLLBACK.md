@@ -116,12 +116,12 @@ The build takes several minutes and needs free disk. If it prints `FAILED`, go t
 ```bash
 docker compose -f /home/ubuntu/usam-git/docker-compose.yml ps --format '{{.Name}} {{.Status}} {{.Image}}'
 ```
-Expected: 10 containers `Up`.
+Expected: 11 containers `Up`.
 
 ```bash
-docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' usam-db-1 usam-redis-1 usam-web-1 usam-worker-critical-1 usam-worker-default-1 usam-worker-ai-1 usam-worker-bulk-1 usam-beat-1 usam-frontend-1 usam-nginx-1
+docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' usam-db-1 usam-redis-1 usam-web-1 usam-asgi-1 usam-worker-critical-1 usam-worker-default-1 usam-worker-ai-1 usam-worker-bulk-1 usam-beat-1 usam-frontend-1 usam-nginx-1
 ```
-Expected: `unless-stopped` for all ten. The old `usam-worker-1` is gone: the deploy removes it (`--remove-orphans`, containers only, never volumes).
+Expected: `unless-stopped` for all eleven. The old `usam-worker-1` is gone: the deploy removes it (`--remove-orphans`, containers only, never volumes).
 
 ```bash
 docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations platform_shared
@@ -206,7 +206,7 @@ sudo docker start usam-db-1 usam-redis-1
 ```
 Wait 15 seconds, then:
 ```bash
-sudo docker start usam-web-1 usam-worker-critical-1 usam-worker-default-1 usam-worker-ai-1 usam-worker-bulk-1 usam-beat-1 usam-frontend-1 usam-nginx-1
+sudo docker start usam-web-1 usam-asgi-1 usam-worker-critical-1 usam-worker-default-1 usam-worker-ai-1 usam-worker-bulk-1 usam-beat-1 usam-frontend-1 usam-nginx-1
 ```
 If those names do not exist (you are still on the old build), use:
 ```bash

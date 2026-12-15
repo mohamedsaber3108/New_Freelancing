@@ -1,7 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Bookmark, CalendarClock, Clock, Globe, MapPin, Send, UserPlus } from "lucide-react";
 
-import { Container, Section, meta } from "@/components/marketing/page-kit";
+import { Container, Section } from "@/components/marketing/page-kit";
+import {
+  CATALOG_STALE_MS,
+  catalogHead,
+  catalogLoader,
+  langDeps,
+  validateLangSearch,
+} from "@/components/seo/catalog-head";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -31,11 +38,15 @@ import { useTalentProfile } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/talent/$username")({
-  head: () =>
-    meta(
-      "Talent profile — evidence, outcomes and availability",
-      "See verified skills, proof of work, outcomes, work history, rates and availability before you hire.",
-    ),
+  validateSearch: validateLangSearch,
+  loaderDeps: langDeps,
+  loader: catalogLoader<{ username: string }>("talent", (p) => p.username),
+  staleTime: CATALOG_STALE_MS,
+  head: ({ loaderData }) =>
+    catalogHead(loaderData, {
+      title: "Talent profile — evidence, outcomes and availability",
+      description: "See verified skills, proof of work, outcomes, work history, rates and availability before you hire.",
+    }),
   component: TalentProfilePage,
 });
 

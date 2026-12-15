@@ -1,7 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock, Globe, MessageSquare } from "lucide-react";
 
-import { Section, meta } from "@/components/marketing/page-kit";
+import { Section } from "@/components/marketing/page-kit";
+import {
+  CATALOG_STALE_MS,
+  catalogHead,
+  catalogLoader,
+  langDeps,
+  validateLangSearch,
+} from "@/components/seo/catalog-head";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -20,11 +27,15 @@ import { useExpertProfile } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/experts/$expertId/")({
-  head: () =>
-    meta(
-      "Expert — consultations, credentials and availability",
-      "Book a diagnosis session with a verified expert and leave with a written recommendation and next steps.",
-    ),
+  validateSearch: validateLangSearch,
+  loaderDeps: langDeps,
+  loader: catalogLoader<{ expertId: string }>("expert", (p) => p.expertId),
+  staleTime: CATALOG_STALE_MS,
+  head: ({ loaderData }) =>
+    catalogHead(loaderData, {
+      title: "Expert — consultations, credentials and availability",
+      description: "Book a diagnosis session with a verified expert and leave with a written recommendation and next steps.",
+    }),
   component: ExpertDetailPage,
 });
 

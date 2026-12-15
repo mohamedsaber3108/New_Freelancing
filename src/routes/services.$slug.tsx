@@ -2,7 +2,14 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock, Star } from "lucide-react";
 
-import { Section, meta } from "@/components/marketing/page-kit";
+import { Section } from "@/components/marketing/page-kit";
+import {
+  CATALOG_STALE_MS,
+  catalogHead,
+  catalogLoader,
+  langDeps,
+  validateLangSearch,
+} from "@/components/seo/catalog-head";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,11 +36,15 @@ import { PublicShell } from "@/layouts/public-shell";
 import type { ServicePackage } from "@/types/offering";
 
 export const Route = createFileRoute("/services/$slug")({
-  head: () =>
-    meta(
-      "Service — packages, scope and delivery",
-      "A productised service with clear packages, add-ons, requirements, process, examples and reviews.",
-    ),
+  validateSearch: validateLangSearch,
+  loaderDeps: langDeps,
+  loader: catalogLoader<{ slug: string }>("service", (p) => p.slug),
+  staleTime: CATALOG_STALE_MS,
+  head: ({ loaderData }) =>
+    catalogHead(loaderData, {
+      title: "Service — packages, scope and delivery",
+      description: "A productised service with clear packages, add-ons, requirements, process, examples and reviews.",
+    }),
   component: ServiceDetailPage,
 });
 

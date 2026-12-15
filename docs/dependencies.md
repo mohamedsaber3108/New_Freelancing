@@ -33,7 +33,7 @@ that is outside any security advisory range, then run the full backend test suit
 | django-unfold | 0.110.1 | Admin theme. Newer 0.111+ needs Python 3.13, so 0.110.1 is the newest for 3.12. |
 | django-storages | 1.14.4 | Object storage abstraction (S3-ready, local fallback). |
 | stripe | 11.4.1 | Stripe SDK, used only when `PAYMENT_GATEWAY=stripe`. |
-| httpx | 0.28.1 | HTTP client for the LLM provider, used only when `AI_PROVIDER=llm`. |
+| httpx | 0.28.1 | HTTP client for the LLM provider (`AI_PROVIDER=llm`) and the Paymob adapter (`PAYMENT_GATEWAY=paymob`). No new package for spec 06. PDF invoices: no PDF library is installed, so invoices are printable HTML (see `apps/finance/invoices.py`). |
 
 ## production.txt (adds to base)
 
@@ -62,3 +62,25 @@ bandit, pip-audit. These never ship in the production image.
 |---|---|---|---|---|---|
 | django-fsm-2 | 4.2.4 | Model state machines with `TransitionNotAllowed` (Spec 03). 4.3.0 was not used: pip resolves it together with Django 6, and Django is pinned elsewhere. | MIT | Hand-written status checks (what the repo had) | Pure Python, no tables |
 | django-celery-beat | 2.9.0 | DB-backed Celery Beat schedules that staff can view and pause in Django admin (Spec 03). Pulls python-crontab, cron-descriptor, django-timezone-field. | BSD-3-Clause | Static `CELERY_BEAT_SCHEDULE` dict (what the repo had) | 4 small tables, one DB read per beat tick |
+
+## Spec 04 (search): no new Python package in this change
+
+`apps/search` uses only what is already installed. It avoids `django.contrib.postgres` and the
+`pgvector` Python package on purpose (portable columns in `apps/search/fields.py`), so tests run on
+SQLite.
+
+Planned, NOT installed, not in any requirements file (details in `docs/search-embeddings.md`):
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| sentence-transformers | 6.3.0 (uploaded 2026-11-11) | Run `intfloat/multilingual-e5-small` (MIT, 384 dims) for semantic search, in the `bulk` worker image only. | Apache-2.0 | ONNX runtime with the same model; a hosted embedding API (not preferred: PII and cost) | Pulls torch (large CPU wheel); model about 470 MB in RAM per worker process |
+
+Infrastructure change in the same spec: the `db` image moves from `postgres:16-alpine` to
+`pgvector/pgvector:pg16` (Postgres 16 with the vector extension; Debian based). See `deploy/RUNBOOK.md`.
+| anthropic | 2.18.0 | Official Anthropic SDK for the AI gateway adapter (Spec 05): structured outputs, prompt caching, Message Batches. Imported only when an engine is configured with `adapter=anthropic`; no key is stored anywhere. Released 2026-12-07; 2.19.0 (2026-12-09) and newer were under the 7-day rule. | Apache-2.0 | `openai_compatible` adapter over httpx (already shipped) | Pure Python. Pulls pydantic 2.14.4, pydantic-core, httpx2 2.18.1, httpcore2, jiter, docstring-parser, opentelemetry-api, sniffio, truststore, annotated-types, typing-inspection (resolved by pip, not individually pinned; check their upload dates before the first deploy that installs them). Adds roughly 25 MB to the image. |
+| channels | 4.3.2 (2025-11-20) | WebSocket consumers and groups for `/ws/` (Spec 07). | BSD-3-Clause | Server-sent events over plain Django (no two-way typing or read events) | Pure Python; one asyncio consumer per open socket |
+| channels-redis | 4.3.0 (2025-07-22) | Redis channel layer so web, Celery workers and the `asgi` service share groups (Spec 07). Pulls msgpack. | BSD-3-Clause | In-memory layer (one process only, used in dev and tests) | Redis DB 3, a few keys per group, expiry 30 s |
+| daphne | 4.2.3 (2026-07-21) | ASGI server for the `asgi` compose service (Spec 07). Pulls Twisted, autobahn. | BSD-3-Clause | uvicorn (the design names it; daphne is Channels' own server and needs no second ASGI stack) | About 100 MB RAM idle; limit 512 MB in compose |
+| django-anymail | 15.3 (2026-11-24) | SES email backend and bounce/complaint webhooks (Spec 07). Inactive unless `EMAIL_BACKEND` names an anymail backend. | BSD-3-Clause | boto3 `send_raw_email` by hand (no webhook parsing) | Pure Python; webhook route is mounted only when `ANYMAIL_WEBHOOK_SECRET` is set |
+All four were published at least 7 days before they were pinned. `pip check` is clean with
+Django 5.2.20 and redis 5.2.1.

@@ -61,6 +61,27 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.finance.views.StripeWebhookView": (
         "called by Stripe, authenticated by the signature header, not by a user"
     ),
+    "apps.growth.views.LandingPageView": (
+        "public programmatic landing data, visible providers only"
+    ),
+    "apps.growth.views.PageMetaView": ("public page meta for server-side rendering"),
+    "apps.growth.views.SitemapIndexView": ("public sitemap index for crawlers"),
+    "apps.growth.views.SitemapPartView": ("public sitemap pages for crawlers"),
+    "apps.finance.payment_views.PaymobWebhookView": (
+        "called by Paymob, authenticated by the HMAC query parameter, not by a user"
+    ),
+    "apps.finance.link_views.PaymentLinkPublicView": (
+        "payment link page for a client without an account; the unguessable token is the access"
+    ),
+    "apps.finance.link_views.PaymentLinkPayView": (
+        "pays a payment link; the amount comes from the link, never from the request"
+    ),
+    "apps.finance.link_views.PaymentLinkStatusView": (
+        "return page polls the payment status by a random intent id; returns status only"
+    ),
+    "apps.files.views.SignedContentView": (
+        "local file download, authenticated by a signed link that expires in minutes"
+    ),
     "apps.legal.views.LegalDocumentCurrentView": ("public legal text"),
     "apps.legal.views.LegalDocumentVersionView": ("public legal text"),
     "apps.legal.views.LegalDocumentsView": ("public legal text"),
@@ -77,6 +98,9 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.talent.views.ProviderDetailView": ("public provider profile read"),
     "apps.talent.views.ProviderListView": ("public provider list read"),
     "apps.talent.views.TalentProfileView": ("public talent profile read"),
+    "apps.platform.notify_views.UnsubscribeView": (
+        "unsubscribe link in an email, authenticated by its signed token; GET changes nothing"
+    ),
     "drf_spectacular.views.SpectacularAPIView": ("OpenAPI schema"),
     "drf_spectacular.views.SpectacularRedocView": ("API docs page"),
     "drf_spectacular.views.SpectacularSwaggerView": ("API docs page"),

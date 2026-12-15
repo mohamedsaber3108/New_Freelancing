@@ -4,6 +4,7 @@ Payment gateway abstraction (spec 09: provider-abstracted payments).
 A PaymentGateway settles a PaymentIntent behind a stable interface.
 - MockGateway (DEFAULT) — deterministic, in-process, no external calls. Keeps the full commerce
   flow correct and testable offline; used in dev/test and whenever no real gateway is configured.
+- PaymobGateway (apps.finance.paymob) — Egypt, selected with PAYMENT_GATEWAY=paymob. Off by default.
 - StripeGateway — real provider, selected via PAYMENT_GATEWAY=stripe + STRIPE_SECRET_KEY. On any
   configuration/transport error it degrades safely (raises a clear error to the caller rather
   than silently succeeding — money must never be faked).
@@ -22,6 +23,19 @@ from django.conf import settings
 from .models import PaymentIntent, PaymentStatus
 
 logger = logging.getLogger(__name__)
+
+
+def _move(intent: PaymentIntent, transition: str) -> None:
+    """Run an intent transition if the machine allows it from the current state.
+
+    A provider that reports the state we are already in changes nothing. A transition the
+    machine refuses (for example refunding a payment that never succeeded) is left alone.
+    """
+    from django_fsm import can_proceed
+
+    method = getattr(intent, transition)
+    if can_proceed(method):
+        method()
 
 
 class PaymentGateway:
@@ -52,17 +66,16 @@ class MockGateway(PaymentGateway):
     def charge(self, intent: PaymentIntent) -> PaymentIntent:
         intent.gateway = self.name
         intent.gateway_ref = f"mock_{uuidlib.uuid4().hex[:16]}"
-        intent.status = (
-            PaymentStatus.FAILED if self._should_fail(intent) else PaymentStatus.SUCCEEDED
-        )
+        _move(intent, "fail" if self._should_fail(intent) else "succeed")
         intent.save(update_fields=["gateway", "gateway_ref", "status", "updated_at"])
         return intent
 
     def refund(self, intent: PaymentIntent, amount: Decimal) -> PaymentIntent:
         if (intent.reference or "").startswith("failrf:"):
             raise RuntimeError("Mock refund failure (deterministic).")
-        intent.status = PaymentStatus.REFUNDED
-        intent.save(update_fields=["status", "updated_at"])
+        if amount >= intent.amount:  # a part-refund leaves the payment itself as it was
+            _move(intent, "refund")
+            intent.save(update_fields=["status", "updated_at"])
         return intent
 
     # ── Extended provider contract (deterministic, no network) ──────────────
@@ -126,9 +139,8 @@ class StripeGateway(PaymentGateway):
         )
         intent.gateway = self.name
         intent.gateway_ref = pi["id"]
-        intent.status = (
-            PaymentStatus.SUCCEEDED if pi["status"] == "succeeded" else PaymentStatus.PROCESSING
-        )
+        if pi["status"] == "succeeded":
+            _move(intent, "succeed")
         intent.save(update_fields=["gateway", "gateway_ref", "status", "updated_at"])
         return intent
 
@@ -141,8 +153,9 @@ class StripeGateway(PaymentGateway):
                 payment_intent=intent.gateway_ref,
                 amount=int((amount * Decimal("100")).to_integral_value()),
             )
-        intent.status = PaymentStatus.REFUNDED
-        intent.save(update_fields=["status", "updated_at"])
+        if amount >= intent.amount:
+            _move(intent, "refund")
+            intent.save(update_fields=["status", "updated_at"])
         return intent
 
     def settle_from_webhook(self, gateway_ref: str, status: str) -> PaymentIntent | None:
@@ -159,10 +172,18 @@ class StripeGateway(PaymentGateway):
 _GATEWAYS = {"mock": MockGateway(), "stripe": StripeGateway()}
 
 
+def _paymob() -> PaymentGateway:
+    from .paymob import PaymobGateway
+
+    return PaymobGateway()
+
+
 def get_gateway(name: str | None = None) -> PaymentGateway:
     """
     Return the configured gateway. When `name` is omitted, use PAYMENT_GATEWAY (default 'mock').
     Falls back to mock for unknown names so the platform never breaks on misconfiguration.
     """
     selected = name or getattr(settings, "PAYMENT_GATEWAY", "mock") or "mock"
+    if selected == "paymob":
+        return _paymob()
     return _GATEWAYS.get(selected, _GATEWAYS["mock"])

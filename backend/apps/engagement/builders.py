@@ -130,7 +130,13 @@ def freelancer_proposal(opportunity_id: str, tone: str, provider=None) -> dict:
 
 
 def create_project_from_order(
-    order, *, provider_name: str, engagement: str, user=None, project_reference: str = ""
+    order,
+    *,
+    provider_name: str,
+    engagement: str,
+    user=None,
+    project_reference: str = "",
+    funded: bool = True,
 ):
     """
     Spawn a delivery Project (+ Milestones) from a funded finance Order.
@@ -173,8 +179,9 @@ def create_project_from_order(
             amount=Decimal(str(m.get("amount", 0))),
             currency=order.currency,
             due=due_str or None,
-            # The whole order is held in escrow at funding, so every milestone is funded.
-            payment="funded",
+            # A fully funded order holds every milestone in escrow. In per-milestone mode each
+            # milestone starts unfunded and is funded by its own payment.
+            payment="funded" if funded else "unfunded",
             acceptance="pending",
             position=i,
         )
