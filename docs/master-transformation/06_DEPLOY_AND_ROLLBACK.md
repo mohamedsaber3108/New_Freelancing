@@ -14,13 +14,15 @@ Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`
 | 30 | Staff two-step screen `/admin-mfa`, code field on sign-in. Compose now passes `MFA_ENCRYPTION_KEY` and `STAFF_MFA_REQUIRED` from `.env` | `MFA_ENCRYPTION_KEY` in `.env` before first staff enrolment (Step 7) |
 | 31 | Freelancer settings are saved. Replaces PR 28 (close 28) | one migration: `platform_shared 0005` (adds one table) |
 | 32 | Real analytics, honest empty pages | nothing |
+| 33 | A milestone is accepted once, only by the client. Client requests are private. Milestones of funded orders become funded | one data migration: `engagement 0003` (changes `payment` on old milestones, no table change) |
+| 34 | No invented numbers on the site. Case studies marked Example. Honest pricing FAQ | nothing |
 
 ## Step 0. Owner, in the AWS console (before anything else)
 
 1. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
 2. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
 3. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
-4. GitHub: merge PRs 26, 27, 29, 30, 31, 32 in this order, one at a time. Close PR 28 without merging. After each merge, if GitHub says the branch is behind main, press Update branch and wait for it to finish.
+4. GitHub: merge PRs 26, 27, 29, 30, 31, 32, 33, 34 in this order, one at a time. Close PR 28 without merging. After each merge, if GitHub says the branch is behind main, press Update branch and wait for it to finish.
 
 ## Step 1. On the server: read only
 
@@ -101,7 +103,7 @@ cd /home/ubuntu/usam-git && git fetch origin && LIVE=$(cat /home/ubuntu/usam/DEP
 ```bash
 cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "Deploying $SHA" && git log --oneline -8 origin/main
 ```
-Check the top lines are the merges of PRs 26 to 32.
+Check the top lines are the merges of PRs 26 to 34 (28 is closed, not merged).
 
 ```bash
 cd /home/ubuntu/usam-git && SHA=$(git rev-parse origin/main) && EXPECTED_HOSTNAME=ip-172-31-47-79 EXPECTED_COMPOSE_PROJECT=usam FORCE=1 PUBLIC_HEALTH_URL=https://freelancing-platform.usamif.com/health/ready/ deploy/deploy.sh "$SHA"
@@ -125,6 +127,11 @@ Expected: `unless-stopped` for all seven.
 docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations platform_shared
 ```
 Expected: `[X] 0005_freelancer_preferences`.
+
+```bash
+docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations engagement
+```
+Expected: `[X] 0003_milestones_of_funded_orders_are_funded`.
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://freelancing-platform.usamif.com/health/ready/
