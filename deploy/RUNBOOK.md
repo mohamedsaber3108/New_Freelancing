@@ -55,9 +55,9 @@ it stops at once, with or without a volume, and starts nothing. Fix `docker-comp
 
 ### Rollback of a FAILED first deploy (named steps)
 Use only when `first-deploy.sh` or the first `deploy.sh` failed on a NEW host. Run in the repo directory:
-1. Stop the app containers if they exist: `docker compose stop web worker beat nginx`.
+1. Stop the app containers if they exist: `docker compose stop web worker-critical worker-default worker-ai worker-bulk beat nginx`.
 2. Stop the db container: `docker compose stop db`.
-3. Remove the stopped containers only: `docker compose rm -f web worker beat nginx db`.
+3. Remove the stopped containers only: `docker compose rm -f web worker-critical worker-default worker-ai worker-bulk beat nginx db`.
 4. Check: `docker compose ps -a` shows no container of this project.
 Never run `docker compose down -v`, `docker volume rm` or `docker volume prune`. The `<project>_pgdata` and
 `media` volumes stay, even if empty: an existing volume may hold data, and the next `first-deploy.sh` checks it
@@ -95,7 +95,7 @@ If the health check fails:
 ## Rollback
 - Code only: `deploy/rollback.sh <previous-sha>`. Use when "Schema change: no".
 - With data: `deploy/rollback.sh --restore <dump> --yes-overwrite-live-db <previous-sha>`.
-  It takes a safety snapshot first, stops `web worker beat`, loads the dump, rebuilds, checks health.
+  It takes a safety snapshot first, stops `web`, the four `worker-*` services and `beat`, loads the dump, rebuilds, checks health.
   Anything written after the dump is lost. This needs the owner's go-ahead.
   If `pg_restore` exits with an error, the script stops: the app stays STOPPED, the database state is
   unknown, and the message names the safety snapshot. Read the errors, then re-run or restore the safety snapshot.

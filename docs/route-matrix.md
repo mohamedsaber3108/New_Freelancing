@@ -8,17 +8,19 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 147, partial 2, mock 38, hidden 11 (of 198 files).
+Totals: real 149, partial 2, mock 38, hidden 11 (of 200 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
 | `/__root` | `src/routes/__root.tsx` | hidden | Root layout, not a page |
 | `/about` | `src/routes/about.tsx` | real | Static content, no API call |
 | `/account` | `src/routes/account.tsx` | real | All API paths served by backend |
+| `/admin-mfa` | `src/routes/admin-mfa.tsx` | real | Static content, no API call |
 | `/admin/audit` | `src/routes/admin.audit.tsx` | real | All API paths served by backend |
 | `/admin/briefs` | `src/routes/admin.briefs.tsx` | real | All API paths served by backend |
 | `/admin/contracts` | `src/routes/admin.contracts.tsx` | real | All API paths served by backend |
 | `/admin/disputes` | `src/routes/admin.disputes.tsx` | real | All API paths served by backend |
+| `/admin/engines` | `src/routes/admin.engines.tsx` | real | All API paths served by backend |
 | `/admin` | `src/routes/admin.index.tsx` | real | All API paths served by backend |
 | `/admin/organizations` | `src/routes/admin.organizations.tsx` | real | All API paths served by backend |
 | `/admin` | `src/routes/admin.tsx` | real | All API paths served by backend |

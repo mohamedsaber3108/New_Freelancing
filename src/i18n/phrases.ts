@@ -598,6 +598,7 @@ export const phrasesAr: Record<string, string> = {
   "Save these recovery codes now. Each works once. They are not shown again.":
     "احفظ رموز الاسترداد هذه الآن. كل رمز يعمل مرة واحدة ولن يظهر مرة أخرى.",
   "Copy codes": "نسخ الرموز",
+  "Copied": "تم النسخ",
   "Go to sign in": "الذهاب إلى تسجيل الدخول",
   "Verification code": "رمز التحقق",
   "The 6-digit code from your authenticator app, or a recovery code.":

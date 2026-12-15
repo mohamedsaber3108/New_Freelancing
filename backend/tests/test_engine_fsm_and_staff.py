@@ -138,7 +138,9 @@ def test_data_migration_backfills_from_legacy_fields(project):
 def test_legacy_accept_milestone_still_works_and_syncs_state(project):
     from apps.trust.engines import accept_milestone
 
-    m = _milestone(project)  # never funded: the old code path allowed this
+    # Legacy field says funded, the FSM state is still draft. Spec 01 refuses unfunded milestones,
+    # so the legacy path is tested on a funded one.
+    m = _milestone(project, payment="funded")
     accept_milestone(m)
     m.refresh_from_db()
     assert (m.payment, m.acceptance, m.state) == ("released", "accepted", "released")

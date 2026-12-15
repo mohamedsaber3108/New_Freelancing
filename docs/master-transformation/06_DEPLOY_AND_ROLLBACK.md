@@ -116,12 +116,12 @@ The build takes several minutes and needs free disk. If it prints `FAILED`, go t
 ```bash
 docker compose -f /home/ubuntu/usam-git/docker-compose.yml ps --format '{{.Name}} {{.Status}} {{.Image}}'
 ```
-Expected: 7 containers `Up`.
+Expected: 10 containers `Up`.
 
 ```bash
-docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' usam-db-1 usam-redis-1 usam-web-1 usam-worker-1 usam-beat-1 usam-frontend-1 usam-nginx-1
+docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' usam-db-1 usam-redis-1 usam-web-1 usam-worker-critical-1 usam-worker-default-1 usam-worker-ai-1 usam-worker-bulk-1 usam-beat-1 usam-frontend-1 usam-nginx-1
 ```
-Expected: `unless-stopped` for all seven.
+Expected: `unless-stopped` for all ten. The old `usam-worker-1` is gone: the deploy removes it (`--remove-orphans`, containers only, never volumes).
 
 ```bash
 docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations platform_shared
@@ -167,14 +167,14 @@ cd /home/ubuntu/usam-git && python3 -c "import base64,os;print('MFA_ENCRYPTION_K
 ```
 2. Recreate the web container so it reads the key:
 ```bash
-cd /home/ubuntu/usam-git && docker compose up -d web worker beat
+cd /home/ubuntu/usam-git && docker compose up -d web worker-critical worker-default worker-ai worker-bulk beat
 ```
 3. For each staff user, issue a one-time setup code:
 ```bash
 cd /home/ubuntu/usam-git && docker compose exec -T web python manage.py issue_mfa_enrol_code STAFF_EMAIL_HERE
 ```
 Replace `STAFF_EMAIL_HERE` with the staff email. The user opens `/admin-mfa`, enters email, password and the code, adds the key to an authenticator app, types the 6-digit code, and saves the recovery codes.
-4. Only after every staff user has enrolled, set `STAFF_MFA_REQUIRED=true` in `.env` and run `docker compose up -d web worker beat` again. Before that, staff can still sign in without a code.
+4. Only after every staff user has enrolled, set `STAFF_MFA_REQUIRED=true` in `.env` and run `docker compose up -d web worker-critical worker-default worker-ai worker-bulk beat` again. Before that, staff can still sign in without a code.
 
 ## Rollback
 
@@ -205,6 +205,10 @@ Emergency, site down and the scripts fail: start the old containers by hand.
 sudo docker start usam-db-1 usam-redis-1
 ```
 Wait 15 seconds, then:
+```bash
+sudo docker start usam-web-1 usam-worker-critical-1 usam-worker-default-1 usam-worker-ai-1 usam-worker-bulk-1 usam-beat-1 usam-frontend-1 usam-nginx-1
+```
+If those names do not exist (you are still on the old build), use:
 ```bash
 sudo docker start usam-web-1 usam-worker-1 usam-beat-1 usam-frontend-1 usam-nginx-1
 ```
