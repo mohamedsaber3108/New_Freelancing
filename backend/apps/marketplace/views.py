@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core import audit
+from apps.core.catalog_cache import CachedCatalogListMixin
 from apps.core.events import emit
 from apps.core.policy import is_allowed
 
@@ -38,7 +39,7 @@ from .serializers import (
 
 # ── Catalog lists (catalogService) ───────────────────────────────────────────
 @extend_schema(tags=["catalog"], responses={200: ServiceCardSerializer(many=True)})
-class ServiceListView(ListAPIView):
+class ServiceListView(CachedCatalogListMixin, ListAPIView):
     serializer_class = ServiceCardSerializer
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, drf_filters.SearchFilter, drf_filters.OrderingFilter]
@@ -58,7 +59,7 @@ class ServiceListView(ListAPIView):
 
 
 @extend_schema(tags=["catalog"], responses={200: SolutionCardSerializer(many=True)})
-class SolutionListView(ListAPIView):
+class SolutionListView(CachedCatalogListMixin, ListAPIView):
     serializer_class = SolutionCardSerializer
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, drf_filters.SearchFilter, drf_filters.OrderingFilter]
@@ -77,7 +78,7 @@ class SolutionListView(ListAPIView):
 
 
 @extend_schema(tags=["catalog"], responses={200: TeamCardSerializer(many=True)})
-class TeamListView(ListAPIView):
+class TeamListView(CachedCatalogListMixin, ListAPIView):
     serializer_class = TeamCardSerializer
     permission_classes = [AllowAny]
     filter_backends = [drf_filters.SearchFilter, drf_filters.OrderingFilter]

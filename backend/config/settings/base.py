@@ -315,7 +315,20 @@ CELERY_BEAT_SCHEDULE = {
         "task": "usam.billing.process_payouts",
         "schedule": 60.0 * 60 * 24 * 7,  # weekly
     },
+    # No-op unless PUBLIC_DOMAIN is set; logs an error when the cert has < 14 days left.
+    "check-tls-expiry": {
+        "task": "usam.core.check_tls_expiry",
+        "schedule": 60.0 * 60 * 12,  # twice a day
+    },
 }
+
+# ── Observability ────────────────────────────────────────────────────────────
+# Commit sha reported by /health/ (set GIT_SHA at deploy time).
+GIT_SHA = config("GIT_SHA", default="unknown")
+# Public domain for the TLS expiry check (empty = check disabled).
+PUBLIC_DOMAIN = config("PUBLIC_DOMAIN", default="")
+# Seconds to cache anonymous public catalog list GETs (0 = off). Saves invalidate instantly.
+CATALOG_CACHE_TTL = config("CATALOG_CACHE_TTL", default=60, cast=int)
 
 # ── Currency ─────────────────────────────────────────────────────────────────
 # Canonical base / default reporting currency. EGP per the USAM financial spec. This is the
@@ -385,15 +398,25 @@ UNFOLD = {
     },
 }
 
-# ── Logging (structured; expanded in prod) ───────────────────────────────
+# ── Logging (structured JSON by default; LOG_FORMAT=verbose for readable dev output) ──
+LOG_FORMAT = config("LOG_FORMAT", default="json")
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {"request_context": {"()": "apps.core.logging.RequestContextFilter"}},
     "formatters": {
-        "verbose": {"format": "[{asctime}] {levelname} {name} {message}", "style": "{"},
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name} [{request_id}] {message}",
+            "style": "{",
+        },
+        "json": {"()": "apps.core.logging.JsonFormatter"},
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "verbose"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": LOG_FORMAT if LOG_FORMAT in ("json", "verbose") else "json",
+            "filters": ["request_context"],
+        },
     },
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.db import connection
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
@@ -16,7 +17,7 @@ from rest_framework.response import Response
 @permission_classes([])
 def health_live(request):
     """Process is alive. Never depends on external services."""
-    return Response({"status": "live"})
+    return Response({"status": "live", "sha": settings.GIT_SHA})
 
 
 @extend_schema(
@@ -42,5 +43,6 @@ def health_ready(request):
         checks["database"] = "error"
         ok = False
     return Response(
-        {"status": "ready" if ok else "not_ready", "checks": checks}, status=200 if ok else 503
+        {"status": "ready" if ok else "not_ready", "checks": checks, "sha": settings.GIT_SHA},
+        status=200 if ok else 503,
     )
