@@ -15,6 +15,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.db import transaction
+from rest_framework.exceptions import APIException
 
 from apps.core import audit
 from apps.core.events import emit
@@ -84,9 +85,31 @@ def run_qa(milestone, *, kind=QAKind.AUTOMATED, reviewer="") -> QAReview:
 
 
 # ── Acceptance (gates payment release) ────────────────────────────────────────
+class MilestoneNotFunded(APIException):
+    status_code = 409
+    default_detail = "This milestone is not funded, so it cannot be accepted."
+    default_code = "MILESTONE_NOT_FUNDED"
+
+
 @transaction.atomic
 def accept_milestone(milestone, *, user=None, note="") -> Acceptance:
-    """Accept a milestone: mark accepted, release escrow to provider via the ledger."""
+    """Accept a milestone: mark accepted, release escrow to provider via the ledger.
+
+    Safe to call twice and from two requests at once. The milestone row is locked for the whole
+    operation. A milestone that is already accepted returns its existing acceptance and posts
+    nothing. A milestone that is not funded is refused.
+    """
+    from apps.engagement.models import Milestone
+
+    locked = Milestone.objects.select_for_update().select_related("project").get(pk=milestone.pk)
+    if locked.acceptance == "accepted":
+        existing = locked.acceptances.order_by("created_at").first()
+        if existing is not None:
+            return existing
+    if locked.payment != "funded":
+        raise MilestoneNotFunded()
+    milestone = locked
+
     acceptance = Acceptance.objects.create(
         milestone=milestone,
         decided_by=user if (user and getattr(user, "is_authenticated", False)) else None,
@@ -132,7 +155,7 @@ def _release_escrow(milestone):
         "provider_earnings", AccountType.LIABILITY, user=provider_user, currency=milestone.currency
     )
     ledger.post(
-        f"REL-{milestone.uuid.hex[:8].upper()}",
+        f"REL-{milestone.uuid.hex.upper()}",
         [
             (client_funds, amount, Decimal("0.00")),  # debit: reduce client-held liability
             (provider_acct, Decimal("0.00"), amount),
@@ -318,6 +341,9 @@ def complete_milestone_chain(milestone, *, user=None, measured="") -> dict:
     project = milestone.project
     qa = run_qa(milestone)
     acceptance = accept_milestone(milestone, user=user)
+    # accept_milestone works on a locked copy, so reload the caller's objects.
+    milestone.refresh_from_db()
+    project.refresh_from_db()
     ov = None
     proof = None
     reputation = None

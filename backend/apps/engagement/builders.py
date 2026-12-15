@@ -173,7 +173,8 @@ def create_project_from_order(
             amount=Decimal(str(m.get("amount", 0))),
             currency=order.currency,
             due=due_str or None,
-            payment="funded" if i == 0 else "unfunded",
+            # The whole order is held in escrow at funding, so every milestone is funded.
+            payment="funded",
             acceptance="pending",
             position=i,
         )
