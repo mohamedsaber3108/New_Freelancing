@@ -75,3 +75,23 @@ def _dispatch(event: OutboxEvent) -> None:
     logger.info(
         "event.published %s (%s:%s)", event.event_type, event.aggregate_type, event.aggregate_id
     )
+
+
+@shared_task(name="usam.core.check_tls_expiry")
+def check_tls_expiry() -> float | None:
+    """Log an error when the public certificate has < 14 days left. No-op without PUBLIC_DOMAIN."""
+    from django.conf import settings
+
+    from .tls import DEFAULT_MIN_DAYS, days_until_expiry
+
+    host = getattr(settings, "PUBLIC_DOMAIN", "")
+    if not host:
+        return None
+    try:
+        days = days_until_expiry(host)
+    except Exception:  # noqa: BLE001 - any failure must surface in logs
+        logger.exception("TLS check failed for %s", host)
+        return None
+    if days < DEFAULT_MIN_DAYS:
+        logger.error("TLS certificate for %s expires in %.1f days", host, days)
+    return days
