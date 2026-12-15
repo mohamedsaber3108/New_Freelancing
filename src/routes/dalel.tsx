@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { ArrowRight, Check, CornerDownLeft, Loader2, RotateCcw } from "lucide-react";
@@ -264,8 +265,8 @@ function DalelPage() {
                       {option.estimatedCost && option.priceBand ? (
                         <p className="mt-4 text-sm font-medium tabular-nums">
                           <bdi>
-                            {money(option.estimatedCost[0], option.priceBand.currency)} –{" "}
-                            {money(option.estimatedCost[1], option.priceBand.currency)}
+                            <MoneyAmount amount={option.estimatedCost[0]} currency={option.priceBand.currency} maximumFractionDigits={0} /> –{" "}
+                            <MoneyAmount amount={option.estimatedCost[1]} currency={option.priceBand.currency} maximumFractionDigits={0} />
                             {option.estimatedWeeks
                               ? ` · ${option.estimatedWeeks[0]}–${option.estimatedWeeks[1]} `
                               : null}

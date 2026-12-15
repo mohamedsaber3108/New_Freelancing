@@ -1105,6 +1105,12 @@ export const phrasesAr: Record<string, string> = {
     "لا يظهر الصرف حسب الفريق لأن المشاريع غير مرتبطة بالفرق بعد.",
   "Stops at":
     "يتوقف عند",
+  "Subtotal":
+    "المجموع الفرعي",
+  "Platform fee":
+    "رسوم المنصة",
+  "Taxes":
+    "الضرائب",
   "Total":
     "الإجمالي",
   "Turn off":

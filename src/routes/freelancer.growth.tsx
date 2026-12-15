@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { TrendingDown, TrendingUp } from "lucide-react";
 
@@ -123,7 +124,7 @@ function GrowthPage() {
                     >
                       <span className="font-medium">{item.title}</span>
                       <span className="text-muted-foreground">
-                        {money(item.potential)} · {item.effort} effort
+                        <MoneyAmount amount={item.potential} currency={"USD"} maximumFractionDigits={0} /> · {item.effort} effort
                       </span>
                     </li>
                   ))}

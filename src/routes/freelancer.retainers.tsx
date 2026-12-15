@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
@@ -56,7 +57,7 @@ function RetainersPage() {
                           retainer.overageHours > 0 ? (
                             <Badge variant="outline" className="border-warning/40 text-warning">
                               {retainer.overageHours}h ·{" "}
-                              {money(retainer.overageHours * retainer.overageRate, retainer.currency)}
+                              <MoneyAmount amount={retainer.overageHours * retainer.overageRate} currency={retainer.currency} maximumFractionDigits={0} />
                             </Badge>
                           ) : (
                             "None"
