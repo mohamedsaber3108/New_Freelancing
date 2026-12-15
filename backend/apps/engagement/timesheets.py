@@ -4,9 +4,17 @@ auto-approval after 5 days, and the billing hook.
 
 Amounts are computed here from the contract's rate. The client never sends one.
 
-shortcut: approval emits `timesheet.billing_requested` and marks the sheet `billing_status =
-pending`. Posting the charge to the client's funded balance is Spec 06's ledger work for hourly
-funding and is not built; nothing here moves money.
+Billing (Spec 08 req 6.3): approval marks the sheet `billing_status = pending` and emits
+`timesheet.billing_requested`; the `engagement.bill_timesheet` engine then runs `bill`. `bill`
+takes the amount from the client's funded balance (the ledger `client_funds` account) with one
+balanced release posting, referenced `timesheet:<uuid>`, so it can only happen once. When the
+balance is short the sheet becomes `needs_funding`, the client is told, and nothing is posted; the
+auto-approve engine tries those sheets again on each run.
+
+Default taken, owner may change: the platform fee and tax come from the active FeeSchedule
+percentages and are taken out of the billed amount, the way a milestone release splits its gross.
+There is no hourly top-up flow yet (how a client puts money on the balance for an hourly contract
+is Spec 06 work), so until there is, a sheet bills only when the client already holds the funds.
 """
 
 from __future__ import annotations
@@ -194,6 +202,7 @@ def _approve(ts: Timesheet, c: ContractRecord, *, by_system: bool, actor=None) -
             "amount": str(ts.amount),
             "currency": c.currency,
             "reference": f"timesheet:{ts.uuid}",  # the unique ledger reference for Spec 06
+            "timesheet_id": str(ts.uuid),
         },
     )
     notify_both(
@@ -249,6 +258,69 @@ def dispute(user, contract_id, week: date, reason: str) -> Timesheet:
             ("تم الاعتراض على سجل ساعات", c.title),
         )  # fmt: skip
     return ts
+
+
+def bill(timesheet_pk) -> str:
+    """Charge one approved sheet to the client's funded balance. Returns the billing status."""
+    from apps.finance import ledger
+    from apps.finance.models import FeeSchedule
+
+    with transaction.atomic():
+        ts = Timesheet.objects.select_for_update().select_related("contract").get(pk=timesheet_pk)
+        c = ts.contract
+        if ts.status != "approved" or ts.billing_status in ("billed", "none"):
+            return ts.billing_status
+        if ts.amount <= 0:
+            ts.billing_status = "none"
+            ts.save(update_fields=["billing_status", "updated_at"])
+            return ts.billing_status
+        schedule = FeeSchedule.active()
+        cent = Decimal("0.01")
+        fee = (ts.amount * schedule.platform_fee_pct / 100).quantize(cent, ROUND_HALF_UP)
+        tax = (ts.amount * schedule.tax_pct / 100).quantize(cent, ROUND_HALF_UP)
+        held = ledger.account_balance(ledger.CLIENT_FUNDS, user=c.owner_user)
+        if held < ts.amount:
+            if ts.billing_status != "needs_funding":
+                notify_both(
+                    c.owner_user, "timesheet.needs_funding", ts.uuid,
+                    ("Add funds to pay your hourly contract", c.title),
+                    ("أضف رصيدًا لسداد عقد الساعات", c.title),
+                )  # fmt: skip
+            ts.billing_status = "needs_funding"
+            ts.save(update_fields=["billing_status", "updated_at"])
+            return ts.billing_status
+        ledger.post_release(
+            f"timesheet:{ts.uuid}",
+            client_user=c.owner_user,
+            provider_user=c.provider_user,
+            gross=ts.amount,
+            fee=fee,
+            tax=tax,
+            currency=c.currency,
+            memo=f"Hourly timesheet week of {ts.week_start}",
+            enforce=True,
+        )
+        ts.billing_status = "billed"
+        ts.save(update_fields=["billing_status", "updated_at"])
+        audit.record(
+            "timesheet.billed", resource_type="timesheet", resource_id=str(ts.uuid),
+            after={"amount": str(ts.amount), "fee": str(fee)},
+        )  # fmt: skip
+        return ts.billing_status
+
+
+def bill_pending(limit: int = 200) -> int:
+    """Try every sheet still waiting to be billed. Returns how many were billed now."""
+    done = 0
+    pks = list(
+        Timesheet.objects.filter(
+            status="approved", billing_status__in=["pending", "needs_funding"]
+        ).values_list("pk", flat=True)[:limit]
+    )
+    for pk in pks:
+        if bill(pk) == "billed":
+            done += 1
+    return done
 
 
 def auto_approve_due(now=None) -> int:

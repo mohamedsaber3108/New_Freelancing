@@ -105,6 +105,7 @@ urlpatterns = [
     path("contracts/<uuid:contract_id>/sign", vc.ContractSignView.as_view()),
     path("contracts/<uuid:contract_id>/fund", vc.ContractFundView.as_view()),
     path("contracts/<uuid:contract_id>/document", vc.ContractDocumentView.as_view()),
+    path("contracts/<uuid:contract_id>/pdf", vc.ContractPdfView.as_view()),
     path("contracts/<uuid:contract_id>/versions", vc.ContractVersionView.as_view()),
     path("contracts/<uuid:contract_id>/diff", vc.ContractDiffView.as_view()),
     path("contracts/<uuid:contract_id>/timesheets", vw.TimesheetsView.as_view()),

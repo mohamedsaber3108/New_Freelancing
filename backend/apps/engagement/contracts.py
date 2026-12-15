@@ -10,15 +10,17 @@ The clause text is placeholder text marked LEGAL_REVIEW_REQUIRED until counsel a
 Signing is refused while any clause is unapproved, unless the operator sets
 CONTRACT_ALLOW_UNREVIEWED_SIGNING (default off).
 
-shortcut: the document is printable HTML, not a PDF. PDF output needs WeasyPrint and its system
-libraries (Pango, Cairo) in the bulk worker image; add it there and store the file with
-apps.files (retention legal), then fill `documents` and a pdf hash.
+PDF: when a contract becomes active, `ensure_pdfs` renders an English and an Arabic PDF with
+apps.core.pdf (Pillow, no extra package) and stores them through apps.files. The SHA-256 of each
+PDF file is kept in `documents`. shortcut: Arabic pages are drawn as page images, so their text
+cannot be selected; move to a PDF library with font embedding when one is approved.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from datetime import date, timedelta
 from decimal import Decimal
@@ -45,6 +47,7 @@ from .models import (
     Signature,
 )
 
+logger = logging.getLogger(__name__)
 ZERO = Decimal("0.00")
 MARK = clause_seed.MARK
 _VAR = re.compile(r"\{([a-z_]+)\}")
@@ -308,6 +311,91 @@ _I18N = {
 }
 
 
+def agreement_pdf_sha256(contract: ContractRecord) -> str:
+    """SHA-256 of the agreement PDF without the signature block: the same bytes for both signers
+    while the content is unchanged, so each signature binds to what was on the page (req 3.2).
+    Empty string when no PDF can be rendered here (no font); the content hash still binds."""
+    from apps.core.pdf import PdfUnavailable, render_pdf
+
+    try:
+        title, lines = pdf_lines(contract, "en", with_signatures=False)
+        return hashlib.sha256(render_pdf(title, lines)).hexdigest()
+    except PdfUnavailable:
+        return ""
+
+
+def pdf_lines(
+    contract: ContractRecord, lang: str, *, with_signatures: bool = True
+) -> tuple[str, list[str]]:
+    """Title and text lines of the contract PDF. The same facts as the printable HTML."""
+    t = _I18N[lang]
+    lines = [
+        f"{t['ref']}: {contract.reference}   {t['version']}: {contract.version}",
+        f"{contract.currency} {contract.value_amount}",
+        "",
+    ]
+    if contract.legal_review_required:
+        lines += [t["draft_banner"], ""]
+    for m in contract.milestones:
+        lines.append(f"- {m.get('name', '')}: {m.get('amount', '')} {contract.currency}")
+    lines.append("")
+    for c in contract.content:
+        lines += [c["title_" + lang], c["body_" + lang], ""]
+    if with_signatures:
+        lines.append(t["signatures"])
+        sigs = contract.signature_rows.select_related("user").order_by("signed_at")
+        for s in sigs:
+            who = s.user.get_full_name() or "Member"
+            lines.append(
+                f"{t.get(s.role, s.role)}: {t['signed_by']} {who} {t['at']} "
+                f"{s.signed_at.isoformat(timespec='seconds')}"
+            )
+        if not sigs:
+            lines.append(t["unsigned"])
+    lines += ["", f"{t['hash']}: {contract.content_sha256 or content_hash(contract)}"]
+    return contract.title, lines
+
+
+def ensure_pdfs(contract: ContractRecord) -> list[dict]:
+    """Make the signed contract's PDFs once (English and Arabic) and keep them.
+
+    The PDF bytes are stored as a platform file (retention follows the legal policy) and their
+    SHA-256 goes into `documents`, so the hash is over the file itself and not only the content.
+    Called when the contract becomes active, and again lazily by the document view. Safe to call
+    twice: an existing file is never replaced. Returns the `documents` rows."""
+    from apps.core.pdf import render_pdf
+    from apps.files import services as file_services
+    from apps.files.models import FileScope
+
+    with transaction.atomic():
+        c = ContractRecord.objects.select_for_update().get(pk=contract.pk)
+        if c.status != "active":
+            return list(c.documents)
+        have = {d["lang"] for d in c.documents}
+        docs = list(c.documents)
+        for lang in ("en", "ar"):
+            if lang in have:
+                continue
+            title, lines = pdf_lines(c, lang)
+            data = render_pdf(title, lines, rtl=lang == "ar")
+            f = file_services.store_generated(
+                c.owner_user,
+                scope=FileScope.DOCUMENT,
+                context_id=str(c.uuid),
+                name=f"{c.reference}-v{c.version}-{lang}.pdf",
+                data=data,
+                mime="application/pdf",
+            )
+            docs.append({"lang": lang, "fileId": str(f.uuid), "sha256": f.sha256, "size": f.size})
+        c.documents = docs
+        c.save(update_fields=["documents", "updated_at"])
+        audit.record(
+            "contract.pdf_stored", resource_type="contract", resource_id=str(c.uuid),
+            after={"documents": [{"lang": d["lang"], "sha256": d["sha256"]} for d in docs]},
+        )  # fmt: skip
+    return docs
+
+
 def render_html(contract: ContractRecord, lang: str = "en") -> str:
     """Printable HTML (Arabic is right to left). All values are escaped."""
     lang = lang if lang in _I18N else "en"
@@ -407,6 +495,7 @@ def sign(contract: ContractRecord, user, request) -> ContractRecord:
                 user_agent=request.META.get("HTTP_USER_AGENT", "")[:300],
                 step_up_ref=hashlib.sha256(token.encode()).hexdigest()[:32],
                 content_sha256=c.content_sha256,
+                document_sha256=agreement_pdf_sha256(c),
             )
         except IntegrityError:
             raise ContractRefused("You have already signed.") from None
@@ -468,6 +557,11 @@ def _activate(c: ContractRecord) -> None:
         after={"version": c.version},
     )  # fmt: skip
     emit("contract.activated", "contract", str(c.uuid), {"version": c.version})
+    try:
+        ensure_pdfs(c)
+    except Exception:  # noqa: BLE001 - signing must not fail because a PDF could not be made
+        # No font on this host, or storage down. The document view retries on the next read.
+        logger.warning("could not store the PDF of contract %s", c.pk, exc_info=True)
     for u in (c.owner_user, c.provider_user):
         notify_both(
             u, "contract.active", c.uuid,

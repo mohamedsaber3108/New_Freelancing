@@ -381,6 +381,9 @@ SEARCH_EMBEDDING_ENCODER = config("SEARCH_EMBEDDING_ENCODER", default="")
 SEARCH_EMBEDDING_MODEL_PATH = config("SEARCH_EMBEDDING_MODEL_PATH", default="")
 # Recruiter shortlist (match.shortlist): SLA, invites sent, confirmations that end it early.
 MATCH_SLA_HOURS = config("MATCH_SLA_HOURS", default=6, cast=int)
+# Shortlist deadline when a contract sold with a replacement guarantee ends (Spec 08 req 8.3).
+# Default taken, owner may change: shorter than the normal SLA above.
+REPLACEMENT_GUARANTEE_SLA_HOURS = config("REPLACEMENT_GUARANTEE_SLA_HOURS", default=2, cast=int)
 MATCH_INVITE_COUNT = config("MATCH_INVITE_COUNT", default=8, cast=int)
 MATCH_CONFIRMED_TARGET = config("MATCH_CONFIRMED_TARGET", default=5, cast=int)
 

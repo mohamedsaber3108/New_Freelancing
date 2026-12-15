@@ -166,6 +166,16 @@ def local_write(key: str, chunks, limit: int) -> tuple[int, str]:
     return size, digest.hexdigest()
 
 
+def put_bytes(key: str, data: bytes, mime: str, backend: str) -> None:
+    """Store a file the platform itself made (for example a signed contract PDF)."""
+    if backend == "s3":
+        _s3().put_object(Bucket=settings.FILES_S3_BUCKET, Key=key, Body=data, ContentType=mime)
+        return
+    path = local_path(key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
 def local_head_bytes(key: str, n: int = 8192) -> bytes:
     with open(local_path(key), "rb") as fh:
         return fh.read(n)

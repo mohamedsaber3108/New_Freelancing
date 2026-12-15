@@ -269,7 +269,7 @@ def test_both_sign_then_the_contract_is_active_with_a_hash_and_a_finance_summary
     assert sigs[0].content_sha256 == c.content_sha256 == contracts.content_hash(c)
     assert len(c.content_sha256) == 64 and sigs[0].step_up_ref
     assert c.finance_contract.total == c.value_amount and c.finance_contract.status == "signed"
-    assert r.json()["pdf"] is None  # PDF is not built
+    assert [d["lang"] for d in r.json()["pdf"]] in (["en", "ar"], [])  # [] only without a font
 
 
 @OK_SIGNING
