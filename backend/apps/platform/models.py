@@ -77,6 +77,8 @@ class NotificationPreference(BaseModel):
     channels = models.JSONField(default=list, blank=True)  # [NotificationChannelPrefs]
     digest = models.CharField(max_length=8, default="daily")  # off|daily|weekly
     quiet_hours = models.JSONField(default=dict, blank=True)
+    # E.164 number for the WhatsApp channel. Used only when the user opted in per category.
+    whatsapp_number = models.CharField(max_length=20, blank=True, default="")
 
     class Meta:
         db_table = "platform_notification_preference"

@@ -102,6 +102,46 @@ class UploadCompleteView(APIView):
         return Response(services.file_dict(f))
 
 
+@extend_schema(tags=["files"], request=_Body, responses={200: OpenApiResponse(description="Part")})
+class UploadSignPartView(APIView):
+    """S3 only: presign one part. The client sends {number}."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "file_upload"
+
+    @_guard
+    def post(self, request, upload_id):
+        d = request.data if isinstance(request.data, dict) else {}
+        f = services.get_own_upload(request.user, upload_id)
+        return Response(services.sign_part(f, _int(d.get("number"), "number")))
+
+
+@extend_schema(tags=["files"], responses={200: OpenApiResponse(description="Parts")})
+class UploadPartsView(APIView):
+    """S3 only: the parts already stored, for resuming."""
+
+    permission_classes = [IsAuthenticated]
+
+    @_guard
+    def get(self, request, upload_id):
+        f = services.get_own_upload(request.user, upload_id)
+        return Response({"parts": services.list_parts(f)})
+
+
+@extend_schema(
+    tags=["files"], request=None, responses={204: OpenApiResponse(description="Aborted")}
+)
+class UploadAbortView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @_guard
+    def post(self, request, upload_id):
+        f = services.get_own_upload(request.user, upload_id)
+        services.abort_upload(request.user, f)
+        return Response(status=204)
+
+
 @extend_schema(tags=["files"], responses={200: OpenApiResponse(description="Signed link")})
 class FileDownloadView(APIView):
     permission_classes = [IsAuthenticated]

@@ -272,6 +272,9 @@ def settle_intent(intent: PaymentIntent, status: str) -> PaymentIntent:
             intent.save(update_fields=["status", "updated_at"])
         return intent  # a failure never undoes a success
 
+    from . import fx
+
+    fx.record_for_intent(intent)  # keeps both amounts when the payment is not in EGP
     if intent.milestone_uuid is not None:
         from . import funding
 

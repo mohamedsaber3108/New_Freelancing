@@ -136,7 +136,51 @@ def render_invoice_html(invoice: Invoice, lang: str = "en") -> str:
     )
 
 
+def invoice_pdf(invoice: Invoice, lang: str = "en") -> bytes:
+    """The invoice as a PDF (spec 06 req 7.1), in Arabic (right to left) or English."""
+    from apps.core.pdf import render_pdf
+
+    lang = lang if lang in _TEXT else "en"
+    t = _TEXT[lang]
+    lines = [
+        f"{t['number']}: {invoice.number}",
+        f"{t['date']}: {invoice.issued_at or ''}",
+        f"{t['client']}: {invoice.client}",
+        f"{t['project']}: {invoice.project}",
+        f"{t['status']}: {invoice.status}",
+        "",
+    ]
+    for line in invoice.lines or []:
+        label = t.get(line.get("key", ""), line.get("key", ""))
+        lines.append(f"{label}: {line.get('amount', '')} {invoice.currency}")
+    lines.append(f"{t['total']}: {invoice.amount} {invoice.currency}")
+    return render_pdf(t["title"], lines, rtl=lang == "ar")
+
+
 # ── Statements ───────────────────────────────────────────────────────────────
+_STATEMENT_TITLE = {"en": "Monthly statement", "ar": "كشف حساب شهري"}
+
+
+def statement_pdf(user, year: int, month: int, lang: str = "en") -> bytes:
+    """Monthly statement as a PDF: the same invoices the CSV lists."""
+    from apps.core.pdf import render_pdf
+
+    lang = lang if lang in _STATEMENT_TITLE else "en"
+    rows = Invoice.objects.filter(
+        recipient_user=user, issued_at__year=year, issued_at__month=month
+    ).order_by("issued_at", "sequence")
+    lines = [f"{year}-{month:02d}", ""]
+    total = Decimal("0.00")
+    currency = ""
+    for inv in rows:
+        lines.append(f"{inv.number}  {inv.issued_at}  {inv.amount} {inv.currency}  {inv.status}")
+        total += inv.amount
+        currency = inv.currency
+    lines.append("")
+    lines.append(f"{_TEXT[lang]['total']}: {total} {currency}".strip())
+    return render_pdf(_STATEMENT_TITLE[lang], lines, rtl=lang == "ar")
+
+
 def statement_csv(user, year: int, month: int) -> str:
     """Monthly statement for a client: the invoices issued to them in that month."""
     rows = Invoice.objects.filter(

@@ -20,6 +20,8 @@ SUBSCRIPTIONS: dict[str, list[str]] = {
     "message.updated": ["realtime.push"],
     "message.deleted": ["realtime.push"],
     "message.read": ["realtime.push"],
+    "call.recording_ready": ["calls.recap"],
+    "timesheet.billing_requested": ["engagement.bill_timesheet"],
     "notification.created": ["notify.fan_out"],
 }
 

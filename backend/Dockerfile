@@ -13,7 +13,7 @@ WORKDIR /app
 
 # System deps: build tools for psycopg/Pillow, libpq for runtime, curl for healthcheck.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential libpq-dev curl \
+    && apt-get install -y --no-install-recommends build-essential libpq-dev curl fonts-dejavu-core libraqm0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python deps first (layer cache).

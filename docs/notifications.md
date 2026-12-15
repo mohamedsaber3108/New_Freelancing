@@ -17,7 +17,7 @@
 | in-app | Always. The row from step 2. |
 | push (WebSocket) | When the user's `push` flag for the category is on. Sent to group `user.<uuid>`. |
 | email | When the `email` flag is on. Sent at once if the user's digest setting is `off`, or the category is `security`. Otherwise held as an `email_digest` row. |
-| WhatsApp | Stub. See below. |
+| WhatsApp | Cloud API template messages, off by default. See below. |
 
 Security alerts always send email at once, ignore the `email` flag and carry no unsubscribe link.
 
@@ -61,13 +61,27 @@ A POST (the button, or a mail client's one-click request) turns `email` off for 
 The digest's link uses category `all`: every category except security. Tokens do not expire, so old
 mail keeps working. `?lang=ar` shows the page in Arabic.
 
-## WhatsApp (stub, off)
+## WhatsApp (Cloud API, off)
 
-`WHATSAPP_ENABLED` is false and no code path makes a request. A user is eligible only when the
-notification type is one of the four below and the `whatsapp` flag of that category in their
-preferences is true (the flag defaults to false). Eligible notifications write a `whatsapp`
-delivery row with status `skipped` and the reason. Templates to submit to Meta for approval
-(category UTILITY, languages `en` and `ar`):
+`WHATSAPP_ENABLED` is false by default. A user is eligible only when the notification type is one
+of the four below, the `whatsapp` flag of that category in their preferences is true (default
+false) and they saved a number in international format (`whatsappNumber` on
+`POST /api/v1/platform/notification-preferences`, checked as `+` and 8 to 15 digits). `send` posts
+an approved template to `{WHATSAPP_API_BASE}/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages`
+with `Authorization: Bearer WHATSAPP_ACCESS_TOKEN`, in the user's language (`ar` or `en`), with
+the notification title as the one body variable. The delivery row says `sent`, `skipped` (off, no
+keys, no valid number, wrong event type) or `failed` (the API refused with a 4xx). A network error,
+429 or 5xx raises so the engine retries.
+
+Settings (environment only): `WHATSAPP_ENABLED`, `WHATSAPP_ACCESS_TOKEN`,
+`WHATSAPP_PHONE_NUMBER_ID`, optional `WHATSAPP_API_VERSION` (default `v21.0`), `WHATSAPP_API_BASE`,
+`WHATSAPP_TIMEOUT_SECONDS`.
+
+**BLOCKED-OWNER:** a Meta Business account with verification, a WhatsApp phone number, the four
+templates approved (category UTILITY, languages `en` and `ar`, one body variable each), the access
+token, and a stored consent record. The request shape follows Meta's public Cloud API reference
+and was only tested with a fake HTTP call. Send one real message to your own number before
+turning the flag on. Add a row to `PROCESSOR_REGISTER.md` first. Templates to register:
 
 | Notification type | Template name | Variables |
 |---|---|---|
@@ -75,10 +89,6 @@ delivery row with status `skipped` and the reason. Templates to submit to Meta f
 | `milestone.submitted` | `usam_milestone_submitted` | milestone name, project name |
 | `dispute.updated` | `usam_dispute_update` | dispute reference, new status |
 | `security.alert` | `usam_security_alert` | alert kind (no codes or links) |
-
-Before the real call is written: Meta Business verification, a phone number, approved templates,
-a stored consent record per user with a phone number (the platform does not collect phone numbers
-for this yet), and a new row in `docs/archive/PROCESSOR_REGISTER.md`.
 
 ## Not wired yet
 

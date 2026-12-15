@@ -34,17 +34,37 @@ The seeded library (`clause_seed.py`, migration 0009) is placeholder text. Every
 template and clauses to `approved` in the admin. `CONTRACT_ALLOW_UNREVIEWED_SIGNING` (default off)
 is the operator switch for test environments only.
 
+## PDF, hourly billing, continuity
+
+- **PDF.** When both sign, `contracts.ensure_pdfs` makes an English and an Arabic PDF with
+  `apps/core/pdf.py` (Pillow, no new package) and stores them as platform files (`document` scope,
+  readable by the two parties). The SHA-256 of each PDF file is in `documents` and in the contract
+  JSON (`pdf`). Each signature also records `document_sha256`: the hash of the English agreement
+  PDF without the signature block, which both parties saw. `GET /contracts/<id>/pdf?lang=en|ar`
+  returns a short-lived download link and the hash. English PDFs have selectable text; Arabic
+  pages are drawn as page images (right to left, joined letters, but not selectable). Arabic needs
+  a font on the host: the image installs `fonts-dejavu-core` and `libraqm0`; set `PDF_FONT_PATH`
+  to use another. With no font signing still works, the `documents` list stays empty and the
+  `/pdf` route answers 503. `GET /contracts/<id>/document` (printable HTML) stays.
+- **Hourly billing.** Approval sets `billing_status = pending`; the `engagement.bill_timesheet`
+  engine (queue `critical`) takes the amount from the client's funded balance with one balanced
+  release posting (`timesheet:<uuid>`, fee and tax from the active `FeeSchedule`). A short balance
+  gives `needs_funding`, tells the client, and the auto-approve engine retries on each run.
+  Default taken, owner may change: the fee percentages and taking the fee out of the billed
+  amount. How a client tops up the balance for an hourly contract is not built (Spec 06), so a sheet
+  bills only when the funds are already there.
+- **Replacement guarantee.** `ContractRecord.replacement_guarantee` (staff set it in admin) gives
+  the replacement shortlist `REPLACEMENT_GUARANTEE_SLA_HOURS` (default 2) instead of
+  `MATCH_SLA_HOURS`. Where the flag should come from (the service catalogue) is another spec.
+- **Handover pack.** `callDecisions` (decisions and action items from ready call recaps) and
+  `fundsHeld` (funded milestones not settled). Ending a contract does not move money: the client is
+  told, and the refund or release goes through Spec 06 and 09.
+
 ## Not done
 
-- PDF output. WeasyPrint needs Pango and Cairo in the bulk worker image, so it is not installed.
-  `GET /contracts/<id>/document?lang=en|ar` returns printable HTML (Arabic is right to left),
-  escaped and sandboxed by CSP. The `pdf` field is `null`; no `pdf_file`/`pdf_sha256` exists. The
-  signed hash is over the canonical contract content, not over a PDF.
-- Hourly billing posts no money. Approval emits `timesheet.billing_requested` (unique reference
-  `timesheet:<uuid>`) and sets `billing_status = pending`. The ledger posting is Spec 06 work.
-- Applying a new contract version to live milestones, and escrow left when a contract ends.
-- Replacement guarantee: no such flag exists, so the shortlist uses the normal recruiter SLA.
-- Meeting recaps (the video spec) feed no decisions into the handover pack yet.
+- Applying a new contract version to live milestones.
+- Drag and drop uses the browser's own events (with select and button alternatives). dnd-kit needs
+  npm and is not installed.
 
 ## Engines (queues in `engines.py`)
 

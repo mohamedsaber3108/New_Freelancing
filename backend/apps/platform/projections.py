@@ -63,11 +63,25 @@ def notification_preferences(user) -> dict:
             "quiet_hours": {"enabled": False, "from": "22:00", "to": "07:00", "timezone": "UTC"},
         },
     )
-    return {"channels": pref.channels, "digest": pref.digest, "quietHours": pref.quiet_hours}
+    return {
+        "channels": pref.channels,
+        "digest": pref.digest,
+        "quietHours": pref.quiet_hours,
+        "whatsappNumber": pref.whatsapp_number,
+    }
 
 
 def save_notification_preferences(user, payload) -> dict:
+    from rest_framework.exceptions import ValidationError
+
+    from .whatsapp import valid_number
+
     pref, _ = NotificationPreference.objects.get_or_create(user=user)
+    if "whatsappNumber" in payload:
+        number = str(payload["whatsappNumber"] or "").strip()
+        if number and not valid_number(number):
+            raise ValidationError({"whatsappNumber": "Use the international format, +20…"})
+        pref.whatsapp_number = number
     if "channels" in payload:
         pref.channels = payload["channels"]
     if "digest" in payload:

@@ -13,6 +13,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
+from apps.core.pdf import PdfUnavailable
+
 from . import contracts, decisions
 from .access import party_role, visible_contracts
 from .models import ChangeRequest, ContractRecord
@@ -53,13 +55,20 @@ def contract_json(c: ContractRecord, user=None) -> dict:
         "legalReviewRequired": c.legal_review_required,
         "sha256": c.content_sha256,
         "signatures": [
-            {"role": s.role, "signedAt": s.signed_at.isoformat(), "sha256": s.content_sha256}
+            {
+                "role": s.role,
+                "signedAt": s.signed_at.isoformat(),
+                "sha256": s.content_sha256,
+                "documentSha256": s.document_sha256,
+            }
             for s in c.signature_rows.all()
         ],
         "myRole": party_role(user, c) if user is not None else None,
         "parentId": str(c.parent.uuid) if c.parent_id else None,
         "financeContractId": str(c.finance_contract.uuid) if c.finance_contract_id else None,
-        "pdf": None,  # not built: see contracts.py (printable HTML only)
+        "pdf": [
+            {"lang": d["lang"], "fileId": d["fileId"], "sha256": d["sha256"]} for d in c.documents
+        ],
     }
 
 
@@ -198,6 +207,30 @@ class ContractDocumentView(Base):
         resp["X-Content-Type-Options"] = "nosniff"
         resp["Cache-Control"] = "private, no-store"
         return resp
+
+
+class ContractPdfView(Base):
+    """The signed contract as a PDF: a short-lived download link and the file's SHA-256.
+    `?lang=en` or `ar`. Only a signed (active) contract has one; made on first ask if the
+    activation could not make it."""
+
+    @extend_schema(tags=["contracts"], responses={200: OpenApiResponse(description="Link")})
+    def get(self, request, contract_id):
+        from apps.files import services as file_services
+        from apps.files.models import StoredFile
+
+        c = _contract(request.user, contract_id)
+        lang = "ar" if request.query_params.get("lang") == "ar" else "en"
+        if c.status != "active":
+            raise NotFound("The PDF is made once both parties have signed.")
+        try:
+            docs = contracts.ensure_pdfs(c)
+        except PdfUnavailable:
+            return Response({"detail": "PDF output is not available on this server."}, status=503)
+        doc = next(d for d in docs if d["lang"] == lang)
+        f = StoredFile.objects.get(uuid=doc["fileId"])
+        link = file_services.download_link(request.user, f)
+        return Response({**link, "sha256": doc["sha256"], "lang": lang})
 
 
 class _Version(drf.Serializer):

@@ -85,6 +85,42 @@ def s3_complete(key: str, upload_id: str, parts: list[dict]) -> int:
     return int(client.head_object(Bucket=bucket, Key=key)["ContentLength"])
 
 
+def s3_sign_part(key: str, upload_id: str, number: int) -> str:
+    """One presigned URL for one part. Uppy asks for parts as it goes."""
+    return _s3().generate_presigned_url(
+        "upload_part",
+        Params={
+            "Bucket": settings.FILES_S3_BUCKET,
+            "Key": key,
+            "UploadId": upload_id,
+            "PartNumber": number,
+        },
+        ExpiresIn=3600,
+    )
+
+
+def s3_list_parts(key: str, upload_id: str) -> list[dict]:
+    """Parts S3 already holds, so an interrupted upload can resume."""
+    client = _s3()
+    out: list[dict] = []
+    marker = 0
+    while True:
+        page = client.list_parts(
+            Bucket=settings.FILES_S3_BUCKET,
+            Key=key,
+            UploadId=upload_id,
+            PartNumberMarker=marker,
+            MaxParts=1000,
+        )
+        out += [
+            {"number": p["PartNumber"], "etag": p["ETag"], "size": p["Size"]}
+            for p in page.get("Parts", [])
+        ]
+        if not page.get("IsTruncated"):
+            return out
+        marker = page["NextPartNumberMarker"]
+
+
 def s3_abort(key: str, upload_id: str) -> None:
     _s3().abort_multipart_upload(Bucket=settings.FILES_S3_BUCKET, Key=key, UploadId=upload_id)
 
@@ -130,6 +166,16 @@ def local_write(key: str, chunks, limit: int) -> tuple[int, str]:
         path.unlink(missing_ok=True)
         raise
     return size, digest.hexdigest()
+
+
+def put_bytes(key: str, data: bytes, mime: str, backend: str) -> None:
+    """Store a file the platform itself made (for example a signed contract PDF)."""
+    if backend == "s3":
+        _s3().put_object(Bucket=settings.FILES_S3_BUCKET, Key=key, Body=data, ContentType=mime)
+        return
+    path = local_path(key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
 
 
 def local_head_bytes(key: str, n: int = 8192) -> bytes:
