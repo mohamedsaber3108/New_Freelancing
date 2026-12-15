@@ -16,7 +16,7 @@ unknown until hosting + processors are confirmed, so nothing is asserted here (s
 
 ## Jurisdiction linkage
 `JurisdictionRuleSet.cross_border_permit_review_required` is `true` for EG and SA
-(see `JURISDICTION_IMPLEMENTATION_MATRIX.md`). Egypt cross-border transfer permit/exception and
+(see `docs/archive/JURISDICTION_IMPLEMENTATION_MATRIX.md`). Egypt cross-border transfer permit/exception and
 Saudi transfer mechanism are **REQUIRES LEGAL REVIEW**; no transfer may be approved until the
 assessment is complete and counsel confirms the safeguard.
 

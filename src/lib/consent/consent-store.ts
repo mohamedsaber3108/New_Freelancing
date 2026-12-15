@@ -13,7 +13,7 @@
  * IMPORTANT (honest scope): this persists the decision locally and gates client-side SDK loading
  * via `useConsent().allows(category)` and the `isTrackingAllowed` helper. Server-side
  * synchronization of consent records (the immutable `consent_records` table in spec §7) is a
- * BACKEND responsibility and is NOT implemented here — see LEGAL_PRIVACY_GAP_REPORT.md.
+ * BACKEND responsibility and is NOT implemented here — see docs/archive/LEGAL_PRIVACY_GAP_REPORT.md.
  */
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
