@@ -90,6 +90,13 @@ def indexed_items(mode, filters, query_tokens, brief, limit, text_score, subject
     return items, result.total_in_mode, result.capped, meta
 
 
+def facet_counts(mode, filters, items, ranking_version) -> dict:
+    """Facet counts of the final item list, from SQL GROUP BY with a 60 s cache (Spec 04 5.3)."""
+    from . import facets
+
+    return facets.facet_counts(mode, KIND_FOR_MODE[mode], filters, items, ranking_version)
+
+
 def log_impressions(mode, filters, items, ranking_version, offset=0, user=None) -> str:
     """One impression row per shown item in the top 10 (only when SEARCH_LOG_EVENTS is on)."""
     query_id = str(uuid_lib.uuid4())

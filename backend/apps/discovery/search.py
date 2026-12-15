@@ -204,7 +204,12 @@ def search(
             )  # Spec 10: Pro boost + exploration, both off by default
 
     total = len(items)
-    facet_counts = _facets(items)
+    if meta:  # indexed path: counted in SQL over the index, cached per filter hash (Spec 04 5.3)
+        from apps.search import service
+
+        facet_counts = service.facet_counts(mode, filters, items, meta["rankingVersion"])
+    else:
+        facet_counts = _facets(items)
     page, page_size = filters.get("page", 1), filters.get("pageSize", DEFAULT_PAGE_SIZE)
     if paginate:
         items = items[(page - 1) * page_size : page * page_size]
@@ -342,8 +347,10 @@ def _facets(items):
             facets = it.get("facets") or {}
             for v in facets.get(key_path) or []:
                 counts[v] = counts.get(v, 0) + 1
+        # Highest count first, then A to Z: the same order the SQL facets in apps.search give.
         return [
-            {"value": k, "count": v} for k, v in sorted(counts.items(), key=lambda x: -x[1])[:10]
+            {"value": k, "count": v}
+            for k, v in sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:10]
         ]
 
     countries: dict[str, int] = {}
@@ -355,7 +362,10 @@ def _facets(items):
         "skills": top("skills"),
         "industries": top("industries"),
         "languages": top("languages"),
-        "countries": [{"value": k, "count": v} for k, v in countries.items()],
+        "countries": [
+            {"value": k, "count": v}
+            for k, v in sorted(countries.items(), key=lambda x: (-x[1], x[0]))
+        ],
     }
 
 

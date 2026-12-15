@@ -85,3 +85,9 @@ Infrastructure change in the same spec: the `db` image moves from `postgres:16-a
 | django-anymail | 15.3 (2026-11-24) | SES email backend and bounce/complaint webhooks (Spec 07). Inactive unless `EMAIL_BACKEND` names an anymail backend. | BSD-3-Clause | boto3 `send_raw_email` by hand (no webhook parsing) | Pure Python; webhook route is mounted only when `ANYMAIL_WEBHOOK_SECRET` is set |
 All four were published at least 7 days before they were pinned. `pip check` is clean with
 Django 5.2.20 and redis 5.2.1.
+
+## embeddings.txt (optional, not installed in CI or in the default image)
+
+| Package | Pin | Why |
+|---|---|---|
+| sentence-transformers | 6.3.0 | Loads `intfloat/multilingual-e5-small` for semantic search (Spec 04 task 5). Apache-2.0. Uploaded 2026-11-11 (older than 7 days on 2026-12-15). Alternative: keep `HashingEncoder` for tests and run keyword search only. Runtime cost: pulls torch (hundreds of MB), about 0.5 GB RAM for the weights. Only the image built with `PRELOAD_EMBEDDING_MODEL=true` installs it. |

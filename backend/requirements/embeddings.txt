@@ -1,0 +1,4 @@
+# Optional: only for the image that serves semantic search (PRELOAD_EMBEDDING_MODEL=true).
+# Not part of base, production or test. Pulls torch (hundreds of MB). See docs/search-embeddings.md.
+-r base.txt
+sentence-transformers==6.3.0
