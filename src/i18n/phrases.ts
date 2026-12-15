@@ -401,6 +401,8 @@ export const phrasesAr: Record<string, string> = {
   "Verified identities, skills and companies": "هويات ومهارات وشركات موثّقة",
   "Every outcome ends with a proof-of-work record": "كل نتيجة تنتهي بسجلّ يثبت إنجاز العمل",
   "Demo environment — all data is mocked.": "بيئة تجريبية — جميع البيانات وهمية.",
+  "Your payment is being confirmed. The project is funded once it clears.":
+    "جارٍ تأكيد دفعتك. يتم تمويل المشروع بمجرد اكتمال الدفع.",
   "Sign in to pick up your problems, contracts and outcomes.":
     "سجّل الدخول لمتابعة مشكلاتك وعقودك ونتائجك.",
   "New here?": "جديد هنا؟",
