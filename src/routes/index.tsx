@@ -41,12 +41,6 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-const METRICS = [
-  { value: "6 days", label: "median time from problem to funded plan" },
-  { value: "94%", label: "of milestones accepted on first review" },
-  { value: "38", label: "countries with verified providers" },
-];
-
 const AUDIENCES = [
   {
     id: "freelancers",
@@ -169,18 +163,6 @@ function LandingPage() {
             </div>
 
             <WorkGraph className="mx-auto" />
-          </Container>
-        </section>
-
-        {/* 02 — Proof, quietly */}
-        <section className="border-b border-border">
-          <Container className="grid gap-8 py-10 sm:grid-cols-3">
-            {METRICS.map((metric) => (
-              <div key={metric.label}>
-                <p className="text-3xl font-semibold tracking-[-0.03em] tabular-nums">{tr(metric.value)}</p>
-                <p className="mt-1.5 text-sm text-muted-foreground">{tr(metric.label)}</p>
-              </div>
-            ))}
           </Container>
         </section>
 
@@ -420,7 +402,7 @@ function LandingPage() {
         {/* 13 — Outcomes */}
         <Section muted>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro eyebrow={tr("Case studies")} title={tr("Results, not testimonials.")} />
+            <SectionIntro eyebrow={tr("Case studies")} title={tr("Example case studies.")} />
             <Button asChild variant="ghost">
               <Link to="/case-studies">
                 {tr("All case studies")}
@@ -431,7 +413,10 @@ function LandingPage() {
           <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-3">
             {caseStudies.slice(0, 3).map((study) => (
               <article key={study.slug} className="bg-card p-7">
-                <Badge variant="secondary">{tr(study.sector)}</Badge>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline">{tr("Example")}</Badge>
+                  <Badge variant="secondary">{tr(study.sector)}</Badge>
+                </div>
                 <h3 className="mt-5 text-base font-semibold tracking-[-0.02em]">{tr(study.title)}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{tr(study.problem)}</p>
                 <p className="mt-6 text-2xl font-semibold tracking-[-0.02em] text-primary">
