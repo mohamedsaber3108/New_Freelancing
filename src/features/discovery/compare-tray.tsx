@@ -67,6 +67,45 @@ function rowsFor(items: DiscoveryItem[]): Row[] {
   return [...BASE_ROWS, ...text];
 }
 
+/** The side-by-side table. A value the card does not carry shows a dash, never a guess. */
+export function ComparisonTable({ items }: { items: DiscoveryItem[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
+        <thead>
+          <tr>
+            <th className="w-32 p-2 text-start text-xs font-medium text-muted-foreground">
+              Criteria
+            </th>
+            {items.map((item) => (
+              <th key={item.id} className="p-2 text-start align-bottom">
+                <span className="block font-semibold">{item.title}</span>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {item.subtitle}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rowsFor(items).map((row) => (
+            <tr key={row.key} className="border-t border-border align-top">
+              <th scope="row" className="p-2 text-start text-xs font-medium text-muted-foreground">
+                {row.label}
+              </th>
+              {items.map((item) => (
+                <td key={item.id} className="p-2 text-xs text-foreground">
+                  {row.value(item) || "—"}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function CompareTray() {
   const compare = useDiscoveryStore((s) => s.compare);
   const toggleCompare = useDiscoveryStore((s) => s.toggleCompare);
@@ -119,39 +158,7 @@ export function CompareTray() {
               default answer.
             </DialogDescription>
           </DialogHeader>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr>
-                  <th className="w-32 p-2 text-start text-xs font-medium text-muted-foreground">
-                    Criteria
-                  </th>
-                  {compare.map((item) => (
-                    <th key={item.id} className="p-2 text-start align-bottom">
-                      <span className="block font-semibold">{item.title}</span>
-                      <span className="block text-xs font-normal text-muted-foreground">
-                        {item.subtitle}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rowsFor(compare).map((row) => (
-                  <tr key={row.key} className="border-t border-border align-top">
-                    <th scope="row" className="p-2 text-start text-xs font-medium text-muted-foreground">
-                      {row.label}
-                    </th>
-                    {compare.map((item) => (
-                      <td key={item.id} className="p-2 text-xs text-foreground">
-                        {row.value(item) || "—"}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ComparisonTable items={compare} />
         </DialogContent>
       </Dialog>
     </>

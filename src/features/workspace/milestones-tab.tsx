@@ -12,7 +12,10 @@ import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type Submission, type Workspace } from "@/services/engagement";
 
-import { DISPUTE_CODES, canOpenDispute, disputeReady, type DisputeCode } from "./dispute-form";
+import { autoReleaseDaysLeft } from "@/features/engagement/payment-state";
+
+import { DISPUTE_CODES, disputeReady, type DisputeCode } from "./dispute-form";
+import { clientMilestoneActions } from "./milestone-actions";
 
 type Ms = Workspace["milestones"][number];
 const SUBMITTABLE = ["funded", "in_progress", "revision_requested"];
@@ -135,7 +138,19 @@ function SubmitForm({ ms, projectId, w }: { ms: Ms; projectId: string; w: WsText
   );
 }
 
-function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
+/** Counts down to the day the platform accepts for the client if nobody answers (Spec 06 req 3.3). */
+export function AutoReleaseTimer({ at, w, now }: { at: string | null | undefined; w: WsText; now: number }) {
+  const days = autoReleaseDaysLeft(at, now);
+  if (days === null) return null;
+  return (
+    <p className="text-xs text-muted-foreground" role="status" data-testid="auto-release-timer">
+      {days > 0 ? `${w.autoReleaseLeft} ${days}` : w.autoReleaseDue}
+    </p>
+  );
+}
+
+export function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
+  const shown = clientMilestoneActions(ms.state);
   const [mode, setMode] = useState<"idle" | "changes" | "dispute">("idle");
   const [text, setText] = useState("");
   const [code, setCode] = useState<DisputeCode>("other");
@@ -144,8 +159,9 @@ function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
   const dispute = useEngagementMutation((r: string) =>
     engagementService.disputeMilestone(ms.id, r, code),
   );
-  const busy = accept.isPending || changes.isPending || dispute.isPending;
-  const failed = accept.isError || changes.isError || dispute.isError;
+  const warranty = useEngagementMutation(() => engagementService.releaseWarranty(ms.id));
+  const busy = accept.isPending || changes.isPending || dispute.isPending || warranty.isPending;
+  const failed = accept.isError || changes.isError || dispute.isError || warranty.isError;
   const reset = () => {
     setMode("idle");
     setText("");
@@ -153,19 +169,24 @@ function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {ms.state === "submitted" ? (
-          <>
-            <Button size="sm" disabled={busy} onClick={() => accept.mutate(undefined)}>
-              {w.acceptMilestone}
-            </Button>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => setMode("changes")}>
-              {w.requestChanges}
-            </Button>
-          </>
+        {shown.accept ? (
+          <Button size="sm" disabled={busy} onClick={() => accept.mutate(undefined)}>
+            {w.acceptMilestone}
+          </Button>
         ) : null}
-        {canOpenDispute(ms.state) ? (
+        {shown.requestChanges ? (
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => setMode("changes")}>
+            {w.requestChanges}
+          </Button>
+        ) : null}
+        {shown.dispute ? (
           <Button size="sm" variant="outline" disabled={busy} onClick={() => setMode("dispute")}>
             {w.openDispute}
+          </Button>
+        ) : null}
+        {shown.releaseWarranty ? (
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => warranty.mutate(undefined)}>
+            {w.releaseWarranty}
           </Button>
         ) : null}
       </div>
@@ -212,6 +233,11 @@ function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
         </div>
       ) : null}
       {dispute.isSuccess ? <p className="text-sm text-muted-foreground">{w.disputeOpened}</p> : null}
+      {warranty.data ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {warranty.data.released ? w.warrantyReleased : w.warrantyNothingHeld}
+        </p>
+      ) : null}
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
           {w.failed}
@@ -266,6 +292,9 @@ function MilestoneRow({ ms, role, projectId, w }: { ms: Ms; role: "client" | "pr
           ) : null}
           {role === "provider" && SUBMITTABLE.includes(ms.state ?? "") ? (
             <SubmitForm ms={ms} projectId={projectId} w={w} />
+          ) : null}
+          {role === "client" && ms.state === "submitted" ? (
+            <AutoReleaseTimer at={detail.data?.autoReleaseAt} w={w} now={Date.now()} />
           ) : null}
           {role === "client" ? <ClientActions ms={ms} w={w} /> : null}
         </div>
