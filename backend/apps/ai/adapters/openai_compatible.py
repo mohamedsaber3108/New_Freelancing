@@ -10,6 +10,8 @@ import json
 
 from django.conf import settings
 
+from apps.engine.breaker import CircuitBreaker
+
 from .base import Adapter, AdapterError, AdapterRequest, AdapterResponse
 
 
@@ -30,14 +32,19 @@ def chat(system: str, user: str, *, max_tokens: int, model: str = "", json_mode:
     }
     if json_mode:
         body["response_format"] = {"type": "json_object"}
-    resp = httpx.post(
-        f"{base_url}/chat/completions",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-        json=body,
-        timeout=getattr(settings, "AI_TIMEOUT_SECONDS", 12),
-    )
-    resp.raise_for_status()
-    data = resp.json()
+
+    def send():
+        resp = httpx.post(
+            f"{base_url}/chat/completions",
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json=body,
+            timeout=getattr(settings, "AI_TIMEOUT_SECONDS", 12),
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+    # Open circuit raises CircuitOpen; callers already fall back to the deterministic answer.
+    data = CircuitBreaker("llm").call(send)
     content = (data.get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
     if not content:
         raise RuntimeError("Empty LLM response")

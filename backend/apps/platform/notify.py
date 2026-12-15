@@ -23,6 +23,7 @@ from django.template.loader import select_template
 from django.utils import timezone
 
 from apps.core.events import emit
+from apps.engine.breaker import CircuitBreaker
 from apps.engine.registry import register
 
 from . import projections as pj
@@ -160,7 +161,7 @@ def _send_mail(user, subject: str, text: str, templates: list[str], context: dic
         subject, text, settings.DEFAULT_FROM_EMAIL, [user.email], headers=headers
     )
     msg.attach_alternative(html, "text/html")
-    msg.send()
+    CircuitBreaker("email").call(msg.send)  # open circuit: the fan-out engine retries later
 
 
 def _record(n: PlatformNotification, channel: str, status: str, detail: str = "") -> bool:

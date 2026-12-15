@@ -236,8 +236,7 @@ class FreelancerProposalSendView(_ProposalBase):
             from apps.platform.freelancer_entitlements import check_can_send
 
             check_can_send(request.user)
-            p.status = ProposalStatus.SENT
-            p.sent_at = timezone.now()
+            p.send()  # FSM transition, also stamps sent_at
             p.expires_at = decisions.expiry_from(p.sent_at)
             p.save()
             audit.record(
@@ -266,8 +265,7 @@ class FreelancerProposalWithdrawView(_ProposalBase):
             if p.status not in (ProposalStatus.DRAFT, *PROPOSAL_LIVE):
                 return Response({"detail": "This proposal can no longer be withdrawn."}, status=409)
             was_sent = p.status != ProposalStatus.DRAFT
-            p.status = ProposalStatus.WITHDRAWN
-            p.withdrawn_at = timezone.now()
+            p.withdraw()  # FSM transition, also stamps withdrawn_at
             p.save()
             if was_sent:
                 audit.record(

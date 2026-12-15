@@ -37,7 +37,9 @@ def new_key() -> str:
 def _s3():
     import boto3  # lazy: only needed when S3 is on
 
-    return boto3.client("s3", region_name=settings.FILES_S3_REGION)
+    from apps.engine.breaker import guarded
+
+    return guarded(boto3.client("s3", region_name=settings.FILES_S3_REGION), "s3")
 
 
 def local_path(key: str) -> Path:
