@@ -149,6 +149,26 @@ export type PageMeta = {
     | { type: "Person" | "Organization"; name: string; description?: string; jobTitle?: string; location?: string; skills?: string[] };
 };
 
+export type FaqItem = { q: string; a: string };
+
+/**
+ * FAQPage markup. Pass only questions that are visible on the same page, with the same text.
+ * Returns null when no item has both a question and an answer, so an empty page emits nothing.
+ */
+export function faqPageJsonLd(items: FaqItem[]): JsonLd | null {
+  const real = items.filter((i) => i.q.trim() && i.a.trim());
+  if (real.length === 0) return null;
+  return {
+    "@context": CONTEXT,
+    "@type": "FAQPage",
+    mainEntity: real.map((i) => ({
+      "@type": "Question",
+      name: i.q.trim(),
+      acceptedAnswer: { "@type": "Answer", text: i.a.trim() },
+    })),
+  };
+}
+
 /** All JSON-LD documents a catalog page should carry, built from the backend's meta. */
 export function jsonLdForMeta(siteUrl: string, meta: PageMeta): JsonLd[] {
   const docs: (JsonLd | null)[] = [breadcrumbJsonLd(siteUrl, meta.breadcrumbs)];
