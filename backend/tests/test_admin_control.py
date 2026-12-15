@@ -480,7 +480,7 @@ def test_reply_assign_status_priority_each_audit_and_reply_text_stays_out_of_aud
     c = _client(staff)
     base = f"{S}support/tickets/{t.uuid}/"
     assert c.post(base + "assign", {"assign": True}, format="json").status_code == 200
-    r = c.post(base + "reply", {"body": "We are on it. Card 4111 1111 1111 1111?"}, format="json")
+    r = c.post(base + "reply", {"body": "We are on it. Ref ZX-991."}, format="json")
     assert r.status_code == 200
     t.refresh_from_db()
     assert t.assignee == staff and t.first_response_at is not None
@@ -499,7 +499,7 @@ def test_reply_assign_status_priority_each_audit_and_reply_text_stays_out_of_aud
     names = set(AuditLog.objects.filter(action__startswith="staff.support.ticket")
                 .values_list("action", flat=True))  # fmt: skip
     assert names == {f"staff.support.ticket.{a}" for a in ("assign", "reply", "priority", "status")}
-    assert "4111" not in str(list(AuditLog.objects.values_list("after", flat=True)))
+    assert "ZX-991" not in str(list(AuditLog.objects.values_list("after", flat=True)))
     assert c.post(base + "status", {"status": "bogus"}, format="json").status_code == 400
 
 
