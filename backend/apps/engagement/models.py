@@ -491,6 +491,16 @@ class Dispute(BaseModel):
     messages = models.JSONField(default=list, blank=True)
     timeline = models.JSONField(default=list, blank=True)
     resolution = models.CharField(max_length=500, blank=True, default="")
+    # Spec 09. The disputed milestone (its funds are frozen while the dispute is open), a reason
+    # code the opener picks, the deadline of the current stage and the reminders already sent.
+    # Stage names: open/evidence = negotiation (7 days), mediation, escalated = decision waiting
+    # for a second staff approval, resolved = closed.
+    milestone = models.ForeignKey(
+        Milestone, on_delete=models.SET_NULL, null=True, blank=True, related_name="disputes"
+    )
+    reason_code = models.CharField(max_length=32, blank=True, default="")
+    stage_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    reminders_sent = models.JSONField(default=list, blank=True)  # ["negotiation:1d", ...]
 
     class Meta:
         db_table = "engagement_dispute"
@@ -507,6 +517,10 @@ class Dispute(BaseModel):
     @transition(field=status, source=["evidence", "mediation"], target="escalated")
     def escalate(self):
         pass
+
+    @transition(field=status, source="escalated", target="mediation")
+    def reopen_mediation(self):
+        """The second approver refused the proposed decision: back to the mediator."""
 
     @transition(
         field=status, source=["open", "evidence", "mediation", "escalated"], target="resolved"

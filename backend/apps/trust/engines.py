@@ -14,8 +14,10 @@ import uuid as uuidlib
 from datetime import date
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from rest_framework.exceptions import APIException
+from django.utils import timezone
+from rest_framework.exceptions import APIException, NotFound
 
 from apps.core import audit
 from apps.core.events import emit
@@ -33,13 +35,7 @@ from .models import (
     Review,
 )
 
-REPUTATION_WEIGHTS = {
-    "quality": 0.30,
-    "reliability": 0.25,
-    "communication": 0.15,
-    "timeline": 0.15,
-    "outcome": 0.15,
-}
+LEVEL_NAMES = ("New", "Rising", "Established", "Top")
 
 
 # ── QA ────────────────────────────────────────────────────────────────────────
@@ -91,6 +87,12 @@ class MilestoneNotFunded(APIException):
     default_code = "MILESTONE_NOT_FUNDED"
 
 
+class MilestoneDisputed(APIException):
+    status_code = 409
+    default_detail = "This milestone is in dispute, so it cannot be accepted until it is decided."
+    default_code = "MILESTONE_DISPUTED"
+
+
 @transaction.atomic
 def accept_milestone(milestone, *, user=None, note="", system=False) -> Acceptance:
     """Accept a milestone: mark accepted, release escrow to provider via the ledger.
@@ -110,6 +112,8 @@ def accept_milestone(milestone, *, user=None, note="", system=False) -> Acceptan
         existing = locked.acceptances.order_by("created_at").first()
         if existing is not None:
             return existing
+    if locked.state == "disputed":
+        raise MilestoneDisputed()
     if locked.payment != "funded":
         raise MilestoneNotFunded()
     milestone = locked
@@ -328,56 +332,61 @@ def create_proof_of_work(project) -> ProofOfWork | None:
 
 # ── Reputation ─────────────────────────────────────────────────────────────────
 def update_reputation(provider, *, context="overall") -> ReputationSnapshot:
-    """Recompute a decomposed reputation score from reviews + delivery signals."""
-    reviews = list(provider.reviews.all())
-    factors = _reputation_factors(provider, reviews)
-    score = round(sum(factors[k] * REPUTATION_WEIGHTS[k] for k in REPUTATION_WEIGHTS) * 20, 1)
-    # factors are 1..5; *20 -> 0..100
+    """Compute the provider's Delivery Success Score (apps.trust.dss) and store a snapshot.
 
-    level = (
-        "Elite"
-        if score >= 90
-        else "Established" if score >= 75 else "Proven" if score >= 60 else "Emerging"
-    )
-    client_sat = round(factors["communication"] * 20, 1)
-    complexity_adj = round(score * (1 + min(0.1, provider.completed_projects / 200)), 1)
+    The level is kept from the previous snapshot: it changes only in the monthly
+    `trust.evaluate_levels` run. A provider below the minimum sample gets a snapshot (so staff and
+    the provider see the inputs) but no public number: see `dss.view`.
+    """
+    from . import dss
+    from .reviews import public_reviews
 
+    now = timezone.now()
+    n, comps = dss.components(provider, now)
+    mean = dss.platform_mean(now)
+    value, raw = dss.score(n, comps, mean)
+    previous = ReputationSnapshot.objects.filter(provider=provider, context=context).first()
+    level = previous.level if previous and previous.level in LEVEL_NAMES else "New"
+    shown = {k: (None if v is None else round(float(v), 4)) for k, v in comps.items()}
+    comm = [
+        float(r.criteria["communication"])
+        for r in public_reviews(provider).exclude(side="")
+        if (r.criteria or {}).get("communication")
+    ]
     snapshot = ReputationSnapshot.objects.create(
         provider=provider,
-        score=score,
+        score=float(value),
         level=level,
-        complexity_adjusted=complexity_adj,
-        client_satisfaction=client_sat,
+        complexity_adjusted=float(value),  # legacy column: no separate complexity adjustment in v1
+        client_satisfaction=round(sum(comm) / len(comm) * 20, 1) if comm else 0,
         context=context,
+        formula_version=dss.FORMULA_VERSION,
+        sample_size=n,
+        components={"n": n, "k": dss.K, "raw": float(raw), "platform_mean": float(mean), **shown},
         breakdown=[
-            {"label": k.title(), "value": round(factors[k] * 20, 1)} for k in REPUTATION_WEIGHTS
+            {"label": k, "value": None if v is None else round(v * 100, 1)}
+            for k, v in shown.items()
         ],
     )
-    # Denormalize onto provider (authoritative rating source lands here in M7).
+    reviews = list(public_reviews(provider).exclude(side="provider"))
     provider.rating = (
         round(sum(r.rating for r in reviews) / len(reviews), 2) if reviews else provider.rating
     )
     provider.review_count = len(reviews)
-    provider.success_rate = int(score)
-    provider.save(update_fields=["rating", "review_count", "success_rate", "updated_at"])
+    fields = ["rating", "review_count", "updated_at"]
+    if dss.visible(snapshot):
+        provider.success_rate = int(value)
+        fields.append("success_rate")
+    provider.save(update_fields=fields)
 
-    emit("reputation.updated", "provider", str(provider.uuid), {"score": score, "level": level})
+    emit(
+        "reputation.updated",
+        "provider",
+        str(provider.uuid),
+        {"score": snapshot.score, "level": level, "shown": dss.visible(snapshot)},
+    )
     audit.record("reputation.updated", resource_type="provider", resource_id=str(provider.uuid))
     return snapshot
-
-
-def _reputation_factors(provider, reviews) -> dict:
-    """Average decomposed criteria across reviews (1..5); fall back to neutral 3.5."""
-    keys = list(REPUTATION_WEIGHTS.keys())
-    if not reviews:
-        base = provider.rating or 3.5
-        return {k: base for k in keys}
-    acc = {k: [] for k in keys}
-    for r in reviews:
-        crit = r.criteria or {}
-        for k in keys:
-            acc[k].append(float(crit.get(k, r.rating or 3.5)))
-    return {k: (sum(v) / len(v) if v else 3.5) for k, v in acc.items()}
 
 
 # ── The full chain ──────────────────────────────────────────────────────────────
@@ -411,25 +420,19 @@ def complete_milestone_chain(milestone, *, user=None, measured="") -> dict:
 
 
 def submit_review(payload: dict, user=None) -> Review:
-    project_id = payload.get("projectId") or payload.get("project")
-    from apps.engagement.models import Project
+    """Legacy entry (platform/review-submit): now the same rules as `reviews.submit`."""
+    from . import reviews
 
-    project = Project.objects.filter(uuid=project_id).first() if project_id else None
-    provider = project.provider if project else None
-    criteria = {k: float(payload.get(k, payload.get("rating", 0)) or 0) for k in REPUTATION_WEIGHTS}
-    review = Review.objects.create(
-        project=project,
-        provider=provider,
-        author=user if (user and getattr(user, "is_authenticated", False)) else None,
-        author_name=payload.get("author", "")
-        or (user.email if user and getattr(user, "is_authenticated", False) else ""),
-        project_label=payload.get("projectLabel", "") or (project.name if project else ""),
-        rating=float(payload.get("rating", 0) or 0),
-        criteria=criteria,
-        outcome=payload.get("outcome", ""),
-        body=payload.get("body", ""),
-    )
-    emit("review.submitted", "review", str(review.uuid), {"rating": review.rating})
-    if provider:
-        update_reputation(provider)
-    return review
+    project_id = payload.get("projectId") or payload.get("project")
+    try:
+        project = (
+            reviews.visible_review_projects(user)
+            .select_related("provider")
+            .filter(uuid=project_id)
+            .first()
+        )
+    except (ValueError, TypeError, DjangoValidationError):
+        project = None
+    if project is None:
+        raise NotFound("Contract not found.")
+    return reviews.submit(user, project, payload)
