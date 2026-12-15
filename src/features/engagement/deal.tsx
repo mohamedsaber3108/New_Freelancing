@@ -14,6 +14,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateContract, useCreateQuote, useProposalDraft } from "@/hooks/use-platform-data";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { useEngagementStore } from "@/stores/engagement-store";
 import type { NegotiationEntry } from "@/types/engagement";
 
@@ -264,6 +265,7 @@ export function NegotiationThread() {
     useEngagementStore();
   const candidate = shortlist.find((c) => c.id === selectedCandidateId) ?? shortlist[0] ?? null;
   const createContract = useCreateContract();
+  const requireLogin = useRequireLogin();
 
   const [entries, setEntries] = useState<NegotiationEntry[]>(() =>
     quote && candidate
@@ -319,6 +321,7 @@ export function NegotiationThread() {
   };
 
   const acceptTerms = () => {
+    if (!requireLogin()) return;
     const agreed = latest?.amount ?? quote.total;
     const agreedWeeks = latest?.weeks ?? quote.weeks;
     const nextQuote = { ...quote, total: agreed, weeks: agreedWeeks };

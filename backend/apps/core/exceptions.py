@@ -24,6 +24,7 @@ import logging
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.http import Http404
 from django.utils import timezone
+from django_fsm import TransitionNotAllowed
 from rest_framework import status as http_status
 from rest_framework.exceptions import APIException
 from rest_framework.response import Response
@@ -65,7 +66,15 @@ class IdempotencyConflict(APIException):
     default_code = "IDEMPOTENCY_CONFLICT"
 
 
+class InvalidTransition(APIException):
+    status_code = http_status.HTTP_409_CONFLICT
+    default_detail = "This change is not allowed from the current state."
+    default_code = "INVALID_TRANSITION"
+
+
 def envelope_exception_handler(exc, context):
+    if isinstance(exc, TransitionNotAllowed):
+        exc = InvalidTransition()
     # Normalize Django-native exceptions DRF doesn't handle by default.
     if isinstance(exc, Http404):
         exc = APIException(detail="Not found.")

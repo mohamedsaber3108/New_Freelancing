@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Panel } from "@/design-system/primitives";
-import { ConfirmAction, FreelancerShell, KeyValue, money, Section } from "@/features/freelancer/kit";
-import { useFreelancerSettings } from "@/hooks/use-freelancer";
+import { FreelancerShell, KeyValue, Section } from "@/features/freelancer/kit";
+import { useFreelancerSettings, useSaveFreelancerSettings } from "@/hooks/use-freelancer";
+import { toApiError } from "@/services/api-client";
 import type { FreelancerSettings } from "@/types/freelancer";
 
 export const Route = createFileRoute("/freelancer/settings")({
@@ -19,10 +20,16 @@ export const Route = createFileRoute("/freelancer/settings")({
   component: SettingsPage,
 });
 
+function saveErrorText(raw: unknown): string {
+  const error = toApiError(raw);
+  const first = error.fieldErrors ? Object.values(error.fieldErrors).flat()[0] : null;
+  return first ? `Not saved. ${first}` : `Not saved. ${error.message}`;
+}
+
 function SettingsPage() {
   const settings = useFreelancerSettings();
+  const save = useSaveFreelancerSettings();
   const [draft, setDraft] = useState<FreelancerSettings | null>(null);
-  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (settings.data) setDraft(settings.data);
@@ -157,32 +164,34 @@ function SettingsPage() {
                       { label: "Account", value: draft.payouts.account },
                     ]}
                   />
-                  <ConfirmAction
-                    trigger={
-                      <Button size="sm" variant="outline">
-                        Change payout account
-                      </Button>
-                    }
-                    title="Change your payout account?"
-                    description="Payouts are held for 48 hours after a payout account change, for security."
-                    details={[{ label: "Current account", value: draft.payouts.account }]}
-                    acknowledgement="I understand payouts pause for 48 hours after this change."
-                    confirmLabel="Change account"
-                    onConfirm={() => undefined}
-                  />
+                  <p className="text-sm text-muted-foreground">
+                    Payouts are not live yet. You cannot change a payout account here.
+                  </p>
                 </Panel>
               </Section>
 
               <div className="flex flex-wrap items-center gap-3">
                 <Button
-                  disabled={Boolean(rateError)}
-                  onClick={() => setSaved(true)}
+                  disabled={Boolean(rateError) || save.isPending}
+                  onClick={() =>
+                    save.mutate({
+                      profile: { displayName: draft.profile.displayName, headline: draft.profile.headline },
+                      rates: { hourly: draft.rates.hourly, minimumProject: draft.rates.minimumProject },
+                      notifications: draft.notifications,
+                      privacy: draft.privacy,
+                    })
+                  }
                 >
-                  Save settings
+                  {save.isPending ? "Saving…" : "Save settings"}
                 </Button>
-                {saved ? (
-                  <p className="text-sm text-success">
-                    Saved. Minimum project is now {money(draft.rates.minimumProject, draft.rates.currency)}.
+                {save.isSuccess ? (
+                  <p className="text-sm text-success" role="status">
+                    Saved.
+                  </p>
+                ) : null}
+                {save.isError ? (
+                  <p className="text-sm text-error" role="alert">
+                    {saveErrorText(save.error)}
                   </p>
                 ) : null}
               </div>

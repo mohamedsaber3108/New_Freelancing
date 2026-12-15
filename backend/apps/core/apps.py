@@ -9,3 +9,6 @@ class CoreConfig(AppConfig):
     def ready(self):
         # Register the concrete authorization rules with the Policy Decision Engine.
         from . import policy_rules  # noqa: F401
+        from .catalog_cache import connect_signals
+
+        connect_signals()  # a catalog save clears the public list cache

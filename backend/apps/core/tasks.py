@@ -1,15 +1,17 @@
 """
-Core Celery tasks — the outbox publisher foundation.
+Core Celery tasks: the outbox sweeper.
 
-`publish_outbox` drains PENDING OutboxEvents and marks them PUBLISHED. In M0 the "bus"
-is the in-process consumer registry; later milestones route to Redis/Celery fan-out or
-an external broker. Runs via Celery Beat (scheduled) and is safe to run concurrently
-(row-locked selection) and repeatedly (idempotent).
+`emit()` queues `usam.engine.dispatch_event` when the transaction commits, so events normally
+publish within seconds. `publish_outbox` is the safety net: beat runs it every 10 s with
+`min_age_s=30` and it publishes events whose on_commit enqueue was lost (worker down, broker
+blip). It also retries FAILED events, up to 8 attempts, then marks them DEAD_LETTER. Rows are
+locked with SKIP LOCKED so concurrent sweepers never double-publish, and it is safe to repeat.
 """
 
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 
 from celery import shared_task
 from django.db import transaction
@@ -20,42 +22,33 @@ from .models import OutboxEvent
 logger = logging.getLogger("usam")
 
 _BATCH = 100
+_OPEN = (OutboxEvent.STATUS_PENDING, OutboxEvent.STATUS_FAILED)
 
 
 @shared_task(name="usam.core.publish_outbox")
-def publish_outbox() -> int:
-    """Publish pending outbox events. Returns the number published."""
+def publish_outbox(min_age_s: int = 0) -> int:
+    """Publish unpublished outbox events older than `min_age_s`. Returns the number published."""
+    from apps.engine.dispatch import publish_event
+
+    cutoff = timezone.now() - timedelta(seconds=min_age_s)
     published = 0
     ids = list(
-        OutboxEvent.objects.filter(status=OutboxEvent.STATUS_PENDING)
+        OutboxEvent.objects.filter(status__in=_OPEN, available_at__lte=cutoff)
         .order_by("available_at")
         .values_list("id", flat=True)[:_BATCH]
     )
     for event_id in ids:
         with transaction.atomic():
-            try:
-                event = (
-                    OutboxEvent.objects.select_for_update(skip_locked=True)
-                    .filter(id=event_id, status=OutboxEvent.STATUS_PENDING)
-                    .first()
-                )
-            except Exception:  # pragma: no cover - backend without row locking
-                event = OutboxEvent.objects.filter(
-                    id=event_id, status=OutboxEvent.STATUS_PENDING
-                ).first()
+            event = (
+                OutboxEvent.objects.select_for_update(skip_locked=True)
+                .filter(id=event_id, status__in=_OPEN)
+                .first()
+            )
             if event is None:
                 continue
             try:
-                _dispatch(event)
-                event.status = OutboxEvent.STATUS_PUBLISHED
-                event.published_at = timezone.now()
-                event.save(
-                    update_fields=(
-                        ["status", "published_at", "updated_at"]
-                        if hasattr(event, "updated_at")
-                        else ["status", "published_at"]
-                    )
-                )
+                with transaction.atomic():  # savepoint: a failed fan-out leaves no half state
+                    publish_event(event)
                 published += 1
             except Exception as exc:  # noqa: BLE001
                 event.attempts += 1
@@ -70,8 +63,21 @@ def publish_outbox() -> int:
     return published
 
 
-def _dispatch(event: OutboxEvent) -> None:
-    """Deliver an event to registered consumers. Expanded in later milestones."""
-    logger.info(
-        "event.published %s (%s:%s)", event.event_type, event.aggregate_type, event.aggregate_id
-    )
+@shared_task(name="usam.core.check_tls_expiry")
+def check_tls_expiry() -> float | None:
+    """Log an error when the public certificate has < 14 days left. No-op without PUBLIC_DOMAIN."""
+    from django.conf import settings
+
+    from .tls import DEFAULT_MIN_DAYS, days_until_expiry
+
+    host = getattr(settings, "PUBLIC_DOMAIN", "")
+    if not host:
+        return None
+    try:
+        days = days_until_expiry(host)
+    except Exception:  # noqa: BLE001 - any failure must surface in logs
+        logger.exception("TLS check failed for %s", host)
+        return None
+    if days < DEFAULT_MIN_DAYS:
+        logger.error("TLS certificate for %s expires in %.1f days", host, days)
+    return days

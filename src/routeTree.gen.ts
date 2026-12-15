@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminMfaRouteImport } from './routes/admin-mfa'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CaseStudiesRouteImport } from './routes/case-studies'
@@ -63,6 +64,7 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
+import { Route as AdminEnginesRouteImport } from './routes/admin.engines'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
@@ -225,6 +227,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMfaRoute = AdminMfaRouteImport.update({
+  id: '/admin-mfa',
+  path: '/admin-mfa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BusinessRoute = BusinessRouteImport.update({
@@ -475,6 +482,11 @@ const AdminContractsRoute = AdminContractsRouteImport.update({
 const AdminDisputesRoute = AdminDisputesRouteImport.update({
   id: '/disputes',
   path: '/disputes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEnginesRoute = AdminEnginesRouteImport.update({
+  id: '/engines',
+  path: '/engines',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOrganizationsRoute = AdminOrganizationsRouteImport.update({
@@ -1204,6 +1216,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-mfa': typeof AdminMfaRoute
   '/business': typeof BusinessRouteWithChildren
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
@@ -1253,6 +1266,7 @@ export interface FileRoutesByFullPath {
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/engines': typeof AdminEnginesRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1402,6 +1416,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/admin-mfa': typeof AdminMfaRoute
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
   '/categories': typeof CategoriesRoute
@@ -1446,6 +1461,7 @@ export interface FileRoutesByTo {
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/engines': typeof AdminEnginesRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1597,6 +1613,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin-mfa': typeof AdminMfaRoute
   '/business': typeof BusinessRouteWithChildren
   '/calendar': typeof CalendarRoute
   '/case-studies': typeof CaseStudiesRoute
@@ -1646,6 +1663,7 @@ export interface FileRoutesById {
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/engines': typeof AdminEnginesRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1798,6 +1816,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/admin'
+    | '/admin-mfa'
     | '/business'
     | '/calendar'
     | '/case-studies'
@@ -1847,6 +1866,7 @@ export interface FileRouteTypes {
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
+    | '/admin/engines'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -1996,6 +2016,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/admin-mfa'
     | '/calendar'
     | '/case-studies'
     | '/categories'
@@ -2040,6 +2061,7 @@ export interface FileRouteTypes {
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
+    | '/admin/engines'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2190,6 +2212,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/admin'
+    | '/admin-mfa'
     | '/business'
     | '/calendar'
     | '/case-studies'
@@ -2239,6 +2262,7 @@ export interface FileRouteTypes {
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
+    | '/admin/engines'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2390,6 +2414,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AdminMfaRoute: typeof AdminMfaRoute
   BusinessRoute: typeof BusinessRouteWithChildren
   CalendarRoute: typeof CalendarRoute
   CaseStudiesRoute: typeof CaseStudiesRoute
@@ -2517,6 +2542,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-mfa': {
+      id: '/admin-mfa'
+      path: '/admin-mfa'
+      fullPath: '/admin-mfa'
+      preLoaderRoute: typeof AdminMfaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/business': {
@@ -2867,6 +2899,13 @@ declare module '@tanstack/react-router' {
       path: '/disputes'
       fullPath: '/admin/disputes'
       preLoaderRoute: typeof AdminDisputesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/engines': {
+      id: '/admin/engines'
+      path: '/engines'
+      fullPath: '/admin/engines'
+      preLoaderRoute: typeof AdminEnginesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/organizations': {
@@ -3878,6 +3917,7 @@ interface AdminRouteChildren {
   AdminBriefsRoute: typeof AdminBriefsRoute
   AdminContractsRoute: typeof AdminContractsRoute
   AdminDisputesRoute: typeof AdminDisputesRoute
+  AdminEnginesRoute: typeof AdminEnginesRoute
   AdminOrganizationsRoute: typeof AdminOrganizationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
@@ -3889,6 +3929,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBriefsRoute: AdminBriefsRoute,
   AdminContractsRoute: AdminContractsRoute,
   AdminDisputesRoute: AdminDisputesRoute,
+  AdminEnginesRoute: AdminEnginesRoute,
   AdminOrganizationsRoute: AdminOrganizationsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVerificationRoute: AdminVerificationRoute,
@@ -4127,6 +4168,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
+  AdminMfaRoute: AdminMfaRoute,
   BusinessRoute: BusinessRouteWithChildren,
   CalendarRoute: CalendarRoute,
   CaseStudiesRoute: CaseStudiesRoute,

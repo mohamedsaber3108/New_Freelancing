@@ -29,5 +29,9 @@ USER appuser
 
 EXPOSE 8000
 
+# Liveness probe for the web role (passes for worker/beat). See healthcheck.py.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["python", "/app/healthcheck.py"]
+
 ENTRYPOINT ["/app/entrypoint.sh"]
 CMD ["web"]

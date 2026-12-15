@@ -11,7 +11,7 @@ export const Route = createFileRoute("/case-studies")({
   head: () =>
     meta(
       "Case studies — problem, work, evidence, result",
-      "Real engagements told in four parts: the problem, the work, the evidence filed and the result verified.",
+      "Examples of how an engagement is documented in four parts: the problem, the work, the evidence filed and the result.",
     ),
   component: CaseStudiesPage,
 });
@@ -21,12 +21,12 @@ function CaseStudiesPage() {
     <PublicShell>
       <PageHero
         eyebrow="Case studies"
-        title="Evidence, not adjectives."
-        body="Each story is structured the same way, because that is how proof of work is filed on the platform."
+        title="How a case is documented."
+        body="These are illustrative examples. They are not results from real customers. Real case studies appear here once clients approve them."
         primary={{ label: "Start your own", to: "/explore" }}
       />
       <Section>
-        <SectionIntro title="Selected engagements" />
+        <SectionIntro title="Example case studies" />
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -41,6 +41,7 @@ function CaseStudiesPage() {
               className="rounded-lg border border-border bg-card p-7"
             >
               <div className="flex flex-wrap items-center gap-3">
+                <Badge variant="outline">Example</Badge>
                 <Badge variant="secondary">{study.sector}</Badge>
                 <span className="text-sm font-medium text-primary">{study.metric}</span>
               </div>

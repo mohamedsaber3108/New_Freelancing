@@ -1,5 +1,5 @@
 # USAM — full production stack on one host (e.g. EC2): PostgreSQL + Redis + Django (web) +
-# Celery worker + beat + frontend (SSR) + nginx edge proxy.
+# Celery workers (critical, default, ai, bulk) + beat + frontend (SSR) + nginx edge proxy.
 # Usage:  docker compose up -d --build     (site on http://<host>/  via nginx :80)
 services:
   db:
@@ -10,6 +10,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U usam"]
       interval: 5s
@@ -18,6 +19,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -28,6 +30,7 @@ services:
     build:
       context: ./backend
     command: ["web"]
+    restart: unless-stopped
     environment: &django_env
       DJANGO_SETTINGS_MODULE: config.settings.production
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
@@ -50,6 +53,10 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       AI_PROVIDER: ${AI_PROVIDER:-deterministic}
       AI_API_KEY: ${AI_API_KEY:-}
+      # Staff two-step verification. Set the key before staff enrol, and turn on the
+      # requirement only after every staff user has enrolled.
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-false}
     expose:
       - "8000"
     depends_on:
@@ -61,11 +68,65 @@ services:
       - staticfiles:/app/staticfiles
       - media:/app/media
 
-  worker:
+  # One worker service per queue (Spec 03). Payment and escrow work only runs on `critical`.
+  # CELERY_QUEUES picks the queue (backend/entrypoint.sh); prefetch 1 on critical and ai so a
+  # slow job never hides behind a prefetched one. acks_late and reject_on_worker_lost are set in
+  # config/settings/base.py. Memory limits are starting values, tune from `docker stats`.
+  worker-critical:
     build:
       context: ./backend
     command: ["worker"]
-    environment: *django_env
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: critical
+      CELERY_CONCURRENCY: "2"
+      CELERY_PREFETCH_MULTIPLIER: "1"
+    mem_limit: 512m
+    depends_on:
+      - web
+      - redis
+
+  worker-default:
+    build:
+      context: ./backend
+    command: ["worker"]
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: default
+      CELERY_CONCURRENCY: "4"
+    mem_limit: 768m
+    depends_on:
+      - web
+      - redis
+
+  worker-ai:
+    build:
+      context: ./backend
+    command: ["worker"]
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: ai
+      CELERY_CONCURRENCY: "2"
+      CELERY_PREFETCH_MULTIPLIER: "1"
+      AI_QUEUE_RATE_LIMIT: ${AI_QUEUE_RATE_LIMIT:-30/m}
+    mem_limit: 768m
+    depends_on:
+      - web
+      - redis
+
+  worker-bulk:
+    build:
+      context: ./backend
+    command: ["worker"]
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: bulk
+      CELERY_CONCURRENCY: "1"
+    mem_limit: 512m
     depends_on:
       - web
       - redis
@@ -74,6 +135,7 @@ services:
     build:
       context: ./backend
     command: ["beat"]
+    restart: unless-stopped
     environment: *django_env
     depends_on:
       - web

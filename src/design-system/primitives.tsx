@@ -106,7 +106,7 @@ export function StatCard({
   tone = "neutral",
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   delta?: string;
   icon?: LucideIcon;
   tone?: "neutral" | "success" | "warning" | "error";

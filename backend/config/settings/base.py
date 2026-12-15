@@ -13,6 +13,7 @@ from pathlib import Path
 
 from corsheaders.defaults import default_headers as default_cors_headers
 from decouple import Csv, config
+from kombu import Queue
 
 # backend/config/settings/base.py -> BASE_DIR = backend/
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -56,6 +57,7 @@ THIRD_PARTY_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
+    "django_celery_beat",
 ]
 
 # USAM domain apps (14-domain modular monolith — foundations start at M0/M1;
@@ -63,6 +65,7 @@ THIRD_PARTY_APPS = [
 # are enabled now; the rest are created milestone-by-milestone to avoid empty apps.
 LOCAL_APPS = [
     "apps.core",  # base models, Money, renderer, exceptions, tenancy, policy, audit, events
+    "apps.engine",  # engine runtime: registry, EngineRun, breaker, dead-letter (Spec 03)
     "apps.accounts",  # identity / auth (custom User)
     "apps.organizations",  # organizations, workspaces, memberships, roles
     "apps.skills",  # skill ontology, industry & technology graphs (M2)
@@ -94,6 +97,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # USAM: attach request_id + correlation to every request/log line.
     "apps.core.middleware.RequestContextMiddleware",
+    # USAM: 64 KB body limit on the views listed in apps/core/public_views.py.
+    "apps.core.public_views.PublicBodyLimitMiddleware",
     # USAM: resolve tenant/workspace context from authenticated identity.
     "apps.core.middleware.TenantContextMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -189,7 +194,7 @@ REST_FRAMEWORK = {
     # REMOTE_ADDR (a client cannot spoof it). Set to the real proxy count in deploy.
     "NUM_PROXIES": config("NUM_PROXIES", default=0, cast=int),
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "60/min",
+        "anon": config("THROTTLE_ANON", default="30/min"),
         "user": "1000/min",
         # T5 stricter per-endpoint scopes (owner may change; see plan DECISIONS).
         "auth_login": config("THROTTLE_AUTH_LOGIN", default="10/min"),
@@ -243,11 +248,7 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # custom User has no `username`; avoids a 500 on bad login
-# allauth's system check still reads these two legacy keys; with no username field
-# they must say "email only", or `manage.py check` raises two CRITICALs.
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_AUTHENTICATION_METHOD = "email"
-ACCOUNT_EMAIL_REQUIRED = True
+# allauth 65.23 reads only LOGIN_METHODS and SIGNUP_FIELDS (the old *_REQUIRED keys are deprecated).
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "optional"  # M0: optional; M1 enforces per policy
@@ -297,25 +298,40 @@ CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND", default="redis://localho
 CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", default=True, cast=bool)
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_TASK_TIME_LIMIT = 300
-CELERY_TASK_DEFAULT_QUEUE = "normal"
-CELERY_TASK_QUEUES_PRIORITIES = ("critical", "high", "normal", "low")
-
-# Scheduled jobs (Celery beat). Recurring billing runs daily; payouts on the weekly cadence.
-CELERY_BEAT_SCHEDULE = {
-    "publish-outbox": {
-        "task": "usam.core.publish_outbox",
-        "schedule": 30.0,  # seconds
-    },
-    "run-billing-cycle": {
-        "task": "usam.billing.run_billing_cycle",
-        "schedule": 60.0 * 60 * 24,  # daily
-    },
-    "process-payouts": {
-        "task": "usam.billing.process_payouts",
-        "schedule": 60.0 * 60 * 24 * 7,  # weekly
-    },
+# Four queues, each served by its own worker service in docker-compose.yml.
+CELERY_TASK_DEFAULT_QUEUE = "default"
+CELERY_TASK_QUEUES = tuple(Queue(q) for q in ("critical", "default", "ai", "bulk"))
+# Engine tasks pick their queue per engine (apps.engine.registry); these routes cover the
+# plain tasks. Payment and escrow work only ever runs on `critical`.
+CELERY_TASK_ROUTES = {
+    "usam.billing.*": {"queue": "critical"},
+    "usam.finance.*": {"queue": "critical"},
+    "usam.ai.*": {"queue": "ai"},
+    "usam.search.*": {"queue": "bulk"},
+    "usam.privacy.*": {"queue": "bulk"},
+    "usam.core.*": {"queue": "default"},
+    "usam.engine.*": {"queue": "default"},
 }
+CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 3600}
+CELERY_WORKER_PREFETCH_MULTIPLIER = config("CELERY_PREFETCH_MULTIPLIER", default=4, cast=int)
+# Rate limit for the `ai` queue's engine task (per worker process, Celery semantics).
+CELERY_TASK_ANNOTATIONS = {
+    "usam.engine.run_ai": {"rate_limit": config("AI_QUEUE_RATE_LIMIT", default="30/m")}
+}
+# Periodic jobs live in the database (django-celery-beat), so staff can view and pause them in
+# Django admin. Defaults are seeded by apps/engine migration 0002. Times are Africa/Cairo.
+CELERY_TIMEZONE = "Africa/Cairo"
+CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+
+# ── Observability ────────────────────────────────────────────────────────────
+# Commit sha reported by /health/ (set GIT_SHA at deploy time).
+GIT_SHA = config("GIT_SHA", default="unknown")
+# Public domain for the TLS expiry check (empty = check disabled).
+PUBLIC_DOMAIN = config("PUBLIC_DOMAIN", default="")
+# Seconds to cache anonymous public catalog list GETs (0 = off). Saves invalidate instantly.
+CATALOG_CACHE_TTL = config("CATALOG_CACHE_TTL", default=60, cast=int)
 
 # ── Currency ─────────────────────────────────────────────────────────────────
 # Canonical base / default reporting currency. EGP per the USAM financial spec. This is the
@@ -330,6 +346,8 @@ SUPPORTED_CURRENCIES = config("SUPPORTED_CURRENCIES", default="EGP,SAR,AED,USD,E
 PAYMENT_GATEWAY = config("PAYMENT_GATEWAY", default="mock")
 STRIPE_SECRET_KEY = config("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
+# Dev and tests only. Never set this in production: it makes the webhook trust unsigned bodies.
+STRIPE_WEBHOOK_ALLOW_UNSIGNED = config("STRIPE_WEBHOOK_ALLOW_UNSIGNED", default=False, cast=bool)
 
 # ── AI layer (M9) ──────────────────────────────────────────────────────────
 # Default = deterministic provider: no external key required, fully offline + testable.
@@ -385,15 +403,25 @@ UNFOLD = {
     },
 }
 
-# ── Logging (structured; expanded in prod) ───────────────────────────────
+# ── Logging (structured JSON by default; LOG_FORMAT=verbose for readable dev output) ──
+LOG_FORMAT = config("LOG_FORMAT", default="json")
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {"request_context": {"()": "apps.core.logging.RequestContextFilter"}},
     "formatters": {
-        "verbose": {"format": "[{asctime}] {levelname} {name} {message}", "style": "{"},
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name} [{request_id}] {message}",
+            "style": "{",
+        },
+        "json": {"()": "apps.core.logging.JsonFormatter"},
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "verbose"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": LOG_FORMAT if LOG_FORMAT in ("json", "verbose") else "json",
+            "filters": ["request_context"],
+        },
     },
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {

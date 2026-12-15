@@ -234,6 +234,8 @@ export type CheckoutSummary = {
 };
 
 export type FundingResult = {
+  /** Absent on older responses and the mock adapter, which mean "funded". */
+  status?: "funded" | "processing";
   projectId: string;
   reference: string;
   providerName: string;

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import F
 from django.utils.text import slugify
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, inline_serializer
@@ -20,6 +21,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core import audit
+from apps.core.catalog_cache import CachedCatalogListMixin
 from apps.core.events import emit
 from apps.core.policy import is_allowed
 
@@ -38,7 +40,7 @@ from .serializers import (
 
 # ── Catalog lists (catalogService) ───────────────────────────────────────────
 @extend_schema(tags=["catalog"], responses={200: ServiceCardSerializer(many=True)})
-class ServiceListView(ListAPIView):
+class ServiceListView(CachedCatalogListMixin, ListAPIView):
     serializer_class = ServiceCardSerializer
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, drf_filters.SearchFilter, drf_filters.OrderingFilter]
@@ -58,7 +60,7 @@ class ServiceListView(ListAPIView):
 
 
 @extend_schema(tags=["catalog"], responses={200: SolutionCardSerializer(many=True)})
-class SolutionListView(ListAPIView):
+class SolutionListView(CachedCatalogListMixin, ListAPIView):
     serializer_class = SolutionCardSerializer
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, drf_filters.SearchFilter, drf_filters.OrderingFilter]
@@ -77,7 +79,7 @@ class SolutionListView(ListAPIView):
 
 
 @extend_schema(tags=["catalog"], responses={200: TeamCardSerializer(many=True)})
-class TeamListView(ListAPIView):
+class TeamListView(CachedCatalogListMixin, ListAPIView):
     serializer_class = TeamCardSerializer
     permission_classes = [AllowAny]
     filter_backends = [drf_filters.SearchFilter, drf_filters.OrderingFilter]
@@ -107,7 +109,7 @@ class ServiceOfferingView(APIView):
         )
         if svc is None:
             raise NotFound("Service not found.")
-        Service.objects.filter(pk=svc.pk).update(views=svc.views + 1)
+        Service.objects.filter(pk=svc.pk).update(views=F("views") + 1)
         return Response(ServiceOfferingSerializer(svc, context={"request": request}).data)
 
 

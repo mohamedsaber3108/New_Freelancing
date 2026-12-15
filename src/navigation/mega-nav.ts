@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 
 import type { AppPath } from "./nav-config";
+import { isLinkable } from "./visibility";
 
 export interface MegaLink {
   label: string;
@@ -72,7 +73,7 @@ const need = (label: string, description: string, icon: LucideIcon, q: string): 
   search: { q, mode: "solutions" },
 });
 
-export const megaNav: MegaSection[] = [
+const allMegaNav: MegaSection[] = [
   {
     id: "explore",
     label: "Explore",
@@ -198,3 +199,17 @@ export const megaNav: MegaSection[] = [
   },
   { id: "for-business", label: "For Business", to: "/for-business" },
 ];
+
+/** Mock routes (docs/route-matrix.md) are not linked when the app uses the real API. */
+export const megaNav: MegaSection[] = allMegaNav
+  .filter((section) => !section.to || isLinkable(section.to))
+  .map(({ columns, feature, ...rest }) => {
+    const cols = columns
+      ?.map((col) => ({ ...col, links: col.links.filter((l) => isLinkable(l.to)) }))
+      .filter((col) => col.links.length > 0);
+    return {
+      ...rest,
+      ...(cols ? { columns: cols } : {}),
+      ...(feature && isLinkable(feature.to) ? { feature } : {}),
+    };
+  });

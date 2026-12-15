@@ -226,13 +226,16 @@ export type Earnings = {
 
 export type FreelancerAnalytics = {
   revenue: { month: string; value: number }[];
-  winRatePct: number;
-  conversionPct: number;
-  averageProject: number;
-  retentionPct: number;
-  utilisationPct: number;
-  responseTimeHours: number;
-  rating: number;
+  /** Currency of revenue and averageProject. Null when there is no provider profile. */
+  currency: string | null;
+  /** Every figure below is null when there is nothing to measure. Null means "no data", not 0. */
+  winRatePct: number | null;
+  conversionPct: number | null;
+  averageProject: number | null;
+  retentionPct: number | null;
+  utilisationPct: number | null;
+  responseTimeHours: number | null;
+  rating: number | null;
   outcomePerformance: { metric: string; value: string; benchmark: string }[];
   funnel: { stage: string; count: number }[];
 };
@@ -366,4 +369,12 @@ export type FreelancerSettings = {
   notifications: { newMatches: boolean; proposalUpdates: boolean; payments: boolean; weeklyDigest: boolean };
   privacy: { publicProfile: boolean; showEarnings: boolean; searchable: boolean };
   payouts: { method: string; schedule: string; account: string };
+};
+
+/** What the settings page may save. Payouts, time zone and languages are not sent from it. */
+export type FreelancerSettingsUpdate = {
+  profile?: { displayName?: string; headline?: string };
+  rates?: { hourly?: number; minimumProject?: number };
+  notifications?: Partial<FreelancerSettings["notifications"]>;
+  privacy?: Partial<FreelancerSettings["privacy"]>;
 };

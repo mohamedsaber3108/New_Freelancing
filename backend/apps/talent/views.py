@@ -18,6 +18,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import AccountStatus
 from apps.core import audit
+from apps.core.catalog_cache import CachedCatalogListMixin
 from apps.core.events import emit
 
 from . import capacity as cap
@@ -53,7 +54,7 @@ def _discoverable():
 
 
 @extend_schema(tags=["talent"], responses={200: ProviderCardSerializer(many=True)})
-class ProviderListView(ListAPIView):
+class ProviderListView(CachedCatalogListMixin, ListAPIView):
     """Public talent discovery (frontend talentService.list → /providers)."""
 
     serializer_class = ProviderCardSerializer

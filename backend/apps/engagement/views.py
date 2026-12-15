@@ -10,15 +10,17 @@ from __future__ import annotations
 
 import uuid as uuidlib
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core import audit
+from apps.core.authz import has_org_permission, visible_requests
 from apps.core.events import emit
 
 from . import assemblers, builders
@@ -27,6 +29,22 @@ from .models import ClientRequest, ContractRecord, Dispute, Integration, Procure
 
 def _list(results):
     return {"count": len(results), "next": None, "previous": None, "results": results}
+
+
+def _visible_request(user, request_id):
+    """A request the user owns or shares through an organization. Else None (the view gives 404)."""
+    try:
+        return visible_requests(user).filter(uuid=request_id).first()
+    except (ValueError, DjangoValidationError):
+        return None
+
+
+def _may_answer(user, r) -> bool:
+    if r.owner_user_id == user.id:
+        return True
+    return bool(
+        r.organization_id and has_org_permission(user, r.organization_id, "engagement.create")
+    )
 
 
 def _org_ids(user):
@@ -112,7 +130,7 @@ class OrgRequestDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, request_id):
-        r = ClientRequest.objects.filter(uuid=request_id).first()
+        r = _visible_request(request.user, request_id)
         if not r:
             raise NotFound("Request not found.")
         return Response(assemblers.client_request(r))
@@ -131,9 +149,11 @@ class OrgRequestAnswerView(APIView):
 
     def post(self, request):
         data = request.data or {}
-        r = ClientRequest.objects.filter(uuid=data.get("id")).first()
+        r = _visible_request(request.user, data.get("id"))
         if not r:
             raise NotFound("Request not found.")
+        if not _may_answer(request.user, r):
+            raise PermissionDenied("You cannot answer for this request.")
         clarifications = r.clarifications or []
         for c in clarifications:
             if c.get("id") == data.get("questionId"):

@@ -11,7 +11,7 @@
  *     check), and `missingLegalPlaceholders()` lists what remains.
  *
  * NOTE: wiring these to a real secrets/config source and enforcing the publication gate in the
- * backend is a BACKEND/ops task — see LEGAL_PRIVACY_GAP_REPORT.md.
+ * backend is a BACKEND/ops task — see docs/archive/LEGAL_PRIVACY_GAP_REPORT.md.
  */
 
 export type LegalPlaceholderKey =

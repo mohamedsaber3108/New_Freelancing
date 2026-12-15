@@ -1,50 +1,39 @@
 """
 Celery tasks for legal/privacy background work (spec §21, §38-39).
 
-Registered names follow the house convention `usam.<domain>.<action>`. Runnable synchronously in
-tests via the underlying service functions. Scheduling (Celery beat) is configured in settings;
-these are safe to run repeatedly (idempotent).
+Registered names follow the house convention `usam.<domain>.<action>`. The logic runs as
+registered engines (apps/engine/builtin.py): every run has an EngineRun row, retries and
+dead-lettering. Scheduling is in django-celery-beat. Safe to run repeatedly (idempotent).
 """
 
 from __future__ import annotations
 
 from celery import shared_task
-from django.utils import timezone
 
-from . import enforcement
-from .models import AccountDeletionRequest, DataExportRequest
+from apps.engine.tasks import run_scheduled
 
 
-@shared_task(name="usam.privacy.run_retention")
-def run_retention() -> dict:
+@shared_task(bind=True, name="usam.privacy.run_retention")
+def run_retention(self, run_uuid: str | None = None) -> dict:
     """Evaluate + dispatch all executable retention rules."""
-    return enforcement.run_retention()
+    return run_scheduled(self, "privacy.run_retention", run_uuid=run_uuid)
 
 
-@shared_task(name="usam.privacy.process_export")
-def process_export(request_uuid: str) -> str:
+@shared_task(bind=True, name="usam.privacy.process_export")
+def process_export(self, request_uuid: str, run_uuid: str | None = None) -> str:
     """Generate the export artifact for a request."""
-    req = DataExportRequest.objects.filter(uuid=request_uuid).first()
-    if not req:
-        return "not_found"
-    artifact = enforcement.execute_export(req)
-    return str(artifact.uuid)
-
-
-@shared_task(name="usam.privacy.expire_exports")
-def expire_exports() -> int:
-    """Expire + purge export artifacts past their TTL."""
-    return enforcement.expire_due_artifacts()
-
-
-@shared_task(name="usam.privacy.process_due_deletions")
-def process_due_deletions() -> int:
-    """Run deletion orchestration for requests whose grace period has elapsed."""
-    due = AccountDeletionRequest.objects.filter(
-        status="grace_period", scheduled_purge_at__lte=timezone.now()
+    return run_scheduled(
+        self, "privacy.process_export", {"request_uuid": str(request_uuid)}, run_uuid=run_uuid
     )
-    count = 0
-    for req in due:
-        enforcement.orchestrate_account_deletion(req)
-        count += 1
-    return count
+
+
+@shared_task(bind=True, name="usam.privacy.expire_exports")
+def expire_exports(self, run_uuid: str | None = None) -> int:
+    """Expire + purge export artifacts past their TTL."""
+    return run_scheduled(self, "privacy.expire_exports", run_uuid=run_uuid)
+
+
+@shared_task(bind=True, name="usam.privacy.process_due_deletions")
+def process_due_deletions(self, run_uuid: str | None = None) -> int:
+    """Run deletion orchestration for requests whose grace period has elapsed."""
+    return run_scheduled(self, "privacy.process_due_deletions", run_uuid=run_uuid)

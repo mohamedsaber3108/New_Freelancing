@@ -349,7 +349,7 @@ export function HealthBadge({ health }: { health: Health }) {
   );
 }
 
-export function MetricGrid({ items }: { items: { label: string; value: string; hint?: string; trend?: string }[] }) {
+export function MetricGrid({ items }: { items: { label: string; value: ReactNode; hint?: string; trend?: string }[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => (
@@ -372,7 +372,7 @@ export function DataTable({
   emptyLabel = "Nothing here yet.",
 }: {
   columns: string[];
-  rows: { id: string; cells: string[]; status?: string }[];
+  rows: { id: string; cells: ReactNode[]; status?: string }[];
   emptyLabel?: string | undefined;
 }) {
   if (!rows.length) return <Panel variant="muted" className="text-sm text-muted-foreground">{emptyLabel}</Panel>;

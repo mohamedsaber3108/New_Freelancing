@@ -385,7 +385,8 @@ export const phrasesAr: Record<string, string> = {
     "بوابات مراجعة قبل أن يصلك أي شيء للاعتماد.",
   "Evidence, not adjectives": "أدلة لا أوصاف",
   "Reviews weighted by verified delivery.": "تقييمات مرجّحة حسب التسليم الموثّق.",
-  "Results, not testimonials.": "نتائج لا شهادات.",
+  "Example case studies.": "دراسات حالة توضيحية.",
+  "Example": "مثال توضيحي",
   "All case studies": "كل دراسات الحالة",
   "What are you trying to solve?": "ما الذي تحاول حلّه؟",
   "One sentence is enough to start. Nothing is committed until you approve it.":
@@ -401,6 +402,8 @@ export const phrasesAr: Record<string, string> = {
   "Verified identities, skills and companies": "هويات ومهارات وشركات موثّقة",
   "Every outcome ends with a proof-of-work record": "كل نتيجة تنتهي بسجلّ يثبت إنجاز العمل",
   "Demo environment — all data is mocked.": "بيئة تجريبية — جميع البيانات وهمية.",
+  "Your payment is being confirmed. The project is funded once it clears.":
+    "جارٍ تأكيد دفعتك. يتم تمويل المشروع بمجرد اكتمال الدفع.",
   "Sign in to pick up your problems, contracts and outcomes.":
     "سجّل الدخول لمتابعة مشكلاتك وعقودك ونتائجك.",
   "New here?": "جديد هنا؟",
@@ -454,6 +457,9 @@ export const phrasesAr: Record<string, string> = {
   "About": "من نحن",
   "Contact": "تواصل معنا",
   "Terms": "الشروط",
+  "Terms of Service": "شروط الخدمة",
+  "Privacy Notice": "إشعار الخصوصية",
+  "Optional": "اختياري",
   "Privacy": "الخصوصية",
   "Cookies": "ملفات تعريف الارتباط",
   "Problem-first work. Describe the outcome you need — we route it to the right way to solve it, and prove it was delivered.":
@@ -574,4 +580,30 @@ export const phrasesAr: Record<string, string> = {
     "يرجى مراجعة التغييرات وقبول الإصدار الجديد لمواصلة استخدام الميزات المشمولة بهذه الشروط.",
   "Read the full Terms of Service": "اقرأ شروط الخدمة كاملة",
   "Accept and continue": "أوافق وأتابع",
+  "Two-step verification": "التحقق بخطوتين",
+  "Staff accounts must set this up before they can sign in to the admin console.":
+    "يجب على حسابات الموظفين إعداد هذا قبل تسجيل الدخول إلى لوحة الإدارة.",
+  "Back to sign in": "العودة إلى تسجيل الدخول",
+  "Setup code": "رمز الإعداد",
+  "A one-time code from a superuser. It expires and works once.":
+    "رمز لمرة واحدة من المسؤول. ينتهي ويعمل مرة واحدة فقط.",
+  "In your authenticator app, add a new account and enter this key by hand.":
+    "في تطبيق المصادقة، أضف حسابًا جديدًا وأدخل هذا المفتاح يدويًا.",
+  "Secret key": "المفتاح السري",
+  "Show the setup link": "إظهار رابط الإعداد",
+  "6-digit code from the app": "الرمز المكوّن من 6 أرقام من التطبيق",
+  "Enter the current code to finish.": "أدخل الرمز الحالي لإنهاء الإعداد.",
+  "Turn on two-step verification": "تفعيل التحقق بخطوتين",
+  "Two-step verification is on.": "التحقق بخطوتين مفعّل.",
+  "Save these recovery codes now. Each works once. They are not shown again.":
+    "احفظ رموز الاسترداد هذه الآن. كل رمز يعمل مرة واحدة ولن يظهر مرة أخرى.",
+  "Copy codes": "نسخ الرموز",
+  "Copied": "تم النسخ",
+  "Go to sign in": "الذهاب إلى تسجيل الدخول",
+  "Verification code": "رمز التحقق",
+  "The 6-digit code from your authenticator app, or a recovery code.":
+    "الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو رمز استرداد.",
+  "Staff accounts must set up two-step verification first.":
+    "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
+  "Set it up": "إعداده",
 };

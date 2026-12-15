@@ -9,7 +9,7 @@
  *
  * NOTE (honest scope): this is the FRONTEND currency configuration + formatting. FX conversion,
  * settlement currency, and the authoritative base-reporting amounts are LEDGER/BACKEND concerns
- * (spec §21–25) and are NOT implemented here — see LEGAL_PRIVACY_GAP_REPORT.md.
+ * (spec §21–25) and are NOT implemented here — see docs/archive/LEGAL_PRIVACY_GAP_REPORT.md.
  */
 
 /** ISO 4217 currency codes the platform's money type supports today. */
