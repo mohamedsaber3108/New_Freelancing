@@ -21,6 +21,7 @@ import { useMotionVariants } from "@/animations/use-reduced-motion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PromotedBadge } from "@/components/marketplace/promoted-badge";
 import { cn } from "@/lib/utils";
 import { useDiscoveryStore } from "@/stores/discovery-store";
 import type { DiscoveryItem, ResultView } from "@/types/discovery";
@@ -169,7 +170,10 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <AvatarFallback className="text-xs">{item.initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{item.title}</p>
+          <p className="flex items-center gap-2 truncate text-sm font-medium">
+            {item.title}
+            {item.promoted ? <PromotedBadge /> : null}
+          </p>
           <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
@@ -204,6 +208,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
               <ItemActions item={item} />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
+              {item.promoted ? <PromotedBadge /> : null}
               <VerificationBadge level={item.facets.verification} />
               {item.talent ? <ProviderBadge type={item.talent.providerType} /> : null}
               <Rating value={item.rating} count={item.reviewCount} />

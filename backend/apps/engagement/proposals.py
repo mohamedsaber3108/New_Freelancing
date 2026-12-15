@@ -232,6 +232,10 @@ class FreelancerProposalSendView(_ProposalBase):
                 missing["currency"] = "Choose a currency."
             if missing:
                 raise ValidationError(missing)
+            # Spec 10: free monthly limit (off unless the owner sets a number).
+            from apps.platform.freelancer_entitlements import check_can_send
+
+            check_can_send(request.user)
             p.status = ProposalStatus.SENT
             p.sent_at = timezone.now()
             p.expires_at = decisions.expiry_from(p.sent_at)

@@ -220,6 +220,7 @@ REST_FRAMEWORK = {
         "contract_write": "60/min",
         "skilltest_start": "10/hour",
         "dispute_open": "10/hour",
+        "portfolio_import": "20/min",
     },
 }
 
@@ -569,3 +570,22 @@ POSTHOG_HOST = config("POSTHOG_HOST", default="")
 POSTHOG_PROJECT_KEY = config("POSTHOG_PROJECT_KEY", default="")
 # Lifecycle messaging: the scan runs hourly but each rule is off until staff enable it.
 LIFECYCLE_SCAN_BATCH = config("LIFECYCLE_SCAN_BATCH", default=500, cast=int)
+
+# ── Freelancer growth OS (Spec 10). Every switch is OFF (or unlimited) by default. ───────────────
+# Opportunities feed over the Spec 04 index (needs SEARCH_INDEXING_ENABLED + reindex_search).
+FREELANCER_FEED_USE_INDEX = config("FREELANCER_FEED_USE_INDEX", default=False, cast=bool)
+# Saved-search alerts when a request opens.
+FREELANCER_ALERTS_ENABLED = config("FREELANCER_ALERTS_ENABLED", default=False, cast=bool)
+# Free proposals sent per calendar month. 0 = no limit. The number is an owner decision (open).
+FREELANCER_FREE_PROPOSALS_PER_MONTH = config(
+    "FREELANCER_FREE_PROPOSALS_PER_MONTH", default=0, cast=int
+)
+# Freelancer Pro. Prices are set by the owner in the database; none are seeded.
+FREELANCER_PRO_ENABLED = config("FREELANCER_PRO_ENABLED", default=False, cast=bool)
+# Share of non-top-3 slots reserved for qualified new talent, 0.0 to 0.5. 0 = off.
+RANKING_EXPLORATION_SHARE = config("RANKING_EXPLORATION_SHARE", default=0.0, cast=float)
+# Portfolio import fetches public pages server-side, so it is off until enabled.
+PORTFOLIO_IMPORT_ENABLED = config("PORTFOLIO_IMPORT_ENABLED", default=False, cast=bool)
+PORTFOLIO_IMPORT_EXTRA_HOSTS = config("PORTFOLIO_IMPORT_EXTRA_HOSTS", default="", cast=Csv())
+# Pricing stats are hidden when fewer accepted proposals than this back them.
+PRICE_STATS_MIN_SAMPLE = config("PRICE_STATS_MIN_SAMPLE", default=10, cast=int)

@@ -1,114 +1,133 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
 import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel, StatCard } from "@/design-system/primitives";
-import { ConfirmAction, FreelancerShell, Section, StatusPill, money } from "@/features/freelancer/kit";
-import { useEarnings } from "@/hooks/use-freelancer";
+import { DownloadIcon, downloadText } from "@/features/freelancer/growth";
+import { FreelancerShell, Section } from "@/features/freelancer/kit";
+import { useEarningsSummary } from "@/hooks/use-freelancer";
+import { useI18n } from "@/i18n/provider";
+import { toApiError } from "@/services/api-client";
+import { freelancerService } from "@/services";
 
 export const Route = createFileRoute("/freelancer/earnings")({
   head: () =>
-    meta("Earnings — USAM freelancer", "Revenue, pending, available, paid, fees, payouts, invoices and tax notes."),
+    meta(
+      "Earnings — USAM freelancer",
+      "Pending, in escrow, available, paid out and fees from your own ledger, with a yearly summary and CSV export.",
+    ),
   component: EarningsPage,
 });
 
 function EarningsPage() {
-  const earnings = useEarnings();
+  const { tr } = useI18n();
+  const summary = useEarningsSummary();
+  const [busyYear, setBusyYear] = useState<number | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const exportYear = async (year: number) => {
+    setBusyYear(year);
+    setFailed(null);
+    try {
+      const file = await freelancerService.earningsCsv(year);
+      downloadText(file.filename, file.csv);
+    } catch (error) {
+      setFailed(toApiError(error).message);
+    } finally {
+      setBusyYear(null);
+    }
+  };
+
   return (
     <FreelancerShell
       title="Earnings"
-      description="Where your money is, and when it lands."
+      description="Where your money is, read from your own ledger."
       actions={
         <Button asChild size="sm" variant="outline">
-          <Link to="/freelancer/invoices">Invoices</Link>
+          <Link to="/freelancer/invoices">{tr("Invoices")}</Link>
         </Button>
       }
     >
-      <AsyncState query={earnings} skeleton={<GridSkeleton count={4} />}>
+      <AsyncState
+        query={summary}
+        skeleton={<GridSkeleton count={4} />}
+        isEmpty={(d) => d.currencies.length === 0}
+        empty={
+          <Panel className="text-center text-sm text-muted-foreground">
+            {tr("No earnings yet. Released milestones and paid links appear here.")}
+          </Panel>
+        }
+      >
         {(data) => (
           <div className="space-y-8">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-              <StatCard label="Revenue" value={<MoneyAmount amount={data.totals.revenue} currency={data.currency} />} />
-              <StatCard label="Pending" value={<MoneyAmount amount={data.totals.pending} currency={data.currency} />} tone="warning" />
-              <StatCard label="Available" value={<MoneyAmount amount={data.totals.available} currency={data.currency} />} tone="success" />
-              <StatCard label="Paid out" value={<MoneyAmount amount={data.totals.paid} currency={data.currency} />} />
-              <StatCard label="Platform fees" value={<MoneyAmount amount={data.totals.fees} currency={data.currency} />} />
-            </div>
-
-            <Section title="Month by month" description="Gross, fees and what actually reached you.">
-              <Panel className="space-y-3">
-                {data.byMonth.map((row) => {
-                  const max = Math.max(...data.byMonth.map((item) => item.gross));
-                  return (
-                    <div key={row.month} className="space-y-1">
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>{row.month}</span>
-                        <span>
-                          <MoneyAmount amount={row.gross} currency={data.currency} /> gross · <MoneyAmount amount={row.fees} currency={data.currency} /> fees ·{" "}
-                          <MoneyAmount amount={row.net} currency={data.currency} /> net
-                        </span>
-                      </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${(row.net / max) * 100}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </Panel>
-            </Section>
+            {data.currencies.map((block) => (
+              <Section key={block.currency} title={`${tr("Balances")} · ${block.currency}`}>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <StatCard label={tr("Available")} value={<MoneyAmount amount={block.available} currency={block.currency} />} tone="success" />
+                  <StatCard label={tr("In escrow")} value={<MoneyAmount amount={block.inEscrow} currency={block.currency} />} />
+                  <StatCard label={tr("Held until the warranty ends")} value={<MoneyAmount amount={block.held} currency={block.currency} />} tone="warning" />
+                  <StatCard label={tr("On its way to your bank")} value={<MoneyAmount amount={block.inTransit} currency={block.currency} />} tone="warning" />
+                  <StatCard label={tr("Paid out")} value={<MoneyAmount amount={block.paidOut} currency={block.currency} />} />
+                  <StatCard label={tr("Platform fees")} value={<MoneyAmount amount={block.fees} currency={block.currency} />} />
+                  <StatCard label={tr("Earned in total")} value={<MoneyAmount amount={block.earned} currency={block.currency} />} />
+                </div>
+              </Section>
+            ))}
 
             <Section
-              title="Payouts"
-              description="Withdrawals move real money, so every one asks you to confirm first."
-              action={
-                <ConfirmAction
-                  trigger={<Button size="sm">Withdraw available balance</Button>}
-                  title="Withdraw your available balance"
-                  description="Funds leave your USAM balance and go to your payout method. This cannot be reversed once processed."
-                  details={[
-                    { label: "Amount", value: money(data.totals.available, data.currency) },
-                    { label: "Method", value: "Your default payout method" },
-                    { label: "Arrival", value: "2–3 business days" },
-                  ]}
-                  acknowledgement="I confirm I want to withdraw this amount to my payout method."
-                  confirmLabel="Withdraw funds"
-                  onConfirm={() => undefined}
-                />
-              }
+              title={tr("Year by year")}
+              description={tr("Earned is after platform fees. Use the CSV for your tax records.")}
             >
-              <Panel>
-                <ul className="divide-y divide-border">
-                  {data.payouts.map((payout) => (
-                    <li key={payout.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                      <span className="font-medium"><MoneyAmount amount={payout.amount} currency={data.currency} /></span>
-                      <span className="text-muted-foreground">{payout.method}</span>
-                      <span className="text-muted-foreground">{payout.at}</span>
-                      <StatusPill status={payout.status} />
-                    </li>
-                  ))}
-                </ul>
+              <Panel className="overflow-x-auto">
+                <table className="w-full min-w-[40rem] text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                      <th scope="col" className="py-2 text-start">{tr("Year")}</th>
+                      <th scope="col" className="py-2 text-end">{tr("Gross")}</th>
+                      <th scope="col" className="py-2 text-end">{tr("Platform fees")}</th>
+                      <th scope="col" className="py-2 text-end">{tr("Earned")}</th>
+                      <th scope="col" className="py-2 text-end">{tr("Paid out")}</th>
+                      <th scope="col" className="py-2 text-end">{tr("CSV")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {data.years.map((row) => (
+                      <tr key={`${row.year}-${row.currency}`}>
+                        <td className="py-3 font-medium">
+                          <bdi>{row.year}</bdi> · {row.currency}
+                        </td>
+                        <td className="py-3 text-end"><MoneyAmount amount={row.gross} currency={row.currency} /></td>
+                        <td className="py-3 text-end"><MoneyAmount amount={row.fees} currency={row.currency} /></td>
+                        <td className="py-3 text-end font-medium"><MoneyAmount amount={row.earned} currency={row.currency} /></td>
+                        <td className="py-3 text-end"><MoneyAmount amount={row.paidOut} currency={row.currency} /></td>
+                        <td className="py-3 text-end">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busyYear === row.year}
+                            onClick={() => void exportYear(row.year)}
+                          >
+                            <DownloadIcon />
+                            {busyYear === row.year ? tr("Preparing…") : tr("Export")}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </Panel>
-            </Section>
-
-            <Section title="Invoices">
-              <Panel>
-                <ul className="divide-y divide-border">
-                  {data.invoices.map((invoice) => (
-                    <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                      <span className="font-medium">{invoice.number}</span>
-                      <span className="text-muted-foreground">{invoice.client}</span>
-                      <span><MoneyAmount amount={invoice.amount} currency={invoice.currency} /></span>
-                      <StatusPill status={invoice.status} />
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
+              {failed ? (
+                <p role="alert" className="mt-2 text-sm text-error">
+                  {failed}
+                </p>
+              ) : null}
             </Section>
 
             <Panel variant="muted" className="text-sm text-muted-foreground">
-              {data.taxNote}
+              {tr(data.taxNote)}
             </Panel>
           </div>
         )}

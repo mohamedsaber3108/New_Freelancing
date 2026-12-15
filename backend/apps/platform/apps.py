@@ -10,6 +10,8 @@ class PlatformConfig(AppConfig):
     def ready(self) -> None:
         from anymail.signals import tracking
 
-        from . import notify  # noqa: F401  (registers notify.* engines)
+        from . import freelancer_alerts, freelancer_pricing, notify  # noqa: F401  (engines)
 
         tracking.connect(notify.on_email_event, dispatch_uid="usam.notify.email_events")
+
+        freelancer_alerts.connect()

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Panel } from "@/design-system/primitives";
+import { ClientControls, NewClientForm } from "@/features/freelancer/crm-forms";
 import { Bullets, FreelancerShell, KeyValue, RiskBadge, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerClients } from "@/hooks/use-freelancer";
 
@@ -16,6 +17,7 @@ function ClientsPage() {
   const clients = useFreelancerClients();
   return (
     <FreelancerShell title="Clients" description="The relationships that make repeat work possible.">
+      <NewClientForm />
       <AsyncState query={clients} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -42,6 +44,7 @@ function ClientsPage() {
                   ]}
                 />
                 <Bullets items={client.notes} />
+                <ClientControls client={client} />
               </Panel>
             ))}
           </div>

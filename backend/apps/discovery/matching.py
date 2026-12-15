@@ -43,6 +43,12 @@ def _skill_overlap(required: list[str], provider_skills: list[str]) -> tuple[flo
     return (len(matched) / len(req)) if req else 0.0, missing
 
 
+def _effective_availability(provider) -> str:
+    from apps.talent import capacity
+
+    return capacity.effective_availability(provider)
+
+
 def provider_features(provider, verified: int | None = None) -> dict:
     """Plain-data ranking inputs for a provider (JSON-safe; stored on the search document).
 
@@ -58,7 +64,7 @@ def provider_features(provider, verified: int | None = None) -> dict:
         "industries": [i.name for i in provider.industries.all()],
         "verified": verified,
         "completed_projects": provider.completed_projects,
-        "availability": provider.availability,
+        "availability": _effective_availability(provider),
         "price": float(price),
         "success_rate": provider.success_rate,
         "rating": provider.rating,

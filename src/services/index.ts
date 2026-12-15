@@ -78,6 +78,8 @@ import type {
   CaseStudy,
   ClientRecord,
   Earnings,
+  EarningsSummary,
+  Entitlements,
   FreelancerAnalytics,
   FreelancerOverview,
   FreelancerProject,
@@ -91,11 +93,16 @@ import type {
   Lead,
   MatchPreferences,
   Opportunity,
+  PaymentLinkRow,
+  PortfolioImportPreview,
   PortfolioItem,
+  PricingStat,
+  ProfileStrength,
   PricingIntelligence,
   ProposalDoc,
   Reputation,
   Retainer,
+  SavedSearch,
   SkillRecord,
 } from "@/types/freelancer";
 import type {
@@ -399,6 +406,49 @@ export const freelancerService = {
     apiRequest<FreelancerSettings>("/freelancer/settings", { method: "PATCH", body: payload }),
   ask: (payload: { prompt: string }) =>
     apiRequest<AgentMessage>("/freelancer/agent", { method: "POST", body: payload }),
+
+  /* Growth OS (Spec 10) */
+  profileStrength: () => apiRequest<ProfileStrength>("/freelancer/profile-strength"),
+  entitlements: () => apiRequest<Entitlements>("/freelancer/entitlements"),
+  savedSearches: () => apiList<SavedSearch>("/freelancer/saved-searches"),
+  saveSearch: (payload: Pick<SavedSearch, "name" | "filters" | "alertMode">) =>
+    apiRequest<SavedSearch>("/freelancer/saved-searches", { method: "POST", body: payload }),
+  updateSavedSearch: (id: string, payload: Partial<Pick<SavedSearch, "active" | "alertMode">>) =>
+    apiRequest<SavedSearch>(`/freelancer/saved-searches/${id}`, { method: "PATCH", body: payload }),
+  deleteSavedSearch: (id: string) =>
+    apiRequest<{ deleted: boolean }>(`/freelancer/saved-searches/${id}`, { method: "DELETE" }),
+  pricingStats: (requestId: string) =>
+    apiRequest<PricingStat>("/freelancer/pricing-stats", { query: { requestId } }),
+  importPortfolio: (payload: { url: string; save: boolean }) =>
+    apiRequest<PortfolioImportPreview | PortfolioItem>("/freelancer/portfolio/import", {
+      method: "POST",
+      body: payload,
+    }),
+  createDraftProposal: (payload: {
+    requestId: string;
+    coverLetter: string;
+    price?: string;
+    currency?: string;
+    timeline?: string;
+  }) => apiRequest<ProposalDoc>("/freelancer/proposals", { method: "POST", body: payload }),
+  saveLead: (id: string | null, payload: Record<string, unknown>) =>
+    id
+      ? apiRequest<Lead>(`/freelancer/leads/${id}`, { method: "PATCH", body: payload })
+      : apiRequest<Lead>("/freelancer/leads/create", { method: "POST", body: payload }),
+  deleteLead: (id: string) => apiRequest<{ deleted: boolean }>(`/freelancer/leads/${id}`, { method: "DELETE" }),
+  saveClient: (id: string | null, payload: Record<string, unknown>) =>
+    id
+      ? apiRequest<ClientRecord>(`/freelancer/clients/${id}`, { method: "PATCH", body: payload })
+      : apiRequest<ClientRecord>("/freelancer/clients/create", { method: "POST", body: payload }),
+  deleteClient: (id: string) => apiRequest<{ deleted: boolean }>(`/freelancer/clients/${id}`, { method: "DELETE" }),
+  earningsSummary: () => apiRequest<EarningsSummary>("/freelancer/earnings/summary"),
+  earningsCsv: (year: number) =>
+    apiRequest<{ filename: string; csv: string }>("/freelancer/earnings/export", {
+      query: { year, format: "json" },
+    }),
+  paymentLinks: () => apiRequest<{ results: PaymentLinkRow[] }>("/finance/payment-links"),
+  createPaymentLink: (payload: { title: string; amount: string; description?: string; clientEmail?: string }) =>
+    apiRequest<PaymentLinkRow>("/finance/payment-links", { method: "POST", body: payload }),
 };
 
 /* ------------------------------ operational OS ----------------------------- */
