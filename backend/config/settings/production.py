@@ -79,4 +79,5 @@ if _sentry_dsn:
         traces_sample_rate=0.1,
         send_default_pii=False,
         environment=os.environ.get("USAM_ENV", "production"),
+        release=os.environ.get("GIT_SHA") or None,  # spec 13 task 6: errors tied to a commit
     )

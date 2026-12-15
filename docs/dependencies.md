@@ -85,3 +85,10 @@ Infrastructure change in the same spec: the `db` image moves from `postgres:16-a
 | django-anymail | 15.3 (2026-11-24) | SES email backend and bounce/complaint webhooks (Spec 07). Inactive unless `EMAIL_BACKEND` names an anymail backend. | BSD-3-Clause | boto3 `send_raw_email` by hand (no webhook parsing) | Pure Python; webhook route is mounted only when `ANYMAIL_WEBHOOK_SECRET` is set |
 All four were published at least 7 days before they were pinned. `pip check` is clean with
 Django 5.2.20 and redis 5.2.1.
+
+## Observability (Spec 13)
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| django-prometheus | 2.5.0 (2026-05-26) | `/metrics` endpoint and request middleware. Loaded only when `METRICS_ENABLED=true`; the route answers 404 otherwise and is internal-only (see `apps/core/metrics.py`). | Apache-2.0 | Hand-written exporter on prometheus-client | Small per-request timing; nothing when off |
+| prometheus-client | 0.26.0 (2026-07-24) | Metrics registry used by django-prometheus. | Apache-2.0 | none needed | Few MB RAM |

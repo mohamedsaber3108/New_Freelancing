@@ -115,6 +115,17 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# ── Metrics (spec 13 task 4): off by default, see apps/core/metrics.py ───────────────────────
+METRICS_ENABLED = config("METRICS_ENABLED", default=False, cast=bool)
+METRICS_TOKEN = config("METRICS_TOKEN", default="")
+if METRICS_ENABLED:
+    INSTALLED_APPS = INSTALLED_APPS + ["django_prometheus"]
+    MIDDLEWARE = (
+        ["django_prometheus.middleware.PrometheusBeforeMiddleware"]
+        + MIDDLEWARE
+        + ["django_prometheus.middleware.PrometheusAfterMiddleware"]
+    )
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
@@ -147,6 +158,11 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+# pgbouncer in transaction mode (compose profile `pooling`, spec 13 task 7) cannot keep
+# server-side cursors. Off by default; set DB_USE_PGBOUNCER=true together with the pgbouncer URL.
+if config("DB_USE_PGBOUNCER", default=False, cast=bool):
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
