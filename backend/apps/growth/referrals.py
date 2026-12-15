@@ -247,3 +247,21 @@ def summary(user) -> dict:
         "pending": made.filter(status=ReferralStatus.PENDING).count(),
         "rewarded": made.filter(status=ReferralStatus.REWARDED).count(),
     }
+
+
+@transaction.atomic
+def review_held(referral: Referral, decision: str) -> Referral:
+    """Staff decision on a held referral: `release` lets it pay out at the first accepted
+    milestone, `reject` closes it. Anything not held is refused."""
+    referral = Referral.objects.select_for_update().get(pk=referral.pk)
+    if referral.status != ReferralStatus.HELD:
+        raise ReferralError("not_held", "Only a held referral can be reviewed.")
+    if decision == "release":
+        referral.status = ReferralStatus.PENDING
+        referral.flags = [*referral.flags, "released_by_staff"]
+    elif decision == "reject":
+        referral.status = ReferralStatus.REJECTED
+    else:
+        raise ReferralError("bad_decision", "Decision must be release or reject.")
+    referral.save(update_fields=["status", "flags", "updated_at"])
+    return referral

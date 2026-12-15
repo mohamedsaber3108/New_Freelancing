@@ -51,6 +51,15 @@ def _resolve_user(event_type: str, aggregate_id: str, body: dict):
             if body.get("freelancerId")
             else None
         )
+    if event_type == "contract.signed":
+        from apps.engagement.models import Signature
+
+        sig = (
+            Signature.objects.filter(contract__uuid=_uuid(aggregate_id), role=body.get("role"))
+            .select_related("user")
+            .first()
+        )
+        return sig.user if sig else None
     if event_type == "order.funded":
         from apps.finance.models import PaymentIntent
 
