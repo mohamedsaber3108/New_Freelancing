@@ -38,7 +38,9 @@ def clean_link(raw) -> str:
         return ""
     p = urlparse(link)
     if p.scheme != "https" or not p.netloc or len(link) > 300 or any(c.isspace() for c in link):
-        raise ValidationError({"link": "Use a full https address, for example https://meet.example.com/abc."})
+        raise ValidationError(
+            {"link": "Use a full https address, for example https://meet.example.com/abc."}
+        )
     return link
 
 
@@ -130,8 +132,10 @@ def _get(user, uuid, *, as_role: str | None = None) -> InterviewSchedule:
         raise NotFound("Interview not found.")
     is_client = i.client_id == user.pk
     is_provider = i.provider.owner_user_id == user.pk
-    if not (is_client or is_provider) or (as_role == "client" and not is_client) or (
-        as_role == "provider" and not is_provider
+    if (
+        not (is_client or is_provider)
+        or (as_role == "client" and not is_client)
+        or (as_role == "provider" and not is_provider)
     ):
         raise NotFound("Interview not found.")
     return i

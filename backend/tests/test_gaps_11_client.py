@@ -36,7 +36,9 @@ def _team(client, budget="5000"):
     _prov("fe", Decimal("20"), "Frontend developer")
     _prov("ds", Decimal("10"), "Product designer")
     r = auth(client).post(
-        f"{API}/buying/team-requests", {"solutionId": str(sol.uuid), "budget": budget}, format="json"
+        f"{API}/buying/team-requests",
+        {"solutionId": str(sol.uuid), "budget": budget},
+        format="json",
     )
     assert r.status_code == 201, r.content
     return r.json()["data"]["id"]
@@ -80,9 +82,15 @@ def test_a_squad_with_a_gap_or_another_owner_gets_no_contract():
     SolutionRole.objects.create(solution=sol, role="Frontend developer", count=1)
     SolutionRole.objects.create(solution=sol, role="Data scientist", count=1)
     _prov("fe", Decimal("20"), "Frontend developer")
-    rid = auth(client).post(
-        f"{API}/buying/team-requests", {"solutionId": str(sol.uuid), "budget": "5000"}, format="json"
-    ).json()["data"]["id"]
+    rid = (
+        auth(client)
+        .post(
+            f"{API}/buying/team-requests",
+            {"solutionId": str(sol.uuid), "budget": "5000"},
+            format="json",
+        )
+        .json()["data"]["id"]
+    )
     r = auth(client).post(f"{API}/buying/team-requests/{rid}/contract")
     assert r.status_code == 400 and "Data scientist" in r.content.decode()
     assert auth(UserFactory()).post(f"{API}/buying/team-requests/{rid}/contract").status_code == 404
@@ -96,7 +104,9 @@ def test_a_squad_with_a_gap_or_another_owner_gets_no_contract():
 def finished():
     client = UserFactory()
     puser, provider = make_provider("rehire-pro")
-    Provider.objects.filter(pk=provider.pk).update(hourly_rate_amount=Decimal("300"), currency="EGP")
+    Provider.objects.filter(pk=provider.pk).update(
+        hourly_rate_amount=Decimal("300"), currency="EGP"
+    )
     contract = active_contract(
         client, puser, title="Brand site",
         milestones=[{"name": "Design", "amount": "400.00", "days": 7},
@@ -119,7 +129,10 @@ def test_rehire_makes_a_draft_with_the_same_provider_and_terms_and_only_once(fin
     assert r.status_code == 201, r.content
     body = r.json()
     assert body["status"] == "draft" and body["title"] == "Rehire: Brand site"
-    assert body["value"] == "1000.00" and [m["name"] for m in body["milestones"]] == ["Design", "Build"]
+    assert body["value"] == "1000.00" and [m["name"] for m in body["milestones"]] == [
+        "Design",
+        "Build",
+    ]
     new = ContractRecord.objects.get(uuid=body["id"])
     assert new.provider_user_id == puser.pk and new.owner_user_id == client.pk
     assert new.pk != contract.pk and contract.status == "active"
@@ -184,17 +197,25 @@ def test_consultations_mine_lists_each_side_and_nobody_elses():
     puser, provider = make_provider("exp-one")
     expert = Expert.objects.create(provider=provider, slug="exp-one", name="Dr One")
     ctype = ConsultationType.objects.create(
-        expert=expert, label="Diagnosis", duration_minutes=45, price_amount=Decimal("300"), currency="EGP"
+        expert=expert,
+        label="Diagnosis",
+        duration_minutes=45,
+        price_amount=Decimal("300"),
+        currency="EGP",
     )
     start = timezone.now() + timedelta(days=2)
-    slot = ConsultationSlot.objects.create(expert=expert, start=start, end=start + timedelta(hours=1))
+    slot = ConsultationSlot.objects.create(
+        expert=expert, start=start, end=start + timedelta(hours=1)
+    )
     client = UserFactory()
     services.book(client, slot.uuid, ctype.uuid, "per_minute", {})
     mine = api(client).get(f"{API}/consultations/mine").json()
     assert len(mine["asClient"]) == 1 and mine["asClient"][0]["metering"] == "per_minute"
     assert mine["asExpert"] == [] and mine["experts"] == []
     theirs = api(puser).get(f"{API}/consultations/mine").json()
-    assert len(theirs["asExpert"]) == 1 and theirs["experts"] == [{"id": str(expert.uuid), "name": "Dr One"}]
+    assert len(theirs["asExpert"]) == 1 and theirs["experts"] == [
+        {"id": str(expert.uuid), "name": "Dr One"}
+    ]
     assert theirs["asClient"] == []
     other = api(UserFactory()).get(f"{API}/consultations/mine").json()
     assert other["asClient"] == [] and other["asExpert"] == []

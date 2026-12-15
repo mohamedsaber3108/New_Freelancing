@@ -66,8 +66,7 @@ def public_reviews(provider):
     """Reviews the public may read about a provider: legacy rows and revealed client reviews."""
     now = timezone.now()
     return provider.reviews.filter(
-        Q(side="", status="submitted")
-        | Q(side="client", status="submitted", visible_at__lte=now)
+        Q(side="", status="submitted") | Q(side="client", status="submitted", visible_at__lte=now)
     )
 
 

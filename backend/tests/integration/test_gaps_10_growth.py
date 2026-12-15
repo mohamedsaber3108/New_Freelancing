@@ -50,9 +50,13 @@ def test_pro_cannot_be_bought_while_the_feature_is_off_or_without_a_price(db):
     _price()
     assert c.post(API + "pro/subscribe", {"interval": "monthly"}, format="json").status_code == 409
     with override_settings(FREELANCER_PRO_ENABLED=True):
-        assert c.post(API + "pro/subscribe", {"interval": "annual"}, format="json").status_code == 409
+        assert (
+            c.post(API + "pro/subscribe", {"interval": "annual"}, format="json").status_code == 409
+        )
         _price("annual", active=False)
-        assert c.post(API + "pro/subscribe", {"interval": "annual"}, format="json").status_code == 409
+        assert (
+            c.post(API + "pro/subscribe", {"interval": "annual"}, format="json").status_code == 409
+        )
     assert not Subscription.objects.exists()
 
 
@@ -63,7 +67,12 @@ def test_subscribing_charges_the_owner_price_and_grants_every_entitlement(db):
     r = client_for(user).post(API + "pro/subscribe", {"interval": "monthly"}, format="json")
     assert r.status_code == 200, r.content
     sub = Subscription.objects.get(user=user)
-    assert (sub.plan, sub.amount, sub.currency, sub.status) == ("freelancer_pro", Decimal("199.00"), "EGP", "active")
+    assert (sub.plan, sub.amount, sub.currency, sub.status) == (
+        "freelancer_pro",
+        Decimal("199.00"),
+        "EGP",
+        "active",
+    )
     assert sub.next_bill_at > date.today()  # the first charge ran and moved the date on
     assert set(r.json()["pro"]["entitlements"]) == set(ent.ENTITLEMENTS)
     assert AuditLog.objects.filter(action="freelancer_pro.subscribed").exists()
@@ -76,9 +85,7 @@ def test_a_failed_first_charge_keeps_nothing(db, monkeypatch):
     from apps.billing import engine
 
     real = engine._charge
-    monkeypatch.setattr(
-        engine, "_charge", lambda *a, **k: _failed(real, *a, **k)
-    )
+    monkeypatch.setattr(engine, "_charge", lambda *a, **k: _failed(real, *a, **k))
     user = UserFactory(role="freelancer")
     _price()
     r = client_for(user).post(API + "pro/subscribe", {"interval": "monthly"}, format="json")
@@ -122,7 +129,18 @@ def test_custom_profile_url_needs_pro_and_checks_the_address(db):
     c = client_for(user)
     assert c.post(API + "pro/profile-url", {"slug": "new-name"}, format="json").status_code == 409
     Subscription.objects.create(user=user, plan=ent.PRO_PLAN, status="active")
-    for bad in ("ab", "Has Space", "-lead", "trail-", "double--hyphen", "admin", "x" * 41, "taken-name", "TAKEN-name", ""):
+    for bad in (
+        "ab",
+        "Has Space",
+        "-lead",
+        "trail-",
+        "double--hyphen",
+        "admin",
+        "x" * 41,
+        "taken-name",
+        "TAKEN-name",
+        "",
+    ):
         r = c.post(API + "pro/profile-url", {"slug": bad}, format="json")
         assert r.status_code == 400, bad
     provider.refresh_from_db()
@@ -131,7 +149,9 @@ def test_custom_profile_url_needs_pro_and_checks_the_address(db):
     assert r.status_code == 200 and r.json()["slug"] == "new-name"
     provider.refresh_from_db()
     assert provider.slug == "new-name" and other.slug == "taken-name"
-    assert c.post(API + "pro/profile-url", {"slug": "new-name"}, format="json").status_code == 200  # own address
+    assert (
+        c.post(API + "pro/profile-url", {"slug": "new-name"}, format="json").status_code == 200
+    )  # own address
     assert AuditLog.objects.filter(action="freelancer_pro.profile_url").exists()
     assert Provider.objects.filter(slug="new-name").count() == 1
 
@@ -155,29 +175,44 @@ def test_a_new_provider_can_ask_for_a_review_of_the_first_proposal_only_once(db)
     assert state["canRequest"] is True and state["canReview"] is False
     assert state["proposalId"] == str(first.uuid)
     short = _proposal(UserFactory(role="freelancer"), 9, letter="short")
-    assert client_for(short.freelancer).post(
-        API + "review-requests", {"proposalId": str(short.uuid)}, format="json"
-    ).status_code == 400
+    assert (
+        client_for(short.freelancer)
+        .post(API + "review-requests", {"proposalId": str(short.uuid)}, format="json")
+        .status_code
+        == 400
+    )
     r = c.post(API + "review-requests", {"proposalId": str(first.uuid)}, format="json")
     assert r.status_code == 201 and r.json()["status"] == "open"
-    assert c.post(API + "review-requests", {"proposalId": str(first.uuid)}, format="json").status_code == 400
+    assert (
+        c.post(API + "review-requests", {"proposalId": str(first.uuid)}, format="json").status_code
+        == 400
+    )
     assert c.get(API + "review-requests").json()["state"]["canRequest"] is False
     second = _proposal(user, 2)  # the second proposal is not the first
-    assert c.post(API + "review-requests", {"proposalId": str(second.uuid)}, format="json").status_code == 403
+    assert (
+        c.post(API + "review-requests", {"proposalId": str(second.uuid)}, format="json").status_code
+        == 403
+    )
     assert client_for(user).get(API + "launchpad").json()["mentor"]["request"]["status"] == "open"
 
 
 def test_someone_with_a_delivery_cannot_ask_and_a_stranger_proposal_is_not_found(db):
     senior = _reviewer()
     prop = _proposal(senior, 3)
-    assert client_for(senior).post(
-        API + "review-requests", {"proposalId": str(prop.uuid)}, format="json"
-    ).status_code == 403
+    assert (
+        client_for(senior)
+        .post(API + "review-requests", {"proposalId": str(prop.uuid)}, format="json")
+        .status_code
+        == 403
+    )
     newbie = UserFactory(role="freelancer")
     make_provider(newbie, "newbie-two", ["A"], headline="Dev")
-    assert client_for(newbie).post(
-        API + "review-requests", {"proposalId": str(prop.uuid)}, format="json"
-    ).status_code == 404
+    assert (
+        client_for(newbie)
+        .post(API + "review-requests", {"proposalId": str(prop.uuid)}, format="json")
+        .status_code
+        == 404
+    )
 
 
 def test_an_experienced_provider_reads_only_the_cover_letter_and_leaves_one_comment(db):
@@ -214,8 +249,13 @@ def test_review_queue_is_closed_to_new_providers_and_to_the_requester(db):
     me = _reviewer()
     own = _proposal(me, 6)
     ProposalReviewRequest.objects.create(proposal=own, requester=me)
-    assert [r["id"] for r in client_for(me).get(API + "review-queue").json()["results"]] != []  # newbie's
+    assert [
+        r["id"] for r in client_for(me).get(API + "review-queue").json()["results"]
+    ] != []  # newbie's
     mine = ProposalReviewRequest.objects.get(requester=me)
-    assert client_for(me).post(
-        f"{API}review-queue/{mine.uuid}/answer", {"comment": "x" * 30}, format="json"
-    ).status_code == 404  # cannot review yourself
+    assert (
+        client_for(me)
+        .post(f"{API}review-queue/{mine.uuid}/answer", {"comment": "x" * 30}, format="json")
+        .status_code
+        == 404
+    )  # cannot review yourself

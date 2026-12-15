@@ -61,7 +61,14 @@ def rehire(user, contract_id) -> tuple[ContractRecord, bool]:
         provider_user=c.provider_user,
         title=title,
         scope=list(c.scope),
-        milestones=[] if hourly else [{"name": m["name"], "amount": m["amount"], "days": m.get("days", 0)} for m in c.milestones],
+        milestones=(
+            []
+            if hourly
+            else [
+                {"name": m["name"], "amount": m["amount"], "days": m.get("days", 0)}
+                for m in c.milestones
+            ]
+        ),
         currency=c.currency,
         revisions=c.revisions_included,
         ip_transfer=c.ip_transfer,

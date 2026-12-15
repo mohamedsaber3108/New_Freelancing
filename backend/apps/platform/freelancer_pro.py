@@ -134,7 +134,9 @@ def set_profile_url(user, slug: str) -> dict:
 
     if not ent.has_entitlement(user, "custom_profile_url"):
         raise ProNotAvailable("A custom profile address comes with Freelancer Pro.")
-    provider = Provider.objects.select_for_update().filter(owner_user=user).order_by("created_at").first()
+    provider = (
+        Provider.objects.select_for_update().filter(owner_user=user).order_by("created_at").first()
+    )
     if provider is None:
         raise NotFound("You have no provider profile yet.")
     clean = check_slug(slug, own_provider=provider)

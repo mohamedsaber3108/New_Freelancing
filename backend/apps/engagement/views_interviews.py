@@ -10,7 +10,9 @@ from . import interviews
 from .views_contracts import Base
 
 
-@extend_schema(tags=["interviews"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT})
+@extend_schema(
+    tags=["interviews"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}
+)
 class InterviewsView(Base):
     def get(self, request):
         return Response({"results": interviews.mine(request.user)})
@@ -23,12 +25,17 @@ class InterviewsView(Base):
         return Response(out, status=201)
 
 
-@extend_schema(tags=["interviews"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT})
+@extend_schema(
+    tags=["interviews"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}
+)
 class InterviewConfirmView(Base):
     def post(self, request, interview_id):
         return Response(
             interviews.confirm(
-                request.user, interview_id, request.data.get("slotIndex"), request.data.get("link", "")
+                request.user,
+                interview_id,
+                request.data.get("slotIndex"),
+                request.data.get("link", ""),
             )
         )
 
@@ -45,7 +52,9 @@ class InterviewCancelView(Base):
         return Response(interviews.cancel(request.user, interview_id))
 
 
-@extend_schema(tags=["interviews"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT})
+@extend_schema(
+    tags=["interviews"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}
+)
 class InterviewLinkView(Base):
     def post(self, request, interview_id):
         return Response(interviews.set_link(request.user, interview_id, request.data.get("link")))

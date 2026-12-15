@@ -231,7 +231,9 @@ def test_exploration_is_off_by_default(db):  # the share is read through runtime
 
 
 @override_settings(RANKING_EXPLORATION_SHARE=0.1)
-def test_exploration_fills_fixed_slots_after_the_top_three(db):  # the share is read through runtime config (a table)
+def test_exploration_fills_fixed_slots_after_the_top_three(
+    db,
+):  # the share is read through runtime config (a table)
     cards = _cards(33, new_at={10, 20, 25})
     out = postprocess.explore(cards)
     ids = [c["id"] for c in out]
@@ -244,7 +246,9 @@ def test_exploration_fills_fixed_slots_after_the_top_three(db):  # the share is 
 
 
 @override_settings(RANKING_EXPLORATION_SHARE=0.1)
-def test_exploration_skips_low_scores_and_experienced_providers(db):  # the share is read through runtime config (a table)
+def test_exploration_skips_low_scores_and_experienced_providers(
+    db,
+):  # the share is read through runtime config (a table)
     cards = _cards(40, new_at={30})
     cards[30]["matchScore"] = 10
     cards[35]["talent"]["completedProjects"] = 4
@@ -275,7 +279,12 @@ LP = "/api/v1/freelancer/launchpad"
 def test_launchpad_for_a_brand_new_user_is_an_honest_empty_state(db):
     data = client_for(UserFactory()).get(LP).json()
     assert data["isNew"] is True and data["stage"] == "profile"
-    assert data["mentor"] == {"request": None, "canRequest": False, "proposalId": None, "canReview": False}
+    assert data["mentor"] == {
+        "request": None,
+        "canRequest": False,
+        "proposalId": None,
+        "canReview": False,
+    }
     assert data["supervisedWork"] == [] and data["learningModules"] == []
     assert [p["met"] for p in data["progression"]] == [False] * 4
     assert data["portfolioEvidence"] == []

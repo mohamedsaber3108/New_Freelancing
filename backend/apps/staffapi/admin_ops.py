@@ -304,7 +304,11 @@ def _runtime_view() -> dict:
             "value": runtime_config.exploration_share(),
             "max": float(runtime_config.EXPLORATION_MAX),
         },
-        "ranking": {"current": _ranking_values(), "keys": list(WEIGHT_KEYS), "max": str(WEIGHT_MAX)},
+        "ranking": {
+            "current": _ranking_values(),
+            "keys": list(WEIGHT_KEYS),
+            "max": str(WEIGHT_MAX),
+        },
         "payoutSchedule": _payout_values(_payout_task()),
     }
 
@@ -314,7 +318,9 @@ def _validate_ranking(raw) -> dict:
 
     weights = (raw or {}).get("weights")
     if not isinstance(weights, dict) or set(weights) != set(WEIGHT_KEYS):
-        raise runtime_config.ConfigError({"weights": f"Send exactly these keys: {', '.join(WEIGHT_KEYS)}."})
+        raise runtime_config.ConfigError(
+            {"weights": f"Send exactly these keys: {', '.join(WEIGHT_KEYS)}."}
+        )
     clean, errors = {}, {}
     for key in WEIGHT_KEYS:
         v = weights[key]
@@ -370,7 +376,9 @@ class StaffRuntimeConfigView(StaffWriteView):
     @extend_schema(
         tags=["staff"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}
     )
-    @sensitive("config.manage", action="staff.config.runtime.update", resource_type="runtime_config")
+    @sensitive(
+        "config.manage", action="staff.config.runtime.update", resource_type="runtime_config"
+    )
     def patch(self, request):
         section = request.data.get("section")
         values = request.data.get("values")
@@ -407,9 +415,11 @@ class StaffRuntimeConfigView(StaffWriteView):
 
         weights = _validate_ranking(values)
         with transaction.atomic():
-            current = RankingConfig.objects.select_for_update().filter(
-                status=RankingStatus.ACTIVE
-            ).first()
+            current = (
+                RankingConfig.objects.select_for_update()
+                .filter(status=RankingStatus.ACTIVE)
+                .first()
+            )
             before = {"version": current.version, "weights": current.weights} if current else None
             if current:
                 RankingConfig.objects.filter(pk=current.pk).update(

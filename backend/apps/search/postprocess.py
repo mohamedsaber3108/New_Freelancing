@@ -19,7 +19,6 @@ Exploration share (`RANKING_EXPLORATION_SHARE`, 0 = off, at most 0.5)
 
 from __future__ import annotations
 
-
 BOOST_POINTS = 10
 BOOST_MIN_SCORE = 50
 EXPLORATION_MIN_SCORE = 50

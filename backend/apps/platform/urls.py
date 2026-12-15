@@ -14,14 +14,6 @@ from .freelancer_views import (
     SavedSearchesView,
 )
 from .notify_views import UnreadCountsView, UnsubscribeView
-from .views_pro import (
-    ProCancelView,
-    ProProfileUrlView,
-    ProSubscribeView,
-    ReviewAnswerView,
-    ReviewQueueView,
-    ReviewRequestView,
-)
 from .views import (
     AIMemoryView,
     CalendarView,
@@ -53,6 +45,14 @@ from .views import (
     ThreadMessageView,
     ThreadView,
     TicketOpenView,
+)
+from .views_pro import (
+    ProCancelView,
+    ProProfileUrlView,
+    ProSubscribeView,
+    ReviewAnswerView,
+    ReviewQueueView,
+    ReviewRequestView,
 )
 
 urlpatterns = [

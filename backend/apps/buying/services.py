@@ -448,9 +448,7 @@ def contract_for_team(client, request_uuid) -> TeamRequest:
     if req.status != "proposed":
         raise ValidationError({"detail": "This team request is not open."})
     if req.gaps:
-        raise ValidationError(
-            {"detail": f"Fill these roles first: {', '.join(req.gaps)}."}
-        )
+        raise ValidationError({"detail": f"Fill these roles first: {', '.join(req.gaps)}."})
     if not req.assignments:
         raise ValidationError({"detail": "This squad has nobody assigned."})
     people = {
@@ -490,7 +488,11 @@ def contract_for_team(client, request_uuid) -> TeamRequest:
 
 def team_invoice(client, request_uuid) -> dict:
     """The single invoice of a squad: one total, one line per member (the internal split)."""
-    req = TeamRequest.objects.filter(uuid=request_uuid, client=client).select_related("contract").first()
+    req = (
+        TeamRequest.objects.filter(uuid=request_uuid, client=client)
+        .select_related("contract")
+        .first()
+    )
     if req is None:
         raise NotFound("Team request not found.")
     if req.contract is None:

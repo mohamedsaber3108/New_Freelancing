@@ -94,7 +94,9 @@ def request_review(user, proposal_uuid) -> dict:
     if len(proposals) != 1:
         raise PermissionDenied("Reviews are for your first proposal only.")
     if len((prop.cover_letter or "").strip()) < MIN_LETTER:
-        raise ValidationError({"proposalId": "Write the cover letter first (at least 40 characters)."})
+        raise ValidationError(
+            {"proposalId": "Write the cover letter first (at least 40 characters)."}
+        )
     if ProposalReviewRequest.objects.filter(proposal=prop).exists():
         raise ValidationError({"proposalId": "You already asked for a review of this proposal."})
     r = ProposalReviewRequest.objects.create(proposal=prop, requester=user)

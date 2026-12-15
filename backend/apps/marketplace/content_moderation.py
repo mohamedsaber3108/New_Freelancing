@@ -216,7 +216,9 @@ class ContentQueueView(APIView):
             return Response({"kind": ["Use review, message or profile."]}, status=400)
         wanted = request.query_params.get("status", DEFAULT_STATUS[kind])
         if wanted not in QUEUE_STATUSES[kind]:
-            return Response({"status": [f"Use one of {', '.join(QUEUE_STATUSES[kind])}."]}, status=400)
+            return Response(
+                {"status": [f"Use one of {', '.join(QUEUE_STATUSES[kind])}."]}, status=400
+            )
         rows = QUEUES[kind](wanted)
         return Response({"count": len(rows), "next": None, "previous": None, "results": rows})
 
@@ -238,9 +240,12 @@ def _apply(kind: str, uuid, action: str) -> tuple[str, str, dict, str]:
         r.save(update_fields=["status", "updated_at"])
         return before, to, _review_card(r), before
     if kind == "message":
-        m = Message.objects.select_for_update(of=("self",)).select_related(
-            "conversation", "sender"
-        ).filter(uuid=uuid).first()
+        m = (
+            Message.objects.select_for_update(of=("self",))
+            .select_related("conversation", "sender")
+            .filter(uuid=uuid)
+            .first()
+        )
         if m is None:
             raise NotFound("Message not found.")
         before = _message_status(m)

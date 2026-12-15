@@ -1,9 +1,10 @@
 """
 Junior Launchpad (Spec 10 task 11): the guided first steps for a provider with no history.
 
-Everything is read from the provider's own data. `mentor` is the optional peer review of the first proposal (freelancer_mentor.py). The platform has
-no mentor roster, no supervised-work records and no application step yet, so those parts are empty and the page shows
-an honest empty state; nothing is invented to fill them.
+Everything is read from the provider's own data. `mentor` is the optional peer review of the
+first proposal (freelancer_mentor.py). The platform has no mentor roster, no supervised-work
+records and no application step yet, so those parts are empty and the page shows an honest empty
+state; nothing is invented to fill them.
 
 `stage` says where the provider is: profile (profile strength under 60), first_proposal (no
 proposal sent yet), first_project (nothing delivered yet) or established (delivered at least
