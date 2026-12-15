@@ -30,6 +30,7 @@ kombu==5.6.2                                    # pin: kombu 5.7 needs redis-py>
 redis==5.2.1                                    # broker + cache + locks
 django-redis==5.4.0                             # Django cache backend on Redis
 django-celery-beat==2.9.0                       # DB-backed periodic schedules, editable in admin
+django-waffle==5.0.0                            # runtime switches behind the admin flags screen (6.0.0 is under 7 days old)
 django-fsm-2==4.2.4                             # state machines (4.3.0 would pull Django 6; Django stays pinned)
 
 # --- Image handling (avatars, uploads) ---

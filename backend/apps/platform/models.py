@@ -167,6 +167,18 @@ class SupportTicket(BaseModel):
     status = models.CharField(max_length=16, default="open")
     resolution = models.CharField(max_length=1000, blank=True, default="")
     messages = models.JSONField(default=list, blank=True)
+    # Support inbox (Spec 12). Due times are fixed when the ticket opens (see platform.support).
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_tickets",
+    )
+    first_response_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    resolution_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    first_response_at = models.DateTimeField(null=True, blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "platform_support_ticket"

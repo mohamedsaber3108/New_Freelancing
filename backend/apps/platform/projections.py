@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from datetime import date
 
+from django.utils import timezone
+
+from . import support
 from .models import (
     AIMemorySettings,
     Conversation,
@@ -242,12 +245,17 @@ def support_ticket(t: SupportTicket) -> dict:
 
 
 def open_ticket(user, payload) -> dict:
+    now = timezone.now()
+    priority = support.clean_priority(payload.get("priority"))
+    first_due, resolve_due = support.due_times(priority, now)
     t = SupportTicket.objects.create(
         user=user,
         subject=payload.get("subject", ""),
         category=payload.get("category", "general"),
-        priority=payload.get("priority", "normal"),
+        priority=priority,
         status="open",
+        first_response_due_at=first_due,
+        resolution_due_at=resolve_due,
         messages=[
             {
                 "id": "m1",

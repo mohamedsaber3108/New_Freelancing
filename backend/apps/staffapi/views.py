@@ -319,6 +319,26 @@ class StaffDisputeViewSet(StaffReadViewSet):
         return qs
 
 
+def audit_queryset(p):
+    """The audit filters, shared by the list and the CSV export (fixed allow-list)."""
+    qs = AuditLog.objects.all().order_by("-created_at", "pk")
+    if p.get("actor"):
+        qs = qs.filter(actor_id=p["actor"])
+    if p.get("action"):
+        qs = qs.filter(action__startswith=p["action"][:128])
+    if p.get("resource_type"):
+        qs = qs.filter(resource_type=p["resource_type"])
+    if p.get("resource_id"):
+        qs = qs.filter(resource_id=p["resource_id"][:64])
+    start = _date_param(p, "date_from")
+    end = _date_param(p, "date_to")
+    if start:
+        qs = qs.filter(created_at__date__gte=start)
+    if end:
+        qs = qs.filter(created_at__date__lte=end)
+    return qs
+
+
 class StaffAuditViewSet(StaffReadViewSet):
     required_permission = "audit.read"
     audit_name = "audit"
@@ -326,21 +346,7 @@ class StaffAuditViewSet(StaffReadViewSet):
     list_serializer_class = StaffAuditSerializer
 
     def get_queryset(self):
-        p = self.request.query_params
-        qs = AuditLog.objects.all().order_by("-created_at", "pk")
-        if p.get("actor"):
-            qs = qs.filter(actor_id=p["actor"])
-        if p.get("action"):
-            qs = qs.filter(action__startswith=p["action"][:128])
-        if p.get("resource_type"):
-            qs = qs.filter(resource_type=p["resource_type"])
-        start = _date_param(p, "date_from")
-        end = _date_param(p, "date_to")
-        if start:
-            qs = qs.filter(created_at__date__gte=start)
-        if end:
-            qs = qs.filter(created_at__date__lte=end)
-        return qs
+        return audit_queryset(self.request.query_params)
 
 
 class StaffOrganizationViewSet(StaffReadViewSet):
