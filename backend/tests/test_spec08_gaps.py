@@ -182,7 +182,7 @@ def test_an_approved_sheet_is_billed_from_the_funded_balance_once(hourly):
     txn = LedgerTransaction.objects.get(reference=f"timesheet:{ts.uuid}")
     assert sum(e.debit for e in txn.entries.all()) == sum(e.credit for e in txn.entries.all())
     assert ledger.account_balance("client_funds", user=client) == Decimal("320.00")
-    assert ledger.account_balance("provider_earnings", user=puser) == Decimal("162.00")  # 10% fee
+    assert ledger.account_balance("provider_earnings", user=puser) == Decimal("171.00")  # 5% fee: the client is on the individual plan
     assert LedgerTransaction.objects.filter(reference=f"timesheet:{ts.uuid}").count() == 1
     ts.refresh_from_db()
     assert ts.billing_status == "billed"

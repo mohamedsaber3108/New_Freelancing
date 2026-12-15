@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import uuid as uuidlib
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -21,6 +21,7 @@ from apps.core import audit
 
 from . import gateways, ledger
 from .models import (
+    FeeSchedule,
     OPEN_INTENT_STATUSES,
     Contract,
     Invoice,
@@ -30,6 +31,9 @@ from .models import (
     PaymentStatus,
     Quote,
 )
+
+
+CENT = Decimal("0.01")
 
 
 class AlreadyFunded(APIException):
@@ -151,6 +155,14 @@ def build_checkout(payload: dict, user=None) -> dict:
     quote_data = payload.get("quote", {})
     currency = quote_data.get("currency", "USD")
 
+    # The fee follows the buyer's plan (spec 06 req 4), not the number the page sent.
+    fs = FeeSchedule.for_user(user)
+    subtotal = Decimal(str(quote_data.get("subtotal", 0)))
+    platform_fee = (subtotal * fs.platform_fee_pct / 100).quantize(CENT, ROUND_HALF_UP)
+    taxes = Decimal(str(quote_data.get("taxes", 0)))
+    if taxes > 0:
+        taxes = ((subtotal + platform_fee) * fs.tax_pct / 100).quantize(CENT, ROUND_HALF_UP)
+
     order = Order.objects.create(
         user=user if (user and user.is_authenticated) else None,
         contract=Contract.objects.filter(uuid=contract_data.get("id")).first(),
@@ -163,10 +175,10 @@ def build_checkout(payload: dict, user=None) -> dict:
             for m in contract_data.get("milestones", [])
         ],
         currency=currency,
-        subtotal=Decimal(str(quote_data.get("subtotal", 0))),
-        platform_fee=Decimal(str(quote_data.get("platformFee", 0))),
-        taxes=Decimal(str(quote_data.get("taxes", 0))),
-        total=Decimal(str(quote_data.get("total", 0))),
+        subtotal=subtotal,
+        platform_fee=platform_fee,
+        taxes=taxes,
+        total=subtotal + platform_fee + taxes,
         status=OrderStatus.PENDING,
         funding_mode="per_milestone" if payload.get("fundingMode") == "per_milestone" else "full",
     )

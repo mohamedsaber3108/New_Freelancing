@@ -20,6 +20,7 @@ from apps.core.events import emit
 from apps.engine import runner
 
 from . import commerce, pricing, projections, webhooks
+from .models import FeeSchedule
 
 
 def _user(request):
@@ -47,7 +48,9 @@ class QuoteView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        return Response(pricing.build_quote(request.data or {}))
+        return Response(
+            pricing.build_quote(request.data or {}, fee_schedule=FeeSchedule.for_user(request.user))
+        )
 
 
 @extend_schema(
