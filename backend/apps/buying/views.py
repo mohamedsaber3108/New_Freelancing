@@ -162,6 +162,11 @@ def _booking_json(b: ConsultationBooking) -> dict:
         "metering": b.metering,
         "paymentRequired": b.status == "pending_payment",
         "billed": str(b.billed_amount) if b.billed_amount is not None else None,
+        # No call link and no payment yet: both come after payment, which is not built for
+        # consultations in this base. The UI says so instead of showing a fake link.
+        "meetingUrl": "",
+        "joinInstructions": "",
+        "agenda": [],
         "refund": str(b.refund_amount) if b.refund_amount is not None else None,
     }
 

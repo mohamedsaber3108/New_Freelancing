@@ -236,3 +236,20 @@ export async function realResolveRequest<T>(
   }
   throw error;
 }
+
+/** Download a non-JSON file (CSV) with the session's bearer credential. False on any error. */
+export async function downloadAuthed(path: string, filename: string): Promise<boolean> {
+  try {
+    const response = await rawFetch(path, {}, useAuthStore.getState().accessToken);
+    if (!response.ok) return false;
+    const url = URL.createObjectURL(await response.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}

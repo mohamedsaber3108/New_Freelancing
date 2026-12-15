@@ -45,7 +45,8 @@ const CAPABILITIES = [
 
 function DalelPage() {
   const { tr, formatNumber } = useI18n();
-  const money = (value: number) => `$${formatNumber(Math.round(value))}`;
+  const money = (value: number, currency = "USD") =>
+    currency === "USD" ? `$${formatNumber(Math.round(value))}` : `${formatNumber(Math.round(value))} ${currency}`;
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [asked, setAsked] = useState("");
@@ -260,12 +261,22 @@ function DalelPage() {
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-4 text-sm font-medium tabular-nums">
-                        <bdi>
-                          {money(option.estimatedCost[0])} – {money(option.estimatedCost[1])} ·{" "}
-                          {option.estimatedWeeks[0]}–{option.estimatedWeeks[1]} {tr("weeks")}
-                        </bdi>
-                      </p>
+                      {option.estimatedCost && option.priceBand ? (
+                        <p className="mt-4 text-sm font-medium tabular-nums">
+                          <bdi>
+                            {money(option.estimatedCost[0], option.priceBand.currency)} –{" "}
+                            {money(option.estimatedCost[1], option.priceBand.currency)}
+                            {option.estimatedWeeks
+                              ? ` · ${option.estimatedWeeks[0]}–${option.estimatedWeeks[1]} `
+                              : null}
+                            {option.estimatedWeeks ? tr("weeks") : null}
+                          </bdi>
+                        </p>
+                      ) : (
+                        <p className="mt-4 text-sm text-muted-foreground">
+                          {tr("Not enough priced work on USAM yet to show a range for this path. You get real prices from providers in the next steps.")}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>

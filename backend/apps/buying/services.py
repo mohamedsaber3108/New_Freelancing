@@ -287,6 +287,21 @@ def cancel_booking(user, reference: str) -> ConsultationBooking:
     return b
 
 
+def availability_for(expert, limit: int = 60) -> list[dict]:
+    """Free future slots grouped by day, in the shape the expert profile already uses."""
+    rows = ConsultationSlot.objects.filter(
+        expert=expert, start__gt=timezone.now(), booking__isnull=True
+    ).order_by("start")[:limit]
+    days: dict[str, dict] = {}
+    for s in rows:
+        key = s.start.date().isoformat()
+        day = days.setdefault(
+            key, {"date": key, "label": s.start.strftime("%a %d %b"), "slots": []}
+        )
+        day["slots"].append({"id": str(s.uuid), "time": s.start.strftime("%H:%M"), "taken": False})
+    return list(days.values())
+
+
 def recap(b: ConsultationBooking) -> dict:
     """Text recap from the expert's own notes only. No model writes it (meeting.recap, Spec 05,
     is not built), so nothing is added that the expert did not write."""

@@ -68,6 +68,8 @@ export type ServiceDetail = {
   cover: string;
   packages: { name: string; price: Money; deliveryDays: number }[];
   category: string;
+  /** Days of the fastest package; null when the service has no package. */
+  fastestDeliveryDays?: number | null;
 };
 
 export type SolutionDetail = {
@@ -129,6 +131,8 @@ export type DiscoveryFilters = {
   languages?: string[];
   engagementTypes?: EngagementType[];
   deliverySpeed?: DeliverySpeed[];
+  /** Quick Services: only services with a package delivered within this many days. */
+  maxDeliveryDays?: number | undefined;
   projectSize?: ProjectSize[];
   workMode?: WorkMode[];
   maxTeamSize?: number;

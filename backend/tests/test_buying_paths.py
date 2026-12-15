@@ -364,3 +364,29 @@ def test_quick_services_filter_and_fastest_delivery():
     assert titles(maxDeliveryDays=2) == {"fast": 1, "two": 2}
     bad = APIClient().post(url, {"mode": "services", "maxDeliveryDays": 0}, format="json")
     assert bad.status_code == 400
+
+
+@pytest.mark.django_db
+def test_expert_profile_lists_only_free_future_slots(expert):
+    from rest_framework.test import APIClient
+
+    ex, ctype, slot = expert
+    past = ConsultationSlot.objects.create(
+        expert=ex, start=timezone.now() - timedelta(days=1), end=timezone.now()
+    )
+    from apps.buying.services import availability_for
+
+    ids = [s["id"] for d in availability_for(ex) for s in d["slots"]]
+    assert ids == [str(slot.uuid)] and str(past.uuid) not in ids
+    auth(UserFactory()).post(
+        f"{API}/consultations/bookings",
+        {"slotId": str(slot.uuid), "consultationTypeId": str(ctype.uuid)},
+        format="json",
+    )
+    assert availability_for(ex) == []
+    ConsultationSlot.objects.create(
+        expert=ex, start=slot.start + timedelta(hours=2), end=slot.start + timedelta(hours=3)
+    )
+    r = APIClient().get(f"{API}/offerings/expert/{ex.uuid}")
+    assert r.status_code == 200
+    assert len(r.json()["data"]["availability"][0]["slots"]) == 1
