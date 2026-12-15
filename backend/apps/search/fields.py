@@ -14,6 +14,24 @@ from django.db import models
 EMBEDDING_DIMENSIONS = 384  # intfloat/multilingual-e5-small
 
 
+def vector_available(connection) -> bool:
+    """True when the connected PostgreSQL has the `vector` extension (pgvector).
+
+    Without it the embedding column is plain text and vector search is skipped, so a database
+    on a plain postgres image still migrates and keyword search still works. Only a positive
+    answer is cached, so the answer is right after the extension migration creates it.
+    """
+    if connection.vendor != "postgresql":
+        return False
+    if getattr(connection, "_usam_vector", False):
+        return True
+    with connection.cursor() as cur:
+        cur.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'")
+        found = cur.fetchone() is not None
+    connection._usam_vector = found
+    return found
+
+
 class TsvField(models.Field):
     """`tsvector` on PostgreSQL. Filled by the indexer with `to_tsvector('simple', norm_text)`."""
 
@@ -25,7 +43,7 @@ class TsvField(models.Field):
 
 
 class EmbeddingField(models.Field):
-    """`vector(N)` on PostgreSQL (pgvector), JSON text on SQLite. Python value: list[float]."""
+    """`vector(N)` on PostgreSQL with pgvector, JSON text otherwise. Python value: list[float]."""
 
     def __init__(self, *args, dimensions: int = EMBEDDING_DIMENSIONS, **kwargs):
         self.dimensions = dimensions
@@ -37,7 +55,7 @@ class EmbeddingField(models.Field):
         return name, path, args, kwargs
 
     def db_type(self, connection):
-        return f"vector({self.dimensions})" if connection.vendor == "postgresql" else "text"
+        return f"vector({self.dimensions})" if vector_available(connection) else "text"
 
     def get_prep_value(self, value):
         if value is None:

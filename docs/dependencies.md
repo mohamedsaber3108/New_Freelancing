@@ -62,3 +62,18 @@ bandit, pip-audit. These never ship in the production image.
 |---|---|---|---|---|---|
 | django-fsm-2 | 4.2.4 | Model state machines with `TransitionNotAllowed` (Spec 03). 4.3.0 was not used: pip resolves it together with Django 6, and Django is pinned elsewhere. | MIT | Hand-written status checks (what the repo had) | Pure Python, no tables |
 | django-celery-beat | 2.9.0 | DB-backed Celery Beat schedules that staff can view and pause in Django admin (Spec 03). Pulls python-crontab, cron-descriptor, django-timezone-field. | BSD-3-Clause | Static `CELERY_BEAT_SCHEDULE` dict (what the repo had) | 4 small tables, one DB read per beat tick |
+
+## Spec 04 (search): no new Python package in this change
+
+`apps/search` uses only what is already installed. It avoids `django.contrib.postgres` and the
+`pgvector` Python package on purpose (portable columns in `apps/search/fields.py`), so tests run on
+SQLite.
+
+Planned, NOT installed, not in any requirements file (details in `docs/search-embeddings.md`):
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| sentence-transformers | 6.3.0 (uploaded 2026-11-11) | Run `intfloat/multilingual-e5-small` (MIT, 384 dims) for semantic search, in the `bulk` worker image only. | Apache-2.0 | ONNX runtime with the same model; a hosted embedding API (not preferred: PII and cost) | Pulls torch (large CPU wheel); model about 470 MB in RAM per worker process |
+
+Infrastructure change in the same spec: the `db` image moves from `postgres:16-alpine` to
+`pgvector/pgvector:pg16` (Postgres 16 with the vector extension; Debian based). See `deploy/RUNBOOK.md`.

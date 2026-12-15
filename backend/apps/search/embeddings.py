@@ -29,7 +29,7 @@ from django.conf import settings
 from django.db import connection
 from django.utils.module_loading import import_string
 
-from .fields import EMBEDDING_DIMENSIONS
+from .fields import EMBEDDING_DIMENSIONS, vector_available
 from .text import search_tokens
 
 logger = logging.getLogger("usam")
@@ -138,7 +138,7 @@ def embed_pending(limit: int = 1000) -> dict:
         vectors = encoder.encode([f"{d.title}. {d.body}"[:2000] for d in chunk], "passage")
         for d, vec in zip(chunk, vectors):
             d.embedding, d.embedding_model = vec, encoder.name
-        if connection.vendor == "postgresql":  # explicit ::vector cast, no CASE expression
+        if vector_available(connection):  # explicit ::vector cast, no CASE expression
             with connection.cursor() as cur:
                 cur.executemany(
                     "UPDATE search_document SET embedding = %s::vector, embedding_model = %s "

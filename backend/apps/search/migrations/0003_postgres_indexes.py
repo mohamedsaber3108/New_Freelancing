@@ -12,9 +12,14 @@ INDEXES = [
 
 
 def create(apps, schema_editor):
+    from apps.search.fields import vector_available
+
     if schema_editor.connection.vendor != "postgresql":
         return
+    has_vector = vector_available(schema_editor.connection)
     for name, body in INDEXES:
+        if "hnsw" in body and not has_vector:
+            continue  # no pgvector: the embedding column is plain text
         schema_editor.execute(f"CREATE INDEX IF NOT EXISTS {name} ON search_document {body}")
 
 

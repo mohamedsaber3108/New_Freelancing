@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from django.db import connection
 from django.db.models import Q
 
+from .fields import vector_available
 from .models import SearchDocument
 from .text import expand_query, trigram_similarity
 
@@ -182,7 +183,8 @@ def build_pg_sql(q: Query, groups, tokens, with_vector: bool) -> tuple[str, dict
 
 
 def _retrieve_pg(q: Query, groups, tokens) -> Result:
-    sql, params = build_pg_sql(q, groups, tokens, with_vector=bool(q.embedding))
+    use_vector = bool(q.embedding) and vector_available(connection)
+    sql, params = build_pg_sql(q, groups, tokens, with_vector=use_vector)
     with connection.cursor() as cur:
         cur.execute(sql, params)
         rows = cur.fetchall()
@@ -191,7 +193,7 @@ def _retrieve_pg(q: Query, groups, tokens) -> Result:
     capped = len(ids) > q.limit
     ids = ids[: q.limit]
     by_id = SearchDocument.objects.defer(*_DEFER).in_bulk(ids)
-    return Result([by_id[i] for i in ids if i in by_id], total, capped, bool(q.embedding))
+    return Result([by_id[i] for i in ids if i in by_id], total, capped, use_vector)
 
 
 # ── Python fallback (SQLite) ─────────────────────────────────────────────────

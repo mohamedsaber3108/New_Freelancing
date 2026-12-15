@@ -624,3 +624,94 @@ def test_seed_command_refuses_production_settings():
         with pytest.raises(CommandError):
             call_command("seed_search_load", "--providers", "1")
     assert not SearchDocument.objects.exists()
+
+
+# ── task 1: extension and index migrations ───────────────────────────────────
+class _Cursor:
+    def __init__(self, names):
+        self.names = names
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def execute(self, sql, params=None):
+        pass
+
+    def fetchall(self):
+        return [(n,) for n in self.names]
+
+    def fetchone(self):
+        return None
+
+
+class _Conn:
+    def __init__(self, vendor, names=()):
+        self.vendor, self.names = vendor, names
+
+    def cursor(self):
+        return _Cursor(self.names)
+
+
+class _Schema:
+    def __init__(self, vendor, names=()):
+        self.connection = _Conn(vendor, names)
+        self.sql = []
+
+    def execute(self, sql, params=None):
+        self.sql.append(sql)
+
+
+def _migration(name):
+    import importlib
+
+    return importlib.import_module(f"apps.search.migrations.{name}")
+
+
+def test_extension_migration_is_a_noop_on_sqlite():
+    schema = _Schema("sqlite")
+    _migration("0001_extensions").enable(None, schema)
+    _migration("0003_postgres_indexes").create(None, schema)
+    assert schema.sql == []
+
+
+def test_extension_migration_enables_all_three_on_the_pgvector_image():
+    schema = _Schema("postgresql", ["vector", "pg_trgm", "unaccent", "plpgsql"])
+    _migration("0001_extensions").enable(None, schema)
+    assert schema.sql == [
+        "CREATE EXTENSION IF NOT EXISTS vector",
+        "CREATE EXTENSION IF NOT EXISTS pg_trgm",
+        "CREATE EXTENSION IF NOT EXISTS unaccent",
+    ]
+
+
+def test_extension_migration_survives_a_plain_postgres_image_without_pgvector():
+    schema = _Schema("postgresql", ["pg_trgm", "unaccent"])
+    _migration("0001_extensions").enable(None, schema)
+    assert all("vector" not in s for s in schema.sql) and len(schema.sql) == 2
+    with pytest.raises(RuntimeError):
+        _migration("0001_extensions").enable(None, _Schema("postgresql", ["vector"]))
+
+
+def test_vector_index_is_skipped_without_pgvector():
+    from apps.search.fields import EmbeddingField, vector_available
+
+    plain = _Conn("postgresql")
+    assert vector_available(plain) is False
+    assert EmbeddingField().db_type(plain) == "text"
+    assert EmbeddingField().db_type(connection) == "text"  # SQLite
+    assert vector_available(connection) is False
+    plain._usam_vector = True
+    assert EmbeddingField().db_type(plain) == "vector(384)"
+
+
+def test_embedding_field_rejects_wrong_dimension_and_round_trips():
+    from apps.search.fields import EmbeddingField
+
+    f = EmbeddingField()
+    with pytest.raises(ValueError):
+        f.get_prep_value([0.1, 0.2])
+    assert f.from_db_value(f.get_prep_value([0.5] * 384), None, connection) == [0.5] * 384
+    assert f.from_db_value(None, None, connection) is None

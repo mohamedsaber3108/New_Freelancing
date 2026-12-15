@@ -50,8 +50,24 @@ If the volume does not exist, or exists with no `PG_VERSION`, it runs `docker co
 removes or recreates a volume. If it refuses on the live host, that is correct: use `deploy.sh`.
 
 The postgres image is never guessed. `first-deploy.sh` reads `docker compose config --images` and needs
-exactly one image whose name is `postgres` (for example `postgres:16-alpine`). With none, or with two or more,
+exactly one image whose name is `postgres` or `pgvector/pgvector` (for example `pgvector/pgvector:pg16`). With none, or with two or more,
 it stops at once, with or without a volume, and starts nothing. Fix `docker-compose.yml` and run it again.
+
+### Moving the live db from `postgres:16-alpine` to `pgvector/pgvector:pg16` (Spec 04)
+Same major version (16), so the existing `pgdata` volume mounts unchanged and no dump or restore is needed.
+The old image is Alpine (musl libc) and the new one is Debian (glibc). Text sorting can differ between the
+two libc builds, so after the first start on the new image:
+1. Take the usual snapshot first (`deploy/deploy.sh` does).
+2. Check the collation: `docker compose exec db psql -U usam -d usam -c "SHOW lc_collate"`. If it is `C` or `POSIX`
+   there is nothing to rebuild. If it is `en_US.utf8` or another locale, rebuild the text indexes:
+   `REINDEX DATABASE usam;` (locks writes while it runs; do it in a quiet window).
+3. Run `python manage.py migrate`. Migration `search.0001_extensions` runs `CREATE EXTENSION IF NOT EXISTS`
+   for `vector`, `pg_trgm`, `unaccent`; the database user must be allowed to (the `usam` user owns the DB and is
+   a superuser in this compose file).
+4. Roll back by putting `postgres:16-alpine` back in `docker-compose.yml`. The extension objects stay in the
+   database and are harmless, but the `search_document.embedding` column (type `vector`) cannot be read on that
+   image: restore the pre-migration snapshot instead, or drop the `search` app tables first.
+This was not run here (no Docker on the build host). Treat steps 2 to 4 as untested.
 
 ### Rollback of a FAILED first deploy (named steps)
 Use only when `first-deploy.sh` or the first `deploy.sh` failed on a NEW host. Run in the repo directory:
