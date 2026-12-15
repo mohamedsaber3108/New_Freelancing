@@ -30,4 +30,8 @@ RUN useradd --create-home --uid 10002 appuser && chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 3000
+
+# Any HTTP response from the SSR server means the process is up and serving.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/').then(()=>process.exit(0),()=>process.exit(1))"
 CMD ["node", ".output/server/index.mjs"]
