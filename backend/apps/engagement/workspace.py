@@ -54,6 +54,11 @@ def role_in(user, project) -> str:
 def workspace(user, project: Project) -> dict:
     data = assemblers.project_workspace(project)
     data["role"] = role_in(user, project)
+    if data["role"] == "provider":
+        # The client's invoices, card payments and fees are the client's: the provider sees the
+        # milestone payment states and what was paid out, nothing more.
+        fin = data["finance"]
+        data["finance"] = {"milestones": fin["milestones"], "payouts": fin["payouts"]}
     data["milestones"] = [
         {
             **row,
@@ -63,6 +68,13 @@ def workspace(user, project: Project) -> dict:
         }
         for row, m in zip(data["milestones"], project.milestones.all())
     ]
+    data["money"] = {
+        "currency": project.currency,
+        "budget": str(project.budget_amount),
+        "paid": str(project.paid_amount),
+    }
+    pack = project.handover_packs.first() if data["role"] == "client" else None
+    data["handoverId"] = str(pack.uuid) if pack else None
     c = project.contract
     data["contractRef"] = (
         {"id": str(c.uuid), "status": c.status, "billingMode": c.billing_mode, "version": c.version}

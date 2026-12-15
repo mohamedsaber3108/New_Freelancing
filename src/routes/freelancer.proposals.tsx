@@ -190,7 +190,8 @@ function ProposalBuilder({
 }) {
   const text = proposalActionText[locale];
   const isDraft = proposal.status === "draft";
-  const canWithdraw = proposal.status === "draft" || proposal.status === "sent";
+  const canWithdraw =
+    proposal.status === "draft" || proposal.status === "sent" || proposal.status === "shortlisted";
   const sent = proposal.status !== "draft";
   const total = proposal.price.reduce((sum, line) => sum + line.amount, 0);
   return (

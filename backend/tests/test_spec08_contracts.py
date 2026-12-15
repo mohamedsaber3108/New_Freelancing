@@ -364,3 +364,15 @@ def test_funding_uses_the_server_price_and_only_after_signing(owner):
     checkout = r.json()["checkout"]
     assert checkout["total"] == 1000.0 and checkout["currency"] == "EGP"
     assert api(provider_user).post(f"/api/v1/contracts/{c.uuid}/fund").status_code == 403
+
+
+def test_admin_lets_counsel_edit_clauses_but_signatures_are_read_only():
+    from django.contrib import admin
+
+    from apps.engagement.models import Signature
+
+    assert ContractTemplate in admin.site._registry and Clause not in admin.site._registry
+    sig_admin = admin.site._registry[Signature]
+    assert not sig_admin.has_add_permission(None)
+    assert not sig_admin.has_change_permission(None)
+    assert not sig_admin.has_delete_permission(None)

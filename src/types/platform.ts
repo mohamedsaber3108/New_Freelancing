@@ -2,6 +2,19 @@
 
 /* ---------------------------------- chat ---------------------------------- */
 
+/** Card data of a custom offer message (Spec 08). Amounts are strings from the server. */
+export type OfferPayload = {
+  status: "open" | "accepted" | "declined";
+  title: string;
+  scope: string;
+  milestones: { name: string; amount: string; days: number }[];
+  total: string;
+  currency: string;
+  deliveryDays: number;
+  revisions: number;
+  contractId?: string;
+};
+
 export type ConversationKind = "client" | "provider" | "team" | "support" | "system";
 
 export type Conversation = {
@@ -36,7 +49,7 @@ export type ChatMessage = {
   editedAt?: string | null | undefined;
   deleted?: boolean | undefined;
   read?: boolean | undefined;
-  payload?: { files?: ChatFile[]; masked?: string[] } | undefined;
+  payload?: { files?: ChatFile[]; masked?: string[]; offer?: OfferPayload } | undefined;
   /** Set on the answer to a send when contact details were hidden. */
   maskedNotice?: "contact_masked" | undefined;
   /** Client only: shown while the send is in flight. */

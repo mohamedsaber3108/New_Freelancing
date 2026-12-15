@@ -193,7 +193,9 @@ def test_workspace_is_the_same_for_both_parties_and_hidden_from_others(
         r = api(client).get(url)
     assert r.status_code == 200
     assert r.json()["role"] == "client" and r.json()["contractRef"]["id"] == str(contract.uuid)
-    assert api(puser).get(url).json()["role"] == "provider"
+    provider_view = api(puser).get(url).json()
+    assert provider_view["role"] == "provider"
+    assert set(provider_view["finance"]) == {"milestones", "payouts"}  # no client payment data
     assert api(UserFactory()).get(url).status_code == 404
     assert "revisionsUsed" in r.json()["milestones"][0]
 

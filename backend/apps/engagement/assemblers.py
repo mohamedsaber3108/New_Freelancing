@@ -104,6 +104,7 @@ def _milestone(m):
     return {
         "id": str(m.uuid),
         "name": m.name,
+        "state": m.state,
         "due": _iso(m.due),
         "progress": m.progress,
         "amount": _fmt(m.amount, m.currency),

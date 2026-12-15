@@ -24,6 +24,8 @@ import {
   StatusPill,
 } from "@/features/org/kit";
 import { ProjectMemory } from "@/features/org/project-memory";
+import { WorkspacePanel } from "@/features/workspace/workspace-panel";
+import { wsFor } from "@/i18n/workspace";
 import { useFundMilestone, useRequestChanges } from "@/hooks/use-platform-data";
 import { useProjectWorkspace } from "@/hooks/use-org";
 import { useI18n } from "@/i18n/provider";
@@ -80,7 +82,7 @@ const LABELS: Record<(typeof TABS)[number], string> = {
 
 export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id: string }) {
   const project = useProjectWorkspace(id);
-  const { tr } = useI18n();
+  const { tr, locale } = useI18n();
   const fundMilestone = useFundMilestone();
   const requestChanges = useRequestChanges();
   const [receipt, setReceipt] = useState<string | null>(null);
@@ -128,6 +130,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
             <Tabs defaultValue="overview">
               <ScrollArea className="w-full">
                 <TabsList className="w-max">
+                  <TabsTrigger value="delivery">{wsFor(locale).tabDelivery}</TabsTrigger>
                   {TABS.map((tab) => (
                     <TabsTrigger key={tab} value={tab}>
                       {LABELS[tab]}
@@ -136,6 +139,10 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                 </TabsList>
                 <ScrollBar orientation="horizontal" />
               </ScrollArea>
+
+              <TabsContent value="delivery" className="pt-4">
+                <WorkspacePanel projectId={id} />
+              </TabsContent>
 
               <TabsContent value="overview" className="space-y-6 pt-4">
                 <MetricGrid items={data.metrics} />
