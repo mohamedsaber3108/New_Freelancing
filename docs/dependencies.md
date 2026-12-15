@@ -62,3 +62,10 @@ bandit, pip-audit. These never ship in the production image.
 |---|---|---|---|---|---|
 | django-fsm-2 | 4.2.4 | Model state machines with `TransitionNotAllowed` (Spec 03). 4.3.0 was not used: pip resolves it together with Django 6, and Django is pinned elsewhere. | MIT | Hand-written status checks (what the repo had) | Pure Python, no tables |
 | django-celery-beat | 2.9.0 | DB-backed Celery Beat schedules that staff can view and pause in Django admin (Spec 03). Pulls python-crontab, cron-descriptor, django-timezone-field. | BSD-3-Clause | Static `CELERY_BEAT_SCHEDULE` dict (what the repo had) | 4 small tables, one DB read per beat tick |
+| channels | 4.3.2 (2025-11-20) | WebSocket consumers and groups for `/ws/` (Spec 07). | BSD-3-Clause | Server-sent events over plain Django (no two-way typing or read events) | Pure Python; one asyncio consumer per open socket |
+| channels-redis | 4.3.0 (2025-07-22) | Redis channel layer so web, Celery workers and the `asgi` service share groups (Spec 07). Pulls msgpack. | BSD-3-Clause | In-memory layer (one process only, used in dev and tests) | Redis DB 3, a few keys per group, expiry 30 s |
+| daphne | 4.2.3 (2026-07-21) | ASGI server for the `asgi` compose service (Spec 07). Pulls Twisted, autobahn. | BSD-3-Clause | uvicorn (the design names it; daphne is Channels' own server and needs no second ASGI stack) | About 100 MB RAM idle; limit 512 MB in compose |
+| django-anymail | 15.3 (2026-11-24) | SES email backend and bounce/complaint webhooks (Spec 07). Inactive unless `EMAIL_BACKEND` names an anymail backend. | BSD-3-Clause | boto3 `send_raw_email` by hand (no webhook parsing) | Pure Python; webhook route is mounted only when `ANYMAIL_WEBHOOK_SECRET` is set |
+
+All four were published at least 7 days before they were pinned. `pip check` is clean with
+Django 5.2.20 and redis 5.2.1.

@@ -25,10 +25,49 @@ class PlatformNotification(BaseModel):
     read = models.BooleanField(default=False)
     archived = models.BooleanField(default=False)
     important = models.BooleanField(default=False)
+    # Spec 07: what happened and to what. `type` and `entity` drive de-duplication and the
+    # email template; both stay blank on notifications created before the engine existed.
+    type = models.CharField(max_length=64, blank=True, default="")
+    entity = models.CharField(max_length=64, blank=True, default="")
+    data = models.JSONField(default=dict, blank=True)
 
     class Meta:
         db_table = "platform_notification"
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "type", "entity", "created_at"])]
+
+
+class NotificationDelivery(BaseModel):
+    """One notification sent on one channel. Unique per (notification, channel), so a retried
+    fan-out never sends twice. `email_digest` rows wait as `pending` until the digest runs."""
+
+    notification = models.ForeignKey(
+        PlatformNotification, on_delete=models.CASCADE, related_name="deliveries"
+    )
+    channel = models.CharField(max_length=16)  # in_app|push|email|email_digest|whatsapp
+    status = models.CharField(max_length=12, default="pending")  # pending|sent|skipped|failed
+    detail = models.CharField(max_length=300, blank=True, default="")
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "platform_notification_delivery"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["notification", "channel"], name="platform_delivery_once_per_channel"
+            )
+        ]
+        indexes = [models.Index(fields=["channel", "status"])]
+
+
+class EmailSuppression(BaseModel):
+    """An address that bounced or complained. No email of any kind is sent to it."""
+
+    email = models.EmailField(unique=True)
+    reason = models.CharField(max_length=32)  # bounced|complained|unsubscribed_all
+    detail = models.CharField(max_length=300, blank=True, default="")
+
+    class Meta:
+        db_table = "platform_email_suppression"
 
 
 class NotificationPreference(BaseModel):
@@ -173,11 +212,25 @@ class Message(BaseModel):
     read_at = models.DateTimeField(null=True, blank=True)
     flagged = models.BooleanField(default=False, db_index=True)
     legacy = models.JSONField(null=True, blank=True)  # original JSON item, if copied
+    # Spec 07: structured cards, replies, edit/delete marks and a per-conversation sequence.
+    kind = models.CharField(max_length=8, default="text")  # text|offer|system|file
+    payload = models.JSONField(default=dict, blank=True)  # offer card data, file ids, mask info
+    reply_to = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="replies"
+    )
+    edited_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    # 1, 2, 3 ... per conversation, assigned under the conversation row lock. Clients use it to
+    # ask "what did I miss since seq N".
+    seq = models.PositiveBigIntegerField(default=0)
 
     class Meta:
         db_table = "platform_message"
         ordering = ["id"]
-        indexes = [models.Index(fields=["conversation", "id"])]
+        indexes = [
+            models.Index(fields=["conversation", "id"]),
+            models.Index(fields=["conversation", "seq"], name="platform_message_conv_seq"),
+        ]
 
 
 class Lead(BaseModel):

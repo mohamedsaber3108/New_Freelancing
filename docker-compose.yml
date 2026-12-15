@@ -57,6 +57,8 @@ services:
       # requirement only after every staff user has enrolled.
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
       STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-false}
+      # Channel layer shared by web, workers and asgi (Spec 07). Redis DB 3: DB 2 is Celery results.
+      REALTIME_REDIS_URL: redis://redis:6379/3
     expose:
       - "8000"
     depends_on:
@@ -67,6 +69,21 @@ services:
     volumes:
       - staticfiles:/app/staticfiles
       - media:/app/media
+
+  # WebSocket service (Spec 07). nginx sends /ws/ here. Sockets are in memory, so a restart makes
+  # clients reconnect and fetch what they missed over HTTP. Memory limit is a starting value.
+  asgi:
+    build:
+      context: ./backend
+    command: ["asgi"]
+    restart: unless-stopped
+    environment: *django_env
+    mem_limit: 512m
+    expose:
+      - "8001"
+    depends_on:
+      - web
+      - redis
 
   # One worker service per queue (Spec 03). Payment and escrow work only runs on `critical`.
   # CELERY_QUEUES picks the queue (backend/entrypoint.sh); prefetch 1 on critical and ai so a
@@ -163,6 +180,7 @@ services:
       - media:/app/media:ro
     depends_on:
       - web
+      - asgi
       - frontend
     restart: unless-stopped
 
