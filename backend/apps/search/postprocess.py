@@ -19,7 +19,6 @@ Exploration share (`RANKING_EXPLORATION_SHARE`, 0 = off, at most 0.5)
 
 from __future__ import annotations
 
-from django.conf import settings
 
 BOOST_POINTS = 10
 BOOST_MIN_SCORE = 50
@@ -57,7 +56,9 @@ def boost(items: list[dict]) -> list[dict]:
 
 def share() -> float:
     try:
-        value = float(getattr(settings, "RANKING_EXPLORATION_SHARE", 0) or 0)
+        from apps.core import runtime_config
+
+        value = runtime_config.exploration_share()
     except (TypeError, ValueError):
         return 0.0
     return min(max(value, 0.0), MAX_SHARE)

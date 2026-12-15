@@ -154,3 +154,138 @@ def test_content_moderation_is_staff_only_and_validates_input():
     assert _decide(_staff(), "review", "00000000-0000-0000-0000-000000000000", "approve").status_code == 404
     r.refresh_from_db()
     assert r.status == "held"
+
+
+# ── 4. users detail: risk signals and sessions ───────────────────────────────────────
+def test_user_detail_shows_risk_signals_and_sessions_without_ip_or_location():
+    from apps.accounts.models import UserSession
+    from apps.trust.models import FraudSignal
+
+    target = UserFactory()
+    FraudSignal.objects.create(
+        subject_type="user", subject_id=str(target.uuid), signal="chargeback", severity="high",
+        weight=40, detail="A chargeback was received on an order.", dedupe_key="t-1",
+    )  # fmt: skip
+    FraudSignal.objects.create(
+        subject_type="user", subject_id=str(UserFactory().uuid), signal="other", dedupe_key="t-2"
+    )
+    UserSession.objects.create(
+        user=target, device="Pixel 7", browser="Chrome", ip="10.1.2.3", location="Cairo"
+    )
+    UserSession.objects.create(user=target, device="Old laptop", revoked_at="2026-01-01T00:00:00Z")
+    body = _client(_staff()).get(f"{API}staff/users/{target.uuid}").json()
+    body = body.get("data", body)
+    assert [s["signal"] for s in body["risk_signals"]] == ["chargeback"]
+    assert body["risk_signals"][0]["severity"] == "high" and body["risk_signals"][0]["resolved"] is False
+    sessions = {s["device"]: s for s in body["sessions"]}
+    assert set(sessions) == {"Pixel 7", "Old laptop"}
+    assert sessions["Old laptop"]["revoked"] is True and sessions["Pixel 7"]["revoked"] is False
+    assert all("ip" not in s and "location" not in s for s in body["sessions"])
+
+
+# ── 6. config: AI budgets, ranking, exploration share, payout schedule ───────────────
+CFG = API + "staff/config"
+
+
+def _stepped(user):
+    from apps.accounts import step_up
+
+    c = APIClient()
+    c.credentials(
+        HTTP_AUTHORIZATION=f"Bearer {RefreshToken.for_user(user).access_token}",
+        HTTP_X_STEP_UP_TOKEN=step_up.issue(user),
+    )
+    return c
+
+
+def _patch(staff, section, values, reason="Quarterly review"):
+    return _stepped(staff).patch(
+        CFG + "/runtime", {"section": section, "values": values, "reason": reason}, format="json"
+    )
+
+
+def test_config_lists_the_runtime_settings_staff_can_change():
+    body = _client(_staff()).get(CFG).json()
+    body = body.get("data", body)
+    rt = body["runtime"]
+    assert set(rt["aiBudgets"]["values"]) == {"user_daily", "org_monthly", "engine_daily", "global_monthly"}
+    assert rt["explorationShare"]["value"] == 0.0 and rt["explorationShare"]["max"] == 0.5
+    assert "skill" in rt["ranking"]["keys"] and "readOnly" not in body
+
+
+def test_runtime_config_needs_step_up_a_reason_and_the_permission():
+    staff = _staff()
+    body = {"section": "exploration", "values": {"share": 0.1}, "reason": "test"}
+    assert _client(staff).patch(CFG + "/runtime", body, format="json").status_code == 403
+    assert _patch(staff, "exploration", {"share": 0.1}, reason="").status_code == 400
+    weak = _staff(role=Role.INDIVIDUAL_CLIENT)
+    assert _patch(weak, "exploration", {"share": 0.1}).status_code == 403
+    assert _patch(staff, "bogus", {}).status_code == 400
+
+
+def test_ai_budgets_change_what_the_gateway_enforces_and_are_audited():
+    from apps.ai import budget
+
+    staff = _staff()
+    assert budget.limits()["user_daily"] == 0.5
+    assert _patch(staff, "ai_budgets", {"user_daily": "2.25"}).status_code == 200
+    assert budget.limits()["user_daily"] == 2.25 and budget.limits()["org_monthly"] == 25.0
+    row = AuditLog.objects.get(action="staff.config.runtime.update")
+    assert row.before["user_daily"] == 0.5 and row.after["user_daily"] == 2.25
+    assert row.reason == "Quarterly review"
+    for bad in ({"user_daily": "-1"}, {"user_daily": "abc"}, {"user_daily": "1000001"}, {"nope": 1}, {}):
+        assert _patch(staff, "ai_budgets", bad).status_code == 400
+    assert budget.limits()["user_daily"] == 2.25
+
+
+def test_exploration_share_is_capped_at_half_and_read_by_the_ranking_code():
+    from apps.search import postprocess
+
+    staff = _staff()
+    assert postprocess.share() == 0.0
+    assert _patch(staff, "exploration", {"share": "0.2"}).status_code == 200
+    assert postprocess.share() == 0.2
+    assert _patch(staff, "exploration", {"share": "0.6"}).status_code == 400
+    assert _patch(staff, "exploration", {"share": "x"}).status_code == 400
+
+
+def test_ranking_weights_make_a_new_active_version_and_retire_the_old_one():
+    from apps.search.models import RankingConfig, RankingStatus, WEIGHT_KEYS
+
+    old = RankingConfig.objects.get(status=RankingStatus.ACTIVE)  # seeded by a migration
+    old_version, old_skill = old.version, old.weights["skill"]
+    staff = _staff()
+    new_weights = {k: 0.1 for k in WEIGHT_KEYS} | {"skill": 0.4}  # 6 x 0.1 + 0.4 = 1.0
+    r = _patch(staff, "ranking", {"weights": new_weights})
+    assert r.status_code == 200, r.content
+    old.refresh_from_db()
+    assert old.status == RankingStatus.RETIRED
+    active = RankingConfig.objects.get(status=RankingStatus.ACTIVE)
+    assert active.weights["skill"] == 0.4 and active.version != old_version
+    row = AuditLog.objects.get(action="staff.config.runtime.update")
+    assert row.before["version"] == old_version and row.before["weights"]["skill"] == old_skill and row.after["weights"]["skill"] == 0.4
+    assert _patch(staff, "ranking", {"weights": {"skill": 1}}).status_code == 400  # keys missing
+    assert _patch(staff, "ranking", {"weights": {k: -1 for k in WEIGHT_KEYS}}).status_code == 400
+    assert _patch(staff, "ranking", {"weights": {k: 0 for k in WEIGHT_KEYS}}).status_code == 400
+    assert _patch(staff, "ranking", {"weights": {k: 0.5 for k in WEIGHT_KEYS}}).status_code == 400  # sum 3.5
+    assert RankingConfig.objects.get(status=RankingStatus.ACTIVE).pk == active.pk
+
+
+def test_payout_schedule_moves_the_weekly_job():
+    from django_celery_beat.models import PeriodicTask
+
+    staff = _staff()
+    task = PeriodicTask.objects.get(name="usam-process-payouts")
+    assert (task.crontab.day_of_week, task.crontab.hour, task.enabled) == ("1", "4", True)
+    r = _patch(staff, "payout_schedule", {"dayOfWeek": 3, "hour": 6, "enabled": True})
+    assert r.status_code == 200, r.content
+    task.refresh_from_db()
+    assert (task.crontab.day_of_week, task.crontab.hour, task.crontab.minute) == ("3", "6", "0")
+    row = AuditLog.objects.get(action="staff.config.runtime.update")
+    assert row.before["dayOfWeek"] == "1" and row.after["dayOfWeek"] == "3"
+    assert _patch(staff, "payout_schedule", {"dayOfWeek": 3, "hour": 6, "enabled": False}).status_code == 200
+    task.refresh_from_db()
+    assert task.enabled is False
+    for bad in ({"dayOfWeek": 7, "hour": 6, "enabled": True}, {"dayOfWeek": 1, "hour": 24, "enabled": True},
+                {"dayOfWeek": 1, "hour": 5, "enabled": "yes"}, {}):
+        assert _patch(staff, "payout_schedule", bad).status_code == 400
