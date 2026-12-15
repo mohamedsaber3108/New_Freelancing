@@ -60,6 +60,7 @@ THIRD_PARTY_APPS = [
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
     "django_celery_beat",
+    "waffle",  # runtime switches for the admin flags screen (Spec 12)
 ]
 
 # USAM domain apps (14-domain modular monolith — foundations start at M0/M1;
@@ -86,6 +87,7 @@ LOCAL_APPS = [
     "apps.growth",  # referrals, server-side analytics, lifecycle rules, SEO feeds (Spec 15)
     "apps.realtime",  # WebSocket consumers, masking, missed-event sync (Spec 07)
     "apps.files",  # uploads, scan, signed downloads (Spec 07)
+    "apps.helpcentre",  # help centre articles + homepage metrics (Spec 12)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

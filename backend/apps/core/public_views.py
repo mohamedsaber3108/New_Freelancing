@@ -61,6 +61,11 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.finance.views.StripeWebhookView": (
         "called by Stripe, authenticated by the signature header, not by a user"
     ),
+    "apps.helpcentre.views.HelpArticleDetailView": ("public help article, published ones only"),
+    "apps.helpcentre.views.HelpArticleListView": ("public help article list, published only"),
+    "apps.helpcentre.views.HomepageMetricsView": (
+        "public homepage numbers from real counts, hidden below the minimum sample"
+    ),
     "apps.growth.views.LandingPageView": (
         "public programmatic landing data, visible providers only"
     ),
