@@ -14,6 +14,7 @@ ENGINE_NAMES = (
     "progress.digest",
     "dispute.summarise",
     "moderation.screen",
+    "vetting.score",
 )
 
 

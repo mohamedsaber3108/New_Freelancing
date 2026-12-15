@@ -85,7 +85,9 @@ class SentenceTransformerEncoder:
 
 
 def enabled() -> bool:
-    return bool(getattr(settings, "SEARCH_EMBEDDINGS_ENABLED", False))
+    from apps.core import flags
+
+    return flags.is_on("search.embeddings")
 
 
 @lru_cache(maxsize=4)

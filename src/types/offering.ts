@@ -251,6 +251,8 @@ export type BookingConfirmation = {
   meetingUrl: string;
   joinInstructions: string;
   agenda: string[];
+  /** Real API: the booking waits for payment (Spec 11). The mock leaves it out. */
+  paymentRequired?: boolean;
 };
 
 export type ConsultationOutcome = {

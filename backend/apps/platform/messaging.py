@@ -16,6 +16,7 @@ from django.db.models import F, Max, Q
 from django.utils import timezone
 from django.utils.html import strip_tags
 
+from apps.core import flags
 from apps.core.events import emit
 
 from . import projections as pj
@@ -169,7 +170,7 @@ def post(c: Conversation, user, body: str, *, reply_to=None, attachments=None) -
         if findings:
             _record_fraud_signal(user, c, findings)
         _event("message.created", c, m)
-        if settings.MESSAGE_NOTIFICATIONS_ENABLED:
+        if flags.is_on("realtime.message_notifications"):
             _notify_members(c, user, preview)
     out = pj.message(m, user)
     if findings:

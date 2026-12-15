@@ -186,4 +186,7 @@ def create_project_from_order(
             position=i,
         )
     ProjectOutcome.objects.create(project=project, acceptance="not_started")
+    from .contracts import link_project
+
+    link_project(project, order)  # Spec 08: tie the project to its signed contract and provider
     return project

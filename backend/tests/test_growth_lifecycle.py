@@ -9,6 +9,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.accounts import step_up
 from apps.accounts.models import Role, User
 from apps.core.models import AuditLog
 from apps.engagement.models import ClientRequest
@@ -158,7 +159,14 @@ def test_rule_toggle_is_staff_only_audited_and_needs_a_reason():
     rule = _rule()
     url = f"/api/v1/staff/growth/lifecycle-rules/{rule.uuid}/enabled"
     assert _auth(UserFactory()).post(url, {"enabled": True, "reason": "go"}).status_code == 403
-    staff = _auth(UserFactory(is_staff=True, role=Role.PLATFORM_ADMIN))
+    admin = UserFactory(is_staff=True, role=Role.PLATFORM_ADMIN)
+    staff = _auth(admin)
+    # Spec 12: a config change needs a fresh step-up proof.
+    assert staff.post(url, {"enabled": True, "reason": "x"}, format="json").status_code == 403
+    staff.credentials(
+        HTTP_AUTHORIZATION=f"Bearer {RefreshToken.for_user(admin).access_token}",
+        HTTP_X_STEP_UP_TOKEN=step_up.issue(admin),
+    )
     assert staff.post(url, {"enabled": True}, format="json").status_code == 400
     assert staff.post(url, {"enabled": True, "reason": "pilot"}, format="json").status_code == 200
     rule.refresh_from_db()

@@ -10,6 +10,7 @@ import { Panel, Text } from "@/design-system/primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDiscoverySearch } from "@/hooks/use-platform-data";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { DiscoveryFilters, ResultView, SearchMode } from "@/types/discovery";
 
@@ -103,6 +104,13 @@ export function DiscoveryExperience({
             onViewChange={setView}
             onOpenFilters={() => setDrawerOpen(true)}
           />
+
+          {filters.mode === "services" ? (
+            <QuickDeliveryFilter
+              value={filters.maxDeliveryDays}
+              onChange={(days) => setFilters((prev) => ({ ...prev, maxDeliveryDays: days }))}
+            />
+          ) : null}
 
           <div className="mt-6 flex gap-8">
             <DiscoveryFilterSidebar {...filterProps} />
@@ -225,5 +233,37 @@ export function DiscoveryExperience({
       </Section>
       <CompareTray />
     </>
+  );
+}
+
+/** Quick Services (Spec 11 req 2.2): fixed-price small tasks delivered within 24 or 48 hours. */
+function QuickDeliveryFilter({
+  value,
+  onChange,
+}: {
+  value: number | undefined;
+  onChange: (days: number | undefined) => void;
+}) {
+  const { tr } = useI18n();
+  const options: { days: number | undefined; label: string }[] = [
+    { days: undefined, label: tr("Any delivery time") },
+    { days: 1, label: tr("Within 24 hours") },
+    { days: 2, label: tr("Within 48 hours") },
+  ];
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={tr("Delivery time")}>
+      <span className="text-sm text-muted-foreground">{tr("Quick Services")}:</span>
+      {options.map((o) => (
+        <Button
+          key={o.label}
+          size="sm"
+          variant={value === o.days ? "default" : "outline"}
+          aria-pressed={value === o.days}
+          onClick={() => onChange(o.days)}
+        >
+          {o.label}
+        </Button>
+      ))}
+    </div>
   );
 }

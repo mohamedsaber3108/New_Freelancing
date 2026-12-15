@@ -60,6 +60,7 @@ THIRD_PARTY_APPS = [
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
     "django_celery_beat",
+    "waffle",  # runtime switches for the admin flags screen (Spec 12)
 ]
 
 # USAM domain apps (14-domain modular monolith — foundations start at M0/M1;
@@ -86,6 +87,8 @@ LOCAL_APPS = [
     "apps.growth",  # referrals, server-side analytics, lifecycle rules, SEO feeds (Spec 15)
     "apps.realtime",  # WebSocket consumers, masking, missed-event sync (Spec 07)
     "apps.files",  # uploads, scan, signed downloads (Spec 07)
+    "apps.buying",  # solution price-band estimates, consultation bookings, squads (Spec 11)
+    "apps.helpcentre",  # help centre articles + homepage metrics (Spec 12)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -217,8 +220,29 @@ REST_FRAMEWORK = {
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
         "proposal_write": "30/min",
+        "contract_write": "60/min",
+        "skilltest_start": "10/hour",
+        "dispute_open": "10/hour",
+        "portfolio_import": "20/min",
     },
 }
+
+# ── Contracts and proposals (Spec 08) ────────────────────────────────────
+PROPOSAL_EXPIRY_DAYS = config("PROPOSAL_EXPIRY_DAYS", default=14, cast=int)
+# The clause library ships as placeholder text (LEGAL_REVIEW_REQUIRED). Signing is refused while
+# any clause is unapproved, unless an operator sets this on. Keep it off in production.
+CONTRACT_ALLOW_UNREVIEWED_SIGNING = config(
+    "CONTRACT_ALLOW_UNREVIEWED_SIGNING", default=False, cast=bool
+)
+
+# ── Trust, reputation and disputes (Spec 09) ─────────────────────────────
+# A dispute decision that moves money for a milestone of at least this amount needs a second
+# staff member to approve it. 0 = every decision (the safer reading of the spec).
+DISPUTE_CHECKER_MIN_AMOUNT = config("DISPUTE_CHECKER_MIN_AMOUNT", default="0")
+# Identity checks: only "manual" (a staff decision) exists. No paid provider is wired in.
+KYC_PROVIDER = config("KYC_PROVIDER", default="manual")
+# A fraud risk score at the hold level stops payouts until staff clear it.
+FRAUD_PAYOUT_HOLD_ENABLED = config("FRAUD_PAYOUT_HOLD_ENABLED", default=True, cast=bool)
 
 # ── Login lockout + step-up (T5) ─────────────────────────────────────────
 AUTH_LOCKOUT_FAILURES = config("AUTH_LOCKOUT_FAILURES", default=5, cast=int)
@@ -357,6 +381,13 @@ SEARCH_EMBEDDING_MODEL_PATH = config("SEARCH_EMBEDDING_MODEL_PATH", default="")
 MATCH_SLA_HOURS = config("MATCH_SLA_HOURS", default=6, cast=int)
 MATCH_INVITE_COUNT = config("MATCH_INVITE_COUNT", default=8, cast=int)
 MATCH_CONFIRMED_TARGET = config("MATCH_CONFIRMED_TARGET", default=5, cast=int)
+
+# ── Client and business experience (Spec 11) ────────────────────────────────
+# How long an anonymous discovery session (and the text typed into it) is kept if nobody
+# registers to claim it. After this the purge deletes it.
+DISCOVERY_ANON_RETENTION_HOURS = config("DISCOVERY_ANON_RETENTION_HOURS", default=72, cast=int)
+# Estimates needed before a price band is shown from real catalog data. Below it: no range.
+PRICE_BAND_MIN_SAMPLE = config("PRICE_BAND_MIN_SAMPLE", default=3, cast=int)
 
 # ── Currency ─────────────────────────────────────────────────────────────────
 # Canonical base / default reporting currency. EGP per the USAM financial spec. This is the
@@ -549,3 +580,22 @@ POSTHOG_HOST = config("POSTHOG_HOST", default="")
 POSTHOG_PROJECT_KEY = config("POSTHOG_PROJECT_KEY", default="")
 # Lifecycle messaging: the scan runs hourly but each rule is off until staff enable it.
 LIFECYCLE_SCAN_BATCH = config("LIFECYCLE_SCAN_BATCH", default=500, cast=int)
+
+# ── Freelancer growth OS (Spec 10). Every switch is OFF (or unlimited) by default. ───────────────
+# Opportunities feed over the Spec 04 index (needs SEARCH_INDEXING_ENABLED + reindex_search).
+FREELANCER_FEED_USE_INDEX = config("FREELANCER_FEED_USE_INDEX", default=False, cast=bool)
+# Saved-search alerts when a request opens.
+FREELANCER_ALERTS_ENABLED = config("FREELANCER_ALERTS_ENABLED", default=False, cast=bool)
+# Free proposals sent per calendar month. 0 = no limit. The number is an owner decision (open).
+FREELANCER_FREE_PROPOSALS_PER_MONTH = config(
+    "FREELANCER_FREE_PROPOSALS_PER_MONTH", default=0, cast=int
+)
+# Freelancer Pro. Prices are set by the owner in the database; none are seeded.
+FREELANCER_PRO_ENABLED = config("FREELANCER_PRO_ENABLED", default=False, cast=bool)
+# Share of non-top-3 slots reserved for qualified new talent, 0.0 to 0.5. 0 = off.
+RANKING_EXPLORATION_SHARE = config("RANKING_EXPLORATION_SHARE", default=0.0, cast=float)
+# Portfolio import fetches public pages server-side, so it is off until enabled.
+PORTFOLIO_IMPORT_ENABLED = config("PORTFOLIO_IMPORT_ENABLED", default=False, cast=bool)
+PORTFOLIO_IMPORT_EXTRA_HOSTS = config("PORTFOLIO_IMPORT_EXTRA_HOSTS", default="", cast=Csv())
+# Pricing stats are hidden when fewer accepted proposals than this back them.
+PRICE_STATS_MIN_SAMPLE = config("PRICE_STATS_MIN_SAMPLE", default=10, cast=int)

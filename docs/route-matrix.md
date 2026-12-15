@@ -8,7 +8,7 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
+Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -19,25 +19,32 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/admin/ai` | `src/routes/admin.ai.tsx` | real | All API paths served by backend |
 | `/admin/audit` | `src/routes/admin.audit.tsx` | real | All API paths served by backend |
 | `/admin/briefs` | `src/routes/admin.briefs.tsx` | real | All API paths served by backend |
+| `/admin/config` | `src/routes/admin.config.tsx` | real | All API paths served by backend |
+| `/admin/content` | `src/routes/admin.content.tsx` | real | All API paths served by backend |
 | `/admin/contracts` | `src/routes/admin.contracts.tsx` | real | All API paths served by backend |
 | `/admin/disputes` | `src/routes/admin.disputes.tsx` | real | All API paths served by backend |
 | `/admin/engines` | `src/routes/admin.engines.tsx` | real | All API paths served by backend |
+| `/admin/finance` | `src/routes/admin.finance.tsx` | real | All API paths served by backend |
+| `/admin/flags` | `src/routes/admin.flags.tsx` | real | All API paths served by backend |
 | `/admin/growth` | `src/routes/admin.growth.tsx` | real | All API paths served by backend |
 | `/admin` | `src/routes/admin.index.tsx` | real | All API paths served by backend |
+| `/admin/moderation` | `src/routes/admin.moderation.tsx` | real | All API paths served by backend |
 | `/admin/organizations` | `src/routes/admin.organizations.tsx` | real | All API paths served by backend |
+| `/admin/staff-mfa` | `src/routes/admin.staff-mfa.tsx` | real | All API paths served by backend |
+| `/admin/support` | `src/routes/admin.support.tsx` | real | All API paths served by backend |
 | `/admin` | `src/routes/admin.tsx` | real | All API paths served by backend |
 | `/admin/users` | `src/routes/admin.users.tsx` | real | All API paths served by backend |
 | `/admin/verification` | `src/routes/admin.verification.tsx` | real | All API paths served by backend |
 | `/blog/$slug` | `src/routes/blog.$slug.tsx` | real | Static content, no API call |
 | `/blog` | `src/routes/blog.index.tsx` | real | Static content, no API call |
 | `/business/analytics` | `src/routes/business.analytics.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/business/approvals` | `src/routes/business.approvals.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/business/approvals` | `src/routes/business.approvals.tsx` | real | All API paths served by backend |
 | `/business/contracts` | `src/routes/business.contracts.tsx` | real | All API paths served by backend |
 | `/business/finance` | `src/routes/business.finance.tsx` | real | All API paths served by backend |
 | `/business` | `src/routes/business.index.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/business/members` | `src/routes/business.members.tsx` | real | All API paths served by backend |
 | `/business/overview` | `src/routes/business.overview.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/business/private-talent` | `src/routes/business.private-talent.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/business/private-talent` | `src/routes/business.private-talent.tsx` | real | All API paths served by backend |
 | `/business/procurement` | `src/routes/business.procurement.tsx` | real | All API paths served by backend |
 | `/business/projects/$id` | `src/routes/business.projects.$id.tsx` | real | All API paths served by backend |
 | `/business/projects` | `src/routes/business.projects.index.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
@@ -45,7 +52,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/business/requests` | `src/routes/business.requests.index.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/business/settings` | `src/routes/business.settings.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/business/solutions` | `src/routes/business.solutions.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/business/spend` | `src/routes/business.spend.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/business/spend` | `src/routes/business.spend.tsx` | real | All API paths served by backend |
 | `/business/talent` | `src/routes/business.talent.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/business/teams` | `src/routes/business.teams.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/business` | `src/routes/business.tsx` | real | Static content, no API call |
@@ -59,7 +66,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/client/calendar` | `src/routes/client.calendar.tsx` | real | All API paths served by backend |
 | `/client/consultations` | `src/routes/client.consultations.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client/discover` | `src/routes/client.discover.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/client/disputes` | `src/routes/client.disputes.tsx` | real | All API paths served by backend |
+| `/client/disputes` | `src/routes/client.disputes.tsx` | real | Static content, no API call |
 | `/client/documents` | `src/routes/client.documents.tsx` | real | All API paths served by backend |
 | `/client/finance` | `src/routes/client.finance.tsx` | real | All API paths served by backend |
 | `/client` | `src/routes/client.index.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
@@ -78,7 +85,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/client/talent` | `src/routes/client.talent.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client/teams` | `src/routes/client.teams.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client` | `src/routes/client.tsx` | real | Static content, no API call |
-| `/consultation-outcome/$reference` | `src/routes/consultation-outcome.$reference.tsx` | mock | Backend serves none of (or answers with an empty shell): /consultations/${reference} |
+| `/consultation-outcome/$reference` | `src/routes/consultation-outcome.$reference.tsx` | real | All API paths served by backend |
 | `/consultation` | `src/routes/consultation.tsx` | real | Static content, no API call |
 | `/contact` | `src/routes/contact.tsx` | real | Static content, no API call |
 | `/contracts/$contractId` | `src/routes/contracts.$contractId.tsx` | real | All API paths served by backend |
@@ -95,21 +102,21 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/documents` | `src/routes/documents.tsx` | real | All API paths served by backend |
 | `/enterprise/analytics` | `src/routes/enterprise.analytics.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/enterprise/assignments` | `src/routes/enterprise.assignments.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/enterprise/compliance` | `src/routes/enterprise.compliance.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/enterprise/compliance` | `src/routes/enterprise.compliance.tsx` | real | On request: compliance not built; page offers a support request |
 | `/enterprise` | `src/routes/enterprise.index.tsx` | real | Static content, no API call |
 | `/enterprise/integrations` | `src/routes/enterprise.integrations.tsx` | real | All API paths served by backend |
 | `/enterprise/members` | `src/routes/enterprise.members.tsx` | real | All API paths served by backend |
 | `/enterprise/procurement` | `src/routes/enterprise.procurement.tsx` | real | All API paths served by backend |
 | `/enterprise/requests` | `src/routes/enterprise.requests.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/enterprise/scim` | `src/routes/enterprise.scim.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/enterprise/scim` | `src/routes/enterprise.scim.tsx` | real | On request: SCIM not built; page offers a support request |
 | `/enterprise/settings` | `src/routes/enterprise.settings.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/enterprise/spend` | `src/routes/enterprise.spend.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/enterprise/sso` | `src/routes/enterprise.sso.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/enterprise/talent-pools` | `src/routes/enterprise.talent-pools.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/enterprise/spend` | `src/routes/enterprise.spend.tsx` | real | All API paths served by backend |
+| `/enterprise/sso` | `src/routes/enterprise.sso.tsx` | real | On request: SSO not built; page offers a support request |
+| `/enterprise/talent-pools` | `src/routes/enterprise.talent-pools.tsx` | real | All API paths served by backend |
 | `/enterprise` | `src/routes/enterprise.tsx` | real | Static content, no API call |
 | `/enterprise/vendors` | `src/routes/enterprise.vendors.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/enterprise/workforce` | `src/routes/enterprise.workforce.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/experts/$expertId/book` | `src/routes/experts.$expertId.book.tsx` | partial | No backend for: /consultations/bookings |
+| `/enterprise/workforce` | `src/routes/enterprise.workforce.tsx` | real | On request: workforce register not built; page offers a support request |
+| `/experts/$expertId/book` | `src/routes/experts.$expertId.book.tsx` | partial | Booking served; consultation payment not built, booking stays unpaid |
 | `/experts/$expertId` | `src/routes/experts.$expertId.index.tsx` | real | All API paths served by backend |
 | `/experts` | `src/routes/experts.index.tsx` | real | All API paths served by backend |
 | `/explore` | `src/routes/explore.tsx` | real | All API paths served by backend |
@@ -154,6 +161,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/freelancer/skills` | `src/routes/freelancer.skills.tsx` | real | All API paths served by backend |
 | `/freelancer` | `src/routes/freelancer.tsx` | real | Static content, no API call |
 | `/help` | `src/routes/help.tsx` | real | Static content, no API call |
+| `/help_/delivery-success-score` | `src/routes/help_.delivery-success-score.tsx` | real | Static content, no API call |
 | `/hire/$skill/$city` | `src/routes/hire.$skill.$city.tsx` | real | Static content, no API call |
 | `/how-it-works` | `src/routes/how-it-works.tsx` | real | Static content, no API call |
 | `/` | `src/routes/index.tsx` | real | All API paths served by backend |
@@ -204,6 +212,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/settings` | `src/routes/settings.tsx` | real | Static content, no API call |
 | `/sitemap.xml` | `src/routes/sitemap[.]xml.tsx` | hidden | Generated XML file |
 | `/sitemaps/$kind/$page` | `src/routes/sitemaps.$kind.$page.tsx` | real | Static content, no API call |
+| `/skill-tests` | `src/routes/skill-tests.tsx` | real | Static content, no API call |
 | `/solutions/$slug` | `src/routes/solutions.$slug.tsx` | real | All API paths served by backend |
 | `/solutions` | `src/routes/solutions.index.tsx` | real | All API paths served by backend |
 | `/status` | `src/routes/status.tsx` | real | All API paths served by backend |

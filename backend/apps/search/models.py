@@ -24,6 +24,7 @@ class DocKind(models.TextChoices):
     SOLUTION = "solution", "Solution"
     TEAM = "team", "Team"
     EXPERT = "expert", "Expert"
+    REQUEST = "request", "Request"
 
 
 class SearchDocument(BaseModel):

@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from datetime import date
 
+from django.utils import timezone
+
+from . import support
 from .models import (
     AIMemorySettings,
     Conversation,
@@ -192,10 +195,28 @@ def forget_memory(user, memory_id) -> dict:
 
 
 # ── support ───────────────────────────────────────────────────────────────────
+def _published_articles() -> list[dict]:
+    """Help centre articles a human published (Spec 12). Empty until staff publish one."""
+    from apps.helpcentre.models import ArticleStatus, HelpArticle
+
+    rows = HelpArticle.objects.filter(status=ArticleStatus.PUBLISHED)[:50]
+    return [
+        {
+            "id": a.slug,
+            "title": a.title_en,
+            "category": a.category,
+            "excerpt": a.excerpt_en,
+            "body": a.body_en,
+        }
+        for a in rows
+    ]
+
+
 def support_data(user) -> dict:
     tickets = SupportTicket.objects.filter(user=user)
     return {
-        "articles": [
+        "articles": _published_articles()
+        or [
             {
                 "id": "getting-started",
                 "title": "Getting started with USAM",
@@ -242,12 +263,17 @@ def support_ticket(t: SupportTicket) -> dict:
 
 
 def open_ticket(user, payload) -> dict:
+    now = timezone.now()
+    priority = support.clean_priority(payload.get("priority"))
+    first_due, resolve_due = support.due_times(priority, now)
     t = SupportTicket.objects.create(
         user=user,
         subject=payload.get("subject", ""),
         category=payload.get("category", "general"),
-        priority=payload.get("priority", "normal"),
+        priority=priority,
         status="open",
+        first_response_due_at=first_due,
+        resolution_due_at=resolve_due,
         messages=[
             {
                 "id": "m1",

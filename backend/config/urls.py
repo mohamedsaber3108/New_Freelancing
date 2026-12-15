@@ -39,8 +39,10 @@ urlpatterns = [
     path("api/v1/", include("apps.legal.urls")),
     path("api/v1/", include("apps.staffapi.urls")),
     path("api/v1/", include("apps.growth.urls")),
+    path("api/v1/", include("apps.helpcentre.urls")),
     path("api/v1/", include("apps.files.urls")),
     path("api/v1/", include("apps.realtime.urls")),
+    path("api/v1/", include("apps.buying.urls")),
 ]
 
 # Email provider bounce and complaint webhooks. Mounted only when a webhook secret is set, so

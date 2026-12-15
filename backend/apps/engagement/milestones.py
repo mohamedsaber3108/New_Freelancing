@@ -65,5 +65,6 @@ def request_changes(milestone, user) -> Milestone:
         raise MilestoneStepRefused("Only a submitted milestone can be sent back.")
     ms.request_revision()
     ms.auto_release_at = None
+    ms.revisions_used += 1  # Spec 08: every request for changes uses one included revision
     ms.save()
     return ms

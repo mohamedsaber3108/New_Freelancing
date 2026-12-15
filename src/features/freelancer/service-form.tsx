@@ -44,10 +44,13 @@ const lines = (value: string) => value.split("\n").map((item) => item.trim()).fi
 export function ServiceForm({
   mode,
   service,
+  starter,
   onSaved,
 }: {
   mode: "create" | "edit";
   service?: FreelancerService;
+  /** Title and description from a Quick Service template. The price is never prefilled. */
+  starter?: { title: string; description: string };
   onSaved?: (saved: FreelancerService) => void;
 }) {
   const [draft, setDraft] = useState<Draft>(() =>
@@ -64,7 +67,7 @@ export function ServiceForm({
           packages: service.packages,
           addOns: service.addOns,
         }
-      : emptyDraft,
+      : { ...emptyDraft, ...(starter ?? {}) },
   );
   const [touched, setTouched] = useState(false);
   const pricing = usePricingIntelligence();

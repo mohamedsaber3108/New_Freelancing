@@ -242,6 +242,9 @@ class Milestone(FSMModelMixin, BaseModel):
     platform_fee = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     warranty_held = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     warranty_until = models.DateTimeField(null=True, blank=True, db_index=True)
+    # Spec 08: revisions the client may ask for before it counts as a change request.
+    revisions_included = models.PositiveIntegerField(default=2)
+    revisions_used = models.PositiveIntegerField(default=0)
 
     class Meta:
         db_table = "engagement_milestone"
@@ -359,6 +362,9 @@ class Task(BaseModel):
     due = models.DateField(null=True, blank=True)
     depends_on = models.CharField(max_length=64, blank=True, default="")
     position = models.PositiveIntegerField(default=0)
+    milestone = models.ForeignKey(
+        Milestone, on_delete=models.SET_NULL, null=True, blank=True, related_name="tasks"
+    )
 
     class Meta:
         db_table = "engagement_task"
@@ -390,6 +396,10 @@ class ProjectRisk(BaseModel):
     owner = models.CharField(max_length=200, blank=True, default="")
     mitigation = models.CharField(max_length=500, blank=True, default="")
     ai_recommendation = models.CharField(max_length=500, blank=True, default="")
+    # Spec 08: "monitor" for flags raised by the risk monitor, "manual" for the rest.
+    source = models.CharField(max_length=16, default="manual")
+    code = models.CharField(max_length=40, blank=True, default="", db_index=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "engagement_project_risk"
@@ -461,6 +471,38 @@ class ContractRecord(BaseModel):
     signatures = models.JSONField(default=list, blank=True)
     documents = models.JSONField(default=list, blank=True)
     is_signed = models.BooleanField(default=False)
+    # Spec 08. `finance_contract` stays the commercial summary; this row is the legal document.
+    proposal = models.ForeignKey(
+        "Proposal", on_delete=models.SET_NULL, null=True, blank=True, related_name="contracts"
+    )
+    template = models.ForeignKey(
+        "ContractTemplate", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    parent = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="next_versions"
+    )
+    change_request = models.ForeignKey(
+        "ChangeRequest", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    provider_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="provider_contract_records",
+    )
+    billing_mode = models.CharField(max_length=8, default="fixed")  # fixed|hourly
+    hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    weekly_cap_minutes = models.PositiveIntegerField(null=True, blank=True)
+    ip_transfer = models.CharField(max_length=16, default="on_payment")  # on_payment|on_accept|none
+    revisions_included = models.PositiveIntegerField(default=2)
+    # The clauses as they were filled in, [{code, title_en, title_ar, body_en, body_ar,
+    # legal_review_required}]. Signatures bind to the hash of this and the commercial terms.
+    content = models.JSONField(default=list, blank=True)
+    content_sha256 = models.CharField(max_length=64, blank=True, default="")
+    legal_review_required = models.BooleanField(default=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    end_reason = models.CharField(max_length=500, blank=True, default="")
 
     class Meta:
         db_table = "engagement_contract_record"
@@ -491,6 +533,16 @@ class Dispute(BaseModel):
     messages = models.JSONField(default=list, blank=True)
     timeline = models.JSONField(default=list, blank=True)
     resolution = models.CharField(max_length=500, blank=True, default="")
+    # Spec 09. The disputed milestone (its funds are frozen while the dispute is open), a reason
+    # code the opener picks, the deadline of the current stage and the reminders already sent.
+    # Stage names: open/evidence = negotiation (7 days), mediation, escalated = decision waiting
+    # for a second staff approval, resolved = closed.
+    milestone = models.ForeignKey(
+        Milestone, on_delete=models.SET_NULL, null=True, blank=True, related_name="disputes"
+    )
+    reason_code = models.CharField(max_length=32, blank=True, default="")
+    stage_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    reminders_sent = models.JSONField(default=list, blank=True)  # ["negotiation:1d", ...]
 
     class Meta:
         db_table = "engagement_dispute"
@@ -507,6 +559,10 @@ class Dispute(BaseModel):
     @transition(field=status, source=["evidence", "mediation"], target="escalated")
     def escalate(self):
         pass
+
+    @transition(field=status, source="escalated", target="mediation")
+    def reopen_mediation(self):
+        """The second approver refused the proposed decision: back to the mediator."""
 
     @transition(
         field=status, source=["open", "evidence", "mediation", "escalated"], target="resolved"
@@ -542,8 +598,15 @@ class ProposalStatus(models.TextChoices):
     DRAFT = "draft", "Draft"
     SENT = "sent", "Sent"
     WITHDRAWN = "withdrawn", "Withdrawn"
+    SHORTLISTED = "shortlisted", "Shortlisted"
     ACCEPTED = "accepted", "Accepted"
-    REJECTED = "rejected", "Rejected"
+    REJECTED = "rejected", "Declined"
+    NOT_SELECTED = "not_selected", "Not selected"
+    EXPIRED = "expired", "Expired"
+
+
+# A proposal in one of these states is still open to a decision by the client.
+PROPOSAL_LIVE = (ProposalStatus.SENT, ProposalStatus.SHORTLISTED)
 
 
 class Proposal(BaseModel):
@@ -566,6 +629,10 @@ class Proposal(BaseModel):
     status = FSMField(max_length=12, choices=ProposalStatus.choices, default=ProposalStatus.DRAFT)
     sent_at = models.DateTimeField(null=True, blank=True)
     withdrawn_at = models.DateTimeField(null=True, blank=True)
+    # Spec 08: the client's decision and the date after which an unanswered proposal expires.
+    decision_reason = models.CharField(max_length=500, blank=True, default="")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         db_table = "engagement_proposal"
@@ -574,7 +641,7 @@ class Proposal(BaseModel):
             # One live proposal per freelancer per request; a withdrawn one can be redone.
             models.UniqueConstraint(
                 fields=["freelancer", "request"],
-                condition=models.Q(status__in=["draft", "sent"]),
+                condition=models.Q(status__in=["draft", "sent", "shortlisted"]),
                 name="uniq_live_proposal_per_request",
             )
         ]
@@ -585,19 +652,31 @@ class Proposal(BaseModel):
 
     @transition(
         field=status,
-        source=[ProposalStatus.DRAFT, ProposalStatus.SENT],
+        source=[ProposalStatus.DRAFT, *PROPOSAL_LIVE],
         target=ProposalStatus.WITHDRAWN,
     )
     def withdraw(self):
         self.withdrawn_at = timezone.now()
 
-    @transition(field=status, source=ProposalStatus.SENT, target=ProposalStatus.ACCEPTED)
-    def accept(self):
+    @transition(field=status, source=ProposalStatus.SENT, target=ProposalStatus.SHORTLISTED)
+    def shortlist(self):
         pass
 
-    @transition(field=status, source=ProposalStatus.SENT, target=ProposalStatus.REJECTED)
+    @transition(field=status, source=list(PROPOSAL_LIVE), target=ProposalStatus.ACCEPTED)
+    def accept(self):
+        self.decided_at = timezone.now()
+
+    @transition(field=status, source=list(PROPOSAL_LIVE), target=ProposalStatus.REJECTED)
     def reject(self):
-        pass
+        self.decided_at = timezone.now()
+
+    @transition(field=status, source=list(PROPOSAL_LIVE), target=ProposalStatus.NOT_SELECTED)
+    def not_select(self):
+        self.decided_at = timezone.now()
+
+    @transition(field=status, source=list(PROPOSAL_LIVE), target=ProposalStatus.EXPIRED)
+    def expire(self):
+        self.decided_at = timezone.now()
 
 
 # ── Integration (connected systems) ────────────────────────────────────────────
@@ -620,3 +699,149 @@ class Integration(BaseModel):
     class Meta:
         db_table = "engagement_integration"
         ordering = ["name"]
+
+
+# ── Spec 08: clause library, signatures, deliveries, timesheets, handover ─────────
+class ContractTemplate(BaseModel):
+    """A versioned set of clauses. Only `approved` templates are free of the legal-review flag."""
+
+    code = models.CharField(max_length=40)
+    version = models.PositiveIntegerField(default=1)
+    locale = models.CharField(max_length=8, default="en-ar")
+    status = models.CharField(max_length=12, default="draft")  # draft|approved|retired
+    note = models.CharField(max_length=500, blank=True, default="")
+
+    class Meta:
+        db_table = "engagement_contract_template"
+        constraints = [
+            models.UniqueConstraint(fields=["code", "version"], name="uniq_contract_template_ver")
+        ]
+        ordering = ["code", "-version"]
+
+
+class Clause(BaseModel):
+    template = models.ForeignKey(ContractTemplate, on_delete=models.CASCADE, related_name="clauses")
+    code = models.CharField(max_length=40)
+    version = models.PositiveIntegerField(default=1)
+    title_en = models.CharField(max_length=200)
+    title_ar = models.CharField(max_length=200)
+    body_en = models.TextField(blank=True, default="")
+    body_ar = models.TextField(blank=True, default="")
+    variables = models.JSONField(default=list, blank=True)  # names usable as {name} in the body
+    required = models.BooleanField(default=False)
+    position = models.PositiveIntegerField(default=0)
+    # Placeholder text is never final: counsel sets this to "approved" after review.
+    legal_status = models.CharField(max_length=24, default="LEGAL_REVIEW_REQUIRED")
+
+    class Meta:
+        db_table = "engagement_clause"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["template", "code", "version"], name="uniq_clause_per_template"
+            )
+        ]
+        ordering = ["position", "code"]
+
+
+class Signature(BaseModel):
+    contract = models.ForeignKey(
+        ContractRecord, on_delete=models.CASCADE, related_name="signature_rows"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="contract_signatures"
+    )
+    role = models.CharField(max_length=8)  # client|provider
+    signed_at = models.DateTimeField(default=timezone.now)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=300, blank=True, default="")
+    step_up_ref = models.CharField(max_length=64, blank=True, default="")  # sha256 of the proof
+    content_sha256 = models.CharField(max_length=64)
+
+    class Meta:
+        db_table = "engagement_signature"
+        constraints = [
+            models.UniqueConstraint(fields=["contract", "user"], name="uniq_signature_per_user")
+        ]
+
+
+class MilestoneSubmission(BaseModel):
+    """One hand-in of a milestone: files, links, notes, the checklist and the QA result."""
+
+    milestone = models.ForeignKey(Milestone, on_delete=models.CASCADE, related_name="submissions")
+    number = models.PositiveIntegerField(default=1)
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    files = models.JSONField(default=list, blank=True)  # [{id, name}]
+    links = models.JSONField(default=list, blank=True)
+    notes = models.TextField(blank=True, default="")
+    checklist = models.JSONField(default=list, blank=True)  # [{text, done}]
+    qa = models.JSONField(default=dict, blank=True)  # {status, score, checks:[...]}
+    review_comments = models.TextField(blank=True, default="")  # the client's request for changes
+
+    class Meta:
+        db_table = "engagement_milestone_submission"
+        ordering = ["-number"]
+        constraints = [
+            models.UniqueConstraint(fields=["milestone", "number"], name="uniq_submission_number")
+        ]
+
+
+class Timesheet(BaseModel):
+    contract = models.ForeignKey(
+        ContractRecord, on_delete=models.CASCADE, related_name="timesheets"
+    )
+    week_start = models.DateField()  # a Monday
+    status = models.CharField(max_length=12, default="open")  # open|submitted|approved|disputed
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    auto_approve_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by_system = models.BooleanField(default=False)
+    total_minutes = models.PositiveIntegerField(default=0)
+    amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
+    billing_status = models.CharField(max_length=16, default="none")  # none|pending|billed
+
+    class Meta:
+        db_table = "engagement_timesheet"
+        ordering = ["-week_start"]
+        constraints = [
+            models.UniqueConstraint(fields=["contract", "week_start"], name="uniq_timesheet_week")
+        ]
+
+
+class TimeEntry(BaseModel):
+    contract = models.ForeignKey(
+        ContractRecord, on_delete=models.CASCADE, related_name="time_entries"
+    )
+    timesheet = models.ForeignKey(
+        Timesheet, null=True, blank=True, on_delete=models.SET_NULL, related_name="entries"
+    )
+    provider_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="time_entries"
+    )
+    date = models.DateField()
+    minutes = models.PositiveIntegerField()
+    description = models.CharField(max_length=500)
+
+    class Meta:
+        db_table = "engagement_time_entry"
+        ordering = ["date", "created_at"]
+
+
+class HandoverPack(BaseModel):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="handover_packs")
+    from_provider = models.ForeignKey(
+        "talent.Provider", null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    to_provider = models.ForeignKey(
+        "talent.Provider", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    content = models.JSONField(default=dict, blank=True)
+    match_request = models.ForeignKey(
+        "discovery.MatchRequest", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "engagement_handover_pack"
+        ordering = ["-created_at"]

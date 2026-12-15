@@ -35,6 +35,7 @@ from apps.accounts.permissions import StepUpPermission
 from apps.core import audit
 from apps.core.models import AuditLog
 from apps.core.pagination import EnvelopePageNumberPagination
+from apps.core.staff_actions import sensitive
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
 from apps.engine import runner as engine_runner
 from apps.engine.models import EngineRun, RunStatus
@@ -308,14 +309,49 @@ class StaffDisputeViewSet(StaffReadViewSet):
     detail_serializer_class = StaffDisputeDetailSerializer
 
     def get_queryset(self):
+        """Spec 09 desk: open disputes first, then by stage deadline (soonest first, no deadline
+        last), then newest. `?sort=newest` keeps the old order."""
+        from django.db.models import Case, F, IntegerField, Value, When
+
         p = self.request.query_params
-        qs = Dispute.objects.select_related("project", "opened_by").order_by("-created_at", "pk")
+        qs = Dispute.objects.select_related("project", "opened_by", "milestone")
+        if p.get("sort") == "newest":
+            qs = qs.order_by("-created_at", "pk")
+        else:
+            closed = Case(
+                When(status="resolved", then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+            qs = qs.order_by(closed, F("stage_due_at").asc(nulls_last=True), "-created_at", "pk")
+        if self.action == "retrieve":
+            qs = qs.prefetch_related("evidence_items", "proposals", "decisions")
         if p.get("status"):
             qs = qs.filter(status=p["status"])
         project = _uuid_param(p, "project")
         if project:
             qs = qs.filter(project__uuid=project)
         return qs
+
+
+def audit_queryset(p):
+    """The audit filters, shared by the list and the CSV export (fixed allow-list)."""
+    qs = AuditLog.objects.all().order_by("-created_at", "pk")
+    if p.get("actor"):
+        qs = qs.filter(actor_id=p["actor"])
+    if p.get("action"):
+        qs = qs.filter(action__startswith=p["action"][:128])
+    if p.get("resource_type"):
+        qs = qs.filter(resource_type=p["resource_type"])
+    if p.get("resource_id"):
+        qs = qs.filter(resource_id=p["resource_id"][:64])
+    start = _date_param(p, "date_from")
+    end = _date_param(p, "date_to")
+    if start:
+        qs = qs.filter(created_at__date__gte=start)
+    if end:
+        qs = qs.filter(created_at__date__lte=end)
+    return qs
 
 
 class StaffAuditViewSet(StaffReadViewSet):
@@ -325,21 +361,7 @@ class StaffAuditViewSet(StaffReadViewSet):
     list_serializer_class = StaffAuditSerializer
 
     def get_queryset(self):
-        p = self.request.query_params
-        qs = AuditLog.objects.all().order_by("-created_at", "pk")
-        if p.get("actor"):
-            qs = qs.filter(actor_id=p["actor"])
-        if p.get("action"):
-            qs = qs.filter(action__startswith=p["action"][:128])
-        if p.get("resource_type"):
-            qs = qs.filter(resource_type=p["resource_type"])
-        start = _date_param(p, "date_from")
-        end = _date_param(p, "date_to")
-        if start:
-            qs = qs.filter(created_at__date__gte=start)
-        if end:
-            qs = qs.filter(created_at__date__lte=end)
-        return qs
+        return audit_queryset(self.request.query_params)
 
 
 class StaffOrganizationViewSet(StaffReadViewSet):
@@ -410,16 +432,10 @@ class StaffWriteView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "staff_write"
 
-    def _audit(self, verb, *, resource_type, resource_id, before, after, reason):
-        audit.record(
-            f"staff.{verb}",
-            resource_type=resource_type,
-            resource_id=str(resource_id),
-            before=before,
-            after=after,
-            reason=reason,
-            actor=self.request.user,
-            ip=self.request.META.get("REMOTE_ADDR") or None,
+    def _audit(self, request, *, resource_type, resource_id, before, after):
+        """Tell the `@sensitive` guard what changed; it writes the audit row."""
+        request.staff_action.change(
+            resource_type=resource_type, resource_id=resource_id, before=before, after=after
         )
 
 
@@ -430,10 +446,15 @@ class StaffUserSuspendView(StaffWriteView):
     step_up_action = "user.suspend"
     suspend = True
 
+    @sensitive(
+        "user.suspend",
+        action=lambda view, request: (
+            "staff.users.suspend" if view.suspend else "staff.users.unsuspend"
+        ),
+    )
     def post(self, request, uuid):
         data = ReasonSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        reason = data.validated_data["reason"]
         with transaction.atomic():
             user = get_object_or_404(User.objects.select_for_update(), uuid=uuid)
             if user.pk == request.user.pk:
@@ -447,12 +468,7 @@ class StaffUserSuspendView(StaffWriteView):
             user.save(update_fields=["status", "is_active", "updated_at"])
             after = {"status": user.status, "is_active": user.is_active}
             self._audit(
-                "users.suspend" if self.suspend else "users.unsuspend",
-                resource_type="user",
-                resource_id=user.uuid,
-                before=before,
-                after=after,
-                reason=reason,
+                request, resource_type="user", resource_id=user.uuid, before=before, after=after
             )
         return Response({"uuid": str(user.uuid), **after})
 
@@ -463,10 +479,10 @@ class StaffVerificationDecisionView(StaffWriteView):
     required_permission = "verification.decide"
     step_up_action = "verification.decide"
 
+    @sensitive("verification.decide", action="staff.verifications.decide")
     def post(self, request, uuid):
         data = VerificationDecisionSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        reason = data.validated_data["reason"]
         approve = data.validated_data["decision"] == "approve"
         with transaction.atomic():
             case = get_object_or_404(
@@ -477,17 +493,20 @@ class StaffVerificationDecisionView(StaffWriteView):
             if case.status != VerificationStatus.PENDING:
                 raise Conflict()
             before = {"status": case.status, "tier": case.tier}
-            case.status = VerificationStatus.VERIFIED if approve else VerificationStatus.REJECTED
-            # The reject reason lives in the audit row only; the user's evidence note is kept.
-            case.save(update_fields=["status", "updated_at"])
+            # Spec 09: the decision and its reason go through the KycProvider seam (manual staff
+            # decision only). The user reads the reason on their verification page.
+            from apps.trust import kyc
+
+            kyc.get_provider().record_decision(
+                case, approve=approve, reason=request.staff_action.reason, staff=request.user
+            )
             after = {"status": case.status, "tier": case.tier}
             self._audit(
-                "verifications.decide",
+                request,
                 resource_type="verification_case",
                 resource_id=case.uuid,
                 before=before,
                 after=after,
-                reason=reason,
             )
         return Response({"uuid": str(case.uuid), **after})
 
@@ -537,6 +556,7 @@ class StaffEngineRunRetryView(StaffWriteView):
     step_up_action = "engine.retry"
 
     @extend_schema(tags=["staff"], request=ReasonSerializer, responses={200: OpenApiTypes.OBJECT})
+    @sensitive("config.manage", action="staff.engine_runs.retry")
     def post(self, request, uuid):
         data = ReasonSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -547,12 +567,11 @@ class StaffEngineRunRetryView(StaffWriteView):
             before = {"status": run.status, "attempts": run.attempts}
             engine_runner.retry_run(run)
             self._audit(
-                "engine_runs.retry",
+                request,
                 resource_type="engine_run",
                 resource_id=run.uuid,
                 before=before,
                 after={"status": RunStatus.QUEUED},
-                reason=data.validated_data["reason"],
             )
         run.refresh_from_db()
         return Response({"uuid": str(run.uuid), "status": run.status})

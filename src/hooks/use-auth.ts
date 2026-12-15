@@ -7,11 +7,13 @@ import { toApiError } from "@/services/api-client";
 import {
   accountService,
   authService,
+  engagementService,
   identityService,
   onboardingService,
   securityService,
 } from "@/services";
 import { useAuthStore } from "@/stores/auth-store";
+import { useEngagementStore } from "@/stores/engagement-store";
 import type { ApiError } from "@/types";
 import type { Intent, ProfileVisibility, Session } from "@/types/auth";
 
@@ -36,6 +38,13 @@ function useAfterAuth() {
   return useCallback(
     (session: Session) => {
       startSession(session);
+      // An intake started while logged out becomes this account's (Spec 11). One try: an
+      // expired or taken key is dropped, and nothing on screen depends on the answer.
+      const { claimKey, setClaimKey } = useEngagementStore.getState();
+      if (claimKey) {
+        setClaimKey(null);
+        void engagementService.claim(claimKey).catch(() => undefined);
+      }
 
       // Read the return-URL from the current location's search string, validated to be
       // an internal, same-origin path (open-redirect safe).

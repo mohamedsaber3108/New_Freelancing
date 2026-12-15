@@ -53,6 +53,7 @@ import { Route as ServerErrorRouteImport } from './routes/server-error'
 import { Route as SessionExpiredRouteImport } from './routes/session-expired'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SkillTestsRouteImport } from './routes/skill-tests'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TrustRouteImport } from './routes/trust'
@@ -63,11 +64,18 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
+import { Route as AdminConfigRouteImport } from './routes/admin.config'
+import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
 import { Route as AdminEnginesRouteImport } from './routes/admin.engines'
+import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
+import { Route as AdminFlagsRouteImport } from './routes/admin.flags'
 import { Route as AdminGrowthRouteImport } from './routes/admin.growth'
+import { Route as AdminModerationRouteImport } from './routes/admin.moderation'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
+import { Route as AdminStaffMfaRouteImport } from './routes/admin.staff-mfa'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -160,6 +168,7 @@ import { Route as FreelancerReputationRouteImport } from './routes/freelancer.re
 import { Route as FreelancerRetainersRouteImport } from './routes/freelancer.retainers'
 import { Route as FreelancerSettingsRouteImport } from './routes/freelancer.settings'
 import { Route as FreelancerSkillsRouteImport } from './routes/freelancer.skills'
+import { Route as HelpDeliverySuccessScoreRouteImport } from './routes/help_.delivery-success-score'
 import { Route as LegalIndexRouteImport } from './routes/legal.index'
 import { Route as LegalAcceptableUseRouteImport } from './routes/legal.acceptable-use'
 import { Route as LegalAiDataUseRouteImport } from './routes/legal.ai-data-use'
@@ -435,6 +444,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SkillTestsRoute = SkillTestsRouteImport.update({
+  id: '/skill-tests',
+  path: '/skill-tests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
@@ -485,6 +499,16 @@ const AdminBriefsRoute = AdminBriefsRouteImport.update({
   path: '/briefs',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminConfigRoute = AdminConfigRouteImport.update({
+  id: '/config',
+  path: '/config',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContractsRoute = AdminContractsRouteImport.update({
   id: '/contracts',
   path: '/contracts',
@@ -500,14 +524,39 @@ const AdminEnginesRoute = AdminEnginesRouteImport.update({
   path: '/engines',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminFinanceRoute = AdminFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFlagsRoute = AdminFlagsRouteImport.update({
+  id: '/flags',
+  path: '/flags',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminGrowthRoute = AdminGrowthRouteImport.update({
   id: '/growth',
   path: '/growth',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminModerationRoute = AdminModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminOrganizationsRoute = AdminOrganizationsRouteImport.update({
   id: '/organizations',
   path: '/organizations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStaffMfaRoute = AdminStaffMfaRouteImport.update({
+  id: '/staff-mfa',
+  path: '/staff-mfa',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
@@ -972,6 +1021,12 @@ const FreelancerSkillsRoute = FreelancerSkillsRouteImport.update({
   path: '/skills',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const HelpDeliverySuccessScoreRoute =
+  HelpDeliverySuccessScoreRouteImport.update({
+    id: '/help_/delivery-success-score',
+    path: '/help/delivery-success-score',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LegalIndexRoute = LegalIndexRouteImport.update({
   id: '/legal/',
   path: '/legal/',
@@ -1292,6 +1347,7 @@ export interface FileRoutesByFullPath {
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skill-tests': typeof SkillTestsRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1301,11 +1357,18 @@ export interface FileRoutesByFullPath {
   '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/config': typeof AdminConfigRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/flags': typeof AdminFlagsRoute
   '/admin/growth': typeof AdminGrowthRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/staff-mfa': typeof AdminStaffMfaRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1388,6 +1451,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
   '/legal/business-terms': typeof LegalBusinessTermsRoute
@@ -1493,6 +1557,7 @@ export interface FileRoutesByTo {
   '/server-error': typeof ServerErrorRoute
   '/session-expired': typeof SessionExpiredRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skill-tests': typeof SkillTestsRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1502,11 +1567,18 @@ export interface FileRoutesByTo {
   '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/config': typeof AdminConfigRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/flags': typeof AdminFlagsRoute
   '/admin/growth': typeof AdminGrowthRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/staff-mfa': typeof AdminStaffMfaRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1589,6 +1661,7 @@ export interface FileRoutesByTo {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
   '/legal/business-terms': typeof LegalBusinessTermsRoute
@@ -1701,6 +1774,7 @@ export interface FileRoutesById {
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skill-tests': typeof SkillTestsRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1710,11 +1784,18 @@ export interface FileRoutesById {
   '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/config': typeof AdminConfigRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/flags': typeof AdminFlagsRoute
   '/admin/growth': typeof AdminGrowthRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/staff-mfa': typeof AdminStaffMfaRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1797,6 +1878,7 @@ export interface FileRoutesById {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help_/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
   '/legal/business-terms': typeof LegalBusinessTermsRoute
@@ -1910,6 +1992,7 @@ export interface FileRouteTypes {
     | '/session-expired'
     | '/settings'
     | '/sitemap.xml'
+    | '/skill-tests'
     | '/status'
     | '/support'
     | '/trust'
@@ -1919,11 +2002,18 @@ export interface FileRouteTypes {
     | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
+    | '/admin/config'
+    | '/admin/content'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/finance'
+    | '/admin/flags'
     | '/admin/growth'
+    | '/admin/moderation'
     | '/admin/organizations'
+    | '/admin/staff-mfa'
+    | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
     | '/blog/$slug'
@@ -2006,6 +2096,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
     | '/legal/business-terms'
@@ -2111,6 +2202,7 @@ export interface FileRouteTypes {
     | '/server-error'
     | '/session-expired'
     | '/sitemap.xml'
+    | '/skill-tests'
     | '/status'
     | '/support'
     | '/trust'
@@ -2120,11 +2212,18 @@ export interface FileRouteTypes {
     | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
+    | '/admin/config'
+    | '/admin/content'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/finance'
+    | '/admin/flags'
     | '/admin/growth'
+    | '/admin/moderation'
     | '/admin/organizations'
+    | '/admin/staff-mfa'
+    | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
     | '/blog/$slug'
@@ -2207,6 +2306,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
     | '/legal/business-terms'
@@ -2318,6 +2418,7 @@ export interface FileRouteTypes {
     | '/session-expired'
     | '/settings'
     | '/sitemap.xml'
+    | '/skill-tests'
     | '/status'
     | '/support'
     | '/trust'
@@ -2327,11 +2428,18 @@ export interface FileRouteTypes {
     | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
+    | '/admin/config'
+    | '/admin/content'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/finance'
+    | '/admin/flags'
     | '/admin/growth'
+    | '/admin/moderation'
     | '/admin/organizations'
+    | '/admin/staff-mfa'
+    | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
     | '/blog/$slug'
@@ -2414,6 +2522,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help_/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
     | '/legal/business-terms'
@@ -2526,6 +2635,7 @@ export interface RootRouteChildren {
   SessionExpiredRoute: typeof SessionExpiredRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SkillTestsRoute: typeof SkillTestsRoute
   StatusRoute: typeof StatusRoute
   SupportRoute: typeof SupportRoute
   TrustRoute: typeof TrustRoute
@@ -2548,6 +2658,7 @@ export interface RootRouteChildren {
   FinancePaymentsRoute: typeof FinancePaymentsRoute
   FinancePayoutsRoute: typeof FinancePayoutsRoute
   FinanceRefundsRoute: typeof FinanceRefundsRoute
+  HelpDeliverySuccessScoreRoute: typeof HelpDeliverySuccessScoreRoute
   LegalAcceptableUseRoute: typeof LegalAcceptableUseRoute
   LegalAiDataUseRoute: typeof LegalAiDataUseRoute
   LegalBusinessTermsRoute: typeof LegalBusinessTermsRoute
@@ -2900,6 +3011,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/skill-tests': {
+      id: '/skill-tests'
+      path: '/skill-tests'
+      fullPath: '/skill-tests'
+      preLoaderRoute: typeof SkillTestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/status': {
       id: '/status'
       path: '/status'
@@ -2970,6 +3088,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBriefsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/config': {
+      id: '/admin/config'
+      path: '/config'
+      fullPath: '/admin/config'
+      preLoaderRoute: typeof AdminConfigRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/contracts': {
       id: '/admin/contracts'
       path: '/contracts'
@@ -2991,6 +3123,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEnginesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/finance': {
+      id: '/admin/finance'
+      path: '/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof AdminFinanceRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/flags': {
+      id: '/admin/flags'
+      path: '/flags'
+      fullPath: '/admin/flags'
+      preLoaderRoute: typeof AdminFlagsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/growth': {
       id: '/admin/growth'
       path: '/growth'
@@ -2998,11 +3144,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGrowthRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/moderation': {
+      id: '/admin/moderation'
+      path: '/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AdminModerationRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/organizations': {
       id: '/admin/organizations'
       path: '/organizations'
       fullPath: '/admin/organizations'
       preLoaderRoute: typeof AdminOrganizationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/staff-mfa': {
+      id: '/admin/staff-mfa'
+      path: '/staff-mfa'
+      fullPath: '/admin/staff-mfa'
+      preLoaderRoute: typeof AdminStaffMfaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/users': {
@@ -3649,6 +3816,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerSkillsRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/help_/delivery-success-score': {
+      id: '/help_/delivery-success-score'
+      path: '/help/delivery-success-score'
+      fullPath: '/help/delivery-success-score'
+      preLoaderRoute: typeof HelpDeliverySuccessScoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/': {
       id: '/legal/'
       path: '/legal'
@@ -4034,11 +4208,18 @@ interface AdminRouteChildren {
   AdminAiRoute: typeof AdminAiRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminBriefsRoute: typeof AdminBriefsRoute
+  AdminConfigRoute: typeof AdminConfigRoute
+  AdminContentRoute: typeof AdminContentRoute
   AdminContractsRoute: typeof AdminContractsRoute
   AdminDisputesRoute: typeof AdminDisputesRoute
   AdminEnginesRoute: typeof AdminEnginesRoute
+  AdminFinanceRoute: typeof AdminFinanceRoute
+  AdminFlagsRoute: typeof AdminFlagsRoute
   AdminGrowthRoute: typeof AdminGrowthRoute
+  AdminModerationRoute: typeof AdminModerationRoute
   AdminOrganizationsRoute: typeof AdminOrganizationsRoute
+  AdminStaffMfaRoute: typeof AdminStaffMfaRoute
+  AdminSupportRoute: typeof AdminSupportRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -4048,11 +4229,18 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAiRoute: AdminAiRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminBriefsRoute: AdminBriefsRoute,
+  AdminConfigRoute: AdminConfigRoute,
+  AdminContentRoute: AdminContentRoute,
   AdminContractsRoute: AdminContractsRoute,
   AdminDisputesRoute: AdminDisputesRoute,
   AdminEnginesRoute: AdminEnginesRoute,
+  AdminFinanceRoute: AdminFinanceRoute,
+  AdminFlagsRoute: AdminFlagsRoute,
   AdminGrowthRoute: AdminGrowthRoute,
+  AdminModerationRoute: AdminModerationRoute,
   AdminOrganizationsRoute: AdminOrganizationsRoute,
+  AdminStaffMfaRoute: AdminStaffMfaRoute,
+  AdminSupportRoute: AdminSupportRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVerificationRoute: AdminVerificationRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -4330,6 +4518,7 @@ const rootRouteChildren: RootRouteChildren = {
   SessionExpiredRoute: SessionExpiredRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SkillTestsRoute: SkillTestsRoute,
   StatusRoute: StatusRoute,
   SupportRoute: SupportRoute,
   TrustRoute: TrustRoute,
@@ -4352,6 +4541,7 @@ const rootRouteChildren: RootRouteChildren = {
   FinancePaymentsRoute: FinancePaymentsRoute,
   FinancePayoutsRoute: FinancePayoutsRoute,
   FinanceRefundsRoute: FinanceRefundsRoute,
+  HelpDeliverySuccessScoreRoute: HelpDeliverySuccessScoreRoute,
   LegalAcceptableUseRoute: LegalAcceptableUseRoute,
   LegalAiDataUseRoute: LegalAiDataUseRoute,
   LegalBusinessTermsRoute: LegalBusinessTermsRoute,

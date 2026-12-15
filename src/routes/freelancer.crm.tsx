@@ -4,6 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
 import { Panel, StatCard } from "@/design-system/primitives";
+import { LeadControls, NewLeadForm } from "@/features/freelancer/crm-forms";
 import { Bullets, FreelancerShell, Section, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerClients, useInvoices, useFreelancerProjects, useLeads } from "@/hooks/use-freelancer";
 
@@ -62,8 +63,14 @@ function CrmPage() {
         </AsyncState>
       </div>
 
+      <NewLeadForm />
+
       <Section title="Pipeline" description="Drag-free and honest: every lead has one next step.">
-        <AsyncState query={leads} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
+        <AsyncState
+          query={leads}
+          skeleton={<GridSkeleton count={3} />}
+          isEmpty={(d) => d.results.length === 0}
+        >
           {(data) => (
             <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
               {stages.map((stage) => {
@@ -87,7 +94,8 @@ function CrmPage() {
                           <p className="text-xs text-muted-foreground">
                             Next: {lead.nextStep} · {lead.nextStepAt}
                           </p>
-                          <Bullets items={lead.notes.slice(0, 2)} />
+                          <Bullets items={lead.notes.slice(-2)} />
+                          <LeadControls lead={lead} />
                         </Panel>
                       ))
                     )}

@@ -42,7 +42,8 @@ PUBLIC_VIEWS: dict[str, str] = {
     ),
     "apps.accounts.views.VerifyEmailView": ("email verification link with an emailed token"),
     "apps.discovery.views.AnalyzeView": (
-        "public problem analysis (Dalel entry), deterministic, no stored user data"
+        "public problem analysis (Dalel entry); an anonymous call stores an expiring session "
+        "that is deleted after DISCOVERY_ANON_RETENTION_HOURS unless claimed"
     ),
     "apps.discovery.views.BlueprintView": ("public blueprint preview for the discovery flow"),
     "apps.discovery.views.DiscoveryItemView": ("public catalog item read"),
@@ -55,11 +56,19 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.engagement.views.ProposalView": (
         "public proposal preview, deterministic, nothing stored"
     ),
+    "apps.trust.api.DssFormulaView": (
+        "help centre: the published DSS formula and level thresholds, no user data"
+    ),
     "apps.finance.views.QuoteView": (
         "public price quote preview, computed server side, nothing stored"
     ),
     "apps.finance.views.StripeWebhookView": (
         "called by Stripe, authenticated by the signature header, not by a user"
+    ),
+    "apps.helpcentre.views.HelpArticleDetailView": ("public help article, published ones only"),
+    "apps.helpcentre.views.HelpArticleListView": ("public help article list, published only"),
+    "apps.helpcentre.views.HomepageMetricsView": (
+        "public homepage numbers from real counts, hidden below the minimum sample"
     ),
     "apps.growth.views.LandingPageView": (
         "public programmatic landing data, visible providers only"

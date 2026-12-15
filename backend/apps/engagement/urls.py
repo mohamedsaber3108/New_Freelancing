@@ -1,5 +1,7 @@
 from django.urls import path
 
+from . import views_contracts as vc
+from . import views_workspace as vw
 from .proposals import (
     FreelancerProposalDetailView,
     FreelancerProposalSendView,
@@ -90,4 +92,43 @@ urlpatterns = [
         FreelancerGenerateProposalView.as_view(),
         name="freelancer-proposals-generate",
     ),
+    # Spec 08: proposal decisions, offers, contracts, milestones, workspace, timesheets
+    path("org/proposals/<uuid:proposal_id>/shortlist", vc.ProposalShortlistView.as_view()),
+    path("org/proposals/<uuid:proposal_id>/accept", vc.ProposalAcceptView.as_view()),
+    path("org/proposals/<uuid:proposal_id>/decline", vc.ProposalDeclineView.as_view()),
+    path("offers/conversations/<uuid:conversation_id>", vc.OfferSendView.as_view()),
+    path("offers/<uuid:message_id>/accept", vc.OfferAcceptView.as_view()),
+    path("offers/<uuid:message_id>/decline", vc.OfferDeclineView.as_view()),
+    path("contracts", vc.ContractsView.as_view(), name="contracts"),
+    path("contracts/<uuid:contract_id>", vc.ContractDetailView.as_view(), name="contract"),
+    path("contracts/<uuid:contract_id>/send", vc.ContractSendView.as_view()),
+    path("contracts/<uuid:contract_id>/sign", vc.ContractSignView.as_view()),
+    path("contracts/<uuid:contract_id>/fund", vc.ContractFundView.as_view()),
+    path("contracts/<uuid:contract_id>/document", vc.ContractDocumentView.as_view()),
+    path("contracts/<uuid:contract_id>/versions", vc.ContractVersionView.as_view()),
+    path("contracts/<uuid:contract_id>/diff", vc.ContractDiffView.as_view()),
+    path("contracts/<uuid:contract_id>/timesheets", vw.TimesheetsView.as_view()),
+    path("contracts/<uuid:contract_id>/timesheets/submit", vw.TimesheetSubmitView.as_view()),
+    path("contracts/<uuid:contract_id>/timesheets/approve", vw.TimesheetApproveView.as_view()),
+    path("contracts/<uuid:contract_id>/timesheets/dispute", vw.TimesheetDisputeView.as_view()),
+    path("contracts/<uuid:contract_id>/entries/<uuid:entry_id>", vw.TimeEntryDetailView.as_view()),
+    path("engagement/milestones/<uuid:milestone_id>/submit", vw.MilestoneSubmitView.as_view()),
+    path("engagement/milestones/<uuid:milestone_id>/changes", vw.MilestoneChangesView.as_view()),
+    path("engagement/milestones/<uuid:milestone_id>/dispute", vw.MilestoneDisputeView.as_view()),
+    path("engagement/milestones/<uuid:milestone_id>", vw.MilestoneSubmissionsView.as_view()),
+    path("projects/<uuid:project_id>/workspace", vw.WorkspaceView.as_view()),
+    path("projects/<uuid:project_id>/activity", vw.ActivityView.as_view()),
+    path("projects/<uuid:project_id>/tasks", vw.TasksView.as_view()),
+    path("projects/<uuid:project_id>/tasks/<uuid:task_id>", vw.TaskDetailView.as_view()),
+    path("projects/<uuid:project_id>/change-requests", vw.ChangeRequestsView.as_view()),
+    path(
+        "projects/<uuid:project_id>/change-requests/<uuid:change_id>/decide",
+        vw.ChangeRequestDecideView.as_view(),
+    ),
+    path("projects/<uuid:project_id>/risks", vw.RisksView.as_view()),
+    path("projects/<uuid:project_id>/digest", vw.DigestView.as_view()),
+    path("projects/<uuid:project_id>/end-contract", vw.EndContractView.as_view()),
+    path("handover/<uuid:pack_id>", vw.HandoverView.as_view()),
+    path("handover/<uuid:pack_id>/invite", vw.HandoverInviteView.as_view()),
+    path("handover/<uuid:pack_id>/approve", vw.HandoverApproveView.as_view()),
 ]

@@ -167,6 +167,18 @@ class SupportTicket(BaseModel):
     status = models.CharField(max_length=16, default="open")
     resolution = models.CharField(max_length=1000, blank=True, default="")
     messages = models.JSONField(default=list, blank=True)
+    # Support inbox (Spec 12). Due times are fixed when the ticket opens (see platform.support).
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_tickets",
+    )
+    first_response_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    resolution_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    first_response_at = models.DateTimeField(null=True, blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "platform_support_ticket"
@@ -346,3 +358,76 @@ class DataRoom(BaseModel):
     class Meta:
         db_table = "platform_data_room"
         ordering = ["-created_at"]
+
+
+# ── Freelancer growth OS (Spec 10) ──────────────────────────────────────────────
+class SavedSearch(BaseModel):
+    """A provider's saved opportunity search. `filters`: {query, minBudget, skills[]}."""
+
+    ALERT_MODES = [("instant", "Instant"), ("digest", "Digest")]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_searches"
+    )
+    kind = models.CharField(max_length=16, default="request")
+    name = models.CharField(max_length=120, blank=True, default="")
+    filters = models.JSONField(default=dict, blank=True)
+    alert_mode = models.CharField(max_length=8, choices=ALERT_MODES, default="digest")
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "platform_saved_search"
+        ordering = ["-created_at"]
+
+
+class SavedSearchHit(BaseModel):
+    """A new request that matched a saved search. Digest hits wait here until the digest runs."""
+
+    search = models.ForeignKey(SavedSearch, on_delete=models.CASCADE, related_name="hits")
+    request_uuid = models.UUIDField(db_index=True)
+    score = models.PositiveIntegerField(default=0)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "platform_saved_search_hit"
+        constraints = [
+            models.UniqueConstraint(fields=["search", "request_uuid"], name="uniq_search_hit")
+        ]
+
+
+class PriceStat(BaseModel):
+    """Accepted-proposal price quartiles for one skill cluster, scope size and currency."""
+
+    skill_cluster = models.CharField(max_length=80)
+    scope_size = models.CharField(max_length=8)  # small|medium|large
+    currency = models.CharField(max_length=3)
+    p25 = models.DecimalField(max_digits=14, decimal_places=2)
+    p50 = models.DecimalField(max_digits=14, decimal_places=2)
+    p75 = models.DecimalField(max_digits=14, decimal_places=2)
+    n = models.PositiveIntegerField()
+    computed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "platform_price_stat"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["skill_cluster", "scope_size", "currency"], name="uniq_price_stat"
+            )
+        ]
+
+
+class FreelancerPlanPrice(BaseModel):
+    """Price of a Freelancer Pro interval. The owner sets it. No row is seeded, so no price is
+    shown or charged until the owner decides one."""
+
+    plan = models.CharField(max_length=32, default="freelancer_pro")
+    interval = models.CharField(max_length=8, default="monthly")  # monthly|annual
+    amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=3, default="EGP")
+    active = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "platform_freelancer_plan_price"
+        constraints = [
+            models.UniqueConstraint(fields=["plan", "interval"], name="uniq_plan_interval")
+        ]

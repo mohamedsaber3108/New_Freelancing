@@ -143,3 +143,13 @@ def test_freelancer_earnings_and_pricing(db):
     )
     assert pricing.status_code == 200
     assert pricing.json()["data"]["recommended"] > 0
+
+
+def test_earnings_never_lists_other_users_payouts(db):
+    """Regression: GET /freelancer/earnings used to return the first 12 payouts of everyone."""
+    from apps.finance.models import Payout
+
+    Payout.objects.create(provider_name="Someone Else", reference="PO-X", amount=999)
+    user = UserFactory(role="freelancer")
+    data = _auth(user).get("/api/v1/freelancer/earnings").json()["data"]
+    assert data["payouts"] == []

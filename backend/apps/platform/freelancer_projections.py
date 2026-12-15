@@ -74,6 +74,10 @@ def opportunities(user) -> list[dict]:
     """Open opportunities for the provider — sourced from visible client requests / open work."""
     from apps.engagement.models import ClientRequest, RequestStatus
 
+    from . import freelancer_opportunities
+
+    if freelancer_opportunities.enabled():
+        return freelancer_opportunities.feed(user)
     reqs = ClientRequest.objects.filter(status__in=[RequestStatus.MATCHING, RequestStatus.QUOTED])[
         :20
     ]
@@ -140,40 +144,42 @@ def opportunity_action(user, opp_id, action) -> dict:
     }
 
 
+def lead_doc(lead) -> dict:
+    return {
+        "id": str(lead.uuid),
+        "name": lead.name,
+        "company": lead.company,
+        "source": lead.source,
+        "stage": lead.stage,
+        "value": float(lead.value),
+        "nextStep": lead.next_step,
+        "nextStepAt": (lead.next_step_at.isoformat() if lead.next_step_at else ""),
+        "notes": lead.notes or [],
+    }
+
+
+def client_doc(c) -> dict:
+    return {
+        "id": str(c.uuid),
+        "name": c.name,
+        "company": c.company,
+        "since": (c.since.isoformat() if c.since else ""),
+        "projects": c.projects,
+        "lifetimeValue": float(c.lifetime_value),
+        "lastEngagement": c.last_engagement,
+        "satisfaction": c.satisfaction,
+        "risk": c.risk,
+        "paymentStatus": c.payment_status,
+        "notes": c.notes or [],
+    }
+
+
 def leads(user) -> list[dict]:
-    return [
-        {
-            "id": str(lead.uuid),
-            "name": lead.name,
-            "company": lead.company,
-            "source": lead.source,
-            "stage": lead.stage,
-            "value": float(lead.value),
-            "nextStep": lead.next_step,
-            "nextStepAt": (lead.next_step_at.isoformat() if lead.next_step_at else ""),
-            "notes": lead.notes or [],
-        }
-        for lead in Lead.objects.filter(owner_user=user)
-    ]
+    return [lead_doc(lead) for lead in Lead.objects.filter(owner_user=user)]
 
 
 def clients(user) -> list[dict]:
-    return [
-        {
-            "id": str(c.uuid),
-            "name": c.name,
-            "company": c.company,
-            "since": (c.since.isoformat() if c.since else ""),
-            "projects": c.projects,
-            "lifetimeValue": float(c.lifetime_value),
-            "lastEngagement": c.last_engagement,
-            "satisfaction": c.satisfaction,
-            "risk": c.risk,
-            "paymentStatus": c.payment_status,
-            "notes": c.notes or [],
-        }
-        for c in ClientRecord.objects.filter(owner_user=user)
-    ]
+    return [client_doc(c) for c in ClientRecord.objects.filter(owner_user=user)]
 
 
 def _pct(part: int, whole: int):
@@ -278,15 +284,9 @@ def learning(user) -> dict:
 
 
 def launchpad(user) -> dict:
-    return {
-        "applicationStatus": "not_started",
-        "stage": "",
-        "mentor": None,
-        "learningModules": [],
-        "supervisedWork": [],
-        "progression": [],
-        "portfolioEvidence": [],
-    }
+    from . import freelancer_launchpad
+
+    return freelancer_launchpad.state(user)
 
 
 def settings(user) -> dict:

@@ -1,5 +1,18 @@
 from django.urls import path
 
+from .freelancer_views import (
+    ClientCreateView,
+    ClientDetailView,
+    EarningsExportView,
+    EarningsSummaryView,
+    EntitlementsView,
+    LeadCreateView,
+    LeadDetailView,
+    PricingStatsView,
+    ProfileStrengthView,
+    SavedSearchDetailView,
+    SavedSearchesView,
+)
 from .notify_views import UnreadCountsView, UnsubscribeView
 from .views import (
     AIMemoryView,
@@ -103,4 +116,26 @@ urlpatterns = [
     path("freelancer/settings", FreelancerSettingsView.as_view(), name="freelancer-settings"),
     path("freelancer/agent", FreelancerAgentView.as_view(), name="freelancer-agent"),
     path("freelancer/retainers", FreelancerRetainersView.as_view(), name="freelancer-retainers"),
+    # Spec 10 growth OS
+    path("freelancer/profile-strength", ProfileStrengthView.as_view(), name="freelancer-strength"),
+    path("freelancer/saved-searches", SavedSearchesView.as_view(), name="freelancer-searches"),
+    path(
+        "freelancer/saved-searches/<uuid:search_id>",
+        SavedSearchDetailView.as_view(),
+        name="freelancer-search-detail",
+    ),
+    path("freelancer/entitlements", EntitlementsView.as_view(), name="freelancer-entitlements"),
+    path("freelancer/pricing-stats", PricingStatsView.as_view(), name="freelancer-pricing-stats"),
+    path("freelancer/leads/create", LeadCreateView.as_view(), name="freelancer-lead-create"),
+    path(
+        "freelancer/leads/<uuid:lead_id>", LeadDetailView.as_view(), name="freelancer-lead-detail"
+    ),
+    path("freelancer/clients/create", ClientCreateView.as_view(), name="freelancer-client-create"),
+    path(
+        "freelancer/clients/<uuid:client_id>",
+        ClientDetailView.as_view(),
+        name="freelancer-client-detail",
+    ),
+    path("freelancer/earnings/summary", EarningsSummaryView.as_view(), name="freelancer-earn-sum"),
+    path("freelancer/earnings/export", EarningsExportView.as_view(), name="freelancer-earn-export"),
 ]

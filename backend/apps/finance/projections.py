@@ -226,7 +226,10 @@ def earnings(user) -> dict:
                 "method": p.method,
                 "status": p.status,
             }
-            for p in Payout.objects.all()[:12]
+            # Payout rows carry no owner (only a provider name), so they cannot be scoped to this
+            # user. Listing them leaked other users' payouts. Show none here; the freelancer
+            # earnings page reads the user's own ledger instead.
+            for p in Payout.objects.none()
         ],
         "invoices": [_invoice_full(i) for i in invoices],
         "taxNote": "Amounts are net of platform fees. Consult a tax professional for filings.",

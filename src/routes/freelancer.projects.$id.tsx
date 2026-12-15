@@ -22,7 +22,10 @@ import {
   StatusPill,
   money,
 } from "@/features/freelancer/kit";
+import { WorkspacePanel } from "@/features/workspace/workspace-panel";
 import { useFreelancerProject } from "@/hooks/use-freelancer";
+import { useI18n } from "@/i18n/provider";
+import { wsFor } from "@/i18n/workspace";
 
 export const Route = createFileRoute("/freelancer/projects/$id")({
   head: () =>
@@ -35,6 +38,7 @@ const UPDATE_STATES: StatusUpdate["state"][] = ["on_track", "at_risk", "blocked"
 function ProjectDetailPage() {
   const { id } = Route.useParams();
   const project = useFreelancerProject(id);
+  const { locale } = useI18n();
   const execution = useProjectExecutionStore((state) => state.byProject[id] ?? EMPTY_EXECUTION);
   const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
   const [draft, setDraft] = useState("");
@@ -220,6 +224,13 @@ function ProjectDetailPage() {
                 </ol>
               </Panel>
             </Section>
+
+            <section aria-labelledby="delivery-heading" className="space-y-3">
+              <h2 id="delivery-heading" className="text-lg font-semibold">
+                {wsFor(locale).tabDelivery}
+              </h2>
+              <WorkspacePanel projectId={id} />
+            </section>
           </div>
         )}
       </AsyncState>

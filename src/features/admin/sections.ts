@@ -1,14 +1,21 @@
 import {
   BadgeCheck,
+  Banknote,
+  BookOpen,
   Building2,
   Cpu,
   FileText,
+  Flag,
   Gavel,
+  KeyRound,
+  LifeBuoy,
   LineChart,
   LayoutDashboard,
   ScrollText,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
+  ListChecks,
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -27,7 +34,14 @@ export type AdminSectionId =
   | "audit"
   | "engines"
   | "growth"
-  | "ai";
+  | "ai"
+  | "moderation"
+  | "finance"
+  | "flags"
+  | "config"
+  | "support"
+  | "content"
+  | "staffmfa";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -42,7 +56,14 @@ export type AdminSection = {
     | "/admin/audit"
     | "/admin/engines"
     | "/admin/growth"
-    | "/admin/ai";
+    | "/admin/ai"
+    | "/admin/moderation"
+    | "/admin/finance"
+    | "/admin/flags"
+    | "/admin/config"
+    | "/admin/support"
+    | "/admin/content"
+    | "/admin/staff-mfa";
   labelKey: AdminMessageKey;
   icon: LucideIcon;
   /** Needed to see the section. Same names the staff API checks (apps/staffapi/views.py). */
@@ -138,6 +159,62 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     icon: Sparkles,
     permission: "config.manage",
     api: "/staff/ai/overview",
+  },
+  {
+    id: "moderation",
+    to: "/admin/moderation",
+    labelKey: "admin.nav.moderation",
+    icon: ListChecks,
+    permission: "moderation.manage",
+    api: "/staff/moderation/services",
+  },
+  {
+    id: "finance",
+    to: "/admin/finance",
+    labelKey: "admin.nav.finance",
+    icon: Banknote,
+    permission: "finance.manage",
+    api: "/staff/finance/refunds",
+  },
+  {
+    id: "support",
+    to: "/admin/support",
+    labelKey: "admin.nav.support",
+    icon: LifeBuoy,
+    permission: "support.manage",
+    api: "/staff/support/tickets",
+  },
+  {
+    id: "content",
+    to: "/admin/content",
+    labelKey: "admin.nav.content",
+    icon: BookOpen,
+    permission: "config.manage",
+    api: "/staff/help/articles",
+  },
+  {
+    id: "flags",
+    to: "/admin/flags",
+    labelKey: "admin.nav.flags",
+    icon: Flag,
+    permission: "featureflag.manage",
+    api: "/staff/flags",
+  },
+  {
+    id: "config",
+    to: "/admin/config",
+    labelKey: "admin.nav.config",
+    icon: SlidersHorizontal,
+    permission: "config.manage",
+    api: "/staff/config",
+  },
+  {
+    id: "staffmfa",
+    to: "/admin/staff-mfa",
+    labelKey: "admin.nav.staffmfa",
+    icon: KeyRound,
+    permission: "config.manage",
+    api: "/staff/mfa-status",
   },
 ];
 

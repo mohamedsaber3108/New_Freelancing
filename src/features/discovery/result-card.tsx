@@ -21,6 +21,8 @@ import { useMotionVariants } from "@/animations/use-reduced-motion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PromotedBadge } from "@/components/marketplace/promoted-badge";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { useDiscoveryStore } from "@/stores/discovery-store";
 import type { DiscoveryItem, ResultView } from "@/types/discovery";
@@ -96,10 +98,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
             </Badge>
           ))}
         </div>
-        <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="size-3.5" aria-hidden />
-          Delivered in {item.facets.deliveryDays} days
-        </p>
+        <DeliveryBadge days={item.service.fastestDeliveryDays ?? item.facets.deliveryDays} />
       </div>
     );
   }
@@ -169,7 +168,10 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <AvatarFallback className="text-xs">{item.initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{item.title}</p>
+          <p className="flex items-center gap-2 truncate text-sm font-medium">
+            {item.title}
+            {item.promoted ? <PromotedBadge /> : null}
+          </p>
           <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
@@ -204,6 +206,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
               <ItemActions item={item} />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
+              {item.promoted ? <PromotedBadge /> : null}
               <VerificationBadge level={item.facets.verification} />
               {item.talent ? <ProviderBadge type={item.talent.providerType} /> : null}
               <Rating value={item.rating} count={item.reviewCount} />
@@ -266,4 +269,24 @@ function DetailLink({ item, label }: { item: DiscoveryItem; label: string }) {
     case "expert":
       return button(<Link to="/experts/$expertId" params={{ expertId: slug }}>{label}</Link>);
   }
+}
+
+/** Fastest delivery from the service's own packages. 24h and 48h get a badge (Quick Services). */
+function DeliveryBadge({ days }: { days: number | null | undefined }) {
+  const { tr, formatNumber } = useI18n();
+  if (!days) return null;
+  if (days <= 2) {
+    return (
+      <Badge className="gap-1 text-[11px]">
+        <Clock className="size-3.5" aria-hidden />
+        {days === 1 ? tr("Delivery in 24 hours") : tr("Delivery in 48 hours")}
+      </Badge>
+    );
+  }
+  return (
+    <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+      <Clock className="size-3.5" aria-hidden />
+      {tr("Fastest delivery")}: {formatNumber(days)} {tr("days")}
+    </p>
+  );
 }
