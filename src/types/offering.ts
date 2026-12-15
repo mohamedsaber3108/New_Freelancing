@@ -237,6 +237,8 @@ export type BookingRequest = {
   time: string;
   answers: Record<string, string>;
   email: string;
+  /** How the session is billed. The server defaults to per_slot. */
+  metering?: "per_slot" | "per_minute";
 };
 
 export type BookingConfirmation = {

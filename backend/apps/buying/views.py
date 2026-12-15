@@ -194,6 +194,29 @@ class ExpertSlotsView(APIView):
         )
 
 
+@extend_schema(tags=["buying"], responses=OK)
+class MyConsultationsView(APIView):
+    """Bookings the caller made (`asClient`) and bookings on the caller's own expert profiles
+    (`asExpert`, with the expert ids to publish slots for)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from apps.marketplace.models import Expert
+
+        base = ConsultationBooking.objects.select_related("expert", "consultation_type")
+        mine = base.filter(client=request.user)[:50]
+        run = base.filter(expert__provider__owner_user=request.user)[:50]
+        experts = Expert.objects.filter(provider__owner_user=request.user, is_active=True)
+        return Response(
+            {
+                "asClient": [_booking_json(b) for b in mine],
+                "asExpert": [_booking_json(b) for b in run],
+                "experts": [{"id": str(e.uuid), "name": e.name} for e in experts],
+            }
+        )
+
+
 class _SlotIn(drf.Serializer):
     expertId = drf.UUIDField()
     start = drf.DateTimeField()

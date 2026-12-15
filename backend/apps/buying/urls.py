@@ -9,6 +9,7 @@ from .views import (
     EstimateRequestView,
     ExpertSlotsView,
     InvitedEstimateRequestsView,
+    MyConsultationsView,
     SolutionEstimateRequestsView,
     SquadProposalView,
     SubmitEstimateView,
@@ -40,6 +41,7 @@ urlpatterns = [
         name="buying-estimate-submit",
     ),
     # Consultations
+    path("consultations/mine", MyConsultationsView.as_view(), name="consultation-mine"),
     path("consultations/slots", CreateSlotView.as_view(), name="consultation-slot-create"),
     path("consultations/bookings", BookConsultationView.as_view(), name="consultation-book"),
     path(

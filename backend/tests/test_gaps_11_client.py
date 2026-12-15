@@ -169,3 +169,32 @@ def test_contract_list_says_which_contracts_can_be_rehired(finished):
     _accept(project)
     rows = api(client).get(f"{API}/contracts").json()["results"]
     assert rows[0]["completedProject"] is True
+
+
+# ── consultations: my bookings ────────────────────────────────────────────────────────
+def test_consultations_mine_lists_each_side_and_nobody_elses():
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.buying import services
+    from apps.buying.models import ConsultationSlot
+    from apps.marketplace.models import ConsultationType, Expert
+
+    puser, provider = make_provider("exp-one")
+    expert = Expert.objects.create(provider=provider, slug="exp-one", name="Dr One")
+    ctype = ConsultationType.objects.create(
+        expert=expert, label="Diagnosis", duration_minutes=45, price_amount=Decimal("300"), currency="EGP"
+    )
+    start = timezone.now() + timedelta(days=2)
+    slot = ConsultationSlot.objects.create(expert=expert, start=start, end=start + timedelta(hours=1))
+    client = UserFactory()
+    services.book(client, slot.uuid, ctype.uuid, "per_minute", {})
+    mine = api(client).get(f"{API}/consultations/mine").json()
+    assert len(mine["asClient"]) == 1 and mine["asClient"][0]["metering"] == "per_minute"
+    assert mine["asExpert"] == [] and mine["experts"] == []
+    theirs = api(puser).get(f"{API}/consultations/mine").json()
+    assert len(theirs["asExpert"]) == 1 and theirs["experts"] == [{"id": str(expert.uuid), "name": "Dr One"}]
+    assert theirs["asClient"] == []
+    other = api(UserFactory()).get(f"{API}/consultations/mine").json()
+    assert other["asClient"] == [] and other["asExpert"] == []

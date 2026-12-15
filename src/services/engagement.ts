@@ -69,6 +69,8 @@ export type LegalContract = {
   parentId: string | null;
   financeContractId: string | null;
   pdf: null;
+  /** The project of this contract was accepted: the client may rehire or start a retainer. */
+  completedProject?: boolean;
 };
 
 export type ContractDiff = {
