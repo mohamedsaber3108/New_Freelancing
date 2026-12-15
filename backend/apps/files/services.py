@@ -222,7 +222,9 @@ def abort_upload(user, f: StoredFile) -> None:
         pass
     f.status = UploadStatus.ABORTED
     f.save(update_fields=["status", "updated_at"])
-    audit.record("file.upload_aborted", resource_type="stored_file", resource_id=str(f.uuid), actor=user)
+    audit.record(
+        "file.upload_aborted", resource_type="stored_file", resource_id=str(f.uuid), actor=user
+    )
 
 
 def _discard(f: StoredFile) -> None:

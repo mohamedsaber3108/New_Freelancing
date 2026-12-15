@@ -114,11 +114,15 @@ def test_whatsapp_number_is_saved_through_preferences_and_validated():
     user = UserFactory()
     c = auth(user)
     ok = c.post(
-        "/api/v1/platform/notification-preferences", {"whatsappNumber": "+201001234567"}, format="json"
+        "/api/v1/platform/notification-preferences",
+        {"whatsappNumber": "+201001234567"},
+        format="json",
     )
     assert ok.status_code == 200
     assert NotificationPreference.objects.get(user=user).whatsapp_number == "+201001234567"
-    bad = c.post("/api/v1/platform/notification-preferences", {"whatsappNumber": "0100"}, format="json")
+    bad = c.post(
+        "/api/v1/platform/notification-preferences", {"whatsappNumber": "0100"}, format="json"
+    )
     assert bad.status_code == 400
 
 
@@ -168,7 +172,9 @@ def _start(user, size=40 * 1024 * 1024):
 def test_uppy_can_sign_one_part_list_parts_and_abort(s3):
     user = UserFactory()
     fid = _start(user)
-    signed = auth(user).post(f"/api/v1/files/uploads/{fid}/parts/sign", {"number": 3}, format="json")
+    signed = auth(user).post(
+        f"/api/v1/files/uploads/{fid}/parts/sign", {"number": 3}, format="json"
+    )
     assert signed.status_code == 200
     data = signed.json()["data"]
     assert data["number"] == 3 and data["url"].endswith("?n=3")
@@ -187,11 +193,18 @@ def test_part_endpoints_are_owner_only_and_validate_the_number(s3):
     user = UserFactory()
     fid = _start(user)
     stranger = auth(UserFactory())
-    assert stranger.post(f"/api/v1/files/uploads/{fid}/parts/sign", {"number": 1}, format="json").status_code == 404
+    assert (
+        stranger.post(
+            f"/api/v1/files/uploads/{fid}/parts/sign", {"number": 1}, format="json"
+        ).status_code
+        == 404
+    )
     assert stranger.get(f"/api/v1/files/uploads/{fid}/parts").status_code == 404
     assert stranger.post(f"/api/v1/files/uploads/{fid}/abort").status_code == 404
     for bad in (0, 10_001, "2", True, None):
-        r = auth(user).post(f"/api/v1/files/uploads/{fid}/parts/sign", {"number": bad}, format="json")
+        r = auth(user).post(
+            f"/api/v1/files/uploads/{fid}/parts/sign", {"number": bad}, format="json"
+        )
         assert r.status_code == 400, bad
 
 
@@ -306,7 +319,12 @@ def test_recording_needs_every_member_and_one_no_stops_it(lk, monkeypatch):
     a, b = UserFactory(), UserFactory()
     room_id = _open(a, _conversation(a, b)).json()["data"]["id"]
     start = f"/api/v1/calls/rooms/{room_id}/recording/start"
-    assert auth(a).post(f"/api/v1/calls/rooms/{room_id}/consent", {"recording": "yes"}, format="json").status_code == 400
+    assert (
+        auth(a)
+        .post(f"/api/v1/calls/rooms/{room_id}/consent", {"recording": "yes"}, format="json")
+        .status_code
+        == 400
+    )
     s = auth(a).post(f"/api/v1/calls/rooms/{room_id}/consent", {"recording": True}, format="json")
     assert s.json()["data"]["consent"] == {"agreed": 1, "of": 2}
     assert auth(a).post(start).status_code == 409 and not fake.calls  # b has not agreed
@@ -319,7 +337,9 @@ def test_recording_needs_every_member_and_one_no_stops_it(lk, monkeypatch):
     assert out["s3"]["bucket"] == "rec-bucket" and kw["json"]["audio_only"] is True
     grant = jwt.decode(kw["headers"]["Authorization"].split()[1], SECRET, algorithms=["HS256"])
     assert grant["video"] == {"roomRecord": True}
-    out = auth(b).post(f"/api/v1/calls/rooms/{room_id}/consent", {"recording": False}, format="json")
+    out = auth(b).post(
+        f"/api/v1/calls/rooms/{room_id}/consent", {"recording": False}, format="json"
+    )
     assert out.json()["data"]["recording"] == "stopped"
     assert fake.calls[-1][0].endswith("/StopEgress")
     assert auth(a).post(start).status_code == 409  # b withdrew
@@ -368,7 +388,12 @@ def test_webhook_refuses_a_bad_signature_a_wrong_body_and_no_header(room):
     assert _hook(c, body, secret="y" * 40).status_code == 401
     assert _hook(c, body, key="other").status_code == 401
     assert _hook(c, body, digest="AAAA").status_code == 401  # valid signature, other body
-    assert c.generic("POST", "/api/v1/calls/webhook", b"{}", content_type="application/json").status_code == 401
+    assert (
+        c.generic(
+            "POST", "/api/v1/calls/webhook", b"{}", content_type="application/json"
+        ).status_code
+        == 401
+    )
     r.refresh_from_db()
     assert r.started_at is None
 
@@ -378,7 +403,10 @@ def test_webhook_is_404_while_calls_are_off(room, settings):
 
     r, _, _ = room
     settings.CALLS_ENABLED = False
-    assert _hook(APIClient(), {"event": "room_finished", "room": {"name": r.livekit_room}}).status_code == 404
+    assert (
+        _hook(APIClient(), {"event": "room_finished", "room": {"name": r.livekit_room}}).status_code
+        == 404
+    )
 
 
 def test_metering_rounds_up_to_whole_minutes_caps_and_counts_once(room, settings):
@@ -386,17 +414,31 @@ def test_metering_rounds_up_to_whole_minutes_caps_and_counts_once(room, settings
 
     r, a, _ = room
     c = APIClient()
-    assert _hook(c, {"event": "participant_joined", "room": {"name": r.livekit_room}}).json()["data"]["result"] == "started"
+    assert (
+        _hook(c, {"event": "participant_joined", "room": {"name": r.livekit_room}}).json()["data"][
+            "result"
+        ]
+        == "started"
+    )
     r.refresh_from_db()
     first_join = r.started_at
     _hook(c, {"event": "participant_joined", "room": {"name": r.livekit_room}})  # a second person
     r.refresh_from_db()
     assert r.started_at == first_join  # the clock does not restart
-    CallRoom.objects.filter(pk=r.pk).update(started_at=timezone.now() - timedelta(minutes=12, seconds=5))
-    assert _hook(c, {"event": "room_finished", "room": {"name": r.livekit_room}}).json()["data"]["result"] == "ended"
+    CallRoom.objects.filter(pk=r.pk).update(
+        started_at=timezone.now() - timedelta(minutes=12, seconds=5)
+    )
+    assert (
+        _hook(c, {"event": "room_finished", "room": {"name": r.livekit_room}}).json()["data"][
+            "result"
+        ]
+        == "ended"
+    )
     r.refresh_from_db()
     assert r.status == "ended" and r.billable_minutes == 13
-    assert OutboxEvent.objects.filter(event_type="call.ended", aggregate_id=str(r.uuid)).count() == 1
+    assert (
+        OutboxEvent.objects.filter(event_type="call.ended", aggregate_id=str(r.uuid)).count() == 1
+    )
     _hook(c, {"event": "room_finished", "room": {"name": r.livekit_room}})
     r.refresh_from_db()
     assert r.billable_minutes == 13
@@ -429,10 +471,15 @@ def test_a_finished_recording_raises_the_event_and_waits_for_a_transcript(room):
     r.refresh_from_db()
     assert r.recording_state == "ready" and r.recording_key.endswith(".ogg")
     assert OutboxEvent.objects.filter(event_type="call.recording_ready").exists()
-    runner.execute("calls.recap", {"event_id": str(uuid.uuid4()), "payload": {"room_id": str(r.uuid)}})
+    runner.execute(
+        "calls.recap", {"event_id": str(uuid.uuid4()), "payload": {"room_id": str(r.uuid)}}
+    )
     r.refresh_from_db()
     assert r.recap_status == "needs_transcript"  # no provider is configured by default
-    failed = {"event": "egress_ended", "egressInfo": {"roomName": r.livekit_room, "status": "EGRESS_FAILED"}}
+    failed = {
+        "event": "egress_ended",
+        "egressInfo": {"roomName": r.livekit_room, "status": "EGRESS_FAILED"},
+    }
     _hook(APIClient(), failed)
     r.refresh_from_db()
     assert r.recording_state == "failed"
@@ -442,14 +489,20 @@ def test_submitting_a_transcript_stores_the_recap_notifies_both_and_shows_in_the
     client = UserFactory()
     provider_user, provider = make_provider()
     project, _ = make_project(client, provider)
-    rid = auth(client).post(
-        "/api/v1/calls/rooms", {"projectId": str(project.uuid)}, format="json"
-    ).json()["data"]["id"]
+    rid = (
+        auth(client)
+        .post("/api/v1/calls/rooms", {"projectId": str(project.uuid)}, format="json")
+        .json()["data"]["id"]
+    )
     r = CallRoom.objects.get(uuid=rid)
-    text = "Decision: ship the logo first\nAction: [provider] send drafts\nCan we move the deadline?"
+    text = (
+        "Decision: ship the logo first\nAction: [provider] send drafts\nCan we move the deadline?"
+    )
     calls.submit_transcript(r, text)
     state = auth(provider_user).get(f"/api/v1/calls/rooms/{rid}").json()["data"]
-    assert state["recapStatus"] == "ready" and state["recap"]["decisions"] == ["ship the logo first"]
+    assert state["recapStatus"] == "ready" and state["recap"]["decisions"] == [
+        "ship the logo first"
+    ]
     assert PlatformNotification.objects.filter(type="call.recap_ready").count() == 2
     assert auth(UserFactory()).get(f"/api/v1/calls/rooms/{rid}").status_code == 404
     shown = calls.project_calls(project)
@@ -481,7 +534,13 @@ def test_recap_reads_english_and_arabic_markers_and_invents_nothing():
         {"type": "price", "description": "We need a price change for extra pages"}
     ]
     assert out["open_questions"] == ["هل نؤجل الموعد؟"]
-    assert set(out) == {"summary", "decisions", "action_items", "proposed_changes", "open_questions"}
+    assert set(out) == {
+        "summary",
+        "decisions",
+        "action_items",
+        "proposed_changes",
+        "open_questions",
+    }
 
 
 def test_recap_of_nothing_is_empty_and_lists_are_capped():

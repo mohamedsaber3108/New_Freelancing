@@ -129,7 +129,9 @@ class UploadPartsView(APIView):
         return Response({"parts": services.list_parts(f)})
 
 
-@extend_schema(tags=["files"], request=None, responses={204: OpenApiResponse(description="Aborted")})
+@extend_schema(
+    tags=["files"], request=None, responses={204: OpenApiResponse(description="Aborted")}
+)
 class UploadAbortView(APIView):
     permission_classes = [IsAuthenticated]
 

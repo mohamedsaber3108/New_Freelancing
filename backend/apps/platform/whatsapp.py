@@ -75,7 +75,10 @@ def send(user, notification) -> tuple[str, str]:
     token = getattr(settings, "WHATSAPP_ACCESS_TOKEN", "")
     phone_id = getattr(settings, "WHATSAPP_PHONE_NUMBER_ID", "")
     if not token or not phone_id:
-        return "skipped", "WhatsApp is on but WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID is missing."
+        return (
+            "skipped",
+            "WhatsApp is on but WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID is missing.",
+        )
     template = TEMPLATES.get(notification.type)
     if template is None:
         return "skipped", "This event type does not use WhatsApp."

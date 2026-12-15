@@ -193,7 +193,10 @@ def test_a_short_balance_posts_nothing_tells_the_client_and_retries_later(hourly
     ts = _approved_sheet(client, puser, c)
     assert timesheets.bill(ts.pk) == "needs_funding"
     assert not LedgerTransaction.objects.filter(reference=f"timesheet:{ts.uuid}").exists()
-    assert PlatformNotification.objects.filter(user=client, type="timesheet.needs_funding").count() == 1
+    assert (
+        PlatformNotification.objects.filter(user=client, type="timesheet.needs_funding").count()
+        == 1
+    )
     assert timesheets.bill(ts.pk) == "needs_funding"
     assert PlatformNotification.objects.filter(type="timesheet.needs_funding").count() == 1
     ledger.fund_escrow("F-late", payer_user=client, amount=Decimal("200.00"), currency="EGP")
@@ -249,7 +252,9 @@ def test_a_guaranteed_contract_gets_the_short_shortlist_deadline(_enqueue, world
     contract.replacement_guarantee = True
     contract.save(update_fields=["replacement_guarantee"])
     r = api(client).post(
-        f"/api/v1/projects/{project.uuid}/end-contract", {"reason": "Not working out"}, format="json"
+        f"/api/v1/projects/{project.uuid}/end-contract",
+        {"reason": "Not working out"},
+        format="json",
     )
     assert r.status_code == 201
     mr = HandoverPack.objects.get().match_request
@@ -261,7 +266,9 @@ def test_an_ordinary_contract_keeps_the_normal_deadline(_enqueue, world, setting
     client, _, _, project, _ = world
     settings.MATCH_SLA_HOURS = 6
     api(client).post(
-        f"/api/v1/projects/{project.uuid}/end-contract", {"reason": "Not working out"}, format="json"
+        f"/api/v1/projects/{project.uuid}/end-contract",
+        {"reason": "Not working out"},
+        format="json",
     )
     mr = HandoverPack.objects.get().match_request
     assert timedelta(hours=5, minutes=55) < mr.sla_deadline - timezone.now() <= timedelta(hours=6)
@@ -280,7 +287,9 @@ def test_the_pack_carries_call_decisions_and_the_funds_still_held(_enqueue, worl
         project=project, created_by=client, livekit_room="r-2", recap_status="needs_transcript"
     )
     api(client).post(
-        f"/api/v1/projects/{project.uuid}/end-contract", {"reason": "Not working out"}, format="json"
+        f"/api/v1/projects/{project.uuid}/end-contract",
+        {"reason": "Not working out"},
+        format="json",
     )
     content = HandoverPack.objects.get().content
     assert [d["decisions"] for d in content["callDecisions"]] == [["Use the blue theme"]]
@@ -294,7 +303,9 @@ def test_nothing_held_means_no_funds_notice(_enqueue, world):
     client, _, _, project, ms = world
     Milestone.objects.filter(project=project).update(state="released", payment="released")
     api(client).post(
-        f"/api/v1/projects/{project.uuid}/end-contract", {"reason": "Not working out"}, format="json"
+        f"/api/v1/projects/{project.uuid}/end-contract",
+        {"reason": "Not working out"},
+        format="json",
     )
     assert HandoverPack.objects.get().content["fundsHeld"] == []
     assert not PlatformNotification.objects.filter(type="contract.funds_held").exists()

@@ -16,7 +16,9 @@ MAX_ITEMS = 10
 MAX_LEN = 300
 
 _DECISION = re.compile(r"^\s*(decision|decided|we agreed|agreed|قرار|قررنا|اتفقنا)\b[:\s-]*", re.I)
-_ACTION = re.compile(r"^\s*(action|todo|to do|next step|مهمة|المطلوب|الخطوة التالية)\b[:\s-]*", re.I)
+_ACTION = re.compile(
+    r"^\s*(action|todo|to do|next step|مهمة|المطلوب|الخطوة التالية)\b[:\s-]*", re.I
+)
 _OWNER = re.compile(r"\[(client|provider|both)\]|\b(client|provider)\s*:", re.I)
 _CHANGE = {
     "scope": re.compile(r"\bscope\b|نطاق", re.I),
@@ -52,7 +54,7 @@ def build(transcript: str) -> dict:
         if line.endswith(("?", "؟")):
             questions.append(line)
     return {
-        "summary": " ".join(lines[:3])[:MAX_LEN * 2],
+        "summary": " ".join(lines[:3])[: MAX_LEN * 2],
         "decisions": decisions[:MAX_ITEMS],
         "action_items": actions[:MAX_ITEMS],
         "proposed_changes": changes[:MAX_ITEMS],

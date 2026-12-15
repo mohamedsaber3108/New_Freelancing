@@ -336,9 +336,11 @@ def test_earnings_summary_shows_the_ledger_balance_after_a_release():
     )  # fmt: skip
     data = _body(auth(provider_user).get("/api/v1/freelancer/earnings/summary"))
     egp = next(c for c in data["currencies"] if c["currency"] == "EGP")
-    assert Decimal(str(egp["available"])) == ledger.account_balance(
-        "provider_earnings", user=provider_user
-    ) == Decimal("90.00")
+    assert (
+        Decimal(str(egp["available"]))
+        == ledger.account_balance("provider_earnings", user=provider_user)
+        == Decimal("90.00")
+    )
     assert Decimal(str(egp["fees"])) == Decimal("10.00")
     other = _body(auth(UserFactory()).get("/api/v1/freelancer/earnings/summary"))
     assert not any(Decimal(str(c["available"])) for c in other["currencies"])
@@ -367,10 +369,16 @@ def test_every_posting_balances_and_forbidden_negatives_are_refused(seed):
         earned = ledger.account_balance("provider_earnings", user=provider_user)
         payout = (earned * Decimal(rng.randint(0, 100)) / 100).quantize(Decimal("0.01"))
         if payout > 0:
-            ledger.post_payout_in_transit(f"PO-{seed}-{i}", provider_user=provider_user, amount=payout)
-            ledger.post_payout_confirmed(f"PC-{seed}-{i}", provider_user=provider_user, amount=payout)
+            ledger.post_payout_in_transit(
+                f"PO-{seed}-{i}", provider_user=provider_user, amount=payout
+            )
+            ledger.post_payout_confirmed(
+                f"PC-{seed}-{i}", provider_user=provider_user, amount=payout
+            )
         if warranty > 0:
-            ledger.post_warranty_release(f"WR-{seed}-{i}", provider_user=provider_user, amount=warranty)
+            ledger.post_warranty_release(
+                f"WR-{seed}-{i}", provider_user=provider_user, amount=warranty
+            )
         # Nothing can be taken twice: client holds nothing, and a bigger refund is refused.
         assert ledger.account_balance("client_funds", user=client) == Decimal("0.00")
         with pytest.raises(ledger.InsufficientFunds):

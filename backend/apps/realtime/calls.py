@@ -23,6 +23,7 @@ import logging
 import math
 import secrets
 import time
+
 import httpx
 import jwt
 from django.conf import settings
@@ -115,7 +116,9 @@ def open_room(user, *, conversation_id: str = "", project_id: str = "") -> CallR
     room = CallRoom.objects.create(
         created_by=user, livekit_room=f"usam-{secrets.token_hex(12)}", **lookup
     )
-    audit.record("call.room_opened", resource_type="call_room", resource_id=str(room.uuid), actor=user)
+    audit.record(
+        "call.room_opened", resource_type="call_room", resource_id=str(room.uuid), actor=user
+    )
     return room
 
 
@@ -142,7 +145,12 @@ def join_token(user, room: CallRoom) -> dict:
         },
     }
     token = jwt.encode(claims, secret, algorithm="HS256")
-    return {"token": token, "url": settings.LIVEKIT_URL, "room": room.livekit_room, "expiresIn": ttl}
+    return {
+        "token": token,
+        "url": settings.LIVEKIT_URL,
+        "room": room.livekit_room,
+        "expiresIn": ttl,
+    }
 
 
 def _server_token(grant: dict) -> str:
@@ -224,7 +232,9 @@ def start_recording(user, room: CallRoom) -> dict:
     room.egress_id = str(data.get("egress_id") or data.get("egressId") or "")[:120]
     room.recording_state = "recording"
     room.save(update_fields=["egress_id", "recording_state", "updated_at"])
-    audit.record("call.recording_started", resource_type="call_room", resource_id=str(room.uuid), actor=user)
+    audit.record(
+        "call.recording_started", resource_type="call_room", resource_id=str(room.uuid), actor=user
+    )
     return state(room)
 
 
@@ -399,4 +409,3 @@ def project_calls(project, limit: int = 10) -> list[dict]:
         }
         for r in project.call_rooms.order_by("-created_at")[:limit]
     ]
-

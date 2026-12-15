@@ -9,6 +9,7 @@ nothing about the staging target. Never use it on a server: it turns throttles o
 import os
 from datetime import timedelta
 
+from .base import BASE_DIR
 from .test import *  # noqa: F401,F403
 from .test import REST_FRAMEWORK, SIMPLE_JWT
 
@@ -16,7 +17,7 @@ SECRET_KEY = "usam-loadtest-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz"  #
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("LOADTEST_DB", "/tmp/usam-loadtest.sqlite3"),
+        "NAME": os.environ.get("LOADTEST_DB", str(BASE_DIR / "loadtest.sqlite3")),
         "OPTIONS": {"timeout": 30},
     }
 }
