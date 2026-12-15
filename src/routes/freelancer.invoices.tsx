@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel, StatCard } from "@/design-system/primitives";
 import { ConfirmAction, FreelancerShell, StatusPill, money } from "@/features/freelancer/kit";
 import { useInvoices } from "@/hooks/use-freelancer";
@@ -18,14 +19,27 @@ function InvoicesPage() {
     <FreelancerShell title="Invoices" description="What has been billed, and what is still owed.">
       <AsyncState query={invoices} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => {
-          const sum = (predicate: (status: string) => boolean) =>
-            data.results.filter((inv) => predicate(inv.status)).reduce((total, inv) => total + inv.amount, 0);
+          // Totals are per currency: adding EGP to USD would show a wrong number.
+          const total = (predicate: (status: string) => boolean) => {
+            const byCurrency = new Map<string, number>();
+            for (const inv of data.results.filter((i) => predicate(i.status))) {
+              byCurrency.set(inv.currency, (byCurrency.get(inv.currency) ?? 0) + inv.amount);
+            }
+            const entries = byCurrency.size ? [...byCurrency] : [[data.results[0]?.currency ?? "USD", 0] as const];
+            return (
+              <span className="flex flex-col">
+                {entries.map(([currency, amount]) => (
+                  <MoneyAmount key={currency} amount={amount} currency={currency} />
+                ))}
+              </span>
+            );
+          };
           return (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard label="Paid" value={money(sum((s) => s === "paid"))} tone="success" />
-                <StatCard label="Awaiting payment" value={money(sum((s) => s === "sent"))} />
-                <StatCard label="Overdue" value={money(sum((s) => s === "overdue"))} tone="error" />
+                <StatCard label="Paid" value={total((s) => s === "paid")} tone="success" />
+                <StatCard label="Awaiting payment" value={total((s) => s === "sent")} />
+                <StatCard label="Overdue" value={total((s) => s === "overdue")} tone="error" />
               </div>
 
               <Panel className="overflow-x-auto">
@@ -50,7 +64,7 @@ function InvoicesPage() {
                         <td className="py-3 text-muted-foreground">{invoice.project}</td>
                         <td className="py-3 text-muted-foreground">{invoice.issuedAt}</td>
                         <td className="py-3 text-muted-foreground">{invoice.dueAt}</td>
-                        <td className="py-3 text-end font-medium">{money(invoice.amount, invoice.currency)}</td>
+                        <td className="py-3 text-end font-medium"><MoneyAmount amount={invoice.amount} currency={invoice.currency} /></td>
                         <td className="py-3 text-end">
                           <StatusPill status={invoice.status} />
                         </td>
