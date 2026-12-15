@@ -182,7 +182,9 @@ def test_an_approved_sheet_is_billed_from_the_funded_balance_once(hourly):
     txn = LedgerTransaction.objects.get(reference=f"timesheet:{ts.uuid}")
     assert sum(e.debit for e in txn.entries.all()) == sum(e.credit for e in txn.entries.all())
     assert ledger.account_balance("client_funds", user=client) == Decimal("320.00")
-    assert ledger.account_balance("provider_earnings", user=puser) == Decimal("171.00")  # 5% fee: the client is on the individual plan
+    assert ledger.account_balance("provider_earnings", user=puser) == Decimal(
+        "171.00"
+    )  # 5% fee: the client is on the individual plan
     assert LedgerTransaction.objects.filter(reference=f"timesheet:{ts.uuid}").count() == 1
     ts.refresh_from_db()
     assert ts.billing_status == "billed"
@@ -326,7 +328,11 @@ def test_both_contract_pdfs_have_selectable_text_and_a_stable_hash():
         joined = "\n".join(texts)
         assert c.reference in joined and (c.content_sha256 or "") in joined
         if doc["lang"] == "ar":
-            assert b"/ToUnicode" in data and has_arabic_phrase(texts, "التوقيعات") and has_arabic_phrase(texts, "النسخة")
+            assert (
+                b"/ToUnicode" in data
+                and has_arabic_phrase(texts, "التوقيعات")
+                and has_arabic_phrase(texts, "النسخة")
+            )
         else:
             assert "Signatures" in joined and "Version" in joined
     # the same contract renders to the same bytes, so the stored hash is reproducible

@@ -21,9 +21,9 @@ from apps.core import audit
 
 from . import gateways, ledger
 from .models import (
-    FeeSchedule,
     OPEN_INTENT_STATUSES,
     Contract,
+    FeeSchedule,
     Invoice,
     Order,
     OrderStatus,
@@ -31,7 +31,6 @@ from .models import (
     PaymentStatus,
     Quote,
 )
-
 
 CENT = Decimal("0.01")
 
