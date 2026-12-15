@@ -315,3 +315,21 @@ class TestSquad:
             format="json",
         )
         assert r.status_code == 400
+
+
+# ── engines ─────────────────────────────────────────────────────────────────────────────────
+@pytest.mark.django_db
+def test_spec11_engines_registered_and_close_due_requests():
+    from apps.buying.models import SolutionEstimateRequest
+    from apps.engine import registry, runner
+
+    names = {s.name: s for s in registry.all_engines()}
+    assert names["buying.close_estimates"].queue == "default"
+    assert names["discovery.purge_anonymous"].queue == "bulk"
+    req = SolutionEstimateRequest.objects.create(
+        solution=_solution(), client=UserFactory(), deadline=timezone.now() - timedelta(hours=1)
+    )
+    run = runner.execute("buying.close_estimates", {"run_key": "t1"})
+    assert run.output_ref == {"closed": 1}
+    req.refresh_from_db()
+    assert req.status == "not_enough"
