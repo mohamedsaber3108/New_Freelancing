@@ -94,6 +94,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # USAM: attach request_id + correlation to every request/log line.
     "apps.core.middleware.RequestContextMiddleware",
+    # USAM: 64 KB body limit on the views listed in apps/core/public_views.py.
+    "apps.core.public_views.PublicBodyLimitMiddleware",
     # USAM: resolve tenant/workspace context from authenticated identity.
     "apps.core.middleware.TenantContextMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -189,7 +191,7 @@ REST_FRAMEWORK = {
     # REMOTE_ADDR (a client cannot spoof it). Set to the real proxy count in deploy.
     "NUM_PROXIES": config("NUM_PROXIES", default=0, cast=int),
     "DEFAULT_THROTTLE_RATES": {
-        "anon": "60/min",
+        "anon": config("THROTTLE_ANON", default="30/min"),
         "user": "1000/min",
         # T5 stricter per-endpoint scopes (owner may change; see plan DECISIONS).
         "auth_login": config("THROTTLE_AUTH_LOGIN", default="10/min"),
@@ -330,6 +332,8 @@ SUPPORTED_CURRENCIES = config("SUPPORTED_CURRENCIES", default="EGP,SAR,AED,USD,E
 PAYMENT_GATEWAY = config("PAYMENT_GATEWAY", default="mock")
 STRIPE_SECRET_KEY = config("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
+# Dev and tests only. Never set this in production: it makes the webhook trust unsigned bodies.
+STRIPE_WEBHOOK_ALLOW_UNSIGNED = config("STRIPE_WEBHOOK_ALLOW_UNSIGNED", default=False, cast=bool)
 
 # ── AI layer (M9) ──────────────────────────────────────────────────────────
 # Default = deterministic provider: no external key required, fully offline + testable.

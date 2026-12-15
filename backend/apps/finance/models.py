@@ -119,6 +119,9 @@ class LedgerTransaction(BaseModel):
     class Meta:
         db_table = "finance_ledger_transaction"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["kind", "reference"], name="uniq_ledger_kind_ref"),
+        ]
 
 
 class LedgerEntry(BaseModel):
@@ -258,6 +261,12 @@ class PaymentStatus(models.TextChoices):
     SUCCEEDED = "succeeded", "Succeeded"
     FAILED = "failed", "Failed"
     REFUNDED = "refunded", "Refunded"
+    # Provider event disagrees with our record (amount/currency). A human decides; never settles.
+    NEEDS_REVIEW = "needs_review", "Needs review"
+
+
+# An order may have at most one intent in these states at a time.
+OPEN_INTENT_STATUSES = ("processing", "requires_payment", "needs_review")
 
 
 class PaymentIntent(BaseModel):
@@ -286,6 +295,13 @@ class PaymentIntent(BaseModel):
     class Meta:
         db_table = "finance_payment_intent"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order"],
+                condition=models.Q(status__in=OPEN_INTENT_STATUSES),
+                name="uniq_open_intent_per_order",
+            ),
+        ]
 
 
 class Payout(BaseModel):
