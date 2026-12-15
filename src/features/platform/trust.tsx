@@ -1,4 +1,5 @@
 /** Trust score, verification tracks and outcome reviews. */
+import { Link } from "@tanstack/react-router";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
@@ -12,7 +13,36 @@ import { Panel, Text } from "@/design-system/primitives";
 import { ConfirmAction, MetricBar, Section, StatusPill } from "@/features/org/kit";
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
 import { useReviewSubjects, useSubmitReview, useTrustProfile } from "@/hooks/use-platform";
-import type { ReviewCriteria } from "@/types/platform";
+import { useI18n } from "@/i18n/provider";
+import type { ReviewCriteria, TrustProfile } from "@/types/platform";
+
+const BADGE_LABEL: Record<string, string> = {
+  identity_verified: "Identity verified",
+  business_verified: "Business verified",
+  skill_tested: "Skill-tested",
+  usam_verified_pro: "USAM Verified Pro",
+  fast_responder: "Fast responder",
+};
+
+/** Spec 09: DSS shown only from the minimum sample ("New talent" before), plus badges. */
+function TrustChips({ data }: { data: TrustProfile }) {
+  const { tr } = useI18n();
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      {data.dss && !data.dss.visible ? <Badge variant="outline">{tr("New talent")}</Badge> : null}
+      {(data.badges ?? []).map((b) => (
+        <Badge key={`${b.kind}-${b.skill ?? ""}`} variant="secondary" className="gap-1">
+          <BadgeCheck className="size-3.5" aria-hidden />
+          {tr(BADGE_LABEL[b.kind] ?? b.kind)}
+          {b.skill ? <bdi dir="auto">· {b.skill}</bdi> : null}
+        </Badge>
+      ))}
+      <Link to="/help/delivery-success-score" className="text-primary underline-offset-4 hover:underline">
+        {tr("How the score works")}
+      </Link>
+    </div>
+  );
+}
 
 export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
   const trust = useTrustProfile();
@@ -38,6 +68,7 @@ export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground">{data.explanation}</p>
+              <TrustChips data={data} />
               <div className="grid gap-3 sm:grid-cols-2">
                 {data.factors.map((factor) => (
                   <MetricBar
@@ -92,15 +123,17 @@ export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
   );
 }
 
+// Spec 09: the five criteria the server accepts (apps/trust/reviews.py CRITERIA).
 const CRITERIA: { id: ReviewCriteria; label: string }[] = [
   { id: "quality", label: "Quality of work" },
   { id: "communication", label: "Communication" },
-  { id: "reliability", label: "Reliability" },
-  { id: "timeline", label: "Timeline" },
-  { id: "outcome", label: "Outcome delivered" },
+  { id: "timeliness", label: "Timeliness" },
+  { id: "value", label: "Value for money" },
+  { id: "would_rehire", label: "Would work together again" },
 ];
 
 export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
+  const { tr } = useI18n();
   const subjects = useReviewSubjects();
   const submit = useSubmitReview();
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -149,7 +182,7 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                   <Panel className="space-y-4">
                     {CRITERIA.map((criterion) => (
                       <div key={criterion.id} className="space-y-1">
-                        <Label>{criterion.label}</Label>
+                        <Label>{tr(criterion.label)}</Label>
                         <div className="flex gap-2">
                           {[1, 2, 3, 4, 5].map((value) => (
                             <Button
@@ -199,7 +232,11 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                     {error ? <p className="text-sm text-destructive">{error}</p> : null}
                     {submit.isSuccess ? (
                       <p className="text-sm font-medium text-success">
-                        Review published. It now counts towards reputation and rehire signals.
+                        {submit.data?.status === "held"
+                          ? tr("Review saved. The USAM team checks it before it can be shown.")
+                          : tr(
+                              "Review saved. It becomes public when the other side submits theirs, or 14 days after yours.",
+                            )}
                       </p>
                     ) : null}
                     {submit.isError ? (
@@ -214,7 +251,9 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                     <ConfirmAction
                       trigger={<Button disabled={submit.isPending}>Publish review</Button>}
                       title="Publish this review"
-                      description="Public reviews are permanent and visible on the provider's profile."
+                      description={tr(
+                        "Reviews are double-blind: neither side sees the other's review until both are in, or 14 days pass. Then it is public and cannot be edited.",
+                      )}
                       details={[
                         { label: "Overall", value: overall ? overall.toFixed(1) : "—" },
                         { label: "Private feedback", value: privateOn ? "Included" : "None" },
@@ -229,10 +268,10 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                         }
                         setError(null);
                         submit.mutate({
-                          subjectId: activeId,
-                          scores,
-                          publicNote,
-                          privateNote: privateOn ? privateNote : "",
+                          projectId: activeId,
+                          criteria: scores,
+                          body: publicNote,
+                          privateFeedback: privateOn ? privateNote : "",
                         });
                       }}
                     />

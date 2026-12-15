@@ -8,7 +8,7 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
+Totals: real 157, partial 2, mock 38, hidden 11 (of 208 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/client/calendar` | `src/routes/client.calendar.tsx` | real | All API paths served by backend |
 | `/client/consultations` | `src/routes/client.consultations.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client/discover` | `src/routes/client.discover.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/client/disputes` | `src/routes/client.disputes.tsx` | real | All API paths served by backend |
+| `/client/disputes` | `src/routes/client.disputes.tsx` | real | Static content, no API call |
 | `/client/documents` | `src/routes/client.documents.tsx` | real | All API paths served by backend |
 | `/client/finance` | `src/routes/client.finance.tsx` | real | All API paths served by backend |
 | `/client` | `src/routes/client.index.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
@@ -154,6 +154,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/freelancer/skills` | `src/routes/freelancer.skills.tsx` | real | All API paths served by backend |
 | `/freelancer` | `src/routes/freelancer.tsx` | real | Static content, no API call |
 | `/help` | `src/routes/help.tsx` | real | Static content, no API call |
+| `/help_/delivery-success-score` | `src/routes/help_.delivery-success-score.tsx` | real | Static content, no API call |
 | `/hire/$skill/$city` | `src/routes/hire.$skill.$city.tsx` | real | Static content, no API call |
 | `/how-it-works` | `src/routes/how-it-works.tsx` | real | Static content, no API call |
 | `/` | `src/routes/index.tsx` | real | All API paths served by backend |
@@ -204,6 +205,7 @@ Totals: real 155, partial 2, mock 38, hidden 11 (of 206 files).
 | `/settings` | `src/routes/settings.tsx` | real | Static content, no API call |
 | `/sitemap.xml` | `src/routes/sitemap[.]xml.tsx` | hidden | Generated XML file |
 | `/sitemaps/$kind/$page` | `src/routes/sitemaps.$kind.$page.tsx` | real | Static content, no API call |
+| `/skill-tests` | `src/routes/skill-tests.tsx` | real | Static content, no API call |
 | `/solutions/$slug` | `src/routes/solutions.$slug.tsx` | real | All API paths served by backend |
 | `/solutions` | `src/routes/solutions.index.tsx` | real | All API paths served by backend |
 | `/status` | `src/routes/status.tsx` | real | All API paths served by backend |

@@ -135,6 +135,17 @@ def payload_from_dispute(d) -> dict:
                 "text": str(item.get("text") or item.get("title") or item.get("label") or "")[:500],
             }
         )
+    # Spec 09: evidence rows added through the dispute workflow, each with its side.
+    rows = getattr(d, "evidence_items", None)
+    for item in rows.all() if rows is not None and d.pk else []:
+        evidence.append(
+            {
+                "id": f"D{len(evidence) + 1}",
+                "side": item.side if item.side in ("client", "provider") else "unknown",
+                "date": item.created_at.date().isoformat(),
+                "text": (item.text or f"{item.kind} {item.file_ref or item.message_ref}")[:500],
+            }
+        )
     claims = []
     if d.reason:
         opener = (

@@ -28,6 +28,7 @@ from . import (  # noqa: F401 - importing the modules defines the engines
     explain,
     moderation,
     proposal,
+    vetting,
 )
 from .base import ENGINES, EngineDef
 

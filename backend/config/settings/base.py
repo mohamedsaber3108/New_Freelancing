@@ -217,8 +217,19 @@ REST_FRAMEWORK = {
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
         "proposal_write": "30/min",
+        "skilltest_start": "10/hour",
+        "dispute_open": "10/hour",
     },
 }
+
+# ── Trust, reputation and disputes (Spec 09) ─────────────────────────────
+# A dispute decision that moves money for a milestone of at least this amount needs a second
+# staff member to approve it. 0 = every decision (the safer reading of the spec).
+DISPUTE_CHECKER_MIN_AMOUNT = config("DISPUTE_CHECKER_MIN_AMOUNT", default="0")
+# Identity checks: only "manual" (a staff decision) exists. No paid provider is wired in.
+KYC_PROVIDER = config("KYC_PROVIDER", default="manual")
+# A fraud risk score at the hold level stops payouts until staff clear it.
+FRAUD_PAYOUT_HOLD_ENABLED = config("FRAUD_PAYOUT_HOLD_ENABLED", default=True, cast=bool)
 
 # ── Login lockout + step-up (T5) ─────────────────────────────────────────
 AUTH_LOCKOUT_FAILURES = config("AUTH_LOCKOUT_FAILURES", default=5, cast=int)
