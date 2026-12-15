@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateBooking } from "@/hooks/use-platform-data";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { BookingConfirmation, ExpertProfile } from "@/types/offering";
 
 export function BookingFlow({ expert }: { expert: ExpertProfile }) {
+  const { tr } = useI18n();
   const firstType = expert.consultationTypes[0];
   const [typeId, setTypeId] = useState(firstType?.id ?? "");
   const [slot, setSlot] = useState<{ id: string; date: string; time: string } | null>(null);
@@ -74,6 +76,12 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
           <Row label="When" value={`${confirmation.date} at ${confirmation.time} (${confirmation.timezone})`} />
           <Row label="Length" value={`${confirmation.durationMinutes} minutes`} />
         </dl>
+        {confirmation.paymentRequired ? (
+          <p className="text-sm">
+            {tr("The slot is held for you. Payment for consultations is not open yet, so nothing was charged and no call link exists yet.")}
+          </p>
+        ) : null}
+        {confirmation.agenda.length ? (
         <div className="space-y-2">
           <Text token="label">Agenda</Text>
           <ul className="space-y-1.5 text-sm">
@@ -85,14 +93,19 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
             ))}
           </ul>
         </div>
-        <p className="text-sm text-muted-foreground">{confirmation.joinInstructions}</p>
+        ) : null}
+        {confirmation.joinInstructions ? (
+          <p className="text-sm text-muted-foreground">{confirmation.joinInstructions}</p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
-          <Button asChild>
-            <a href={confirmation.meetingUrl} target="_blank" rel="noreferrer">
-              <Video className="size-4" aria-hidden />
-              Join link
-            </a>
-          </Button>
+          {confirmation.meetingUrl ? (
+            <Button asChild>
+              <a href={confirmation.meetingUrl} target="_blank" rel="noreferrer">
+                <Video className="size-4" aria-hidden />
+                Join link
+              </a>
+            </Button>
+          ) : null}
           <Button variant="outline" onClick={() => setConfirmation(null)}>
             Book another session
           </Button>

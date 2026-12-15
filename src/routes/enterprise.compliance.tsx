@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
-import { OrgSectionPage } from "@/features/org/section-page";
+import { OnRequestPage } from "@/features/enterprise/on-request";
 
 export const Route = createFileRoute("/enterprise/compliance")({
-  head: () => meta("Compliance — USAM workforce OS", "Verification, documents, expiry, country, classification and audit."),
+  head: () => meta("Compliance — USAM enterprise", "Compliance reviews and documents for your workforce."),
   component: () => (
-    <OrgSectionPage
-      persona="enterprise"
-      sectionKey="compliance"
+    <OnRequestPage
       title="Compliance"
-      description="Verification, documents, expiry, country, classification and audit."
+      description="Compliance reviews and documents for your workforce."
+      topic="Compliance"
     />
   ),
 });

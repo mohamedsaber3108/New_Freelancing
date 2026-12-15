@@ -1,16 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
-import { OrgSectionPage } from "@/features/org/section-page";
+import { ApprovalsPage } from "@/features/business/business-os";
 
 export const Route = createFileRoute("/business/approvals")({
-  head: () => meta("Approvals — USAM business workspace", "Everything waiting on a decision, and who owns it."),
-  component: () => (
-    <OrgSectionPage
-      persona="business"
-      sectionKey="approvals"
-      title="Approvals"
-      description="Everything waiting on a decision, and who owns it."
-    />
-  ),
+  head: () => meta("Approvals — USAM business", "Payments above a limit wait for the right role."),
+  component: () => <ApprovalsPage persona="business" />,
 });

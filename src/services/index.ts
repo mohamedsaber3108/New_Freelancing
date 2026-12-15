@@ -15,6 +15,16 @@ import type {
   ProjectWorkspace,
   Workspace,
 } from "@/types/org";
+import type {
+  ApprovalPolicy,
+  ApprovalRequest,
+  BudgetStatus,
+  ConsolidatedInvoice,
+  Membership,
+  PoolEntry,
+  PoolSearchResult,
+  SpendAnalytics,
+} from "@/types/business";
 import type { DiscoveryFilters, DiscoveryItem, DiscoveryResponse } from "@/types/discovery";
 import type {
   BookingConfirmation,
@@ -61,6 +71,7 @@ import type {
   DynamicQuote,
   ExtractedBrief,
   FundingResult,
+  IntakeSession,
   InterviewKit,
   MatchCandidate,
   PaymentLinkView,
@@ -282,9 +293,14 @@ export const discoveryService = {
 
 export const engagementService = {
   analyze: (payload: { text: string; attachments: number }) =>
-    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn; ai?: AiRunDescriptor }>("/engagement/analyze", {
+    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn; ai?: AiRunDescriptor; session?: IntakeSession }>(
+      "/engagement/analyze",
+      { method: "POST", body: payload },
+    ),
+  claim: (claimKey: string) =>
+    apiRequest<{ claimed: boolean; sessionId: string }>("/engagement/claim", {
       method: "POST",
-      body: payload,
+      body: { claimKey },
     }),
   reply: (payload: { text: string; turnIndex: number }) =>
     apiRequest<DiscoveryTurn>("/engagement/reply", { method: "POST", body: payload }),
@@ -423,6 +439,58 @@ export const orgService = {
     apiRequest<OrgMember>("/org/members/invite", { method: "POST", body: payload }),
   org: () => apiRequest<{ departments: string[]; teams: string[]; workspaces: Workspace[] }>("/org/org"),
   procurement: () => apiRequest<Procurement>("/org/procurement"),
+};
+
+/* ------------------------- Business OS (Spec 11 req 4) ------------------------ */
+
+const orgPath = (org: string) => `/organizations/${encodeURIComponent(org)}`;
+
+export const businessService = {
+  memberships: () => apiList<Membership>("/memberships"),
+  policies: (org: string) =>
+    apiRequest<{ results: ApprovalPolicy[] }>(`/organizations/${encodeURIComponent(org)}/approval-policies`),
+  createPolicy: (org: string, body: { threshold: string; currency: string; approverRoles: string[] }) =>
+    apiRequest<ApprovalPolicy>(`/organizations/${encodeURIComponent(org)}/approval-policies`, { method: "POST", body }),
+  disablePolicy: (org: string, id: string) =>
+    apiRequest<null>(`/organizations/${encodeURIComponent(org)}/approval-policies/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  approvals: (org: string) =>
+    apiRequest<{ results: ApprovalRequest[] }>(`/organizations/${encodeURIComponent(org)}/approvals`),
+  approve: (id: string, note: string) =>
+    apiRequest<ApprovalRequest>(`/approvals/${encodeURIComponent(id)}/approve`, { method: "POST", body: { note } }),
+  reject: (id: string, note: string) =>
+    apiRequest<ApprovalRequest>(`/approvals/${encodeURIComponent(id)}/reject`, { method: "POST", body: { note } }),
+  budgets: (org: string) =>
+    apiRequest<{ results: BudgetStatus[] }>(`/organizations/${encodeURIComponent(org)}/budgets`),
+  createBudget: (
+    org: string,
+    body: { name: string; amount: string; currency: string; period: string; alertPct: number; hardStop: boolean },
+  ) => apiRequest<BudgetStatus>(`/organizations/${encodeURIComponent(org)}/budgets`, { method: "POST", body }),
+  spend: (org: string) => apiRequest<SpendAnalytics>(`/organizations/${encodeURIComponent(org)}/spend`),
+  pool: (org: string) => apiRequest<{ results: PoolEntry[] }>(`/organizations/${encodeURIComponent(org)}/private-pool`),
+  addToPool: (org: string, body: { providerId: string; tags: string[] }) =>
+    apiRequest<PoolEntry>(`/organizations/${encodeURIComponent(org)}/private-pool`, { method: "POST", body }),
+  removeFromPool: (org: string, id: string) =>
+    apiRequest<null>(`/organizations/${encodeURIComponent(org)}/private-pool/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  poolSearch: (org: string, q: string) =>
+    apiRequest<{ results: PoolSearchResult[]; poolSize: number }>(
+      `/organizations/${encodeURIComponent(org)}/private-pool/search`,
+      { query: { q } },
+    ),
+  consolidatedInvoice: (org: string, year: number, month: number) =>
+    apiRequest<ConsolidatedInvoice>(`/finance/org/${encodeURIComponent(org)}/consolidated-invoice`, {
+      query: { year: String(year), month: String(month) },
+    }),
+};
+
+/** CSV paths, fetched with the session credential (see http-transport downloadAuthed). */
+export const businessDownloads = {
+  spendCsv: (org: string) => `${orgPath(org)}/spend.csv`,
+  invoiceCsv: (org: string, year: number, month: number) =>
+    `/finance/org/${encodeURIComponent(org)}/consolidated-invoice?year=${year}&month=${month}&export=csv`,
 };
 
 /* --------------------------- shared platform layer ------------------------- */

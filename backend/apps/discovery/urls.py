@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     AnalyzeView,
     BlueprintView,
+    ClaimSessionView,
     DiscoveryItemView,
     DiscoverySearchView,
     MatchesView,
@@ -19,6 +20,7 @@ urlpatterns = [
     # engagementService
     path("engagement/analyze", AnalyzeView.as_view(), name="engagement-analyze"),
     path("engagement/reply", ReplyView.as_view(), name="engagement-reply"),
+    path("engagement/claim", ClaimSessionView.as_view(), name="engagement-claim"),
     path("engagement/route", RouteView.as_view(), name="engagement-route"),
     path("engagement/blueprint", BlueprintView.as_view(), name="engagement-blueprint"),
     path("engagement/matches", MatchesView.as_view(), name="engagement-matches"),

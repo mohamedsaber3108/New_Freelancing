@@ -60,6 +60,19 @@ export type RoutePathId =
   | "managed_outcome"
   | "continuation";
 
+export type PriceBand = {
+  low: number;
+  median: number;
+  high: number;
+  currency: string;
+  sampleSize: number;
+  basis: string;
+  weeks: [number, number] | null;
+};
+
+/** Anonymous intake session (Spec 11): claimed by the account that registers next. */
+export type IntakeSession = { id: string; claimKey: string; expiresAt: string };
+
 export type RoutingOption = {
   id: RoutePathId;
   title: string;
@@ -69,8 +82,10 @@ export type RoutingOption = {
   estimatedConfidence?: "low" | "medium" | "high";
   why: string[];
   tradeoffs: string[];
-  estimatedCost: [number, number];
-  estimatedWeeks: [number, number];
+  /** Real catalog data only (25th-75th percentile) or null when too few rows exist. */
+  estimatedCost: [number, number] | null;
+  estimatedWeeks: [number, number] | null;
+  priceBand?: PriceBand | null;
   bestWhen: string;
   recommended: boolean;
 };

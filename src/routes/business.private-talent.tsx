@@ -1,16 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
-import { OrgSectionPage } from "@/features/org/section-page";
+import { PrivatePoolPage } from "@/features/business/business-os";
 
 export const Route = createFileRoute("/business/private-talent")({
-  head: () => meta("Private talent network — USAM business workspace", "Your reserved bench across departments."),
-  component: () => (
-    <OrgSectionPage
-      persona="business"
-      sectionKey="private-talent"
-      title="Private talent network"
-      description="Your reserved bench across departments."
-    />
-  ),
+  head: () => meta("Private talent pool — USAM business", "Providers your organization prefers, shown first in search."),
+  component: () => <PrivatePoolPage persona="business" />,
 });

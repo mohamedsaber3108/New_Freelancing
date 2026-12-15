@@ -91,6 +91,10 @@ class DiscoverySession(BaseModel):
     )
     problem = models.ForeignKey(Problem, on_delete=models.CASCADE, related_name="sessions")
     status = models.CharField(max_length=24, default="active")
+    # Anonymous intake (Spec 11 req 1.3): a session with no user lives until `expires_at`, then
+    # the purge removes it. Registering claims it (user set, expiry cleared).
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    claimed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "discovery_session"
