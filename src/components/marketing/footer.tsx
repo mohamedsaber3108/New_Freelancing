@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { Github, Linkedin, Twitter } from "lucide-react";
 
 import { BrandMark } from "@/components/marketing/navbar";
 import { CookieSettingsTrigger } from "@/components/consent/cookie-consent";
@@ -83,22 +82,6 @@ export function MarketingFooter() {
                 "Problem-first work. Describe the outcome you need — we route it to the right way to solve it, and prove it was delivered.",
               )}
             </p>
-            <div className="mt-4 flex items-center gap-2">
-              {[
-                { Icon: Twitter, label: "Twitter" },
-                { Icon: Linkedin, label: "LinkedIn" },
-                { Icon: Github, label: "GitHub" },
-              ].map(({ Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="focus-ring grid size-9 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <Icon className="size-4" aria-hidden />
-                </a>
-              ))}
-            </div>
           </div>
 
           {columns.map((column) => (

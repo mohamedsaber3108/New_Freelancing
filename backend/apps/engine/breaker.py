@@ -72,3 +72,22 @@ class CircuitBreaker:
             raise
         self.record_success()
         return result
+
+
+class _Guarded:
+    """Wraps a client object: every method call goes through the service's circuit breaker."""
+
+    def __init__(self, client, service: str):
+        self._client = client
+        self._breaker = CircuitBreaker(service)
+
+    def __getattr__(self, name):
+        attr = getattr(self._client, name)
+        if not callable(attr):
+            return attr
+        return lambda *a, **kw: self._breaker.call(attr, *a, **kw)
+
+
+def guarded(client, service: str):
+    """Return `client` with every call behind the breaker named `service` (Spec 03 Req 7)."""
+    return _Guarded(client, service)

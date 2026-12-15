@@ -25,9 +25,27 @@ _BATCH = 100
 _OPEN = (OutboxEvent.STATUS_PENDING, OutboxEvent.STATUS_FAILED)
 
 
-@shared_task(name="usam.core.publish_outbox")
-def publish_outbox(min_age_s: int = 0) -> int:
-    """Publish unpublished outbox events older than `min_age_s`. Returns the number published."""
+def _due(min_age_s: int):
+    cutoff = timezone.now() - timedelta(seconds=min_age_s)
+    return OutboxEvent.objects.filter(status__in=_OPEN, available_at__lte=cutoff)
+
+
+@shared_task(bind=True, name="usam.core.publish_outbox")
+def publish_outbox(self, min_age_s: int = 0, run_uuid: str | None = None) -> int:
+    """Publish unpublished outbox events older than `min_age_s`. Returns the number published.
+
+    Runs as the registered engine `core.publish_outbox` (an EngineRun row per sweep). A tick with
+    nothing to publish returns 0 without a row, so the 10 s beat does not write 8,640 empty runs
+    a day.
+    """
+    from apps.engine.tasks import run_scheduled
+
+    if run_uuid is None and not _due(min_age_s).exists():
+        return 0
+    return run_scheduled(self, "core.publish_outbox", {"min_age_s": min_age_s}, run_uuid=run_uuid)
+
+
+def sweep_outbox(min_age_s: int = 0) -> int:
     from apps.engine.dispatch import publish_event
 
     cutoff = timezone.now() - timedelta(seconds=min_age_s)

@@ -6,6 +6,7 @@ Money is Decimal internally; responses use {amount,currency} or formatted string
 
 from __future__ import annotations
 
+from django.db import transaction
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
 from rest_framework.exceptions import NotFound
@@ -16,6 +17,7 @@ from rest_framework.views import APIView
 
 from apps.core import audit
 from apps.core.events import emit
+from apps.engine import runner
 
 from . import commerce, pricing, projections, webhooks
 
@@ -221,7 +223,10 @@ class StripeWebhookView(APIView):
             raw = json.loads(payload or b"{}")
         except ValueError:
             raw = None
-        first_time = webhooks.handle_event(
-            "stripe", event, verified=bool(secret), raw=raw if isinstance(raw, dict) else None
-        )
-        return Response({"received": True, "duplicate": not first_time})
+        with transaction.atomic():
+            row, created = webhooks.store_event(
+                "stripe", event, verified=bool(secret), raw=raw if isinstance(raw, dict) else None
+            )
+            if created:
+                runner.enqueue("payment.process_event", {"event_uuid": str(row.uuid)})
+        return Response({"received": True, "duplicate": not created})

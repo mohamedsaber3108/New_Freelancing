@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 from django.db import IntegrityError, transaction
-from django.test import override_settings
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from apps.finance import commerce, ledger
@@ -204,7 +204,9 @@ def _event(evt_id, ref, amount=100000, currency="usd", etype="payment_intent.suc
 
 
 def _post(event):
-    return APIClient().post("/api/v1/webhooks/stripe", event, format="json")
+    # The event is applied by the `payment.process_event` engine, queued on commit.
+    with TestCase.captureOnCommitCallbacks(execute=True):
+        return APIClient().post("/api/v1/webhooks/stripe", event, format="json")
 
 
 @override_settings(STRIPE_WEBHOOK_ALLOW_UNSIGNED=True)

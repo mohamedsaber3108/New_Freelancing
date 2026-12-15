@@ -149,7 +149,7 @@ class RefundRejectView(APIView):
         if not case:
             return Response({"detail": "Not found."}, status=404)
         before = {"status": case.status}
-        case.status = "rejected"
+        case.reject()
         case.save(update_fields=["status", "updated_at"])
         request.staff_action.change(
             resource_type="refund_case",

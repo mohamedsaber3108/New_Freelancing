@@ -88,7 +88,9 @@ class S3StorageProvider(ExportStorageProvider):
     def _client(self):
         import boto3  # imported lazily; only needed when S3 is actually used
 
-        return boto3.client("s3")
+        from apps.engine.breaker import guarded
+
+        return guarded(boto3.client("s3"), "s3")
 
     def available(self) -> bool:
         if not self._bucket:

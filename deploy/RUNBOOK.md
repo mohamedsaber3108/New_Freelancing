@@ -154,7 +154,15 @@ Setup (owner, once). Names only, values stay on the server:
 - AWS access: an instance role (preferred) or a named profile limited to `s3:PutObject` on that prefix.
 - 30-day retention: an S3 lifecycle rule on the prefix that expires objects after 30 days
   (set in the S3 console, "Management", "Lifecycle rules"). The script deletes nothing in S3.
-- Schedule daily, for example a cron line for the deploy user:
+- Ready-made files (owner installs them, nothing here runs by itself): `deploy/backup-lifecycle.json`
+  is the 30-day expiry rule (edit `Prefix` to your backup prefix, then apply it with
+  `aws s3api put-bucket-lifecycle-configuration --bucket <bucket> --lifecycle-configuration file://deploy/backup-lifecycle.json`).
+  `deploy/systemd/usam-backup.service` and `.timer` run `backup.sh` daily at 03:15; copy them to
+  `/etc/systemd/system/`, create `/etc/usam/backup.env` with the names above, then
+  `systemctl enable --now usam-backup.timer`.
+- The weekly restore test stays a manual step on purpose: it needs the private key, which must not
+  live on the server. Put it in the owner's calendar.
+- Or schedule daily with a cron line for the deploy user instead of the timer:
   `15 3 * * * EXPECTED_HOSTNAME=<hostname> BACKUP_S3_URI=<uri> BACKUP_GPG_RECIPIENT=<key id> /path/to/repo/deploy/backup.sh`
   Each run appends `backup name=<file> result=ok` (or `UPLOAD-FAILED`) to `deploy.log`.
 
