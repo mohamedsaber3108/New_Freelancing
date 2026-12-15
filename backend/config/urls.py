@@ -9,6 +9,7 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
+from apps.core.metrics import metrics_view
 from apps.core.views import health_live, health_ready
 
 urlpatterns = [
@@ -20,6 +21,7 @@ urlpatterns = [
     path("api/v1/health/", health_ready, name="api-health"),
     path("api/v1/health/live/", health_live, name="api-health-live"),
     path("api/v1/health/ready/", health_ready, name="api-health-ready"),
+    path("metrics", metrics_view, name="metrics"),  # off unless METRICS_ENABLED, internal only
     # OpenAPI / docs
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),

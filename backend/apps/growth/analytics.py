@@ -29,19 +29,21 @@ from .models import AnalyticsEvent
 logger = logging.getLogger("usam")
 
 # Ordered funnel. Names are what staff see; `SOURCE_EVENTS` says which outbox event feeds each.
-# "Contract signed" is not tracked: the finance Contract row has no owner, so no event can be tied
-# to a user without guessing.
+# "Contract signed" comes from the `contract.signed` outbox event, tied to the user who signed
+# (the Signature row for that contract and role).
 FUNNEL_STEPS = (
     "intake_started",
     "brief_ready",
     "route_chosen",
     "proposal_sent",
+    "contract_signed",
     "funded",
     "accepted",
 )
 SOURCE_EVENTS = {
     "discovery.requested": "intake_started",
     "proposal.sent": "proposal_sent",
+    "contract.signed": "contract_signed",
     "order.funded": "funded",
     "milestone.accepted": "accepted",
 }

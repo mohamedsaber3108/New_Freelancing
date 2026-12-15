@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
@@ -49,7 +50,7 @@ function ShortlistPage() {
                   <tr key={candidate.id} className="border-t border-border">
                     <td className="p-3 font-medium">{candidate.name}</td>
                     <td className="p-3">{candidate.score}%</td>
-                    <td className="p-3">{money(candidate.indicativePrice, candidate.currency)}</td>
+                    <td className="p-3"><MoneyAmount amount={candidate.indicativePrice} currency={candidate.currency} maximumFractionDigits={0} /></td>
                     <td className="p-3">{candidate.startWithinDays} days</td>
                     <td className="p-3 capitalize">{candidate.risk.level}</td>
                     <td className="p-3 capitalize">

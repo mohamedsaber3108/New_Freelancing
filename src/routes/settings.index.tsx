@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { KeyRound, Languages, Moon, ShieldCheck, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/settings/")({
 });
 
 function SettingsPage() {
-  const { locale, setLocale, isRtl } = useI18n();
+  const { locale, setLocale, isRtl, tr } = useI18n();
   const theme = usePreferencesStore((s) => s.theme);
   const setTheme = usePreferencesStore((s) => s.setTheme);
 
@@ -71,6 +71,13 @@ function SettingsPage() {
               </Button>
             ))}
           </div>
+        </Panel>
+
+        <Panel className="space-y-4 lg:col-span-2">
+          <SectionHeading title={tr("Referrals")} description={tr("Share your code and see who joined.")} />
+          <Button asChild variant="outline" size="sm">
+            <Link to="/settings/referrals">{tr("Invite people")}</Link>
+          </Button>
         </Panel>
 
         <Panel className="space-y-4 lg:col-span-2">

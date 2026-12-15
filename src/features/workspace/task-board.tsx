@@ -9,7 +9,7 @@ import { AsyncState, CardSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/design-system/primitives";
-import { useBoard, useEngagementMutation } from "@/hooks/use-engagement";
+import { useBoard, useEngagementMutation, usePatchTask } from "@/hooks/use-engagement";
 import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type Board, type Task } from "@/services/engagement";
@@ -118,10 +118,7 @@ export function TaskBoard({
   const add = useEngagementMutation((b: { title: string; columnId?: string }) =>
     engagementService.addTask(projectId, b),
   );
-  const patch = useEngagementMutation(
-    (a: { id: string; body: Parameters<typeof engagementService.patchTask>[2] }) =>
-      engagementService.patchTask(projectId, a.id, a.body),
-  );
+  const patch = usePatchTask(projectId);
   const del = useEngagementMutation((id: string) => engagementService.deleteTask(projectId, id));
 
   const move = (id: string, columnId: string, position: number) =>

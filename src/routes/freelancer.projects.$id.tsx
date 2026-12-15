@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -82,7 +83,7 @@ function ProjectDetailPage() {
                           <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-sm font-medium">{money(milestone.amount)}</span>
+                          <span className="text-sm font-medium"><MoneyAmount amount={milestone.amount} currency={"USD"} maximumFractionDigits={0} /></span>
                           <StatusPill status={submitted ? "in_review" : milestone.status} />
                           {submitted ? (
                             <span className="text-xs text-muted-foreground">

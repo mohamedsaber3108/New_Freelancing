@@ -1,4 +1,5 @@
 /** Shared create/edit form for productised freelancer services, with pricing intelligence. */
+import { MoneyAmount } from "@/design-system/money-amount";
 import { useState } from "react";
 import { Plus, Sparkles, Trash2 } from "lucide-react";
 
@@ -394,7 +395,7 @@ export function ServiceForm({
                   )
                 }
               >
-                Use {money(pricing.data.recommended)}
+                Use <MoneyAmount amount={pricing.data.recommended} currency={"USD"} maximumFractionDigits={0} />
               </Button>
               <p className="text-xs text-muted-foreground">
                 This is a suggestion. Your price is always yours to set.
