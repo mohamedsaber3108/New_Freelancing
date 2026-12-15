@@ -6,6 +6,7 @@ Staff APIs are in `staff_views.py` and `apps.staffapi`.
 
 from __future__ import annotations
 
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -38,7 +39,7 @@ class _Base(APIView):
 
 
 # ── reviews ──────────────────────────────────────────────────────────────────
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class ReviewStatusView(_Base):
     """GET platform/review-status?projectId=: what the caller may see about a contract's reviews."""
 
@@ -57,7 +58,7 @@ class ReviewStatusView(_Base):
         return Response(reviews.status_for(request.user, project))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class ReviewRespondView(_Base):
     """POST platform/review-respond {reviewId, text}: the provider's one public response."""
 
@@ -69,7 +70,7 @@ class ReviewRespondView(_Base):
 
 
 # ── help centre ────────────────────────────────────────────────────────────────
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DssFormulaView(APIView):
     """GET trust/help/dss: the DSS formula, weights and level thresholds, from the code itself.
     Public (help centre)."""
@@ -83,14 +84,14 @@ class DssFormulaView(APIView):
 
 
 # ── verification ──────────────────────────────────────────────────────────────
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class VerificationStatusView(_Base):
     def get(self, request):
         return Response(_list(kyc.status_for(request.user)))
 
 
 # ── skill tests ───────────────────────────────────────────────────────────────
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class SkillTestListView(_Base):
     def get(self, request):
         rows = [
@@ -109,7 +110,7 @@ class SkillTestListView(_Base):
         return Response(_list(rows))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class SkillTestStartView(_Base):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "skilltest_start"
@@ -122,7 +123,7 @@ class SkillTestStartView(_Base):
         return Response(skilltests.taking_view(attempt))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class SkillAttemptView(_Base):
     def get(self, request, uuid):
         attempt = (
@@ -135,21 +136,21 @@ class SkillAttemptView(_Base):
         )
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class SkillAttemptAnswersView(_Base):
     def post(self, request, uuid):
         attempt = skilltests.save_answers(request.user, uuid, request.data.get("answers"))
         return Response({"saved": len(attempt.answers or {})})
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class SkillAttemptSubmitView(_Base):
     def post(self, request, uuid):
         attempt = skilltests.submit(request.user, uuid, request.data.get("answers"))
         return Response(skilltests.result_view(attempt))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class SkillAttemptListView(_Base):
     """The caller's own results. Other people only ever see the public badge."""
 
@@ -164,7 +165,7 @@ class SkillAttemptListView(_Base):
 
 
 # ── vetting ───────────────────────────────────────────────────────────────────
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class VettingMeView(_Base):
     def get(self, request):
         case = vetting.open_case(_provider(request.user))
@@ -179,7 +180,7 @@ class VettingMeView(_Base):
         return Response({"case": vetting.case_view(case)})
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class VettingInterviewView(_Base):
     def post(self, request):
         case = vetting.open_case(_provider(request.user))
@@ -194,7 +195,7 @@ class VettingInterviewView(_Base):
 
 
 # ── disputes ──────────────────────────────────────────────────────────────────
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DisputeListView(_Base):
     def get(self, request):
         rows = [
@@ -204,7 +205,7 @@ class DisputeListView(_Base):
         return Response(_list(rows))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DisputableMilestonesView(_Base):
     """Funded milestones of the caller's contracts with no open dispute: what they may dispute."""
 
@@ -212,7 +213,7 @@ class DisputableMilestonesView(_Base):
         return Response(_list(disputes.disputable_milestones(request.user)))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DisputeOpenView(_Base):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "dispute_open"
@@ -227,14 +228,14 @@ class DisputeOpenView(_Base):
         return Response(disputes.party_view(request.user, d))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DisputeDetailView(_Base):
     def get(self, request, uuid):
         d, _ = disputes.party_dispute(request.user, uuid)
         return Response(disputes.party_view(request.user, d))
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DisputeEvidenceView(_Base):
     def post(self, request, uuid):
         data = request.data
@@ -249,7 +250,7 @@ class DisputeEvidenceView(_Base):
         return Response({"id": str(item.uuid)})
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DisputeProposalView(_Base):
     def post(self, request, uuid):
         if "amountToClient" not in request.data:
@@ -260,7 +261,7 @@ class DisputeProposalView(_Base):
         return Response({"id": str(p.uuid), "status": p.status})
 
 
-@extend_schema(tags=["trust"], responses=_OK)
+@extend_schema(tags=["trust"], request=OpenApiTypes.OBJECT, responses=_OK)
 class DisputeProposalRespondView(_Base):
     """Accepting a split moves money, so it needs a fresh step-up like other money actions."""
 
