@@ -74,3 +74,36 @@ def can_commit(provider, additional_hours: int) -> bool:
 
 def remaining_hours(provider) -> int:
     return max(0, weekly_capacity(provider) - committed_hours(provider))
+
+
+def forecast(provider, weeks: int = 8, today=None) -> list[dict]:
+    """Committed hours against capacity for the next `weeks` weeks (weeks start on Monday).
+
+    A week that falls fully inside a vacation has capacity 0. Commitments count when their
+    date range touches the week; a commitment with no dates counts in every week.
+    """
+    from datetime import date, timedelta
+
+    today = today or date.today()
+    start = today - timedelta(days=today.weekday())
+    plan = getattr(provider, "availability_plan", None)
+    cap_hours = weekly_capacity(provider)
+    commitments = list(provider.commitments.all())
+    out = []
+    for i in range(weeks):
+        mon = start + timedelta(weeks=i)
+        sun = mon + timedelta(days=6)
+        committed = sum(
+            c.hours_per_week
+            for c in commitments
+            if (c.starts_on is None or c.starts_on <= sun)
+            and (c.ends_on is None or c.ends_on >= mon)
+        )
+        away = any(
+            (a := _day(v.get("from"))) and (b := _day(v.get("to"))) and a <= mon and b >= sun
+            for v in (plan.vacations if plan else None) or []
+        )
+        out.append(
+            {"week": mon.isoformat(), "committed": committed, "capacity": 0 if away else cap_hours}
+        )
+    return out

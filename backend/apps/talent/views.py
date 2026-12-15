@@ -267,7 +267,7 @@ class FreelancerCapacityView(APIView):
                 "utilisationPct": util,
                 "overbooked": cap.committed_hours(provider) > cap.weekly_capacity(provider),
                 "workload": workload,
-                "forecast": [],
+                "forecast": cap.forecast(provider),
                 "advice": (["You are near full capacity."] if util >= 80 else []),
             }
         )

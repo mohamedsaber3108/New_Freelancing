@@ -64,7 +64,8 @@ class SavedSearchesView(APIView):
 
     def get(self, request):
         rows = SavedSearch.objects.filter(user=request.user, kind="request")
-        return Response({"results": [_search_doc(s) for s in rows]})
+        docs = [_search_doc(s) for s in rows]
+        return Response({"count": len(docs), "next": None, "previous": None, "results": docs})
 
     @extend_schema(request=None, responses={201: OpenApiResponse(description="Saved search")})
     def post(self, request):
@@ -113,7 +114,7 @@ class SavedSearchDetailView(APIView):
 
     def delete(self, request, search_id):
         self._row(request, search_id).delete()
-        return Response(status=204)
+        return Response({"deleted": True})
 
 
 # ── entitlements and Pro ─────────────────────────────────────────────────────────────────
@@ -169,7 +170,7 @@ class LeadDetailView(APIView):
 
     def delete(self, request, lead_id):
         freelancer_crm.delete_lead(request.user, lead_id)
-        return Response(status=204)
+        return Response({"deleted": True})
 
 
 @extend_schema(tags=["freelancer"], request=None, responses={201: _Body})
@@ -191,7 +192,7 @@ class ClientDetailView(APIView):
 
     def delete(self, request, client_id):
         freelancer_crm.delete_client(request.user, client_id)
-        return Response(status=204)
+        return Response({"deleted": True})
 
 
 # ── earnings ─────────────────────────────────────────────────────────────────────────────
@@ -214,6 +215,9 @@ class EarningsExportView(APIView):
                 raise ValueError
         except ValueError:
             raise ValidationError({"year": "Use a year like 2026."}) from None
+        if request.query_params.get("format") == "json":  # the web app saves the file itself
+            csv_text = freelancer_earnings.export_csv(request.user, year)
+            return Response({"filename": f"earnings-{year}.csv", "csv": csv_text})
         resp = HttpResponse(
             freelancer_earnings.export_csv(request.user, year), content_type="text/csv"
         )

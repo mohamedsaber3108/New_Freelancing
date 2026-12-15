@@ -75,7 +75,7 @@ def score(doc_card: dict, facts) -> tuple[int, list[dict], bool]:
         return 0, [], False
     if shared:
         total += round(60 * len(shared) / len(wanted))
-        reasons.append({"type": "skills", "label": ", ".join(sorted(shared))})
+        reasons.append({"type": "skills", "label": "Matches your skills"})
     if availability in ("available", "limited"):
         total += 15
         reasons.append({"type": "availability", "label": "You have room for new work"})
@@ -115,7 +115,7 @@ def feed(user) -> list[dict]:
             "summary": card["summary"],
             "engagementType": "project",
             "matchScore": total,
-            "whyMatched": reasons,
+            "whyMatched": [r["label"] for r in reasons],
             "budget": {
                 "min": 0,
                 "max": 0,

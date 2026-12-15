@@ -108,10 +108,14 @@ def test_index_feed_ranks_by_skills_and_hides_drafts_and_own(world, django_asser
         rows = client_for(me).get(FEED).json()["results"]
     # A request that names no known skill is listed after the matches, with no skills reason.
     assert [r["title"] for r in rows] == ["WordPress shop fix", "Logo needed"]
-    assert [w["type"] for w in rows[1]["whyMatched"]] == ["availability"]
+    assert rows[1]["whyMatched"] == ["You have room for new work"]
     top = rows[0]
     assert top["matchScore"] == 60 + 15 + 15  # skills, availability, budget
-    assert {w["type"] for w in top["whyMatched"]} == {"skills", "availability", "budget"}
+    assert top["whyMatched"] == [
+        "Matches your skills",
+        "You have room for new work",
+        "Budget meets your minimum",
+    ]
     assert top["skills"] == ["wordpress"]
 
 
@@ -122,7 +126,7 @@ def test_unavailable_provider_is_flagged_not_hidden(world):
     indexer.reindex("request")
     row = client_for(me).get(FEED).json()["results"][0]
     assert row["availabilityFit"]["fits"] is False
-    assert "availability" not in {w["type"] for w in row["whyMatched"]}
+    assert "You have room for new work" not in row["whyMatched"]
 
 
 @override_settings(FREELANCER_FEED_USE_INDEX=True)
@@ -133,7 +137,7 @@ def test_min_budget_preference_is_respected(world):
     MatchPreferences.objects.create(user=me, min_budget=9000)
     indexer.reindex("request")
     row = client_for(me).get(FEED).json()["results"][0]
-    assert "budget" not in {w["type"] for w in row["whyMatched"]}
+    assert "Budget meets your minimum" not in row["whyMatched"]
 
 
 @override_settings(SEARCH_INDEXING_ENABLED=True)
@@ -165,7 +169,7 @@ def test_saved_search_crud_is_private(db):
     assert cb.patch(f"{SEARCHES}/{sid}", {"active": False}, format="json").status_code == 404
     assert cb.delete(f"{SEARCHES}/{sid}").status_code == 404
     assert ca.patch(f"{SEARCHES}/{sid}", {"active": False}, format="json").json()["active"] is False
-    assert ca.delete(f"{SEARCHES}/{sid}").status_code == 204
+    assert ca.delete(f"{SEARCHES}/{sid}").json() == {"deleted": True}
 
 
 @pytest.mark.parametrize(

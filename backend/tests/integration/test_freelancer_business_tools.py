@@ -194,7 +194,7 @@ def test_lead_lifecycle_and_notes_append(db):
     assert [row["id"] for row in c.get("/api/v1/freelancer/leads").json()["results"]] == [
         lead["id"]
     ]
-    assert c.delete(url).status_code == 204 and Lead.objects.count() == 0
+    assert c.delete(url).json() == {"deleted": True} and Lead.objects.count() == 0
 
 
 def test_another_users_records_are_not_found(db):
@@ -257,7 +257,7 @@ def test_client_lifecycle_and_validation(db):
     assert c.patch(url, {"satisfaction": 9}, format="json").status_code == 400
     assert c.patch(url, {"risk": "none"}, format="json").status_code == 400
     assert c.patch(url, {"since": None}, format="json").json()["since"] == ""
-    assert c.delete(url).status_code == 204
+    assert c.delete(url).json() == {"deleted": True}
 
 
 def test_crm_row_limit(db):
@@ -368,6 +368,8 @@ def test_csv_export_has_only_own_rows_and_guards_formulas(paid):
     )
     assert last_year.content.decode().count("\n") == 1  # header only
     assert client_for(me).get("/api/v1/freelancer/earnings/export?year=abc").status_code == 400
+    as_json = client_for(me).get("/api/v1/freelancer/earnings/export?format=json").json()
+    assert as_json["filename"].startswith("earnings-") and as_json["csv"] == body
 
 
 # ── capacity and vacations ──────────────────────────────────────────────────────────────
@@ -444,3 +446,40 @@ def test_matching_treats_a_provider_on_vacation_as_unavailable(db):
     provider = type(provider).objects.get(pk=provider.pk)
     assert capacity.on_vacation(provider) is False
     assert matching.provider_features(provider)["availability"] == "available"
+
+
+def test_capacity_forecast_counts_commitments_and_vacations(db):
+    from apps.talent.models import CapacityCommitment
+
+    user = UserFactory()
+    provider = make_provider(user, "fc")
+    today = date(2026, 3, 4)  # a Wednesday; its week starts on Monday 2026-03-02
+    plan = AvailabilityPlan.objects.create(provider=provider, hours_per_week=30)
+    CapacityCommitment.objects.create(
+        provider=provider,
+        label="A",
+        hours_per_week=12,
+        starts_on=date(2026, 3, 9),
+        ends_on=date(2026, 3, 20),
+    )
+    CapacityCommitment.objects.create(provider=provider, label="B", hours_per_week=5)
+    plan.vacations = [{"from": "2026-03-16", "to": "2026-03-22", "label": ""}]
+    plan.save()
+    provider = type(provider).objects.get(pk=provider.pk)
+    rows = capacity.forecast(provider, weeks=4, today=today)
+    assert [r["week"] for r in rows] == ["2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23"]
+    assert [r["committed"] for r in rows] == [5, 17, 17, 5]
+    assert [r["capacity"] for r in rows] == [30, 30, 0, 30]
+
+
+def test_capacity_endpoint_and_committed_hours_come_from_commitments(db):
+    from apps.talent.models import CapacityCommitment
+
+    user = UserFactory()
+    provider = make_provider(user, "fc2")
+    AvailabilityPlan.objects.create(provider=provider, hours_per_week=40, committed_hours=99)
+    CapacityCommitment.objects.create(provider=provider, label="A", hours_per_week=10)
+    c = client_for(user)
+    assert c.get(AVAIL).json()["committedHours"] == 10  # not the stale stored 99
+    data = c.get("/api/v1/freelancer/capacity").json()
+    assert len(data["forecast"]) == 8 and data["forecast"][0]["committed"] == 10

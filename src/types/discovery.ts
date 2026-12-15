@@ -104,6 +104,8 @@ export type DiscoveryItem = {
   priceSuffix: string;
   matchScore: number;
   matchReasons: MatchReason[];
+  /** True on a boosted (paid) result. The card must show the "Promoted" label. */
+  promoted?: boolean;
   facets: DiscoveryFacets;
   compare: ComparePoints;
   talent?: TalentDetail;

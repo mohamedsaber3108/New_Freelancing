@@ -329,8 +329,14 @@ class CaseStudyFreelancerSerializer(serializers.ModelSerializer):
 
 
 class AvailabilityPlanSerializer(serializers.ModelSerializer):
+    def get_committedHours(self, obj) -> int:
+        """Read from the live commitments, not the stored column."""
+        from . import capacity
+
+        return capacity.committed_hours(obj.provider)
+
     hoursPerWeek = serializers.IntegerField(source="hours_per_week")
-    committedHours = serializers.IntegerField(source="committed_hours")
+    committedHours = serializers.SerializerMethodField()
     preferredEngagements = serializers.ListField(source="preferred_engagements")
     blockedDates = serializers.ListField(source="blocked_dates")
 

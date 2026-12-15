@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/design-system/primitives";
+import { PortfolioImportPanel } from "@/features/freelancer/growth";
 import { FreelancerShell, KeyValue, Section } from "@/features/freelancer/kit";
 import { usePortfolio } from "@/hooks/use-freelancer";
 
@@ -45,6 +46,8 @@ function PortfolioPage() {
         </div>
       }
     >
+      <PortfolioImportPanel />
+
       {adding ? (
         <Panel className="space-y-4">
           <h2 className="text-sm font-semibold">New portfolio piece</h2>
