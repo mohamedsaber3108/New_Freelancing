@@ -10,7 +10,8 @@ Protocol (JSON text frames, client to server):
   {"type": "ping"}
 
 Server to client: auth.ok, auth.expired, subscribed, unsubscribed, message.new,
-message.updated, message.deleted, message.read, typing, presence, unread, notification,
+message.updated, message.deleted, message.read, typing, presence, presence.snapshot, unread,
+notification,
 error {code}, pong.
 
 Rules: no frame but `auth` is accepted before authentication; a socket that does not
@@ -19,7 +20,10 @@ the client sends a fresh `auth`. Membership is checked on subscribe and again be
 conversation event is delivered or sent.
 
 shortcut: typing and presence are fan-out only (not stored). Presence is per subscribed
-conversation, not a global "online" list. Per-socket flood limit is an in-memory counter.
+conversation, not a global "online" list. A subscribe answers with one `presence.snapshot` for
+the joiner; the other members hear `presence` only when a user's first socket joins or last
+socket leaves, and not at all in a conversation above REALTIME_PRESENCE_FANOUT_MAX members.
+Per-socket flood limit is an in-memory counter.
 """
 
 from __future__ import annotations
@@ -53,6 +57,8 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
         self.user = None
         self.token_exp = 0
         self.subscribed: set[str] = set()
+        self._presence_big: dict[str, bool] = {}  # conversation -> too big for join/leave events
+        self._presence_touched = time.monotonic()
         self._checked: dict[str, float] = {}  # conversation -> last time membership was confirmed
         self._expired_sent = False
         self._frames: list[float] = []
@@ -72,7 +78,7 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
         await sync_to_async(telemetry.ws_disconnected, thread_sensitive=False)(self.channel_name)
         if self.user is not None:
             for conv in list(self.subscribed):
-                await self._broadcast_presence(conv, online=False)
+                await self._presence_leave(conv)
             await self.channel_layer.group_discard(
                 services.user_group(self.user), self.channel_name
             )
@@ -159,15 +165,36 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
         if conv not in self.subscribed:
             self.subscribed.add(conv)
             await self.channel_layer.group_add(services.conv_group(conv), self.channel_name)
-            await self._broadcast_presence(conv, online=True)
+            first = await sync_to_async(services.presence_join, thread_sensitive=False)(
+                conv, str(self.user.uuid)
+            )
+            snap = await database_sync_to_async(services.presence_snapshot)(
+                conv, settings.REALTIME_PRESENCE_FANOUT_MAX
+            )
+            self._presence_big[conv] = snap["big"]
+            if first and not snap["big"]:
+                await self._broadcast_presence(conv, online=True)
+        else:
+            snap = await database_sync_to_async(services.presence_snapshot)(
+                conv, settings.REALTIME_PRESENCE_FANOUT_MAX
+            )
         await self.send_json({"type": "subscribed", "conversation_id": conv})
+        # One snapshot for the joiner instead of one event per member (was N squared on a join).
+        await self.send_json(
+            {
+                "type": "presence.snapshot",
+                "conversation_id": conv,
+                "online": snap["online"],
+                "truncated": snap["big"],
+            }
+        )
 
     async def _unsubscribe(self, content):
         conv = await self._conversation_id(content)
         if conv is None:
             return
         if conv in self.subscribed:
-            await self._broadcast_presence(conv, online=False)
+            await self._presence_leave(conv)
             self.subscribed.discard(conv)
             await self.channel_layer.group_discard(services.conv_group(conv), self.channel_name)
         await self.send_json({"type": "unsubscribed", "conversation_id": conv})
@@ -211,6 +238,13 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
             return None
 
     async def _ping(self, content):
+        now = time.monotonic()
+        if now - self._presence_touched > settings.REALTIME_PRESENCE_TTL_S / 3:
+            self._presence_touched = now
+            for conv in list(self.subscribed):
+                await sync_to_async(services.presence_touch, thread_sensitive=False)(
+                    conv, str(self.user.uuid)
+                )
         await self.send_json({"type": "pong"})
 
     # ── outgoing: events from the channel layer ─────────────────────────────────
@@ -227,15 +261,18 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
         member, so removing someone from a conversation stops their feed at once."""
         if self.user is None:
             return
-        if self._token_expired():
-            return await self._send_expired()
         conv = message["conversation_id"]
         event = message["event"]
+        if event.get("type") in ("typing", "presence") and event.get("user_id") == str(
+            self.user.uuid
+        ):
+            return  # no echo of your own typing or presence (another tab of yours included)
+        if self._token_expired():
+            return await self._send_expired()
         if conv not in self.subscribed:
             return
-        if event.get("type") == "typing" and event.get("user_id") == str(self.user.uuid):
-            return  # no echo of your own typing
         if not await self._still_member(conv):
+            await self._presence_leave(conv)
             self.subscribed.discard(conv)
             self._checked.pop(conv, None)
             await self.channel_layer.group_discard(services.conv_group(conv), self.channel_name)
@@ -263,6 +300,13 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
             services.conv_group(conv),
             {"type": "conv.event", "conversation_id": conv, "event": event},
         )
+
+    async def _presence_leave(self, conv: str):
+        last = await sync_to_async(services.presence_leave, thread_sensitive=False)(
+            conv, str(self.user.uuid)
+        )
+        if last and not self._presence_big.pop(conv, False):
+            await self._broadcast_presence(conv, online=False)
 
     async def _broadcast_presence(self, conv: str, online: bool):
         await self._group_event(

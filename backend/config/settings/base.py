@@ -521,6 +521,10 @@ REALTIME_AUTH_TIMEOUT_S = config("REALTIME_AUTH_TIMEOUT_S", default=10, cast=int
 # Seconds a socket trusts its last "still a member" answer before asking the database again.
 # 0 = ask for every delivery (a removed member stops at once). See docs/realtime.md load run.
 REALTIME_MEMBER_RECHECK_S = config("REALTIME_MEMBER_RECHECK_S", default=0, cast=int)
+# Presence: a conversation with more members than this gets a snapshot on subscribe but no
+# per-join / per-leave events (caps the fan-out per group). Counters expire after the TTL.
+REALTIME_PRESENCE_FANOUT_MAX = config("REALTIME_PRESENCE_FANOUT_MAX", default=50, cast=int)
+REALTIME_PRESENCE_TTL_S = config("REALTIME_PRESENCE_TTL_S", default=600, cast=int)
 # Edits are allowed this long after sending (Spec 07 req 2.1).
 MESSAGE_EDIT_WINDOW_MIN = config("MESSAGE_EDIT_WINDOW_MIN", default=15, cast=int)
 
