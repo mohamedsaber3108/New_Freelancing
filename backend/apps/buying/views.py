@@ -266,7 +266,9 @@ class ConsultationView(APIView):
 
 class _CompleteIn(drf.Serializer):
     actualMinutes = drf.IntegerField(min_value=1, max_value=480)
-    notes = drf.ListField(child=drf.CharField(max_length=500), max_length=30, default=list)
+    notes = drf.ListField(
+        child=drf.CharField(max_length=500, allow_blank=True), max_length=30, default=list
+    )
 
 
 @extend_schema(tags=["buying"], request=_CompleteIn, responses=OK)
