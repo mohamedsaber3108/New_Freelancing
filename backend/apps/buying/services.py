@@ -418,3 +418,91 @@ def create_team_request(client, solution, budget: Decimal, currency: str) -> Tea
         actor=client,
     )
     return req
+
+
+# ── One contract and one invoice for a squad (req 2.5) ─────────────────────────────────────
+@transaction.atomic
+def contract_for_team(client, request_uuid) -> TeamRequest:
+    """Draft ONE contract for the whole squad through the Spec 08 contract service.
+
+    The first assignment is the lead: the contract is between the client and the lead, with one
+    milestone per squad member (named by role and person), so the total and the invoice are single.
+    The split between members is stored on the team request and shown to every member.
+
+    shortcut: the whole contract total is paid to the lead; paying the other members their share
+    is the lead's job. Spec 08 pays one provider per contract, so splitting the payout to several
+    wallets is not built here. The split record is what each member can point to."""
+    from apps.engagement import contracts
+    from apps.talent.models import Provider
+
+    req = (
+        TeamRequest.objects.select_for_update()
+        .select_related("solution")
+        .filter(uuid=request_uuid, client=client)
+        .first()
+    )
+    if req is None:
+        raise NotFound("Team request not found.")
+    if req.contract_id:
+        return req
+    if req.status != "proposed":
+        raise ValidationError({"detail": "This team request is not open."})
+    if req.gaps:
+        raise ValidationError(
+            {"detail": f"Fill these roles first: {', '.join(req.gaps)}."}
+        )
+    if not req.assignments:
+        raise ValidationError({"detail": "This squad has nobody assigned."})
+    people = {
+        str(p.uuid): p
+        for p in Provider.objects.filter(
+            uuid__in=[a["providerId"] for a in req.assignments]
+        ).select_related("owner_user")
+    }
+    lead = people.get(req.assignments[0]["providerId"])
+    if lead is None or lead.owner_user is None:
+        raise ValidationError({"detail": "The lead of this squad has no account to contract with."})
+    days = (req.solution.duration_weeks * 7) // max(len(req.assignments), 1)
+    split = [
+        {"role": a["role"], "providerId": a["providerId"], "name": a["name"], "amount": a["cost"]}
+        for a in req.assignments
+    ]
+    contract = contracts.create_contract(
+        client=client,
+        provider_user=lead.owner_user,
+        title=f"Squad: {req.solution.title}"[:255],
+        scope=[f"{s['role']}: {s['name']}" for s in split],
+        milestones=[
+            {"name": f"{s['role']} - {s['name']}", "amount": s["amount"], "days": days}
+            for s in split
+        ],
+        currency=req.currency,
+        organization=req.organization,
+    )
+    req.contract, req.split, req.status = contract, split, "contracted"
+    req.save(update_fields=["contract", "split", "status", "updated_at"])
+    audit.record(
+        "team_request.contracted", resource_type="team_request", resource_id=str(req.uuid),
+        after={"contract": str(contract.uuid), "total": str(contract.value_amount)}, actor=client,
+    )  # fmt: skip
+    return req
+
+
+def team_invoice(client, request_uuid) -> dict:
+    """The single invoice of a squad: one total, one line per member (the internal split)."""
+    req = TeamRequest.objects.filter(uuid=request_uuid, client=client).select_related("contract").first()
+    if req is None:
+        raise NotFound("Team request not found.")
+    if req.contract is None:
+        raise ValidationError({"detail": "Draft the squad contract first."})
+    lines = [{"role": s["role"], "name": s["name"], "amount": s["amount"]} for s in req.split]
+    total = sum((Decimal(line["amount"]) for line in lines), Decimal("0.00"))
+    return {
+        "teamRequestId": str(req.uuid),
+        "contractId": str(req.contract.uuid),
+        "reference": req.contract.reference,
+        "currency": req.currency,
+        "total": str(total),
+        "lines": lines,
+        "note": "One invoice for the squad. The lines show how the total is divided.",
+    }

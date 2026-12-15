@@ -845,3 +845,37 @@ class HandoverPack(BaseModel):
     class Meta:
         db_table = "engagement_handover_pack"
         ordering = ["-created_at"]
+
+
+class InterviewStatus(models.TextChoices):
+    PROPOSED = "proposed", "Waiting for the provider"
+    CONFIRMED = "confirmed", "Confirmed"
+    DECLINED = "declined", "Declined"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+class InterviewSchedule(BaseModel):
+    """An interview the client proposes to a provider (Spec 11 task 8, Req 3.2).
+
+    No video is built. The client offers up to three time slots; the provider picks one. Both
+    people get a calendar entry, and either side can add a meeting link (any https address).
+    """
+
+    client = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="interviews_proposed"
+    )
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, related_name="interviews"
+    )
+    slots = models.JSONField(default=list)  # [{start, end}] ISO, UTC
+    chosen_start = models.DateTimeField(null=True, blank=True, db_index=True)
+    chosen_end = models.DateTimeField(null=True, blank=True)
+    meeting_link = models.URLField(max_length=300, blank=True, default="")
+    note = models.CharField(max_length=500, blank=True, default="")
+    status = models.CharField(
+        max_length=10, choices=InterviewStatus.choices, default=InterviewStatus.PROPOSED
+    )
+
+    class Meta:
+        db_table = "engagement_interview_schedule"
+        ordering = ["-created_at"]

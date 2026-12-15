@@ -12,6 +12,8 @@ from .views import (
     SolutionEstimateRequestsView,
     SquadProposalView,
     SubmitEstimateView,
+    TeamContractView,
+    TeamInvoiceView,
     TeamRequestsView,
 )
 
@@ -59,4 +61,14 @@ urlpatterns = [
     # Squad builder
     path("buying/squads/propose", SquadProposalView.as_view(), name="squad-propose"),
     path("buying/team-requests", TeamRequestsView.as_view(), name="team-requests"),
+    path(
+        "buying/team-requests/<uuid:request_uuid>/contract",
+        TeamContractView.as_view(),
+        name="team-contract",
+    ),
+    path(
+        "buying/team-requests/<uuid:request_uuid>/invoice",
+        TeamInvoiceView.as_view(),
+        name="team-invoice",
+    ),
 ]

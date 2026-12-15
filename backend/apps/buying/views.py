@@ -349,7 +349,7 @@ class TeamRequestsView(APIView):
                 **_squad_json(
                     {"assignments": req.assignments, "gaps": req.gaps, "total": req.total}
                 ),
-                "contract": None,  # a team contract needs the Spec 08 contract service
+                "contract": None,  # draft it with POST team-requests/<id>/contract
             },
             status=status.HTTP_201_CREATED,
         )
@@ -357,12 +357,49 @@ class TeamRequestsView(APIView):
     def get(self, request):
         from .models import TeamRequest
 
-        rows = TeamRequest.objects.filter(client=request.user)[:50]
+        rows = TeamRequest.objects.filter(client=request.user).select_related("contract")[:50]
         return Response(
             {
                 "results": [
-                    {"id": str(r.uuid), "status": r.status, "total": str(r.total), "gaps": r.gaps}
+                    {
+                        "id": str(r.uuid),
+                        "status": r.status,
+                        "total": str(r.total),
+                        "currency": r.currency,
+                        "gaps": r.gaps,
+                        "assignments": r.assignments,
+                        "contractId": str(r.contract.uuid) if r.contract_id else None,
+                    }
                     for r in rows
                 ]
             }
         )
+
+
+@extend_schema(tags=["buying"], request=None, responses=OK)
+class TeamContractView(APIView):
+    """Draft one contract for the squad. Idempotent: a second call returns the same contract."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, request_uuid):
+        req = services.contract_for_team(request.user, request_uuid)
+        return Response(
+            {
+                "id": str(req.uuid),
+                "status": req.status,
+                "contractId": str(req.contract.uuid),
+                "reference": req.contract.reference,
+                "total": str(req.contract.value_amount),
+                "split": req.split,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+@extend_schema(tags=["buying"], responses=OK)
+class TeamInvoiceView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, request_uuid):
+        return Response(services.team_invoice(request.user, request_uuid))
