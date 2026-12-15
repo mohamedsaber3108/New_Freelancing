@@ -75,28 +75,32 @@ class PaymentLinksView(APIView):
         return Response({"results": [_shape(link) for link in rows]})
 
     def post(self, request):
-        data = request.data or {}
-        try:
-            amount = Decimal(str(data.get("amount"))).quantize(Decimal("0.01"))
-        except (InvalidOperation, ValueError):
-            raise ValidationError({"amount": "Enter a valid amount."}) from None
-        if amount <= 0 or amount > MAX_LINK_AMOUNT:
-            raise ValidationError({"amount": "The amount is out of range."})
-        title = str(data.get("title") or "").strip()[:200]
-        if not title:
-            raise ValidationError({"title": "A title is required."})
-        schedule = FeeSchedule.active()
-        link = PaymentLink.objects.create(
-            owner=request.user,
-            token=secrets.token_urlsafe(24),
-            title=title,
-            description=str(data.get("description") or "")[:500],
-            amount=amount,
-            currency=schedule.currency,
-            client_email=str(data.get("clientEmail") or "")[:254],
-            fee_pct=schedule.payment_link_fee_pct,
-        )
-        return Response(_shape(link), status=201)
+        return Response(_shape(create_link(request.user, request.data or {})), status=201)
+
+
+def create_link(owner, data: dict) -> PaymentLink:
+    """Validate the provider's input and make one payment link. Shared by the link endpoint and
+    the off-platform invoice endpoint (spec 10 task 9), so both apply the same limits and fee."""
+    try:
+        amount = Decimal(str(data.get("amount"))).quantize(Decimal("0.01"))
+    except (InvalidOperation, ValueError):
+        raise ValidationError({"amount": "Enter a valid amount."}) from None
+    if amount <= 0 or amount > MAX_LINK_AMOUNT:
+        raise ValidationError({"amount": "The amount is out of range."})
+    title = str(data.get("title") or "").strip()[:200]
+    if not title:
+        raise ValidationError({"title": "A title is required."})
+    schedule = FeeSchedule.active()
+    return PaymentLink.objects.create(
+        owner=owner,
+        token=secrets.token_urlsafe(24),
+        title=title,
+        description=str(data.get("description") or "")[:500],
+        amount=amount,
+        currency=schedule.currency,
+        client_email=str(data.get("clientEmail") or "")[:254],
+        fee_pct=schedule.payment_link_fee_pct,
+    )
 
 
 @extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Link")})

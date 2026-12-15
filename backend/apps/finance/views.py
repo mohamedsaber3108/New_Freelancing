@@ -6,10 +6,12 @@ Money is Decimal internally; responses use {amount,currency} or formatted string
 
 from __future__ import annotations
 
+from datetime import date
+
 from django.db import transaction
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -154,6 +156,45 @@ class FreelancerInvoicesView(APIView):
     def get(self, request):
         rows = projections.freelancer_invoices(request.user)
         return Response({"count": len(rows), "next": None, "previous": None, "results": rows})
+
+    @extend_schema(
+        request=inline_serializer(
+            name="OffPlatformInvoiceRequest",
+            fields={
+                "clientName": drf.CharField(),
+                "clientEmail": drf.EmailField(required=False),
+                "title": drf.CharField(),
+                "description": drf.CharField(required=False),
+                "amount": drf.DecimalField(max_digits=14, decimal_places=2),
+                "dueDate": drf.DateField(required=False),
+            },
+        ),
+        responses={201: OpenApiResponse(description="Invoice and its payment link")},
+    )
+    def post(self, request):
+        """Invoice a client who is not on the platform. Makes a payment link for the amount (the
+        same link the client pays on a public page, no account needed) and the invoice for it."""
+        from . import invoices, link_views
+
+        data = request.data or {}
+        name = str(data.get("clientName") or "").strip()[:120]
+        if not name:
+            raise ValidationError({"clientName": "The client's name is required."})
+        due = None
+        if data.get("dueDate"):
+            try:
+                due = date.fromisoformat(str(data["dueDate"]))
+            except ValueError:
+                raise ValidationError({"dueDate": "Use a date like 2027-01-31."}) from None
+        with transaction.atomic():
+            link = link_views.create_link(request.user, data)
+            inv = invoices.issue_offplatform_invoice(
+                request.user, link, client_name=name, due_at=due
+            )
+        return Response(
+            {"invoice": projections.invoice_full(inv), "link": link_views._shape(link)},
+            status=201,
+        )
 
 
 @extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Earnings")})

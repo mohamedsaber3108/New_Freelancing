@@ -491,6 +491,11 @@ class Invoice(BaseModel):
     entity = models.CharField(max_length=24, default="usam")
     sequence = models.PositiveIntegerField(null=True, blank=True)
     lines = models.JSONField(default=list, blank=True)
+    # An invoice a freelancer wrote for a client who is not on the platform (spec 10 task 9).
+    # It is paid through this payment link.
+    payment_link = models.ForeignKey(
+        "PaymentLink", on_delete=models.SET_NULL, null=True, blank=True, related_name="invoices"
+    )
 
     class Meta:
         db_table = "finance_invoice"
