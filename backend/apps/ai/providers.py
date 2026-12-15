@@ -89,41 +89,20 @@ class LLMProvider(AIProvider):
 
     def _call_llm(self, prompt: str, context: dict | None) -> str:
         """
-        OpenAI-compatible chat-completion call via httpx. Works with OpenAI, Azure OpenAI, and
-        any compatible endpoint (set AI_BASE_URL). Short timeout; the caller wraps this in a
-        try/except that falls back to deterministic output on any failure.
+        OpenAI-compatible chat-completion call. The transport lives in the gateway adapter
+        (`adapters.openai_compatible.chat`); the caller wraps this in a try/except that falls
+        back to deterministic output on any failure.
         """
-        import httpx
+        from .adapters.openai_compatible import chat
 
-        base_url = (getattr(settings, "AI_BASE_URL", "") or "https://api.openai.com/v1").rstrip("/")
-        model = getattr(settings, "AI_MODEL", "") or "gpt-4o-mini"
         system = (
             "You are USAM's assistant. Enhance and clarify; be concise and grounded. "
             "Never invent facts, prices, or commitments."
         )
         ctx = context or {}
         user_content = prompt if not ctx else f"{prompt}\n\nContext: {ctx}"
-
-        resp = httpx.post(
-            f"{base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
-            json={
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user_content},
-                ],
-                "temperature": 0.3,
-                "max_tokens": 400,
-            },
-            timeout=getattr(settings, "AI_TIMEOUT_SECONDS", 12),
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        content = (data.get("choices") or [{}])[0].get("message", {}).get("content", "").strip()
-        if not content:
-            raise RuntimeError("Empty LLM response")
-        return content
+        text, _usage = chat(system, user_content, max_tokens=400)
+        return text
 
 
 _PROVIDERS = {"deterministic": DeterministicProvider(), "llm": LLMProvider()}

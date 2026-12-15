@@ -7,6 +7,7 @@ export const ROUTE_STATUS: Record<string, RouteStatus> = {
   "/about": "real",
   "/account": "real",
   "/admin-mfa": "real",
+  "/admin/ai": "real",
   "/admin/audit": "real",
   "/admin/briefs": "real",
   "/admin/contracts": "real",

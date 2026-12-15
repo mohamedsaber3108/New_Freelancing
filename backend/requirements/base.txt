@@ -49,3 +49,6 @@ stripe==11.4.1                                  # Stripe SDK (used only when PAY
 
 # --- HTTP client (real LLM provider transport; deterministic AI is the default) ---
 httpx==0.28.1                                   # AI provider (AI_PROVIDER=llm) and Paymob adapter (PAYMENT_GATEWAY=paymob)
+
+# --- AI gateway (Spec 05): Anthropic adapter, used only when an engine is set to adapter=anthropic ---
+anthropic==2.18.0                               # official SDK; imported lazily, no key = never called

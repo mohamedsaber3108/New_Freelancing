@@ -706,4 +706,11 @@ export const phrasesAr: Record<string, string> = {
     "أيام متبقية",
   "Auto-approval is due. Accept or request changes now.":
     "حان موعد القبول التلقائي. اقبل أو اطلب تعديلات الآن.",
+  // ── AI refinement (Spec 05) ──────────────────────────────────────────────
+  "Drafted with AI": "صيغ بالذكاء الاصطناعي",
+  "Refining with AI…": "جارٍ التحسين بالذكاء الاصطناعي…",
+  "Revert to the original": "الرجوع إلى النص الأصلي",
+  "Use the AI version": "استخدام نسخة الذكاء الاصطناعي",
+  "Questions that would sharpen your brief": "أسئلة تساعد على توضيح طلبك",
+  "What we assumed": "ما افترضناه",
 };

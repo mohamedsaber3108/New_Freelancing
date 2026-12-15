@@ -60,6 +60,7 @@ import { Route as TrustCenterRouteImport } from './routes/trust-center'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
@@ -467,6 +468,11 @@ const WorkspaceRoute = WorkspaceRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAiRoute = AdminAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAuditRoute = AdminAuditRouteImport.update({
@@ -1292,6 +1298,7 @@ export interface FileRoutesByFullPath {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
@@ -1492,6 +1499,7 @@ export interface FileRoutesByTo {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
@@ -1699,6 +1707,7 @@ export interface FileRoutesById {
   '/trust-center': typeof TrustCenterRoute
   '/verification': typeof VerificationRoute
   '/workspace': typeof WorkspaceRoute
+  '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
@@ -1907,6 +1916,7 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
     | '/admin/contracts'
@@ -2107,6 +2117,7 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
     | '/admin/contracts'
@@ -2313,6 +2324,7 @@ export interface FileRouteTypes {
     | '/trust-center'
     | '/verification'
     | '/workspace'
+    | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
     | '/admin/contracts'
@@ -2935,6 +2947,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ai': {
+      id: '/admin/ai'
+      path: '/ai'
+      fullPath: '/admin/ai'
+      preLoaderRoute: typeof AdminAiRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/audit': {
@@ -4012,6 +4031,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAiRoute: typeof AdminAiRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminBriefsRoute: typeof AdminBriefsRoute
   AdminContractsRoute: typeof AdminContractsRoute
@@ -4025,6 +4045,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAiRoute: AdminAiRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminBriefsRoute: AdminBriefsRoute,
   AdminContractsRoute: AdminContractsRoute,
