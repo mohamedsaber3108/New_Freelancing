@@ -72,6 +72,7 @@ LOCAL_APPS = [
     "apps.talent",  # providers, talent profiles, availability/capacity, portfolio, proof (M2)
     "apps.marketplace",  # services, solutions, teams, experts, catalog (M3)
     "apps.discovery",  # discovery, solution router, explainable matching, search (M4)
+    "apps.search",  # search index, hybrid retrieval, ranking, recruiter shortlist (Spec 04)
     "apps.finance",  # ledger, wallet, quote, contract, checkout, payments, invoices (M5)
     "apps.engagement",  # projects, milestones, deliverables, contracts, disputes, procurement (M6)
     "apps.trust",  # QA, acceptance, outcome verification, reputation, proof-of-work (M7)
@@ -332,6 +333,22 @@ GIT_SHA = config("GIT_SHA", default="unknown")
 PUBLIC_DOMAIN = config("PUBLIC_DOMAIN", default="")
 # Seconds to cache anonymous public catalog list GETs (0 = off). Saves invalidate instantly.
 CATALOG_CACHE_TTL = config("CATALOG_CACHE_TTL", default=60, cast=int)
+
+# ── Search and matching (Spec 04) ───────────────────────────────────────────
+# Every flag is OFF by default: with none set, search behaves exactly as before.
+# Rollout: SEARCH_INDEXING_ENABLED -> `manage.py reindex_search` -> SEARCH_USE_INDEX.
+SEARCH_INDEXING_ENABLED = config("SEARCH_INDEXING_ENABLED", default=False, cast=bool)
+SEARCH_USE_INDEX = config("SEARCH_USE_INDEX", default=False, cast=bool)
+SEARCH_AB_ENABLED = config("SEARCH_AB_ENABLED", default=False, cast=bool)
+SEARCH_LOG_EVENTS = config("SEARCH_LOG_EVENTS", default=False, cast=bool)
+SEARCH_EMBEDDINGS_ENABLED = config("SEARCH_EMBEDDINGS_ENABLED", default=False, cast=bool)
+# Dotted path to an encoder class (see apps/search/embeddings.py). Empty = vector search is skipped.
+SEARCH_EMBEDDING_ENCODER = config("SEARCH_EMBEDDING_ENCODER", default="")
+SEARCH_EMBEDDING_MODEL_PATH = config("SEARCH_EMBEDDING_MODEL_PATH", default="")
+# Recruiter shortlist (match.shortlist): SLA, invites sent, confirmations that end it early.
+MATCH_SLA_HOURS = config("MATCH_SLA_HOURS", default=6, cast=int)
+MATCH_INVITE_COUNT = config("MATCH_INVITE_COUNT", default=8, cast=int)
+MATCH_CONFIRMED_TARGET = config("MATCH_CONFIRMED_TARGET", default=5, cast=int)
 
 # ── Currency ─────────────────────────────────────────────────────────────────
 # Canonical base / default reporting currency. EGP per the USAM financial spec. This is the

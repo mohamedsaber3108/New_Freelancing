@@ -157,6 +157,8 @@ export type DiscoveryResponse = {
   capped?: boolean;
   /** Total ignoring filters — used to explain "no exact match". */
   totalInMode: number;
+  /** Present only when semantic search was asked for: true means keyword results were used instead. */
+  mode_fallback?: boolean;
   interpretation: string | null;
   relaxedFilters: string[];
   fallbacks: FallbackAction[];

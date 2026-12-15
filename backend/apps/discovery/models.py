@@ -120,6 +120,13 @@ class RoutingDecision(BaseModel):
         db_table = "discovery_routing_decision"
 
 
+class MatchStatus(models.TextChoices):
+    DONE = "done", "Done"  # a plain, immediate match (no recruiter step)
+    SEARCHING = "searching", "Searching"
+    COLLECTING = "collecting", "Collecting confirmations"
+    PUBLISHED = "published", "Published"
+
+
 class MatchRequest(BaseModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -134,6 +141,16 @@ class MatchRequest(BaseModel):
     mode = models.CharField(max_length=16, default="talent")  # search mode / kind
     filters = models.JSONField(default=dict, blank=True)
     ranking_version = models.CharField(max_length=32, default="v1")
+    # Recruiter shortlist (Spec 04 req 6). Plain match requests leave these at their defaults.
+    brief = models.JSONField(default=dict, blank=True)
+    status = models.CharField(
+        max_length=12, choices=MatchStatus.choices, default=MatchStatus.DONE, db_index=True
+    )
+    sla_deadline = models.DateTimeField(null=True, blank=True, db_index=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    shortlist = models.JSONField(default=list, blank=True)  # [{providerId, score, reasons, why}]
+    outcome_note = models.CharField(max_length=500, blank=True, default="")
+    widen_suggestions = models.JSONField(default=list, blank=True)  # [code]
 
     class Meta:
         db_table = "discovery_match_request"
@@ -153,10 +170,45 @@ class CandidateMatch(BaseModel):
     reasons = models.JSONField(default=list, blank=True)  # [{type,label}]
     missing_requirements = models.JSONField(default=list, blank=True)
     rank = models.PositiveIntegerField(default=0)
+    ranking_version = models.CharField(max_length=32, blank=True, default="")
 
     class Meta:
         db_table = "discovery_candidate_match"
         ordering = ["rank"]
+
+
+class InviteStatus(models.TextChoices):
+    INVITED = "invited", "Invited"
+    INTERESTED = "interested", "Interested"
+    DECLINED = "declined", "Declined"
+    EXPIRED = "expired", "Expired"
+
+
+class MatchInvite(BaseModel):
+    """An invite-to-confirm sent to one provider for a recruiter shortlist."""
+
+    match_request = models.ForeignKey(
+        MatchRequest, on_delete=models.CASCADE, related_name="invites"
+    )
+    provider = models.ForeignKey(
+        "talent.Provider", on_delete=models.CASCADE, related_name="match_invites"
+    )
+    status = models.CharField(
+        max_length=12, choices=InviteStatus.choices, default=InviteStatus.INVITED, db_index=True
+    )
+    rank = models.PositiveIntegerField(default=0)
+    score = models.FloatField(default=0)
+    reasons = models.JSONField(default=list, blank=True)
+    note = models.CharField(max_length=500, blank=True, default="")
+    earliest_start = models.DateField(null=True, blank=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "discovery_match_invite"
+        ordering = ["rank"]
+        constraints = [
+            models.UniqueConstraint(fields=["match_request", "provider"], name="uq_match_invite")
+        ]
 
 
 class MatchFeedbackKind(models.TextChoices):

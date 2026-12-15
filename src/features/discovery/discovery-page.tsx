@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import type { DiscoveryFilters, ResultView, SearchMode } from "@/types/discovery";
 
 import { CompareTray } from "./compare-tray";
+import { SemanticFallbackBanner } from "./fallback-banner";
 import { countActiveFilters, type MultiFilterKey } from "./filter-config";
 import { DiscoveryFilterDrawer, DiscoveryFilterSidebar } from "./filter-panel";
 import { DiscoveryResultCard } from "./result-card";
@@ -137,6 +138,8 @@ export function DiscoveryExperience({
                         </p>
                       ) : null}
                     </div>
+
+                    {data.mode_fallback ? <SemanticFallbackBanner /> : null}
 
                     {data.items.length > 0 ? (
                       <motion.div
