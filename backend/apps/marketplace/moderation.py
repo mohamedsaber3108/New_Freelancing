@@ -15,7 +15,6 @@ from __future__ import annotations
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import transaction
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers as drf
 from rest_framework import status
@@ -25,8 +24,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.ai import hooks as ai_hooks
-from apps.core import audit
 from apps.core.events import emit
+from apps.core.staff_actions import sensitive
 from apps.legal.permissions import HasPlatformPermission
 
 from .models import ModerationAction, ModerationDecision, Service, ServiceStatus
@@ -140,7 +139,13 @@ class ModerationServiceQueueView(APIView):
 class ModerationServiceDecisionView(APIView):
     permission_classes = [IsAuthenticated, CanModerate]
 
-    @transaction.atomic
+    @sensitive(
+        "moderation.manage",
+        action=lambda view, request: f"service.moderation.{request.data.get('action')}",
+        resource_type="service",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, service_id):
         action = request.data.get("action")
         reason = str(request.data.get("reason") or "").strip()
@@ -185,14 +190,11 @@ class ModerationServiceDecisionView(APIView):
             to_status=to_status,
             reason=reason,
         )
-        audit.record(
-            f"service.moderation.{action}",
+        request.staff_action.change(
             resource_type="service",
-            resource_id=str(svc.uuid),
+            resource_id=svc.uuid,
             before={"status": before},
             after={"status": to_status},
-            reason=reason,
-            actor=request.user,
         )
         if to_status == S.PUBLISHED:
             emit("service.published", "service", str(svc.uuid), {"title": svc.title})

@@ -42,7 +42,9 @@ export type Permission =
   | "config.manage"
   | "verification.review"
   | "verification.decide"
-  | "user.suspend";
+  | "user.suspend"
+  | "finance.manage"
+  | "featureflag.manage";
 
 export type ProviderType =
   "freelancer" | "specialist" | "expert" | "consultant" | "team" | "agency" | "company";

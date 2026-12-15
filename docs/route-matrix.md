@@ -8,7 +8,7 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 167, partial 2, mock 28, hidden 11 (of 208 files).
+Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -19,12 +19,19 @@ Totals: real 167, partial 2, mock 28, hidden 11 (of 208 files).
 | `/admin/ai` | `src/routes/admin.ai.tsx` | real | All API paths served by backend |
 | `/admin/audit` | `src/routes/admin.audit.tsx` | real | All API paths served by backend |
 | `/admin/briefs` | `src/routes/admin.briefs.tsx` | real | All API paths served by backend |
+| `/admin/config` | `src/routes/admin.config.tsx` | real | All API paths served by backend |
+| `/admin/content` | `src/routes/admin.content.tsx` | real | All API paths served by backend |
 | `/admin/contracts` | `src/routes/admin.contracts.tsx` | real | All API paths served by backend |
 | `/admin/disputes` | `src/routes/admin.disputes.tsx` | real | All API paths served by backend |
 | `/admin/engines` | `src/routes/admin.engines.tsx` | real | All API paths served by backend |
+| `/admin/finance` | `src/routes/admin.finance.tsx` | real | All API paths served by backend |
+| `/admin/flags` | `src/routes/admin.flags.tsx` | real | All API paths served by backend |
 | `/admin/growth` | `src/routes/admin.growth.tsx` | real | All API paths served by backend |
 | `/admin` | `src/routes/admin.index.tsx` | real | All API paths served by backend |
+| `/admin/moderation` | `src/routes/admin.moderation.tsx` | real | All API paths served by backend |
 | `/admin/organizations` | `src/routes/admin.organizations.tsx` | real | All API paths served by backend |
+| `/admin/staff-mfa` | `src/routes/admin.staff-mfa.tsx` | real | All API paths served by backend |
+| `/admin/support` | `src/routes/admin.support.tsx` | real | All API paths served by backend |
 | `/admin` | `src/routes/admin.tsx` | real | All API paths served by backend |
 | `/admin/users` | `src/routes/admin.users.tsx` | real | All API paths served by backend |
 | `/admin/verification` | `src/routes/admin.verification.tsx` | real | All API paths served by backend |

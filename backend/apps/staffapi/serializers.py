@@ -40,10 +40,42 @@ class StaffUserDetailSerializer(StaffUserSerializer):
     """List fields plus the organisations the user belongs to (name, role key, status only)."""
 
     organisations = serializers.SerializerMethodField()
+    risk_signals = serializers.SerializerMethodField()
+    sessions = serializers.SerializerMethodField()
 
     class Meta(StaffUserSerializer.Meta):
-        fields = StaffUserSerializer.Meta.fields + ["organisations"]
+        fields = StaffUserSerializer.Meta.fields + ["organisations", "risk_signals", "sessions"]
         read_only_fields = fields
+
+    def get_risk_signals(self, obj):
+        """Open fraud signals about this user, newest 20. Detail text is internal and short."""
+        from apps.trust.models import FraudSignal
+
+        rows = FraudSignal.objects.filter(subject_type="user", subject_id=str(obj.uuid))
+        return [
+            {
+                "uuid": str(s.uuid),
+                "signal": s.signal,
+                "severity": s.severity,
+                "detail": s.detail,
+                "resolved": s.resolved,
+                "created_at": s.created_at,
+            }
+            for s in rows.order_by("-created_at")[:20]
+        ]
+
+    def get_sessions(self, obj):
+        """Device and browser only. IP address and location are left out (personal data)."""
+        return [
+            {
+                "uuid": str(s.uuid),
+                "device": s.device,
+                "browser": s.browser,
+                "last_active": s.last_active,
+                "revoked": s.revoked_at is not None,
+            }
+            for s in obj.sessions.order_by("-last_active")[:10]
+        ]
 
     def get_organisations(self, obj):
         rows = obj.memberships.select_related("organization", "role").order_by("created_at")

@@ -64,11 +64,18 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
+import { Route as AdminConfigRouteImport } from './routes/admin.config'
+import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
 import { Route as AdminEnginesRouteImport } from './routes/admin.engines'
+import { Route as AdminFinanceRouteImport } from './routes/admin.finance'
+import { Route as AdminFlagsRouteImport } from './routes/admin.flags'
 import { Route as AdminGrowthRouteImport } from './routes/admin.growth'
+import { Route as AdminModerationRouteImport } from './routes/admin.moderation'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
+import { Route as AdminStaffMfaRouteImport } from './routes/admin.staff-mfa'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -492,6 +499,16 @@ const AdminBriefsRoute = AdminBriefsRouteImport.update({
   path: '/briefs',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminConfigRoute = AdminConfigRouteImport.update({
+  id: '/config',
+  path: '/config',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContractsRoute = AdminContractsRouteImport.update({
   id: '/contracts',
   path: '/contracts',
@@ -507,14 +524,39 @@ const AdminEnginesRoute = AdminEnginesRouteImport.update({
   path: '/engines',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminFinanceRoute = AdminFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFlagsRoute = AdminFlagsRouteImport.update({
+  id: '/flags',
+  path: '/flags',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminGrowthRoute = AdminGrowthRouteImport.update({
   id: '/growth',
   path: '/growth',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminModerationRoute = AdminModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminOrganizationsRoute = AdminOrganizationsRouteImport.update({
   id: '/organizations',
   path: '/organizations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStaffMfaRoute = AdminStaffMfaRouteImport.update({
+  id: '/staff-mfa',
+  path: '/staff-mfa',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
@@ -1315,11 +1357,18 @@ export interface FileRoutesByFullPath {
   '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/config': typeof AdminConfigRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/flags': typeof AdminFlagsRoute
   '/admin/growth': typeof AdminGrowthRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/staff-mfa': typeof AdminStaffMfaRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1518,11 +1567,18 @@ export interface FileRoutesByTo {
   '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/config': typeof AdminConfigRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/flags': typeof AdminFlagsRoute
   '/admin/growth': typeof AdminGrowthRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/staff-mfa': typeof AdminStaffMfaRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1728,11 +1784,18 @@ export interface FileRoutesById {
   '/admin/ai': typeof AdminAiRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/briefs': typeof AdminBriefsRoute
+  '/admin/config': typeof AdminConfigRoute
+  '/admin/content': typeof AdminContentRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/finance': typeof AdminFinanceRoute
+  '/admin/flags': typeof AdminFlagsRoute
   '/admin/growth': typeof AdminGrowthRoute
+  '/admin/moderation': typeof AdminModerationRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
+  '/admin/staff-mfa': typeof AdminStaffMfaRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -1939,11 +2002,18 @@ export interface FileRouteTypes {
     | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
+    | '/admin/config'
+    | '/admin/content'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/finance'
+    | '/admin/flags'
     | '/admin/growth'
+    | '/admin/moderation'
     | '/admin/organizations'
+    | '/admin/staff-mfa'
+    | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
     | '/blog/$slug'
@@ -2142,11 +2212,18 @@ export interface FileRouteTypes {
     | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
+    | '/admin/config'
+    | '/admin/content'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/finance'
+    | '/admin/flags'
     | '/admin/growth'
+    | '/admin/moderation'
     | '/admin/organizations'
+    | '/admin/staff-mfa'
+    | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
     | '/blog/$slug'
@@ -2351,11 +2428,18 @@ export interface FileRouteTypes {
     | '/admin/ai'
     | '/admin/audit'
     | '/admin/briefs'
+    | '/admin/config'
+    | '/admin/content'
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/finance'
+    | '/admin/flags'
     | '/admin/growth'
+    | '/admin/moderation'
     | '/admin/organizations'
+    | '/admin/staff-mfa'
+    | '/admin/support'
     | '/admin/users'
     | '/admin/verification'
     | '/blog/$slug'
@@ -3004,6 +3088,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBriefsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/config': {
+      id: '/admin/config'
+      path: '/config'
+      fullPath: '/admin/config'
+      preLoaderRoute: typeof AdminConfigRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/contracts': {
       id: '/admin/contracts'
       path: '/contracts'
@@ -3025,6 +3123,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEnginesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/finance': {
+      id: '/admin/finance'
+      path: '/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof AdminFinanceRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/flags': {
+      id: '/admin/flags'
+      path: '/flags'
+      fullPath: '/admin/flags'
+      preLoaderRoute: typeof AdminFlagsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/growth': {
       id: '/admin/growth'
       path: '/growth'
@@ -3032,11 +3144,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGrowthRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/moderation': {
+      id: '/admin/moderation'
+      path: '/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AdminModerationRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/organizations': {
       id: '/admin/organizations'
       path: '/organizations'
       fullPath: '/admin/organizations'
       preLoaderRoute: typeof AdminOrganizationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/staff-mfa': {
+      id: '/admin/staff-mfa'
+      path: '/staff-mfa'
+      fullPath: '/admin/staff-mfa'
+      preLoaderRoute: typeof AdminStaffMfaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/users': {
@@ -4075,11 +4208,18 @@ interface AdminRouteChildren {
   AdminAiRoute: typeof AdminAiRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminBriefsRoute: typeof AdminBriefsRoute
+  AdminConfigRoute: typeof AdminConfigRoute
+  AdminContentRoute: typeof AdminContentRoute
   AdminContractsRoute: typeof AdminContractsRoute
   AdminDisputesRoute: typeof AdminDisputesRoute
   AdminEnginesRoute: typeof AdminEnginesRoute
+  AdminFinanceRoute: typeof AdminFinanceRoute
+  AdminFlagsRoute: typeof AdminFlagsRoute
   AdminGrowthRoute: typeof AdminGrowthRoute
+  AdminModerationRoute: typeof AdminModerationRoute
   AdminOrganizationsRoute: typeof AdminOrganizationsRoute
+  AdminStaffMfaRoute: typeof AdminStaffMfaRoute
+  AdminSupportRoute: typeof AdminSupportRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -4089,11 +4229,18 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAiRoute: AdminAiRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminBriefsRoute: AdminBriefsRoute,
+  AdminConfigRoute: AdminConfigRoute,
+  AdminContentRoute: AdminContentRoute,
   AdminContractsRoute: AdminContractsRoute,
   AdminDisputesRoute: AdminDisputesRoute,
   AdminEnginesRoute: AdminEnginesRoute,
+  AdminFinanceRoute: AdminFinanceRoute,
+  AdminFlagsRoute: AdminFlagsRoute,
   AdminGrowthRoute: AdminGrowthRoute,
+  AdminModerationRoute: AdminModerationRoute,
   AdminOrganizationsRoute: AdminOrganizationsRoute,
+  AdminStaffMfaRoute: AdminStaffMfaRoute,
+  AdminSupportRoute: AdminSupportRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVerificationRoute: AdminVerificationRoute,
   AdminIndexRoute: AdminIndexRoute,

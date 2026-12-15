@@ -34,7 +34,9 @@ _NO_RATING_FILTER = ("solutions",)
 
 
 def enabled() -> bool:
-    return bool(getattr(settings, "SEARCH_USE_INDEX", False))
+    from apps.core import flags
+
+    return flags.is_on("search.use_index")
 
 
 def has_documents(mode: str) -> bool:

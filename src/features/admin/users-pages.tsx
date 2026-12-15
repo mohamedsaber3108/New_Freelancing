@@ -190,6 +190,7 @@ export function ReasonDialog({
   destructive,
   pending,
   onConfirm,
+  templates,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -200,6 +201,8 @@ export function ReasonDialog({
   destructive?: boolean;
   pending: boolean;
   onConfirm: (reason: string) => void;
+  /** Ready-made reasons. Choosing one fills the box; staff can still edit the text. */
+  templates?: { key: string; text: string }[];
 }) {
   const t = useAdminT();
   const [reason, setReason] = useState("");
@@ -222,6 +225,25 @@ export function ReasonDialog({
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
+          {templates && templates.length > 0 ? (
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label={t("admin.ctl.templates")}
+            >
+              {templates.map((tpl) => (
+                <Button
+                  key={tpl.key}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setReason(tpl.text)}
+                >
+                  {tpl.text.length > 40 ? `${tpl.text.slice(0, 38)}…` : tpl.text}
+                </Button>
+              ))}
+            </div>
+          ) : null}
           <div className="grid gap-1">
             <Label htmlFor="admin-reason">{label}</Label>
             <Textarea
@@ -331,6 +353,49 @@ function UserDialog({ uuid, onClose }: { uuid: string | null; onClose: () => voi
                             <bdi>{o.role}</bdi>
                             {o.is_owner ? ` · ${t("admin.user.owner")}` : ""}
                           </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section aria-labelledby="admin-user-risk">
+                  <h2 id="admin-user-risk" className="mb-1 font-medium">
+                    {t("admin.ctl.user.risk")}
+                  </h2>
+                  {u.risk_signals.length === 0 ? (
+                    <p className="text-muted-foreground">{t("admin.ctl.user.risk.none")}</p>
+                  ) : (
+                    <ul className="grid gap-1" data-testid="admin-user-risk">
+                      {u.risk_signals.map((r) => (
+                        <li key={r.uuid} className="flex flex-wrap gap-x-2">
+                          <bdi dir="ltr" className="font-medium">
+                            {r.signal}
+                          </bdi>
+                          <span className="text-muted-foreground">
+                            {codeLabel(t, "admin.ctl.user.severity", r.severity)}
+                            {r.resolved ? ` · ${t("admin.ctl.user.resolved")}` : ""} ·{" "}
+                            <bdi>{formatDate(r.created_at)}</bdi>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section aria-labelledby="admin-user-sessions">
+                  <h2 id="admin-user-sessions" className="mb-1 font-medium">
+                    {t("admin.ctl.user.sessions")}
+                  </h2>
+                  {u.sessions.length === 0 ? (
+                    <p className="text-muted-foreground">{t("admin.ctl.user.sessions.none")}</p>
+                  ) : (
+                    <ul className="grid gap-1" data-testid="admin-user-sessions">
+                      {u.sessions.map((s) => (
+                        <li key={s.uuid} className="text-muted-foreground">
+                          <bdi dir="auto">
+                            {[s.device, s.browser].filter(Boolean).join(" · ") || "—"}
+                          </bdi>{" "}
+                          · <bdi>{formatDate(s.last_active)}</bdi>
+                          {s.revoked ? ` · ${t("admin.ctl.user.revoked")}` : ""}
                         </li>
                       ))}
                     </ul>
