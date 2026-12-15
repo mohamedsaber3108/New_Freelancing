@@ -92,10 +92,32 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
+/** One row of a recharts 3 tooltip or legend payload (the 3.x types no longer export it). */
+type ChartPayloadItem = {
+  dataKey?: string | number;
+  name?: string | number;
+  value?: number | string | Array<number | string>;
+  type?: string;
+  color?: string;
+  // oxlint-disable-next-line no-explicit-any
+  payload?: any;
+};
+
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
-    React.ComponentProps<"div"> & {
+  Omit<React.ComponentProps<"div">, "content"> & {
+      active?: boolean;
+      payload?: ChartPayloadItem[];
+      label?: string | number;
+      labelClassName?: string;
+      labelFormatter?: (label: unknown, payload: ChartPayloadItem[]) => React.ReactNode;
+      formatter?: (
+        value: unknown,
+        name: unknown,
+        item: ChartPayloadItem,
+        index: number,
+        payload: unknown,
+      ) => React.ReactNode;
       hideLabel?: boolean;
       hideIndicator?: boolean;
       indicator?: "line" | "dot" | "dashed";
@@ -170,7 +192,7 @@ const ChartTooltipContent = React.forwardRef<
             .map((item, index) => {
               const key = `${nameKey || item.name || item.dataKey || "value"}`;
               const itemConfig = getPayloadConfigFromPayload(config, item, key);
-              const indicatorColor = color || item.payload.fill || item.color;
+              const indicatorColor = color || item.payload?.fill || item.color;
 
               return (
                 <div
@@ -222,7 +244,7 @@ const ChartTooltipContent = React.forwardRef<
                         </div>
                         {item.value && (
                           <span className="font-mono font-medium tabular-nums text-foreground">
-                            {item.value.toLocaleString()}
+                            {typeof item.value === "number" ? item.value.toLocaleString() : String(item.value)}
                           </span>
                         )}
                       </div>
@@ -243,7 +265,8 @@ const ChartLegend = RechartsPrimitive.Legend;
 const ChartLegendContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> &
-    Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
+    Pick<RechartsPrimitive.LegendProps, "verticalAlign"> & {
+      payload?: readonly ChartPayloadItem[];
       hideIcon?: boolean;
       nameKey?: string;
     }
@@ -271,7 +294,7 @@ const ChartLegendContent = React.forwardRef<
 
           return (
             <div
-              key={item.value}
+              key={String(item.value)}
               className={cn(
                 "flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground",
               )}
