@@ -460,6 +460,9 @@ AI_TIMEOUT_SECONDS = config("AI_TIMEOUT_SECONDS", default=12, cast=int)
 # AI gateway (Spec 05). Every Dalel engine is seeded deterministic and OFF: a model is called only
 # after staff set an AIEngineConfig row (adapter, model, enabled) and an AIPricing row for it.
 ANTHROPIC_API_KEY = config("ANTHROPIC_API_KEY", default="")  # env only, never in code
+# Send the daily progress digest through the provider batch API (cheaper, up to 24 h).
+# Off by default: the digest then runs one job per project, as before.
+AI_DIGEST_USE_BATCH = config("AI_DIGEST_USE_BATCH", default=False, cast=bool)
 # USD budgets; calls over a limit get the deterministic answer ("budget_exceeded").
 AI_BUDGETS_USD = {
     "user_daily": config("AI_BUDGET_USER_DAILY_USD", default=0.5, cast=float),

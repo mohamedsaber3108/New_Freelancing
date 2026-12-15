@@ -88,12 +88,16 @@ class AIJob(BaseModel):
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
-    status = models.CharField(max_length=12, default="queued", db_index=True)  # queued|done|failed
+    status = models.CharField(
+        max_length=12, default="queued", db_index=True
+    )  # queued|batched|done|failed
     ai_status = models.CharField(max_length=24, blank=True, default="")
     payload = models.JSONField(default=dict, blank=True)
     baseline = models.JSONField(default=dict, blank=True)
     result = models.JSONField(default=dict, blank=True)
     subject_ref = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    # Provider batch this job was sent in (status "batched" until the poller reads the answer).
+    batch_id = models.CharField(max_length=120, blank=True, default="", db_index=True)
 
     class Meta:
         db_table = "ai_job"

@@ -10,7 +10,7 @@ from apps.engine.registry import register
 
 from .. import routing
 from ..models import AIJob
-from . import runtime
+from . import digest_batch, runtime
 from .digest import DIGEST, collect_events, period_for
 
 ENGINE = "progress.digest_daily"
@@ -38,6 +38,7 @@ def run_daily_digests(now=None) -> dict:
         return {"skipped": "off", "queued": 0}
     now = now or timezone.now()
     queued = 0
+    pending = []
     projects = Project.objects.exclude(state="accepted").filter(client_user__isnull=False)
     for project in projects.order_by("-updated_at")[:MAX_PROJECTS]:
         ref = f"{project.uuid}:{now.date().isoformat()}"
@@ -51,7 +52,13 @@ def run_daily_digests(now=None) -> dict:
             "period": period_for(now),
             "events": events,
         }
-        baseline = DIGEST.baseline(payload, None)
+        pending.append((project, payload, DIGEST.baseline(payload, None), ref))
+    # Provider batch API when it is switched on and usable (AI_DIGEST_USE_BATCH); the poller
+    # engine reads the answers. Anything else, or a failed submit, takes the per-project path.
+    sent = digest_batch.submit_batch(pending)
+    if sent is not None:
+        return {"queued": sent, "batched": True}
+    for project, payload, baseline, ref in pending:
         status = runtime.submit(
             "progress.digest",
             payload,
