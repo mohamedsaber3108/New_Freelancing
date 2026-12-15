@@ -66,7 +66,7 @@ def _my_projects(user):
             "change_requests",
             "risks",
             "qa_checks",
-            "task_columns__cards",
+            "task_columns__cards__milestone",
         )
         .select_related("contract", "order", "outcome")
         .distinct()

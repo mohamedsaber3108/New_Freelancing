@@ -21,6 +21,7 @@ import {
   useThread,
 } from "@/hooks/use-platform";
 import { useConversationTopic, useMarkRead, useRealtimeStatus, useTyping } from "@/hooks/use-realtime";
+import { OfferCard, SendOfferForm } from "@/features/workspace/offer-card";
 import { useI18n } from "@/i18n/provider";
 import { fileLink, uploadFile } from "@/services/files";
 import type { ChatMessage } from "@/types/platform";
@@ -299,6 +300,9 @@ function MessageBubble({
           ))}
         </ul>
       ) : null}
+      {!message.deleted && message.kind === "offer" && message.payload?.offer ? (
+        <OfferCard messageId={message.id} offer={message.payload.offer} mine={message.mine} />
+      ) : null}
       {!message.deleted && message.payload?.files?.length ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {message.payload.files.map((file) => (
@@ -449,6 +453,7 @@ function ThreadPanel({
             {data.conversation.project ? (
               <p className="text-xs text-muted-foreground">Linked to {data.conversation.project}</p>
             ) : null}
+            <SendOfferForm conversationId={id} />
             {status === "closed" || status === "connecting" ? (
               <p role="status" className="text-xs text-muted-foreground">
                 {tr("Reconnecting…")}

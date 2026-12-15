@@ -2,8 +2,10 @@ from django.contrib import admin
 
 from .models import (
     ChangeRequest,
+    Clause,
     ClientRequest,
     ContractRecord,
+    ContractTemplate,
     Deliverable,
     Dispute,
     Integration,
@@ -13,6 +15,7 @@ from .models import (
     ProjectOutcome,
     ProjectRisk,
     QACheck,
+    Signature,
     Task,
     TaskColumn,
 )
@@ -63,3 +66,35 @@ class IntegrationAdmin(admin.ModelAdmin):
 admin.site.register(
     [Milestone, Deliverable, ChangeRequest, ProjectRisk, QACheck, ProjectOutcome, TaskColumn, Task]
 )
+
+
+class ClauseInline(admin.TabularInline):
+    model = Clause
+    extra = 0
+    fields = ("code", "version", "title_en", "title_ar", "body_en", "body_ar", "legal_status")
+
+
+@admin.register(ContractTemplate)
+class ContractTemplateAdmin(admin.ModelAdmin):
+    """Counsel edits the wording here and sets `legal_status` to "approved" per clause, then the
+    template `status` to "approved". Until then contracts built from it cannot be signed."""
+
+    list_display = ("code", "version", "status", "note")
+    list_filter = ("status",)
+    inlines = [ClauseInline]
+
+
+@admin.register(Signature)
+class SignatureAdmin(admin.ModelAdmin):
+    """Signatures are evidence: nobody adds, edits or deletes them here."""
+
+    list_display = ("contract", "role", "user", "signed_at", "content_sha256")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

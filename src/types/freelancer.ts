@@ -100,7 +100,9 @@ export type ProposalDoc = {
     | "lost"
     | "withdrawn"
     | "accepted"
-    | "rejected";
+    | "rejected"
+    | "not_selected"
+    | "expired";
   value: number;
   currency: string;
   sentAt: string | null;
