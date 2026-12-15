@@ -385,7 +385,8 @@ export const phrasesAr: Record<string, string> = {
     "بوابات مراجعة قبل أن يصلك أي شيء للاعتماد.",
   "Evidence, not adjectives": "أدلة لا أوصاف",
   "Reviews weighted by verified delivery.": "تقييمات مرجّحة حسب التسليم الموثّق.",
-  "Results, not testimonials.": "نتائج لا شهادات.",
+  "Example case studies.": "دراسات حالة توضيحية.",
+  "Example": "مثال توضيحي",
   "All case studies": "كل دراسات الحالة",
   "What are you trying to solve?": "ما الذي تحاول حلّه؟",
   "One sentence is enough to start. Nothing is committed until you approve it.":
