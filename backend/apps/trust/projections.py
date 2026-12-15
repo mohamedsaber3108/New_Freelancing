@@ -4,18 +4,22 @@ Trust presentation projections: TrustProfile, Reputation, ReviewSubject — exac
 
 from __future__ import annotations
 
+from django.db.models import Q
+
+from .models import Review
+
 
 def trust_profile(user) -> dict:
     """TrustProfile for the current user (score + verification tracks)."""
     from apps.accounts.models import VerificationStatus  # noqa: F401 (may vary)
 
     provider = _provider_for(user)
-    score = int(provider.success_rate) if provider and provider.success_rate else 60
-    tier = (
-        "Elite"
-        if score >= 90
-        else "Established" if score >= 75 else "Proven" if score >= 60 else "Emerging"
-    )
+    from . import dss
+
+    snapshot = provider.reputation_snapshots.first() if provider else None
+    shown = dss.visible(snapshot)
+    score = int(snapshot.score) if shown else 0
+    tier = snapshot.level if shown else "New"
 
     tracks = [
         _track(
@@ -40,21 +44,29 @@ def trust_profile(user) -> dict:
             [("Skill evidence submitted", bool(provider))],
         ),
     ]
+    from . import levels
+
     return {
         "score": score,
         "tier": tier,
+        "dss": dss.view(snapshot),
+        "badges": levels.badges_view(provider) if provider else [],
         "explanation": (
-            "Your trust score reflects verification depth, delivery track record, "
-            "and client outcomes."
+            "Your Delivery Success Score is shown after 3 completed contracts. "
+            "Until then you are listed as New talent."
         ),
         "factors": [
-            {"label": "Verification", "value": _verification_summary(user), "weight": "30%"},
+            {"label": "Verification", "value": _verification_summary(user), "weight": ""},
             {
                 "label": "Delivery track record",
                 "value": f"{provider.completed_projects if provider else 0} projects",
-                "weight": "40%",
+                "weight": "",
             },
-            {"label": "Client outcomes", "value": f"{score}% success", "weight": "30%"},
+            {
+                "label": "Client outcomes",
+                "value": f"{score}% success" if shown else "New talent",
+                "weight": "",
+            },
         ],
         "tracks": tracks,
     }
@@ -107,32 +119,34 @@ def _verification_summary(user) -> str:
 
 # ── Reputation (freelancer OS) ────────────────────────────────────────────────
 def reputation(user) -> dict:
+    from . import dss, levels
+    from .reviews import public_reviews
+
     provider = _provider_for(user)
     if not provider:
         return _empty_reputation()
 
     snapshot = provider.reputation_snapshots.first()
-    reviews = list(provider.reviews.all())
-    score = snapshot.score if snapshot else (provider.success_rate or 0)
-    level = snapshot.level if snapshot else "Emerging"
-    breakdown = (
-        snapshot.breakdown
-        if snapshot
-        else [{"label": "Quality", "value": (provider.rating or 0) * 20}]
-    )
+    reviews = list(public_reviews(provider).exclude(side="provider"))
+    view = dss.view(snapshot)
+    # The number is shown only from the minimum sample; the inputs are always shown to the owner.
+    score = view["score"] if view["visible"] else 0
+    level = snapshot.level if snapshot else "New"
+    breakdown = snapshot.breakdown if snapshot else []
 
     return {
         "score": score,
         "level": level,
+        "dss": {**view, "components": snapshot.components if snapshot else {}},
+        "badges": levels.badges_view(provider),
         "verification": _verification_summary(user),
         "breakdown": breakdown,
-        "complexityAdjusted": snapshot.complexity_adjusted if snapshot else score,
-        "clientSatisfaction": (
-            snapshot.client_satisfaction if snapshot else (provider.rating or 0) * 20
-        ),
+        "complexityAdjusted": score,
+        "clientSatisfaction": snapshot.client_satisfaction if snapshot else 0,
         "history": [
             {"month": s.created_at.strftime("%Y-%m"), "score": s.score}
             for s in provider.reputation_snapshots.all()[:12]
+            if dss.visible(s)
         ],
         "signals": _signals(provider),
         "reviews": [
@@ -144,7 +158,7 @@ def reputation(user) -> dict:
                 "at": r.created_at.date().isoformat(),
                 "outcome": r.outcome,
                 "body": r.body,
-                **({"reply": r.reply} if r.reply else {}),
+                **({"reply": r.response_text or r.reply} if (r.response_text or r.reply) else {}),
             }
             for r in reviews
         ],
@@ -182,6 +196,8 @@ def _empty_reputation():
     return {
         "score": 0,
         "level": "Unrated",
+        "dss": {"visible": False, "score": None, "label": "New talent", "sampleSize": 0},
+        "badges": [],
         "verification": "Unverified",
         "breakdown": [],
         "complexityAdjusted": 0,
@@ -194,20 +210,38 @@ def _empty_reputation():
 
 # ── Review subjects ────────────────────────────────────────────────────────────
 def review_subjects(user) -> list[dict]:
-    """Completed engagements the user can review."""
+    """Completed contracts the user can review and has not reviewed yet (either side)."""
     from apps.engagement.models import Project
+
+    from . import reviews
 
     if not (user and getattr(user, "is_authenticated", False)):
         return []
-    projects = Project.objects.filter(client_user=user, state="accepted")
-    return [
-        {
-            "id": str(p.uuid),
-            "project": p.name,
-            "counterparty": p.provider_name,
-            "role": "Provider",
-            "completedAt": (p.due_at.isoformat() if p.due_at else ""),
-            "outcome": (p.outcome.metric if getattr(p, "outcome", None) else ""),
-        }
-        for p in projects
-    ]
+    projects = (
+        Project.objects.filter(Q(client_user=user) | Q(provider__owner_user=user))
+        .select_related("provider")
+        .prefetch_related("milestones")
+        .distinct()
+    )
+    done = {
+        pid
+        for pid in Review.objects.filter(author=user).values_list("project_id", flat=True)
+        if pid
+    }
+    out = []
+    for p in projects:
+        if p.pk in done or not reviews.is_completed(p):
+            continue
+        side = reviews.side_of(user, p)
+        out.append(
+            {
+                "id": str(p.uuid),
+                "project": p.name,
+                "counterparty": p.provider_name if side == "client" else p.client_name,
+                "role": "Provider" if side == "client" else "Client",
+                "side": side,
+                "completedAt": (p.due_at.isoformat() if p.due_at else ""),
+                "outcome": (p.outcome.metric if getattr(p, "outcome", None) else ""),
+            }
+        )
+    return out

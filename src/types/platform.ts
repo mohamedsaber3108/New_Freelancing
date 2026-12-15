@@ -246,6 +246,9 @@ export type TrustProfile = {
   explanation: string;
   factors: { label: string; value: string; weight: string }[];
   tracks: VerificationTrack[];
+  /** Spec 09. Absent in demo data. */
+  dss?: { visible: boolean; score: number | null; label: string | null; sampleSize: number };
+  badges?: { kind: string; skill: string | null; awardedAt: string }[];
 };
 
 /* --------------------------------- reviews --------------------------------- */
@@ -259,7 +262,7 @@ export type ReviewSubject = {
   outcome: string;
 };
 
-export type ReviewCriteria = "quality" | "communication" | "reliability" | "timeline" | "outcome";
+export type ReviewCriteria = "quality" | "communication" | "timeliness" | "value" | "would_rehire";
 
 /* --------------------------------- support --------------------------------- */
 

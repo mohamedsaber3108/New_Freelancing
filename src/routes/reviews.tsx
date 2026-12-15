@@ -6,9 +6,9 @@ export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
       { title: "Reviews — USAM" },
-      { name: "description", content: "Rate quality, communication, reliability, timeline and outcome." },
+      { name: "description", content: "Rate quality, communication, timeliness, value and whether you would work together again." },
       { property: "og:title", content: "Reviews — USAM" },
-      { property: "og:description", content: "Rate quality, communication, reliability, timeline and outcome." },
+      { property: "og:description", content: "Rate quality, communication, timeliness, value and whether you would work together again." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

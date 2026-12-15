@@ -111,6 +111,9 @@ PERMISSIONS: dict[str, list[str]] = {
         "acceptance.decide",
         "dispute.create",
         "dispute.manage",
+        "dispute.decide",
+        "fraud.review",
+        "fraud.hold",
         "reputation.read",
         "proof.publish",
     ],
@@ -567,6 +570,8 @@ STEP_UP_ACTIONS: set[str] = {
     "verification.decide",
     "security.manage",
     "engine.retry",
+    "dispute.decide",
+    "fraud.hold",
 }
 
 # Actions an AI agent may never auto-execute (require human approval).

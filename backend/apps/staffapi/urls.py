@@ -3,6 +3,18 @@
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
+from .trust_views import (
+    StaffDisputeApproveView,
+    StaffDisputeDecisionView,
+    StaffDisputeMediationView,
+    StaffFraudClearHoldView,
+    StaffFraudRestrictView,
+    StaffFraudReviewView,
+    StaffFraudSignalViewSet,
+    StaffRiskProfileViewSet,
+    StaffVettingDecisionView,
+    StaffVettingViewSet,
+)
 from .views import (
     StaffAuditViewSet,
     StaffBriefViewSet,
@@ -28,6 +40,9 @@ router.register("staff/engine-runs", StaffEngineRunViewSet, basename="staff-engi
 router.register("staff/audit", StaffAuditViewSet, basename="staff-audit")
 router.register("staff/organizations", StaffOrganizationViewSet, basename="staff-organizations")
 router.register("staff/verifications", StaffVerificationViewSet, basename="staff-verifications")
+router.register("staff/fraud/signals", StaffFraudSignalViewSet, basename="staff-fraud-signals")
+router.register("staff/fraud/profiles", StaffRiskProfileViewSet, basename="staff-fraud-profiles")
+router.register("staff/vetting", StaffVettingViewSet, basename="staff-vetting")
 
 _UUID = "<uuid:uuid>"
 
@@ -53,6 +68,42 @@ urlpatterns = [
         f"staff/verifications/{_UUID}/decision",
         StaffVerificationDecisionView.as_view(),
         name="staff-verification-decision",
+    ),
+    # Spec 09: Dispute Desk, fraud review queue, vetting decisions.
+    path(
+        f"staff/disputes/{_UUID}/mediation",
+        StaffDisputeMediationView.as_view(),
+        name="staff-dispute-mediation",
+    ),
+    path(
+        f"staff/disputes/{_UUID}/decision",
+        StaffDisputeDecisionView.as_view(),
+        name="staff-dispute-decision",
+    ),
+    path(
+        f"staff/disputes/{_UUID}/approval",
+        StaffDisputeApproveView.as_view(),
+        name="staff-dispute-approval",
+    ),
+    path(
+        f"staff/fraud/signals/{_UUID}/review",
+        StaffFraudReviewView.as_view(),
+        name="staff-fraud-review",
+    ),
+    path(
+        f"staff/fraud/signals/{_UUID}/restrict",
+        StaffFraudRestrictView.as_view(),
+        name="staff-fraud-restrict",
+    ),
+    path(
+        f"staff/fraud/users/{_UUID}/clear-hold",
+        StaffFraudClearHoldView.as_view(),
+        name="staff-fraud-clear-hold",
+    ),
+    path(
+        f"staff/vetting/{_UUID}/decision",
+        StaffVettingDecisionView.as_view(),
+        name="staff-vetting-decision",
     ),
     path("", include(router.urls)),
 ]

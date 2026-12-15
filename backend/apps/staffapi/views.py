@@ -308,8 +308,23 @@ class StaffDisputeViewSet(StaffReadViewSet):
     detail_serializer_class = StaffDisputeDetailSerializer
 
     def get_queryset(self):
+        """Spec 09 desk: open disputes first, then by stage deadline (soonest first, no deadline
+        last), then newest. `?sort=newest` keeps the old order."""
+        from django.db.models import Case, F, IntegerField, Value, When
+
         p = self.request.query_params
-        qs = Dispute.objects.select_related("project", "opened_by").order_by("-created_at", "pk")
+        qs = Dispute.objects.select_related("project", "opened_by", "milestone")
+        if p.get("sort") == "newest":
+            qs = qs.order_by("-created_at", "pk")
+        else:
+            closed = Case(
+                When(status="resolved", then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+            qs = qs.order_by(closed, F("stage_due_at").asc(nulls_last=True), "-created_at", "pk")
+        if self.action == "retrieve":
+            qs = qs.prefetch_related("evidence_items", "proposals", "decisions")
         if p.get("status"):
             qs = qs.filter(status=p["status"])
         project = _uuid_param(p, "project")
@@ -477,9 +492,13 @@ class StaffVerificationDecisionView(StaffWriteView):
             if case.status != VerificationStatus.PENDING:
                 raise Conflict()
             before = {"status": case.status, "tier": case.tier}
-            case.status = VerificationStatus.VERIFIED if approve else VerificationStatus.REJECTED
-            # The reject reason lives in the audit row only; the user's evidence note is kept.
-            case.save(update_fields=["status", "updated_at"])
+            # Spec 09: the decision and its reason go through the KycProvider seam (manual staff
+            # decision only). The user reads the reason on their verification page.
+            from apps.trust import kyc
+
+            kyc.get_provider().record_decision(
+                case, approve=approve, reason=reason, staff=request.user
+            )
             after = {"status": case.status, "tier": case.tier}
             self._audit(
                 "verifications.decide",
