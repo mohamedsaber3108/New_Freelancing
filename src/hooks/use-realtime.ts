@@ -49,7 +49,7 @@ export function upsertMessage(qc: QueryClient, conversationId: string, incoming:
   });
 }
 
-function markMyMessagesRead(qc: QueryClient, conversationId: string, upToSeq: number) {
+export function markMyMessagesRead(qc: QueryClient, conversationId: string, upToSeq: number) {
   qc.setQueryData<ConversationThread>(platformKeys.thread(conversationId), (thread) =>
     thread
       ? {
@@ -156,46 +156,106 @@ export function useConversationTopic(conversationId: string | null) {
 const TYPING_TTL_MS = 5000;
 const TYPING_SEND_EVERY_MS = 3000;
 
+type Timers = {
+  set: (fn: () => void, ms: number) => unknown;
+  clear: (handle: unknown) => void;
+};
+const realTimers: Timers = {
+  set: (fn, ms) => setTimeout(fn, ms),
+  clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
+/**
+ * Shows "typing" while a typing event from someone else is fresh: on for TYPING_TTL_MS after the
+ * last "typing: true" event, off at once on "typing: false". Events of other conversations are ignored.
+ * Plain function with injectable timers, so a node test can drive it.
+ */
+export function createTypingWatcher(
+  conversationId: string,
+  setActive: (on: boolean) => void,
+  timers: Timers = realTimers,
+) {
+  let timer: unknown = null;
+  return {
+    handle(e: RealtimeEvent) {
+      if (e["conversation_id"] !== conversationId) return;
+      if (timer) timers.clear(timer);
+      timer = null;
+      const on = Boolean(e["typing"]);
+      setActive(on);
+      if (on) timer = timers.set(() => setActive(false), TYPING_TTL_MS);
+    },
+    dispose() {
+      if (timer) timers.clear(timer);
+      timer = null;
+    },
+  };
+}
+
+/**
+ * Our own typing state, sent at most once every TYPING_SEND_EVERY_MS while typing, and "stopped"
+ * after a pause or when the field empties or the message is sent.
+ */
+export function createTypingSender(
+  getRt: () => { typing: (conversationId: string, typing: boolean) => void },
+  conversationId: string,
+  timers: Timers = realTimers,
+  clock: () => number = Date.now,
+) {
+  let lastSent = 0;
+  let idle: unknown = null;
+  return {
+    notify(typing: boolean) {
+      const now = clock();
+      if (typing && now - lastSent < TYPING_SEND_EVERY_MS) return;
+      lastSent = typing ? now : 0;
+      const rt = getRt();
+      rt.typing(conversationId, typing);
+      if (idle) timers.clear(idle);
+      idle = null;
+      if (typing) idle = timers.set(() => rt.typing(conversationId, false), TYPING_SEND_EVERY_MS + 1000);
+    },
+    dispose() {
+      if (idle) timers.clear(idle);
+      idle = null;
+    },
+  };
+}
+
 /** True while someone else in the conversation is typing; `notifyTyping` sends our own state. */
 export function useTyping(conversationId: string | null) {
   const [active, setActive] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSent = useRef(0);
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (IS_MOCK_TRANSPORT || !conversationId || typeof window === "undefined") return;
-    return getRealtime().on("typing", (e: RealtimeEvent) => {
-      if (e["conversation_id"] !== conversationId) return;
-      if (timer.current) clearTimeout(timer.current);
-      const on = Boolean(e["typing"]);
-      setActive(on);
-      if (on) timer.current = setTimeout(() => setActive(false), TYPING_TTL_MS);
-    });
+    const watcher = createTypingWatcher(conversationId, setActive);
+    const off = getRealtime().on("typing", watcher.handle);
+    return () => {
+      off();
+      watcher.dispose();
+    };
   }, [conversationId]);
 
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-      if (idle.current) clearTimeout(idle.current);
-    },
-    [],
+  const sender = useMemo(
+    () => (conversationId ? createTypingSender(getRealtime, conversationId) : null),
+    [conversationId],
   );
+  useEffect(() => () => sender?.dispose(), [sender]);
 
   const notifyTyping = useMemo(
     () => (typing: boolean) => {
-      if (IS_MOCK_TRANSPORT || !conversationId) return;
-      const rt = getRealtime();
-      const now = Date.now();
-      if (typing && now - lastSent.current < TYPING_SEND_EVERY_MS) return;
-      lastSent.current = typing ? now : 0;
-      rt.typing(conversationId, typing);
-      if (idle.current) clearTimeout(idle.current);
-      if (typing) idle.current = setTimeout(() => rt.typing(conversationId, false), TYPING_SEND_EVERY_MS + 1000);
+      if (IS_MOCK_TRANSPORT) return;
+      sender?.notify(typing);
     },
-    [conversationId],
+    [sender],
   );
   return { someoneTyping: active, notifyTyping };
+}
+
+/** The newest message from someone else that this user has not seen yet, or undefined. */
+export function newestUnreadFromOthers(messages: ChatMessage[]): ChatMessage | undefined {
+  const unread = messages.filter((m) => !m.mine && !m.read && !m.deleted && m.seq !== undefined && !m.pending);
+  return unread[unread.length - 1];
 }
 
 /** Tell the server the newest message from others was seen, while the tab is visible. */
@@ -205,8 +265,7 @@ export function useMarkRead(conversationId: string | null, messages: ChatMessage
   useEffect(() => {
     if (IS_MOCK_TRANSPORT || !conversationId || !messages || typeof document === "undefined") return;
     if (document.visibilityState !== "visible") return;
-    const unread = messages.filter((m) => !m.mine && !m.read && !m.deleted && m.seq !== undefined && !m.pending);
-    const newest = unread[unread.length - 1];
+    const newest = newestUnreadFromOthers(messages);
     if (!newest || lastMarked.current === newest.id) return;
     lastMarked.current = newest.id;
     getRealtime().read(conversationId, newest.id);

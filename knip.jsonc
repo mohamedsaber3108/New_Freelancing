@@ -5,6 +5,8 @@
   "entry": [
     "scripts/*.test.mjs",
     "scripts/*.mjs",
+    // Replaces the router in render tests; bundled by path, never imported.
+    "scripts/lib/stub-router.mjs",
     "e2e/**/*.ts",
     // k6 entry points run by `k6 run`, never imported (spec 13 task 10).
     "deploy/load/*.js"
@@ -53,7 +55,9 @@
     // Run by scripts/gen-api.mjs through its binary path, which knip does not follow.
     "openapi-typescript",
     // Loaded by @lovable.dev/vite-tanstack-config at build time, not imported by our code.
-    "@tanstack/router-plugin"
+    "@tanstack/router-plugin",
+    // Ships with vite; scripts/lib/render.mjs bundles a page with it for the render tests.
+    "rolldown"
   ],
   "rules": {
     "exports": "off",

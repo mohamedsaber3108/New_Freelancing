@@ -8,9 +8,10 @@ import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel, StatCard } from "@/design-system/primitives";
 import { DownloadIcon, downloadText } from "@/features/freelancer/growth";
 import { FreelancerShell, Section } from "@/features/freelancer/kit";
+import { PayoutDestinationsView } from "@/features/freelancer/payout-destinations";
 import { useEarningsSummary } from "@/hooks/use-freelancer";
 import { useI18n } from "@/i18n/provider";
-import { toApiError } from "@/services/api-client";
+import { IS_MOCK_TRANSPORT, toApiError } from "@/services/api-client";
 import { freelancerService } from "@/services";
 
 export const Route = createFileRoute("/freelancer/earnings")({
@@ -132,6 +133,12 @@ function EarningsPage() {
           </div>
         )}
       </AsyncState>
+      {/* Outside the balances: a new freelancer with no earnings yet still needs to add an account. */}
+      {IS_MOCK_TRANSPORT ? null : (
+        <div className="mt-8">
+          <PayoutDestinationsView />
+        </div>
+      )}
     </FreelancerShell>
   );
 }

@@ -247,6 +247,12 @@ export const engagementService = {
   ) => post<MilestoneState>(`/engagement/milestones/${id}/submit`, body),
   acceptMilestone: (id: string) =>
     post<{ accepted: boolean }>("/engagement/milestone-accept", { milestoneId: id }),
+  /** The client frees a warranty hold early (Spec 06 req 3.5). `released` is false when nothing is held. */
+  releaseWarranty: (id: string) =>
+    apiRequest<{ released: boolean }>("/finance/milestones/release-warranty", {
+      method: "POST",
+      body: { milestoneId: id },
+    }),
   requestChanges: (id: string, comments: string) =>
     post<MilestoneState>(`/engagement/milestones/${id}/changes`, { comments }),
   /** Goes to the Spec 09 dispute function on the server (negotiation deadline, Dispute Desk). */
