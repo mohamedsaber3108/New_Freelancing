@@ -150,7 +150,7 @@
   --accent: #e6edec;
   --accent-foreground: var(--teal-900);
 
-  --success: #1f6b4f;
+  --success: #1b5f46; /* was #1f6b4f: 4.37:1 on the tinted success badge, below AA 4.5:1 */
   --warning: #92660a;
   --error: #a32a21;
   --info: var(--teal-700);
