@@ -414,6 +414,11 @@ PAYMOB_HMAC_SECRET = config("PAYMOB_HMAC_SECRET", default="")
 PAYMOB_API_KEY = config("PAYMOB_API_KEY", default="")  # only for the transaction inquiry call
 PAYMOB_INTEGRATION_IDS = config("PAYMOB_INTEGRATION_IDS", default="")
 PAYMOB_TIMEOUT_SECONDS = config("PAYMOB_TIMEOUT_SECONDS", default=10, cast=int)
+# Currencies the Paymob account can take. EGP only until Paymob confirms USD for the account
+# (spec 06 req 1.4). A payment in another currency is refused before any call is made.
+PAYMOB_CURRENCIES = [
+    c.strip().upper() for c in config("PAYMOB_CURRENCIES", default="EGP").split(",") if c.strip()
+]
 # Public origin Paymob redirects the buyer to and calls back (HTTPS in production).
 PAYMENT_RETURN_URL = config("PAYMENT_RETURN_URL", default="")
 PAYMENT_NOTIFICATION_URL = config("PAYMENT_NOTIFICATION_URL", default="")

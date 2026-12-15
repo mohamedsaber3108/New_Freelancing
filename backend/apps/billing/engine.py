@@ -164,7 +164,7 @@ def _charge(user, amount, currency, *, memo=""):
         currency=currency,
         status=PaymentStatus.PROCESSING,
     )
-    return gateways.get_gateway().charge(intent)
+    return gateways.get_gateway(currency=currency).charge(intent)
 
 
 def _run(subject_type, subject_id, amount, currency, status, detail=""):
