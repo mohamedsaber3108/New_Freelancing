@@ -35,6 +35,7 @@ def _clean_breakers():
     yield
     cache.clear()
 
+
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -276,4 +277,3 @@ def test_email_send_goes_through_the_breaker():
         with pytest.raises(CircuitOpen):
             notify._send_mail(user, "s", "t", ["emails/notification.{lang}.html"], {}, "all")
     assert send.call_count == 5
-

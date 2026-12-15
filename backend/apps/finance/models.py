@@ -624,7 +624,7 @@ class RefundPolicyVersion(BaseModel):
         ]
 
 
-class RefundCase(BaseModel):
+class RefundCase(FSMModelMixin, BaseModel):
     """
     A refund request + its lifecycle (spec §29). Named RefundCase to avoid colliding with the
     pre-existing flat `Refund` record; this is the authoritative workflow entity.

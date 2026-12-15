@@ -510,7 +510,7 @@ class ContractRecord(BaseModel):
 
 
 # ── Dispute ────────────────────────────────────────────────────────────────────
-class Dispute(BaseModel):
+class Dispute(FSMModelMixin, BaseModel):
     """Status moves through the transition methods below (open -> evidence -> mediation ->
     escalated -> resolved). The field is `protected`: assigning it directly raises."""
 
@@ -611,7 +611,7 @@ class ProposalStatus(models.TextChoices):
 PROPOSAL_LIVE = (ProposalStatus.SENT, ProposalStatus.SHORTLISTED)
 
 
-class Proposal(BaseModel):
+class Proposal(FSMModelMixin, BaseModel):
     """A freelancer's offer on a client request. No money moves here (payments are stubbed).
 
     Price and currency are typed by the freelancer; both are required before sending and are

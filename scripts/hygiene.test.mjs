@@ -51,7 +51,7 @@ test("both Dockerfiles run as a non-root user, have a HEALTHCHECK and a pinned m
     assert.match(text, /^USER appuser$/m, `${file} user`);
     assert.match(text, /^HEALTHCHECK /m, `${file} healthcheck`);
     for (const m of text.matchAll(/^FROM\s+(\S+)/gm)) {
-      assert.match(m[1], /^(python:3\.12|node:22)[-\w.]*$|^base$|^build$/, `${file} base ${m[1]}`);
+      assert.match(m[1], /^(python:3\.12|node:22)[-\w.]*(@sha256:[0-9a-f]{64})?$|^base$|^build$/, `${file} base ${m[1]}`);
     }
   }
 });

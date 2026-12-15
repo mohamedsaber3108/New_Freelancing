@@ -105,7 +105,7 @@ def test_ci_runs_the_deploy_check():
 # ── Task 5: image settings and the sha in /health/ ──────────────────────────────
 def test_backend_image_is_python_3_12_non_root_with_healthcheck():
     text = (BACKEND / "Dockerfile").read_text()
-    assert re.search(r"^FROM python:3\.12-slim", text, re.M)
+    assert re.search(r"^FROM python:3\.12-slim@sha256:[0-9a-f]{64} ", text, re.M)  # pinned
     assert re.search(r"^USER appuser$", text, re.M)
     assert re.search(r"^HEALTHCHECK ", text, re.M)
 
