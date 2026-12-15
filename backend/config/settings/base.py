@@ -591,7 +591,7 @@ UNFOLD = {
 
 # ── Logging (structured JSON by default; LOG_FORMAT=verbose for readable dev output) ──
 LOG_FORMAT = config("LOG_FORMAT", default="json")
-# One access line per request (route name, status, latency, hashed user id). See docs/ops/log-shipping.md.
+# One access line per request (route, status, latency, hashed user id): docs/ops/log-shipping.md
 ACCESS_LOG_ENABLED = config("ACCESS_LOG_ENABLED", default=True, cast=bool)
 # Log shipping is off by default. Logs always go to stdout (a container collector reads that).
 # Set LOG_FILE_PATH to also write the same JSON lines to a file for a file-tailing shipper.

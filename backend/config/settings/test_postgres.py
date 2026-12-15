@@ -7,10 +7,10 @@ PostgreSQL service: `pytest --ds=config.settings.test_postgres <test ids>` (see
 so a run can never fall back to SQLite and skip those tests without anyone noticing.
 """
 
+from decouple import config
 from django.core.exceptions import ImproperlyConfigured
 
 from .test import *  # noqa: F401,F403
-from decouple import config
 
 _url = config("DATABASE_URL", default="")
 if not _url.startswith(("postgres://", "postgresql://")):

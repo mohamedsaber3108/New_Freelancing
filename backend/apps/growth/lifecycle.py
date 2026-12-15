@@ -17,14 +17,13 @@ Safety properties, each covered by a test:
 
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-
-import logging
 
 from apps.core import audit
 
