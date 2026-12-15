@@ -16,8 +16,9 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal, Optional, Union
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationError, WithJsonSchema, create_model
+from pydantic import BaseModel, BeforeValidator, ConfigDict
 from pydantic import Field as PField
+from pydantic import ValidationError, WithJsonSchema, create_model
 
 MAX_STR = 2000
 
@@ -76,7 +77,9 @@ def _map(max_items: int, max_len: int):
     def check(v):
         if not isinstance(v, dict) or len(v) > max_items:
             raise ValueError("expected a small string map")
-        if not all(isinstance(k, str) and isinstance(x, str) and len(x) <= max_len for k, x in v.items()):
+        if not all(
+            isinstance(k, str) and isinstance(x, str) and len(x) <= max_len for k, x in v.items()
+        ):
             raise ValueError("map values must be short strings")
         return {k: x.strip() for k, x in v.items()}
 

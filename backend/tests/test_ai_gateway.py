@@ -16,7 +16,18 @@ from apps.ai.adapters import AdapterError, AdapterRequest
 from apps.ai.adapters.anthropic_adapter import AnthropicAdapter
 from apps.ai.models import AIBudgetUsage, AICall, AIEngineConfig, AIPricing
 from apps.ai.redact import redact, redact_obj
-from apps.ai.schema import Bool, Enum, Int, List, Num, Obj, SchemaError, Str, to_json_schema, validate
+from apps.ai.schema import (
+    Bool,
+    Enum,
+    Int,
+    List,
+    Num,
+    Obj,
+    SchemaError,
+    Str,
+    to_json_schema,
+    validate,
+)
 from tests.ai_helpers import FakeAdapter
 from tests.factories import UserFactory
 
