@@ -3,10 +3,11 @@
 # Usage:  docker compose up -d --build     (site on http://<host>/  via nginx :80)
 services:
   db:
-    # Postgres 16 plus the pgvector extension (Spec 04). Same major version as the old
-    # postgres:16-alpine, so the existing pgdata volume mounts unchanged: no dump or restore.
-    # The image is Debian-based, not alpine; the data format is the same for the same major.
-    image: pgvector/pgvector:pg16
+    # Kept on the live image for the first release, so the deploy needs no collation check or
+    # REINDEX. pg_trgm and unaccent ship with this image; vector search stays off (migration
+    # search.0001 warns and continues without pgvector). Switching to pgvector/pgvector:pg16
+    # later is a separate, planned step: deploy/RUNBOOK.md "Moving the live db ...".
+    image: postgres:16-alpine
     environment:
       POSTGRES_DB: usam
       POSTGRES_USER: usam
