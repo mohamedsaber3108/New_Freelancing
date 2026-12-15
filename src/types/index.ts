@@ -44,7 +44,9 @@ export type Permission =
   | "verification.decide"
   | "user.suspend"
   | "finance.manage"
-  | "featureflag.manage";
+  | "featureflag.manage"
+  | "fraud.review"
+  | "fraud.hold";
 
 export type ProviderType =
   "freelancer" | "specialist" | "expert" | "consultant" | "team" | "agency" | "company";

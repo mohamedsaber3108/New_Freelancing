@@ -17,17 +17,19 @@ import { AppShell } from "@/layouts/app-shell";
 import { IS_MOCK_TRANSPORT, toApiError } from "@/services/api-client";
 import { trustService, type AttemptResult, type AttemptView } from "@/services/trust";
 
+import { clockOffsetMs, clockParts, secondsLeft } from "./countdown";
+
 type Answers = Record<string, string | string[]>;
 
 function useCountdown(expiresAt: string, serverNow: string) {
   // Offset between the server clock and this device, measured once when the attempt loads.
-  const offset = useMemo(() => Date.parse(serverNow) - Date.now(), [serverNow]);
-  const [left, setLeft] = useState(() => Date.parse(expiresAt) - (Date.now() + offset));
+  const offset = useMemo(() => clockOffsetMs(serverNow, Date.now()), [serverNow]);
+  const [left, setLeft] = useState(() => secondsLeft(expiresAt, offset, Date.now()));
   useEffect(() => {
-    const id = window.setInterval(() => setLeft(Date.parse(expiresAt) - (Date.now() + offset)), 1000);
+    const id = window.setInterval(() => setLeft(secondsLeft(expiresAt, offset, Date.now())), 1000);
     return () => window.clearInterval(id);
   }, [expiresAt, offset]);
-  return Math.max(0, Math.floor(left / 1000));
+  return left;
 }
 
 function Taking({ attempt, onDone }: { attempt: AttemptView; onDone: (r: AttemptResult) => void }) {
@@ -55,8 +57,9 @@ function Taking({ attempt, onDone }: { attempt: AttemptView; onDone: (r: Attempt
     setAnswers(next);
     save.mutate({ [id]: value });
   };
-  const mm = formatNumber(Math.floor(seconds / 60));
-  const ss = formatNumber(seconds % 60).padStart(2, locale === "ar" ? "٠" : "0");
+  const parts = clockParts(seconds);
+  const mm = formatNumber(parts.minutes);
+  const ss = formatNumber(parts.seconds).padStart(2, locale === "ar" ? "٠" : "0");
   return (
     <form
       className="space-y-4"

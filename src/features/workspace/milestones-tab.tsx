@@ -12,6 +12,8 @@ import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type Submission, type Workspace } from "@/services/engagement";
 import { uploadFile } from "@/services/files";
 
+import { DISPUTE_CODES, canOpenDispute, disputeReady, type DisputeCode } from "./dispute-form";
+
 type Ms = Workspace["milestones"][number];
 const SUBMITTABLE = ["funded", "in_progress", "revision_requested"];
 
@@ -138,9 +140,12 @@ function SubmitForm({ ms, projectId, w }: { ms: Ms; projectId: string; w: WsText
 function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
   const [mode, setMode] = useState<"idle" | "changes" | "dispute">("idle");
   const [text, setText] = useState("");
+  const [code, setCode] = useState<DisputeCode>("other");
   const accept = useEngagementMutation(() => engagementService.acceptMilestone(ms.id));
   const changes = useEngagementMutation((c: string) => engagementService.requestChanges(ms.id, c));
-  const dispute = useEngagementMutation((r: string) => engagementService.disputeMilestone(ms.id, r));
+  const dispute = useEngagementMutation((r: string) =>
+    engagementService.disputeMilestone(ms.id, r, code),
+  );
   const busy = accept.isPending || changes.isPending || dispute.isPending;
   const failed = accept.isError || changes.isError || dispute.isError;
   const reset = () => {
@@ -160,7 +165,7 @@ function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
             </Button>
           </>
         ) : null}
-        {["funded", "in_progress", "submitted", "revision_requested", "accepted"].includes(ms.state ?? "") ? (
+        {canOpenDispute(ms.state) ? (
           <Button size="sm" variant="outline" disabled={busy} onClick={() => setMode("dispute")}>
             {w.openDispute}
           </Button>
@@ -168,6 +173,25 @@ function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
       </div>
       {mode !== "idle" ? (
         <div className="space-y-2 rounded-md border border-border p-3">
+          {mode === "dispute" ? (
+            <div className="space-y-1">
+              <label className="block text-sm" htmlFor={`code-${ms.id}`}>
+                {w.disputeReasonCode}
+              </label>
+              <select
+                id={`code-${ms.id}`}
+                value={code}
+                onChange={(e) => setCode(e.target.value as DisputeCode)}
+                className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+              >
+                {DISPUTE_CODES.map((c) => (
+                  <option key={c} value={c}>
+                    {w[`disputeCode_${c}` as const]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <label className="block text-sm" htmlFor={`act-${ms.id}`}>
             {mode === "changes" ? w.changesComments : w.disputeReason}
           </label>
@@ -176,7 +200,7 @@ function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
             <Button
               size="sm"
               variant={mode === "dispute" ? "destructive" : "default"}
-              disabled={busy || !text.trim()}
+              disabled={busy || (mode === "dispute" ? !disputeReady(text, code) : !text.trim())}
               onClick={() =>
                 (mode === "changes" ? changes : dispute).mutate(text.trim(), { onSuccess: reset })
               }
@@ -189,6 +213,7 @@ function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
           </div>
         </div>
       ) : null}
+      {dispute.isSuccess ? <p className="text-sm text-muted-foreground">{w.disputeOpened}</p> : null}
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
           {w.failed}

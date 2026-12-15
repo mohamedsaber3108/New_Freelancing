@@ -3,12 +3,14 @@
  * admin work does not touch the shared translation files. Every key exists in both languages.
  */
 import { controlAr, controlEn } from "./admin-control";
+import { queuesAr, queuesEn } from "./admin-queues";
 import type { Locale } from "./messages";
 import { useI18n } from "./provider";
 
 export const adminMessages = {
   en: {
     ...controlEn,
+    ...queuesEn,
     "admin.title": "Admin console",
     "admin.skip": "Skip to admin content",
     "admin.nav.label": "Admin sections",
@@ -349,6 +351,7 @@ export const adminMessages = {
   },
   ar: {
     ...controlAr,
+    ...queuesAr,
     "admin.title": "لوحة الإدارة",
     "admin.skip": "انتقل إلى محتوى الإدارة",
     "admin.nav.label": "أقسام الإدارة",
