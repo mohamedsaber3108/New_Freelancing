@@ -45,6 +45,8 @@ DJANGO_APPS = [
 ]
 
 THIRD_PARTY_APPS = [
+    "anymail",  # email via SES webhooks (Spec 07); inert unless EMAIL_BACKEND is an anymail one
+    "channels",  # WebSocket transport (Spec 07); served by the `asgi` compose service
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
@@ -80,6 +82,8 @@ LOCAL_APPS = [
     "apps.ai",  # AI layer: provider abstraction + reply/suggestion + refinement (M9)
     "apps.legal",  # legal/privacy/consent/data-governance (policy, consent, cookies, requests)
     "apps.staffapi",  # read-only staff API (no models)
+    "apps.realtime",  # WebSocket consumers, masking, missed-event sync (Spec 07)
+    "apps.files",  # uploads, scan, signed downloads (Spec 07)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -206,6 +210,7 @@ REST_FRAMEWORK = {
         "staff_write": config("THROTTLE_STAFF_WRITE", default="30/min"),
         "ai_proposal": "20/min",
         "thread_post": "30/min",
+        "file_upload": "60/min",
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
         "proposal_write": "30/min",
@@ -311,6 +316,7 @@ CELERY_TASK_ROUTES = {
     "usam.ai.*": {"queue": "ai"},
     "usam.search.*": {"queue": "bulk"},
     "usam.privacy.*": {"queue": "bulk"},
+    "usam.notify.*": {"queue": "bulk"},
     "usam.core.*": {"queue": "default"},
     "usam.engine.*": {"queue": "default"},
 }
@@ -377,6 +383,51 @@ SERVICE_APPROVAL_REQUIRED = config("SERVICE_APPROVAL_REQUIRED", default=True, ca
 # SV-01: review time target. Staff queue shows reviewDueAt = submitted + this many hours.
 SERVICE_REVIEW_TARGET_HOURS = config("SERVICE_REVIEW_TARGET_HOURS", default=48, cast=int)
 AI_PROVIDER = config("AI_PROVIDER", default="none")
+
+# ── Real-time (Spec 07) ──────────────────────────────────────────────────
+# Channel layer. Empty URL = in-process layer (dev, tests, one process). Set REALTIME_REDIS_URL
+# (compose uses Redis DB 3: DB 2 is already the Celery result backend) so the web workers,
+# Celery workers and the asgi service share one layer.
+REALTIME_REDIS_URL = config("REALTIME_REDIS_URL", default="")
+if REALTIME_REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REALTIME_REDIS_URL], "capacity": 1000, "expiry": 30},
+        }
+    }
+else:
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+# A socket that has not sent a valid `auth` message this many seconds after connecting is closed.
+REALTIME_AUTH_TIMEOUT_S = config("REALTIME_AUTH_TIMEOUT_S", default=10, cast=int)
+# Edits are allowed this long after sending (Spec 07 req 2.1).
+MESSAGE_EDIT_WINDOW_MIN = config("MESSAGE_EDIT_WINDOW_MIN", default=15, cast=int)
+
+# ── Notifications (Spec 07) ──────────────────────────────────────────────
+# Same (user, type, entity) inside this window is one notification, not many.
+NOTIFY_DEDUPE_WINDOW_MIN = config("NOTIFY_DEDUPE_WINDOW_MIN", default=10, cast=int)
+# A new chat message also creates a notification (off: only the live unread count changes).
+MESSAGE_NOTIFICATIONS_ENABLED = config("MESSAGE_NOTIFICATIONS_ENABLED", default=False, cast=bool)
+# Email goes through django-anymail only when EMAIL_BACKEND names an anymail backend, for
+# example anymail.backends.amazon_ses.EmailBackend. The default stays the console backend.
+ANYMAIL = {
+    "WEBHOOK_SECRET": config("ANYMAIL_WEBHOOK_SECRET", default=""),
+    "AMAZON_SES_CLIENT_PARAMS": {"region_name": config("AWS_SES_REGION", default="eu-west-1")},
+}
+# Signed unsubscribe links; the public path to build them on.
+SITE_URL = config("SITE_URL", default=FRONTEND_URL)
+# WhatsApp Cloud API channel. A stub: no HTTP call is made while this is off, and none is
+# written yet (see docs/notifications.md).
+WHATSAPP_ENABLED = config("WHATSAPP_ENABLED", default=False, cast=bool)
+
+# ── Files (Spec 07) ──────────────────────────────────────────────────────
+# "local" stores under MEDIA_ROOT/private; "s3" needs FILES_S3_BUCKET and AWS credentials.
+FILES_BACKEND = config("FILES_BACKEND", default="local")
+FILES_S3_BUCKET = config("FILES_S3_BUCKET", default="")
+FILES_S3_REGION = config("FILES_S3_REGION", default="eu-west-1")
+FILES_DOWNLOAD_TTL_S = config("FILES_DOWNLOAD_TTL_S", default=300, cast=int)
+# Scan engine: "noop" (marks files clean after the MIME and extension checks) or a dotted path.
+FILES_SCANNER = config("FILES_SCANNER", default="apps.files.scanning.NoopScanner")
 
 # ── Unfold admin theme — USAM Deep Teal (NOT purple) ─────────────────────
 UNFOLD = {
