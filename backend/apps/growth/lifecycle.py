@@ -7,8 +7,12 @@ Safety properties, each covered by a test:
 * a rule is capped per user (`max_per_user`) and a user is capped across rules per week;
 * email needs the user's marketing opt-in and no suppression (unsubscribe = withdraw the opt-in);
 * AI-written rules only ever create drafts, and staff approve each draft before it is queued;
-* nothing is sent here. In-app messages go through the platform notification layer
-  (`PlatformNotification`); email messages are left `queued` for the notification sender.
+* In-app messages go through the platform notification layer (`PlatformNotification`). E-mail goes
+  through the same layer's sender (`notify.send_marketing_email`): suppression list, signed
+  unsubscribe link and List-Unsubscribe headers included. The unsubscribe link withdraws the
+  marketing e-mail opt-in. The opt-in is checked again at the moment of sending. A provider
+  failure leaves the message `queued`; the next scan sends it.
+* WhatsApp is a stub: no rule on that channel ever creates a message (BLOCKED-OWNER).
 """
 
 from __future__ import annotations
@@ -19,6 +23,8 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+
+import logging
 
 from apps.core import audit
 
@@ -31,6 +37,7 @@ from .models import (
     MessageStatus,
 )
 
+logger = logging.getLogger(__name__)
 User = get_user_model()
 
 
@@ -88,6 +95,8 @@ TRIGGERS = {
 
 # ── Eligibility ──────────────────────────────────────────────────────────────
 def _may_receive(user, rule: LifecycleRule) -> bool:
+    if rule.channel == LifecycleChannel.WHATSAPP:
+        return False  # stub, see the module docstring
     if rule.channel != LifecycleChannel.EMAIL:
         return True
     from apps.legal.models import MarketingPreference
@@ -115,16 +124,52 @@ def _initial_status(rule: LifecycleRule) -> str:
 
 
 def _deliver(message: LifecycleMessage) -> None:
-    """Hand a queued in-app message to the platform notification layer."""
-    if message.channel != LifecycleChannel.IN_APP or message.status != MessageStatus.QUEUED:
+    """Hand a queued message to the notification layer: in-app row, or one e-mail."""
+    if message.status != MessageStatus.QUEUED:
         return
-    from apps.platform.models import PlatformNotification
+    if message.channel == LifecycleChannel.IN_APP:
+        from apps.platform.models import PlatformNotification
 
-    PlatformNotification.objects.create(
-        user=message.user, category="growth", title=message.subject, body=message.body
-    )
+        PlatformNotification.objects.create(
+            user=message.user, category="growth", title=message.subject, body=message.body
+        )
+    elif message.channel == LifecycleChannel.EMAIL:
+        from apps.platform import notify
+
+        # The opt-in is read again now: the user may have withdrawn it since the message was made.
+        if not _may_receive(message.user, message.rule):
+            message.status = MessageStatus.CANCELLED
+            message.save(update_fields=["status", "updated_at"])
+            return
+        try:
+            sent = notify.send_marketing_email(message.user, message.subject, message.body)
+        except Exception:  # noqa: BLE001 - provider trouble: stay queued, the next scan retries
+            logger.warning("lifecycle e-mail not sent message=%s", message.uuid, exc_info=True)
+            return
+        if not sent:  # no address, or the address is on the suppression list
+            message.status = MessageStatus.CANCELLED
+            message.save(update_fields=["status", "updated_at"])
+            return
+    else:
+        return
     message.status = MessageStatus.DELIVERED
     message.save(update_fields=["status", "updated_at"])
+
+
+def send_queued_email(limit: int | None = None) -> int:
+    """Send e-mail messages that are still queued (a first attempt failed, or staff approved a
+    draft). Returns how many were delivered."""
+    qs = (
+        LifecycleMessage.objects.filter(channel=LifecycleChannel.EMAIL, status=MessageStatus.QUEUED)
+        .select_related("user", "rule")
+        .order_by("created_at")
+    )
+    done = 0
+    for message in qs[: limit or settings.LIFECYCLE_SCAN_BATCH]:
+        _deliver(message)
+        message.refresh_from_db()
+        done += message.status == MessageStatus.DELIVERED
+    return done
 
 
 def scan(now=None) -> dict:
@@ -157,6 +202,9 @@ def scan(now=None) -> dict:
                 continue
             made += 1
         report[rule.key] = {"created": made, "skipped": skipped}
+    sent = send_queued_email()  # retries included
+    if sent:
+        report["_email_sent"] = sent
     return report
 
 
