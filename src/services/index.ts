@@ -25,6 +25,7 @@ import type {
   PoolSearchResult,
   SpendAnalytics,
 } from "@/types/business";
+import type { addBody, PayoutDestination } from "@/features/freelancer/payout-destinations-logic";
 import type { DiscoveryFilters, DiscoveryItem, DiscoveryResponse } from "@/types/discovery";
 import type {
   BookingConfirmation,
@@ -358,6 +359,15 @@ export const engagementService = {
 /* ------------------------------------------------------------------ */
 
 export const paymentService = {
+  /** Payout accounts of the signed-in user. A new one is held before it can be used. */
+  payoutDestinations: () =>
+    apiRequest<{ results: PayoutDestination[] }>("/finance/payout-destinations"),
+  /** Needs a step-up: the transport asks for the password and retries once. */
+  addPayoutDestination: (body: ReturnType<typeof addBody>) =>
+    apiRequest<PayoutDestination>("/finance/payout-destinations", { method: "POST", body }),
+  /** Switches payouts to a held account once its hold is over. Needs a step-up. */
+  confirmPayoutDestination: (id: string) =>
+    apiRequest<unknown>(`/finance/payout-destinations/${id}/confirm`, { method: "POST" }),
   intentStatus: (intentId: string) =>
     apiRequest<PaymentStatus>(`/finance/payment-intents/${intentId}`),
   fundMilestone: (payload: { milestoneId: string; phone?: string }) =>

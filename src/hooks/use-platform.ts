@@ -1,5 +1,5 @@
 /** Query + mutation hooks for the shared platform surfaces. */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 import { platformService } from "@/services";
 import { markAllNotificationsRead, patchNotification } from "./optimistic";
@@ -47,13 +47,16 @@ export const useThread = (id: string) =>
   });
 
 /** Send a message. It shows at once (pending), then the server copy replaces it. */
-export const useSendMessage = (conversationId: string) => {
-  const qc = useQueryClient();
+export const useSendMessage = (conversationId: string) =>
+  useMutation(sendMessageOptions(useQueryClient(), conversationId));
+
+/** The mutation behind useSendMessage, apart from React so a node test can run it on a QueryClient. */
+export function sendMessageOptions(qc: QueryClient, conversationId: string) {
   const key = platformKeys.thread(conversationId);
-  return useMutation({
+  return {
     mutationFn: (payload: { body: string; replyTo?: string; attachments?: string[] }) =>
       platformService.postMessage(conversationId, payload),
-    onMutate: async (payload) => {
+    onMutate: async (payload: { body: string; replyTo?: string; attachments?: string[] }) => {
       await qc.cancelQueries({ queryKey: key });
       const tempId = `pending-${Date.now()}-${Math.random().toString(16).slice(2)}`;
       qc.setQueryData<ConversationThread>(key, (thread) =>
@@ -78,7 +81,7 @@ export const useSendMessage = (conversationId: string) => {
       );
       return { tempId };
     },
-    onSuccess: (message, _payload, context) => {
+    onSuccess: (message: ChatMessage, _payload: unknown, context: { tempId: string } | undefined) => {
       qc.setQueryData<ConversationThread>(key, (thread) => {
         if (!thread) return thread;
         const rest = thread.messages.filter((m) => m.id !== context?.tempId && m.id !== message.id);
@@ -89,37 +92,41 @@ export const useSendMessage = (conversationId: string) => {
       });
       void qc.invalidateQueries({ queryKey: platformKeys.conversations });
     },
-    onError: (_error, _payload, context) => {
+    onError: (_error: unknown, _payload: unknown, context: { tempId: string } | undefined) => {
       qc.setQueryData<ConversationThread>(key, (thread) =>
         thread ? { ...thread, messages: thread.messages.filter((m) => m.id !== context?.tempId) } : thread,
       );
     },
-  });
-};
+  };
+}
 
 const replaceMessage = (thread: ConversationThread | undefined, message: ChatMessage) =>
   thread
     ? { ...thread, messages: thread.messages.map((m) => (m.id === message.id ? { ...message, mine: true } : m)) }
     : thread;
 
-export const useEditMessage = (conversationId: string) => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useEditMessage = (conversationId: string) =>
+  useMutation(editMessageOptions(useQueryClient(), conversationId));
+
+export function editMessageOptions(qc: QueryClient, conversationId: string) {
+  return {
     mutationFn: (payload: { messageId: string; body: string }) =>
       platformService.editMessage(conversationId, payload.messageId, payload.body),
-    onSuccess: (message) =>
+    onSuccess: (message: ChatMessage) =>
       qc.setQueryData<ConversationThread>(platformKeys.thread(conversationId), (t) => replaceMessage(t, message)),
-  });
-};
+  };
+}
 
-export const useDeleteMessage = (conversationId: string) => {
-  const qc = useQueryClient();
-  return useMutation({
+export const useDeleteMessage = (conversationId: string) =>
+  useMutation(deleteMessageOptions(useQueryClient(), conversationId));
+
+export function deleteMessageOptions(qc: QueryClient, conversationId: string) {
+  return {
     mutationFn: (messageId: string) => platformService.deleteMessage(conversationId, messageId),
-    onSuccess: (message) =>
+    onSuccess: (message: ChatMessage) =>
       qc.setQueryData<ConversationThread>(platformKeys.thread(conversationId), (t) => replaceMessage(t, message)),
-  });
-};
+  };
+}
 
 /** Older messages, one page at a time (the thread GET returns the newest page only). */
 export const useLoadOlder = (conversationId: string) => {

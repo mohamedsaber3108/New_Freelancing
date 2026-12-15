@@ -195,7 +195,7 @@ function sizeLabel(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-function MessageBubble({
+export function MessageBubble({
   message,
   quoted,
   onReply,
@@ -374,6 +374,17 @@ function MessageBubble({
   );
 }
 
+/** "Typing…" under the thread while someone else writes. */
+export function TypingIndicator({ active }: { active: boolean }) {
+  const { tr } = useI18n();
+  if (!active) return null;
+  return (
+    <p className="text-xs text-muted-foreground" role="status" data-testid="typing-indicator">
+      {tr("Typing…")}
+    </p>
+  );
+}
+
 function ThreadPanel({
   id,
   scheduled,
@@ -492,11 +503,7 @@ function ThreadPanel({
                   />
                 )}
               />
-              {someoneTyping ? (
-                <p className="text-xs text-muted-foreground" role="status">
-                  {tr("Typing…")}
-                </p>
-              ) : null}
+              <TypingIndicator active={someoneTyping} />
             </div>
           </Section>
 

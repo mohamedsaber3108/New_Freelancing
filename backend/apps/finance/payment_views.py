@@ -238,7 +238,7 @@ class MilestoneRefundAgreeView(APIView):
 
 
 # ── Payout destinations (step-up needed to add) ──────────────────────────────
-def _destination_shape(d: PayoutDestination) -> dict:
+def _destination_shape(d: PayoutDestination, cooldown_until=None) -> dict:
     return {
         "id": str(d.uuid),
         "kind": d.kind,
@@ -246,6 +246,8 @@ def _destination_shape(d: PayoutDestination) -> dict:
         "mask": d.display_mask,
         "active": d.is_active,
         "verified": d.verified,
+        # Set while a change to this destination is waiting out its hold; the client shows it.
+        "cooldownUntil": cooldown_until.isoformat() if cooldown_until else None,
     }
 
 
@@ -259,8 +261,15 @@ class PayoutDestinationsView(APIView):
     throttle_scope = "payment"
 
     def get(self, request):
-        rows = PayoutDestination.objects.filter(user=request.user)
-        return Response({"results": [_destination_shape(d) for d in rows]})
+        from .models import PayoutDestinationChange
+
+        rows = list(PayoutDestination.objects.filter(user=request.user))
+        waiting = dict(
+            PayoutDestinationChange.objects.filter(
+                user=request.user, status__in=("cooldown", "pending"), new_destination__in=rows
+            ).values_list("new_destination_id", "cooldown_until")
+        )
+        return Response({"results": [_destination_shape(d, waiting.get(d.pk)) for d in rows]})
 
     def post(self, request):
         from . import payout_safety
