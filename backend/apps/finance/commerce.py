@@ -12,8 +12,18 @@ import uuid as uuidlib
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from rest_framework.exceptions import APIException, NotFound
+
 from . import gateways, ledger
 from .models import Contract, Invoice, Order, OrderStatus, PaymentIntent, PaymentStatus, Quote
+
+
+class AlreadyFunded(APIException):
+    status_code = 409
+    default_detail = "This checkout is already funded."
+    default_code = "already_funded"
 
 
 def _ref(prefix: str) -> str:
@@ -162,15 +172,29 @@ def build_checkout(payload: dict, user=None) -> dict:
     }
 
 
+@transaction.atomic
 def fund_order(payload: dict, user=None) -> dict:
     checkout_id = payload.get("checkoutId", "")
     method = payload.get("method", "card")
     provider_name = payload.get("providerName", "Provider")
     engagement = payload.get("engagement", "Engagement")
-    amount = Decimal(str(payload.get("amount", 0)))
-    currency = payload.get("currency", "USD")
-
-    order = Order.objects.filter(uuid=checkout_id).first()
+    try:
+        order = Order.objects.select_for_update().filter(uuid=checkout_id).first()
+    except (ValueError, ValidationError):
+        order = None
+    if order is None:
+        raise NotFound("Checkout not found.")
+    if order.user_id is not None and (user is None or order.user_id != getattr(user, "id", None)):
+        # Same answer as a missing order, so ids cannot be probed.
+        raise NotFound("Checkout not found.")
+    if order.status == OrderStatus.FUNDED:
+        raise AlreadyFunded()
+    if order.user_id is None and user is not None and getattr(user, "is_authenticated", False):
+        order.user = user
+        order.save(update_fields=["user", "updated_at"])
+    # The server price is the only price. The client amount and currency are ignored.
+    amount = order.total
+    currency = order.currency
     reference = _ref("PAY")
 
     intent = PaymentIntent.objects.create(

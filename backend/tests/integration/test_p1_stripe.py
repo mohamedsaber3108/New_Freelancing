@@ -63,6 +63,7 @@ def test_stripe_without_key_raises():
         gateways.get_gateway().charge(_intent())
 
 
+@override_settings(STRIPE_WEBHOOK_ALLOW_UNSIGNED=True)
 def test_stripe_async_intent_settled_by_webhook(monkeypatch):
     from apps.finance.models import PaymentIntent, PaymentStatus
 

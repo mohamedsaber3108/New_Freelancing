@@ -330,6 +330,8 @@ SUPPORTED_CURRENCIES = config("SUPPORTED_CURRENCIES", default="EGP,SAR,AED,USD,E
 PAYMENT_GATEWAY = config("PAYMENT_GATEWAY", default="mock")
 STRIPE_SECRET_KEY = config("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
+# Dev and tests only. Never set this in production: it makes the webhook trust unsigned bodies.
+STRIPE_WEBHOOK_ALLOW_UNSIGNED = config("STRIPE_WEBHOOK_ALLOW_UNSIGNED", default=False, cast=bool)
 
 # ── AI layer (M9) ──────────────────────────────────────────────────────────
 # Default = deterministic provider: no external key required, fully offline + testable.
