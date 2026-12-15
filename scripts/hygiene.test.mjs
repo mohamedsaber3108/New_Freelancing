@@ -27,9 +27,10 @@ test("three.js packages are not dependencies and nothing in src imports them", (
   assert.deepEqual(importing, []);
 });
 
-test("only README, GO_LIVE and PROJECT_STATUS stay as markdown reports at the repo root", () => {
+// DEPLOY.md and PROGRESS.md are owner-requested root files (owner order 2026-12-15).
+test("only README, GO_LIVE, PROJECT_STATUS, DEPLOY and PROGRESS stay as markdown at the repo root", () => {
   const md = readdirSync(root).filter((f) => f.endsWith(".md")).sort();
-  assert.deepEqual(md, ["GO_LIVE.md", "PROJECT_STATUS.md", "README.md"]);
+  assert.deepEqual(md, ["DEPLOY.md", "GO_LIVE.md", "PROGRESS.md", "PROJECT_STATUS.md", "README.md"]);
 });
 
 test("no placeholder links (href=\"#\") and no Lovable social handle in src", () => {
