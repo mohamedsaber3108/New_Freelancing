@@ -1,0 +1,118 @@
+"""
+The only views allowed to use `AllowAny`, each with the reason it is public.
+
+Rule (security steering, rule 2): a view that is open to anonymous callers must be listed here.
+`tests/unit/test_public_views.py` walks the URL resolver and fails for any `AllowAny` view that is
+missing, and for any entry that is no longer public (so the list cannot rot).
+
+Every public view also gets:
+- an anonymous throttle. The global default is `AnonRateThrottle` (scope `anon`, 30/min unless
+  THROTTLE_ANON is set). A view that replaces `throttle_classes` must still name a throttle scope.
+- a request body limit of PUBLIC_MAX_BODY_BYTES, enforced by `PublicBodyLimitMiddleware`.
+
+shortcut: the body limit reads Content-Length. A chunked request without it is bounded only by
+Django's DATA_UPLOAD_MAX_MEMORY_SIZE and by nginx client_max_body_size. Enforce it at the proxy too.
+"""
+
+from __future__ import annotations
+
+from django.http import JsonResponse
+
+PUBLIC_MAX_BODY_BYTES = 64 * 1024
+
+PUBLIC_VIEWS: dict[str, str] = {
+    "apps.accounts.views.ForgotPasswordView": (
+        "password reset request, caller is logged out by definition"
+    ),
+    "apps.accounts.views.GoogleAuthView": ("sign in with Google, caller is logged out"),
+    "apps.accounts.views.LoginView": ("login, caller is logged out"),
+    "apps.accounts.views.MfaEnrolConfirmView": (
+        "MFA enrolment during login, proves identity with an enrolment token in the body"
+    ),
+    "apps.accounts.views.MfaEnrolStartView": (
+        "MFA enrolment during login, proves identity with an enrolment token in the body"
+    ),
+    "apps.accounts.views.RegisterView": ("sign up, caller is logged out"),
+    "apps.accounts.views.ResendVerificationView": (
+        "resend verification email, caller may not be able to log in yet"
+    ),
+    "apps.accounts.views.ResetPasswordView": ("password reset with an emailed token"),
+    "apps.accounts.views.TokenRefreshView": (
+        "JWT refresh, authenticated by the refresh token in the body"
+    ),
+    "apps.accounts.views.VerifyEmailView": ("email verification link with an emailed token"),
+    "apps.discovery.views.AnalyzeView": (
+        "public problem analysis (Dalel entry), deterministic, no stored user data"
+    ),
+    "apps.discovery.views.BlueprintView": ("public blueprint preview for the discovery flow"),
+    "apps.discovery.views.DiscoveryItemView": ("public catalog item read"),
+    "apps.discovery.views.DiscoverySearchView": ("public catalog search"),
+    "apps.discovery.views.MatchesView": ("public provider matches preview for the discovery flow"),
+    "apps.discovery.views.ReplyView": ("public discovery chat reply, deterministic"),
+    "apps.discovery.views.RouteView": ("public solution router preview"),
+    "apps.discovery.views.UnifiedSearchView": ("public site search"),
+    "apps.engagement.views.InterviewView": ("public scoping interview preview, deterministic"),
+    "apps.engagement.views.ProposalView": (
+        "public proposal preview, deterministic, nothing stored"
+    ),
+    "apps.finance.views.QuoteView": (
+        "public price quote preview, computed server side, nothing stored"
+    ),
+    "apps.finance.views.StripeWebhookView": (
+        "called by Stripe, authenticated by the signature header, not by a user"
+    ),
+    "apps.legal.views.LegalDocumentCurrentView": ("public legal text"),
+    "apps.legal.views.LegalDocumentVersionView": ("public legal text"),
+    "apps.legal.views.LegalDocumentsView": ("public legal text"),
+    "apps.marketplace.views.ExpertProfileView": ("public catalog read"),
+    "apps.marketplace.views.ServiceListView": ("public catalog read"),
+    "apps.marketplace.views.ServiceOfferingView": ("public catalog read"),
+    "apps.marketplace.views.SolutionListView": ("public catalog read"),
+    "apps.marketplace.views.SolutionOfferingView": ("public catalog read"),
+    "apps.marketplace.views.TeamListView": ("public catalog read"),
+    "apps.marketplace.views.TeamProfileView": ("public catalog read"),
+    "apps.talent.catalog_views.ProofOfWorkListView": ("public proof of work read"),
+    "apps.talent.catalog_views.ReviewsListView": ("public reviews read"),
+    "apps.talent.catalog_views.SkillsCatalogView": ("public skills catalog"),
+    "apps.talent.views.ProviderDetailView": ("public provider profile read"),
+    "apps.talent.views.ProviderListView": ("public provider list read"),
+    "apps.talent.views.TalentProfileView": ("public talent profile read"),
+    "drf_spectacular.views.SpectacularAPIView": ("OpenAPI schema"),
+    "drf_spectacular.views.SpectacularRedocView": ("API docs page"),
+    "drf_spectacular.views.SpectacularSwaggerView": ("API docs page"),
+}
+
+
+def view_key(cls) -> str:
+    return f"{cls.__module__}.{cls.__qualname__}"
+
+
+class PublicBodyLimitMiddleware:
+    """Reject oversized bodies on public views before any parsing happens."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        cls = getattr(view_func, "cls", None) or getattr(view_func, "view_class", None)
+        if cls is None or view_key(cls) not in PUBLIC_VIEWS:
+            return None
+        try:
+            length = int(request.META.get("CONTENT_LENGTH") or 0)
+        except ValueError:
+            length = PUBLIC_MAX_BODY_BYTES + 1
+        if length > PUBLIC_MAX_BODY_BYTES:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "data": None,
+                    "message": "Request body too large.",
+                    "errors": None,
+                    "code": "PAYLOAD_TOO_LARGE",
+                },
+                status=413,
+            )
+        return None
