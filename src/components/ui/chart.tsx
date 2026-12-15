@@ -99,7 +99,7 @@ type ChartPayloadItem = {
   value?: number | string | Array<number | string>;
   type?: string;
   color?: string;
-  // oxlint-disable-next-line no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- recharts 3 types the row payload as any
   payload?: any;
 };
 

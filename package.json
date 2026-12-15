@@ -24,7 +24,10 @@
     "e2e": "playwright test",
     "e2e:desktop": "playwright test --project=desktop-chromium",
     "e2e:mobile": "playwright test --project=mobile-chromium",
-    "e2e:report": "playwright show-report e2e-report"
+    "e2e:report": "playwright show-report e2e-report",
+    "knip": "knip",
+    "gen:api": "node scripts/gen-api.mjs",
+    "gen:api:check": "node scripts/gen-api.mjs --check"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -103,7 +106,9 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
+    "knip": "^6.53.0",
     "nitro": "3.0.260603-beta",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
