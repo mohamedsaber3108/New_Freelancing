@@ -146,3 +146,15 @@ test("trust chips: every badge kind the backend awards has a label", () => {
   const ui = read("src/features/platform/trust.tsx");
   for (const k of kinds) assert.ok(ui.includes(`${k}:`), k);
 });
+
+test("verification status page reads the server status and the backend serves it", () => {
+  assert.match(read("src/features/trust/verification-decisions.tsx"), /verificationStatus/);
+  assert.match(read("src/services/trust.ts"), /"\/trust\/verification-status"/);
+  assert.match(read("backend/apps/trust/urls.py"), /trust\/verification-status/);
+});
+
+test("dispute desk summary is the rule baseline and says so; AI is only advice", () => {
+  const page = read("src/features/admin/disputes-desk.tsx");
+  assert.match(page, /rule-based baseline/);
+  assert.match(read("src/services/trust.ts"), /baseline: DisputeSummary/);
+});

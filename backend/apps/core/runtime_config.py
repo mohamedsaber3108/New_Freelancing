@@ -1,10 +1,9 @@
 """
 Settings staff may change at runtime (Spec 12 task 6). Each key has a default (from Django
 settings, so nothing changes until staff save a value), a validator, and limits. Writes go through
-the staff API, which audits before and after. Reads cost one query; the callers are low-rate
-(AI budget checks and ranking), so there is no cache to invalidate.
-
-shortcut: no cache. Add a 30 second cache if a hot path starts reading these.
+the staff API, which audits before and after. Reads are cached for 30 seconds (search reads the
+exploration share on every request and its query count is tested), and a save clears the cache
+of the process that handled it. Other processes pick the change up within 30 seconds.
 """
 
 from __future__ import annotations
@@ -12,6 +11,10 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
+from django.core.cache import cache
+
+CACHE_SECONDS = 30
+_MISSING = "__missing__"
 
 AI_BUDGET_KEYS = ("user_daily", "org_monthly", "engine_daily", "global_monthly")
 AI_BUDGET_MAX = Decimal("100000")
@@ -27,13 +30,19 @@ class ConfigError(ValueError):
         self.errors = errors
 
 
+def _cache_key(key: str) -> str:
+    return f"runtime-config:{key}"
+
+
 def get(key: str, default=None):
     from .models import RuntimeConfig
 
-    row = RuntimeConfig.objects.filter(key=key).values_list("value", flat=True).first()
-    if row is None:
-        return default
-    return row.get("value", default) if isinstance(row, dict) else default
+    hit = cache.get(_cache_key(key), _MISSING)
+    if hit == _MISSING:
+        row = RuntimeConfig.objects.filter(key=key).values_list("value", flat=True).first()
+        hit = row.get("value", None) if isinstance(row, dict) else None
+        cache.set(_cache_key(key), hit, CACHE_SECONDS)
+    return default if hit is None else hit
 
 
 def set_value(key: str, value, user=None) -> None:
@@ -42,6 +51,7 @@ def set_value(key: str, value, user=None) -> None:
     RuntimeConfig.objects.update_or_create(
         key=key, defaults={"value": {"value": value}, "updated_by": user}
     )
+    cache.delete(_cache_key(key))
 
 
 def ai_budgets() -> dict:
