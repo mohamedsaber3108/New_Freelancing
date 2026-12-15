@@ -154,13 +154,16 @@ def build_checkout(payload: dict, user=None) -> dict:
     quote_data = payload.get("quote", {})
     currency = quote_data.get("currency", "USD")
 
-    # The fee follows the buyer's plan (spec 06 req 4), not the number the page sent.
-    fs = FeeSchedule.for_user(user)
+    # The fee follows the buyer's plan (spec 06 req 4), not the number the page sent. A quote that
+    # carries no fee stays without one: the contract funding path sends none on purpose.
     subtotal = Decimal(str(quote_data.get("subtotal", 0)))
-    platform_fee = (subtotal * fs.platform_fee_pct / 100).quantize(CENT, ROUND_HALF_UP)
+    platform_fee = Decimal(str(quote_data.get("platformFee", 0)))
     taxes = Decimal(str(quote_data.get("taxes", 0)))
-    if taxes > 0:
-        taxes = ((subtotal + platform_fee) * fs.tax_pct / 100).quantize(CENT, ROUND_HALF_UP)
+    if platform_fee > 0:
+        fs = FeeSchedule.for_user(user)
+        platform_fee = (subtotal * fs.platform_fee_pct / 100).quantize(CENT, ROUND_HALF_UP)
+        if taxes > 0:
+            taxes = ((subtotal + platform_fee) * fs.tax_pct / 100).quantize(CENT, ROUND_HALF_UP)
 
     order = Order.objects.create(
         user=user if (user and user.is_authenticated) else None,

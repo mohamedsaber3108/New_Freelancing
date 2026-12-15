@@ -57,6 +57,18 @@ def test_quote_shows_the_buyers_plan_fee():
     assert biz.json()["data"]["platformFee"] == 30.0 and ind.json()["data"]["platformFee"] == 50.0
 
 
+def test_a_quote_without_a_fee_stays_without_one():
+    """The contract funding path sends platformFee 0 on purpose (the fee is not added twice)."""
+    buyer = UserFactory(role="individual_client")
+    quote = {**QUOTE, "platformFee": 0, "total": 1000}
+    r = auth(buyer).post(
+        "/api/v1/engagement/checkout", {"contract": CONTRACT, "quote": quote}, format="json"
+    )
+    assert r.status_code == 200
+    order = Order.objects.get(user=buyer)
+    assert order.platform_fee == 0 and order.total == Decimal("1000.00")
+
+
 def test_a_missing_plan_row_falls_back_to_the_default_schedule():
     FeeSchedule.objects.exclude(plan="").delete()
     assert FeeSchedule.for_user(UserFactory(role="business_owner")).platform_fee_pct == 10
