@@ -134,7 +134,8 @@ def test_only_client_can_accept(funded_project):
     resp = _auth(intruder).post(
         "/api/v1/engagement/milestone-accept", {"milestoneId": str(m.uuid)}, format="json"
     )
-    assert resp.status_code == 403
+    # A user who cannot see the project gets 404, so ids are not revealed.
+    assert resp.status_code == 404
 
 
 def test_submit_review_updates_reputation(funded_project):
