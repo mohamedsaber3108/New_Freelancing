@@ -2,7 +2,7 @@
 
 The normal test settings use in-memory SQLite, so the PostgreSQL-only tests (pg_trgm and tsvector
 search, jsonb facet counts) are skipped there. CI runs them with these settings against its
-PostgreSQL service: `pytest --ds=config.settings.test_postgres <test ids>` (see
+PostgreSQL service: `pytest --ds=config.settings.postgres_test <test ids>` (see
 .github/workflows/backend-ci.yml). Without a PostgreSQL DATABASE_URL this module refuses to load,
 so a run can never fall back to SQLite and skip those tests without anyone noticing.
 """
@@ -14,7 +14,7 @@ from .test import *  # noqa: F401,F403
 
 _url = config("DATABASE_URL", default="")
 if not _url.startswith(("postgres://", "postgresql://")):
-    raise ImproperlyConfigured("config.settings.test_postgres needs DATABASE_URL to be PostgreSQL")
+    raise ImproperlyConfigured("config.settings.postgres_test needs DATABASE_URL to be PostgreSQL")
 
 import dj_database_url  # noqa: E402
 

@@ -106,7 +106,7 @@ jobs:
       # DATABASE_URL, so they cannot be skipped here. -rA lists each test and its result.
       - name: PostgreSQL-only tests (search retrieval and facets)
         run: >
-          pytest -q -rA -p no:cacheprovider --ds=config.settings.test_postgres
+          pytest -q -rA -p no:cacheprovider --ds=config.settings.postgres_test
           tests/test_search_engine.py::test_postgres_hybrid_retrieval_end_to_end
           tests/test_search_gaps.py::test_postgres_facets_equal_the_python_counts
 

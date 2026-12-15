@@ -18,23 +18,23 @@ POSTGRES_TESTS = (
 @pytest.mark.parametrize("url", ["", "sqlite:///x.db"])
 def test_postgres_test_settings_refuse_to_load_without_a_postgres_url(monkeypatch, url):
     monkeypatch.setenv("DATABASE_URL", url)
-    sys.modules.pop("config.settings.test_postgres", None)
+    sys.modules.pop("config.settings.postgres_test", None)
     with pytest.raises(ImproperlyConfigured):
-        importlib.import_module("config.settings.test_postgres")
+        importlib.import_module("config.settings.postgres_test")
 
 
 def test_postgres_test_settings_use_the_database_url(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgres://u:p@db.example:5432/n")
-    sys.modules.pop("config.settings.test_postgres", None)
-    mod = importlib.import_module("config.settings.test_postgres")
+    sys.modules.pop("config.settings.postgres_test", None)
+    mod = importlib.import_module("config.settings.postgres_test")
     db = mod.DATABASES["default"]
     assert "postgresql" in db["ENGINE"] and db["NAME"] == "n" and db["HOST"] == "db.example"
-    sys.modules.pop("config.settings.test_postgres", None)
+    sys.modules.pop("config.settings.postgres_test", None)
 
 
 def test_the_ci_workflow_runs_both_postgres_tests_with_the_postgres_settings():
     text = CI.read_text(encoding="utf-8")
-    assert "--ds=config.settings.test_postgres" in text
+    assert "--ds=config.settings.postgres_test" in text
     for test_id in POSTGRES_TESTS:
         assert test_id in text, f"{test_id} is not run by the PostgreSQL step"
         path, name = test_id.split("::")
