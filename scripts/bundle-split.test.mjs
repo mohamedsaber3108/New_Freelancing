@@ -35,7 +35,8 @@ test("route files keep zod out of the main bundle", () => {
 });
 
 test("the search route still reads q and mode as strings with the same defaults", async () => {
-  const src = read("src/routes/search.tsx");
+  assert.match(read("src/routes/search.tsx"), /validateSearch: validateSearchParams/);
+  const src = read("src/features/discovery/search-params.ts");
   assert.match(src, /typeof value === "string" \? value : fallback/);
   assert.match(src, /text\(search\["q"\], ""\)/);
   assert.match(src, /text\(search\["mode"\], "talent"\)/);

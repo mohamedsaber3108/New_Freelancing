@@ -1,16 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { CTABanner, meta } from "@/components/marketing/page-kit";
+import { validateSearchParams } from "@/features/discovery/search-params";
 import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 import type { SearchMode } from "@/types/discovery";
-
-/** Same rule the zod schema had (a string, else the default), without shipping zod in the main bundle. */
-const text = (value: unknown, fallback: string) => (typeof value === "string" ? value : fallback);
-const validateSearchParams = (search: Record<string, unknown>): { q?: string; mode?: string } => ({
-  q: text(search["q"], ""),
-  mode: text(search["mode"], "talent"),
-});
 
 export const Route = createFileRoute("/search")({
   validateSearch: validateSearchParams,
