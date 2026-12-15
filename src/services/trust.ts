@@ -265,3 +265,81 @@ export const staffTrustService = {
       body: { disputeId },
     }),
 };
+
+// ── staff: fraud review queue and vetting queue (Spec 09 tasks 6 and 9) ───────────────
+export type StaffFraudSignal = {
+  uuid: string;
+  subject_type: string;
+  subject_id: string;
+  signal: string;
+  severity: string;
+  weight: number;
+  detail: string;
+  evidence: Record<string, unknown>;
+  review_status: "open" | "confirmed" | "dismissed";
+  review_reason: string;
+  created_at: string;
+};
+
+export type StaffRiskProfile = {
+  uuid: string;
+  user: string;
+  score: number;
+  band: "low" | "review" | "hold";
+  payout_hold: boolean;
+  hold_cleared_at: string | null;
+  computed_at: string | null;
+};
+
+export type StaffVettingCase = {
+  uuid: string;
+  provider: string;
+  role: string;
+  stage: "skill_test" | "interview" | "portfolio" | "approved" | "rejected";
+  decision_note: string;
+  created_at: string;
+  interview: {
+    uuid: string;
+    submitted: boolean;
+    answers: Record<string, string>;
+    baseline: { score?: number; concerns?: string[]; source?: string } | null;
+    ai: Record<string, unknown> | null;
+    staffDecision: string;
+  } | null;
+};
+
+export const staffFraudService = {
+  signals: (query: { page?: number; page_size?: number; status?: string }) =>
+    apiList<StaffFraudSignal>("/staff/fraud/signals", { query }) as Promise<
+      Paginated<StaffFraudSignal>
+    >,
+  profiles: (query: { page?: number; page_size?: number; band?: string; hold?: string }) =>
+    apiList<StaffRiskProfile>("/staff/fraud/profiles", { query }) as Promise<
+      Paginated<StaffRiskProfile>
+    >,
+  review: (uuid: string, decision: "confirm" | "dismiss", reason: string) =>
+    apiRequest<{ uuid: string; reviewStatus: string }>(`/staff/fraud/signals/${uuid}/review`, {
+      method: "POST",
+      body: { decision, reason },
+    }),
+  restrict: (uuid: string, reason: string) =>
+    apiRequest<{ user: string; status: string }>(`/staff/fraud/signals/${uuid}/restrict`, {
+      method: "POST",
+      body: { reason },
+    }),
+  clearHold: (userUuid: string, reason: string) =>
+    apiRequest<{ user: string; payoutHold: boolean }>(`/staff/fraud/users/${userUuid}/clear-hold`, {
+      method: "POST",
+      body: { reason },
+    }),
+};
+
+export const staffVettingService = {
+  cases: (query: { page?: number; page_size?: number; stage?: string }) =>
+    apiList<StaffVettingCase>("/staff/vetting", { query }) as Promise<Paginated<StaffVettingCase>>,
+  decide: (uuid: string, decision: "pass" | "fail" | "approve" | "reject", note: string) =>
+    apiRequest<{ uuid: string; stage: string }>(`/staff/vetting/${uuid}/decision`, {
+      method: "POST",
+      body: { decision, note },
+    }),
+};

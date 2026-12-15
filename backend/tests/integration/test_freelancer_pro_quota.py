@@ -45,7 +45,10 @@ def _pro(user, status="active"):
 
 
 # ── quota ───────────────────────────────────────────────────────────────────────────────
-def test_default_is_no_limit(db):
+def test_default_is_no_limit_while_pro_is_off(db):
+    assert ent.monthly_limit() == 0
+    with override_settings(FREELANCER_PRO_ENABLED=True):
+        assert ent.monthly_limit() == 30  # the spec default once Pro exists to lift it
     user = UserFactory(role="freelancer")
     for i in range(5):
         assert _send(user, _draft(user, i)).status_code == 200
@@ -57,7 +60,7 @@ def test_default_is_no_limit(db):
     }
 
 
-@override_settings(FREELANCER_FREE_PROPOSALS_PER_MONTH=2)
+@override_settings(FREELANCER_FREE_PROPOSALS_PER_MONTH=2, FREELANCER_PRO_ENABLED=True)
 def test_free_limit_blocks_the_next_send_and_keeps_the_draft(db):
     user = UserFactory(role="freelancer")
     assert _send(user, _draft(user, 1)).status_code == 200
@@ -70,7 +73,7 @@ def test_free_limit_blocks_the_next_send_and_keeps_the_draft(db):
     assert ent.proposal_quota(user)["remaining"] == 0
 
 
-@override_settings(FREELANCER_FREE_PROPOSALS_PER_MONTH=1)
+@override_settings(FREELANCER_FREE_PROPOSALS_PER_MONTH=1, FREELANCER_PRO_ENABLED=True)
 def test_withdrawing_does_not_give_the_proposal_back(db):
     user = UserFactory(role="freelancer")
     first = _draft(user, 1)
@@ -79,7 +82,7 @@ def test_withdrawing_does_not_give_the_proposal_back(db):
     assert _send(user, _draft(user, 2)).status_code == 403
 
 
-@override_settings(FREELANCER_FREE_PROPOSALS_PER_MONTH=1)
+@override_settings(FREELANCER_FREE_PROPOSALS_PER_MONTH=1, FREELANCER_PRO_ENABLED=True)
 def test_last_months_sends_do_not_count(db):
     user = UserFactory(role="freelancer")
     old = _draft(user, 1)
@@ -95,8 +98,10 @@ def test_pro_lifts_the_limit_and_only_while_the_feature_is_on(db):
     _pro(user)
     assert _send(user, _draft(user, 1)).status_code == 200
     assert _send(user, _draft(user, 2)).status_code == 200
+    # Feature off: no entitlement, but the limit is off too (nothing could lift it).
     with override_settings(FREELANCER_PRO_ENABLED=False):
-        assert _send(user, _draft(user, 3)).status_code == 403
+        assert ent.has_entitlement(user, "unlimited_proposals") is False
+        assert ent.monthly_limit() == 0
 
 
 @override_settings(FREELANCER_FREE_PROPOSALS_PER_MONTH=1, FREELANCER_PRO_ENABLED=True)
@@ -220,13 +225,15 @@ def _cards(n, new_at=()):
     ]
 
 
-def test_exploration_is_off_by_default():
+def test_exploration_is_off_by_default(db):  # the share is read through runtime config (a table)
     cards = _cards(30, new_at={20})
     assert [c["id"] for c in postprocess.explore(cards)] == [c["id"] for c in cards]
 
 
 @override_settings(RANKING_EXPLORATION_SHARE=0.1)
-def test_exploration_fills_fixed_slots_after_the_top_three():
+def test_exploration_fills_fixed_slots_after_the_top_three(
+    db,
+):  # the share is read through runtime config (a table)
     cards = _cards(33, new_at={10, 20, 25})
     out = postprocess.explore(cards)
     ids = [c["id"] for c in out]
@@ -239,7 +246,9 @@ def test_exploration_fills_fixed_slots_after_the_top_three():
 
 
 @override_settings(RANKING_EXPLORATION_SHARE=0.1)
-def test_exploration_skips_low_scores_and_experienced_providers():
+def test_exploration_skips_low_scores_and_experienced_providers(
+    db,
+):  # the share is read through runtime config (a table)
     cards = _cards(40, new_at={30})
     cards[30]["matchScore"] = 10
     cards[35]["talent"]["completedProjects"] = 4
@@ -247,7 +256,7 @@ def test_exploration_skips_low_scores_and_experienced_providers():
 
 
 @override_settings(RANKING_EXPLORATION_SHARE=9)
-def test_share_is_capped_at_half():
+def test_share_is_capped_at_half(db):  # the share is read through runtime config (a table)
     assert postprocess.share() == 0.5
 
 
@@ -270,7 +279,13 @@ LP = "/api/v1/freelancer/launchpad"
 def test_launchpad_for_a_brand_new_user_is_an_honest_empty_state(db):
     data = client_for(UserFactory()).get(LP).json()
     assert data["isNew"] is True and data["stage"] == "profile"
-    assert data["mentor"] is None and data["supervisedWork"] == [] and data["learningModules"] == []
+    assert data["mentor"] == {
+        "request": None,
+        "canRequest": False,
+        "proposalId": None,
+        "canReview": False,
+    }
+    assert data["supervisedWork"] == [] and data["learningModules"] == []
     assert [p["met"] for p in data["progression"]] == [False] * 4
     assert data["portfolioEvidence"] == []
     assert len(data["quickServiceTemplates"]) == 5

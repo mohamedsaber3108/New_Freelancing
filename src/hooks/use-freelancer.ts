@@ -172,6 +172,48 @@ export const useProfileStrength = () =>
 export const useEntitlements = () =>
   useQuery({ queryKey: freelancerKeys.entitlements, queryFn: freelancerService.entitlements });
 
+export const useProSubscribe = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.proSubscribe,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.entitlements }),
+  });
+};
+
+export const useProCancel = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.proCancel,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.entitlements }),
+  });
+};
+
+export const useProProfileUrl = () => useMutation({ mutationFn: freelancerService.proProfileUrl });
+
+export const useReviewQueue = (enabled: boolean) =>
+  useQuery({
+    queryKey: ["freelancer", "review-queue"] as const,
+    queryFn: freelancerService.reviewQueue,
+    enabled,
+  });
+
+export const useRequestReview = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.requestReview,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.launchpad }),
+  });
+};
+
+export const useAnswerReview = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; comment: string }) =>
+      freelancerService.answerReview(v.id, v.comment),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["freelancer", "review-queue"] }),
+  });
+};
+
 export const useSavedSearches = () =>
   useQuery({ queryKey: freelancerKeys.savedSearches, queryFn: freelancerService.savedSearches });
 

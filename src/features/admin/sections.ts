@@ -12,10 +12,12 @@ import {
   LineChart,
   LayoutDashboard,
   ScrollText,
+  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   ListChecks,
+  UserCheck,
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -41,7 +43,9 @@ export type AdminSectionId =
   | "config"
   | "support"
   | "content"
-  | "staffmfa";
+  | "staffmfa"
+  | "fraud"
+  | "vetting";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -63,7 +67,9 @@ export type AdminSection = {
     | "/admin/config"
     | "/admin/support"
     | "/admin/content"
-    | "/admin/staff-mfa";
+    | "/admin/staff-mfa"
+    | "/admin/fraud"
+    | "/admin/vetting";
   labelKey: AdminMessageKey;
   icon: LucideIcon;
   /** Needed to see the section. Same names the staff API checks (apps/staffapi/views.py). */
@@ -215,6 +221,22 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     icon: KeyRound,
     permission: "config.manage",
     api: "/staff/mfa-status",
+  },
+  {
+    id: "fraud",
+    to: "/admin/fraud",
+    labelKey: "admin.nav.fraud",
+    icon: ShieldAlert,
+    permission: "fraud.review",
+    api: "/staff/fraud/signals",
+  },
+  {
+    id: "vetting",
+    to: "/admin/vetting",
+    labelKey: "admin.nav.vetting",
+    icon: UserCheck,
+    permission: "verification.decide",
+    api: "/staff/vetting",
   },
 ];
 

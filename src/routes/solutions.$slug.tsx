@@ -13,6 +13,7 @@ import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel, PriceDisplay, StatCard } from "@/design-system/primitives";
+import { EstimatePanel } from "@/features/buying/estimate-panel";
 import {
   AskAiButton,
   ContactActions,
@@ -96,6 +97,7 @@ function SolutionDetailPage() {
                 <Panel padding="lg" className="h-fit space-y-4">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Indicative price</p>
                   <PriceDisplay price={solution.pricing.base} suffix={solution.pricing.model} />
+                  <EstimatePanel solutionId={solution.id} />
                   <p className="text-sm text-muted-foreground">
                     Typical range ${solution.pricing.band.low.amount.toLocaleString()} – $
                     {solution.pricing.band.high.amount.toLocaleString()}

@@ -143,11 +143,13 @@ class ConsultationBooking(BaseModel):
 
 class TeamRequestStatus(models.TextChoices):
     PROPOSED = "proposed", "Proposed"
+    CONTRACTED = "contracted", "Contract drafted"
     CANCELLED = "cancelled", "Cancelled"
 
 
 class TeamRequest(BaseModel):
-    """A squad for one solution. No contract here: the Spec 08 service is not in the base."""
+    """A squad for one solution. `contract` is the ONE contract for the whole squad (Spec 08
+    contract service); `split` is how its total is divided between the members."""
 
     client = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="team_requests"
@@ -170,6 +172,14 @@ class TeamRequest(BaseModel):
     status = models.CharField(
         max_length=12, choices=TeamRequestStatus.choices, default=TeamRequestStatus.PROPOSED
     )
+    contract = models.OneToOneField(
+        "engagement.ContractRecord",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="team_request",
+    )
+    split = models.JSONField(default=list, blank=True)  # [{role, providerId, name, amount}]
 
     class Meta:
         db_table = "buying_team_request"

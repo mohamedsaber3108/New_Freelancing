@@ -91,6 +91,8 @@ import type {
   Earnings,
   EarningsSummary,
   Entitlements,
+  MentorState,
+  ReviewRequest,
   FreelancerAnalytics,
   FreelancerOverview,
   FreelancerProject,
@@ -426,6 +428,23 @@ export const freelancerService = {
   /* Growth OS (Spec 10) */
   profileStrength: () => apiRequest<ProfileStrength>("/freelancer/profile-strength"),
   entitlements: () => apiRequest<Entitlements>("/freelancer/entitlements"),
+  proSubscribe: (interval: string) =>
+    apiRequest<Entitlements>("/freelancer/pro/subscribe", { method: "POST", body: { interval } }),
+  proCancel: () => apiRequest<Entitlements>("/freelancer/pro/cancel", { method: "POST" }),
+  proProfileUrl: (slug: string) =>
+    apiRequest<{ slug: string; previous: string }>("/freelancer/pro/profile-url", {
+      method: "POST",
+      body: { slug },
+    }),
+  reviewState: () => apiRequest<{ state: MentorState }>("/freelancer/review-requests"),
+  requestReview: (proposalId: string) =>
+    apiRequest<ReviewRequest>("/freelancer/review-requests", { method: "POST", body: { proposalId } }),
+  reviewQueue: () => apiRequest<{ results: ReviewRequest[] }>("/freelancer/review-queue"),
+  answerReview: (id: string, comment: string) =>
+    apiRequest<ReviewRequest>(`/freelancer/review-queue/${id}/answer`, {
+      method: "POST",
+      body: { comment },
+    }),
   savedSearches: () => apiList<SavedSearch>("/freelancer/saved-searches"),
   saveSearch: (payload: Pick<SavedSearch, "name" | "filters" | "alertMode">) =>
     apiRequest<SavedSearch>("/freelancer/saved-searches", { method: "POST", body: payload }),

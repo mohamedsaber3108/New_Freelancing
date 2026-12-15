@@ -30,7 +30,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import MfaDevice
 from apps.ai.models import AIEngineConfig
-from apps.core import audit, flags
+from apps.core import audit, flags, runtime_config
 from apps.core.staff_actions import sensitive
 from apps.finance.models import FeeSchedule
 from apps.search.models import RankingConfig, RankingStatus
@@ -260,6 +260,201 @@ def validate_fees(raw: dict) -> dict:
     return clean
 
 
+# ── Runtime config: AI budgets, ranking, exploration share, payout schedule ──
+PAYOUT_TASK = "usam-process-payouts"
+PAYOUT_TZ = "Africa/Cairo"
+RUNTIME_SECTIONS = ("ai_budgets", "exploration", "ranking", "payout_schedule")
+WEIGHT_MAX = Decimal("1")
+
+
+def _payout_task():
+    from django_celery_beat.models import PeriodicTask
+
+    return PeriodicTask.objects.filter(name=PAYOUT_TASK).select_related("crontab").first()
+
+
+def _payout_values(task) -> dict | None:
+    if task is None or task.crontab is None:
+        return None
+    c = task.crontab
+    return {
+        "dayOfWeek": c.day_of_week,
+        "hour": c.hour,
+        "enabled": task.enabled,
+        "timezone": PAYOUT_TZ,
+    }
+
+
+def _ranking_values() -> dict | None:
+    ranking = RankingConfig.objects.filter(status=RankingStatus.ACTIVE).first()
+    if ranking is None:
+        return None
+    return {"version": ranking.version, "weights": ranking.weights}
+
+
+def _runtime_view() -> dict:
+    from apps.search.models import WEIGHT_KEYS
+
+    return {
+        "aiBudgets": {
+            "values": runtime_config.ai_budgets(),
+            "max": str(runtime_config.AI_BUDGET_MAX),
+        },
+        "explorationShare": {
+            "value": runtime_config.exploration_share(),
+            "max": float(runtime_config.EXPLORATION_MAX),
+        },
+        "ranking": {
+            "current": _ranking_values(),
+            "keys": list(WEIGHT_KEYS),
+            "max": str(WEIGHT_MAX),
+        },
+        "payoutSchedule": _payout_values(_payout_task()),
+    }
+
+
+def _validate_ranking(raw) -> dict:
+    from apps.search.models import WEIGHT_KEYS
+
+    weights = (raw or {}).get("weights")
+    if not isinstance(weights, dict) or set(weights) != set(WEIGHT_KEYS):
+        raise runtime_config.ConfigError(
+            {"weights": f"Send exactly these keys: {', '.join(WEIGHT_KEYS)}."}
+        )
+    clean, errors = {}, {}
+    for key in WEIGHT_KEYS:
+        v = weights[key]
+        try:
+            n = Decimal(str(v))
+        except InvalidOperation:
+            errors[key] = "Enter a number."
+            continue
+        if isinstance(v, bool) or not n.is_finite() or n < 0 or n > WEIGHT_MAX:
+            errors[key] = f"Use a number from 0 to {WEIGHT_MAX}."
+        else:
+            clean[key] = float(n)
+    if not errors and abs(sum(clean.values()) - 1.0) > 0.001:
+        errors["weights"] = "Weights must add up to 1."
+    if errors:
+        raise runtime_config.ConfigError(errors)
+    return clean
+
+
+def _validate_payout(raw) -> dict:
+    raw = raw or {}
+    errors, clean = {}, {}
+    try:
+        day = int(str(raw.get("dayOfWeek")))
+        if not 0 <= day <= 6:
+            raise ValueError
+        clean["dayOfWeek"] = str(day)
+    except (TypeError, ValueError):
+        errors["dayOfWeek"] = "Use 0 (Sunday) to 6 (Saturday)."
+    try:
+        hour = int(str(raw.get("hour")))
+        if not 0 <= hour <= 23:
+            raise ValueError
+        clean["hour"] = str(hour)
+    except (TypeError, ValueError):
+        errors["hour"] = "Use an hour from 0 to 23."
+    if not isinstance(raw.get("enabled"), bool):
+        errors["enabled"] = "Send true or false."
+    else:
+        clean["enabled"] = raw["enabled"]
+    if errors:
+        raise runtime_config.ConfigError(errors)
+    return clean
+
+
+class StaffRuntimeConfigView(StaffWriteView):
+    """PATCH /staff/config/runtime {section, values, reason}: AI budgets, the exploration share,
+    the ranking weights (a NEW active version; the old one is retired) and the weekly payout
+    job's day and hour. Same guard as the fee form: step-up, reason, before/after audit."""
+
+    required_permission = "config.manage"
+
+    @extend_schema(
+        tags=["staff"], request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT}
+    )
+    @sensitive(
+        "config.manage", action="staff.config.runtime.update", resource_type="runtime_config"
+    )
+    def patch(self, request):
+        section = request.data.get("section")
+        values = request.data.get("values")
+        if section not in RUNTIME_SECTIONS or not isinstance(values, dict):
+            return Response(
+                {"section": [f"Use one of {', '.join(RUNTIME_SECTIONS)} with a values object."]},
+                status=http.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            before, after, rid = getattr(self, f"_save_{section}")(request, values)
+        except runtime_config.ConfigError as exc:
+            return Response(exc.errors, status=http.HTTP_400_BAD_REQUEST)
+        request.staff_action.change(
+            resource_type=f"config.{section}", resource_id=rid, before=before, after=after
+        )
+        return Response({"section": section, "values": after})
+
+    def _save_ai_budgets(self, request, values):
+        clean = runtime_config.validate_ai_budgets(values)
+        if not clean:
+            raise runtime_config.ConfigError({"values": "Send at least one budget."})
+        before = runtime_config.ai_budgets()
+        runtime_config.set_value(runtime_config.KEY_AI_BUDGETS, {**before, **clean}, request.user)
+        return before, runtime_config.ai_budgets(), runtime_config.KEY_AI_BUDGETS
+
+    def _save_exploration(self, request, values):
+        share = runtime_config.validate_exploration(values.get("share"))
+        before = {"share": runtime_config.exploration_share()}
+        runtime_config.set_value(runtime_config.KEY_EXPLORATION, share, request.user)
+        return before, {"share": share}, runtime_config.KEY_EXPLORATION
+
+    def _save_ranking(self, request, values):
+        from apps.search import ranking
+
+        weights = _validate_ranking(values)
+        with transaction.atomic():
+            current = (
+                RankingConfig.objects.select_for_update()
+                .filter(status=RankingStatus.ACTIVE)
+                .first()
+            )
+            before = {"version": current.version, "weights": current.weights} if current else None
+            if current:
+                RankingConfig.objects.filter(pk=current.pk).update(
+                    status=RankingStatus.RETIRED, updated_at=timezone.now()
+                )
+            new = RankingConfig.objects.create(
+                version=f"staff-{timezone.now():%Y%m%d-%H%M%S}",
+                weights=weights,
+                status=RankingStatus.ACTIVE,
+                notes="admin screen",
+            )
+        ranking.clear_cache()
+        return before, {"version": new.version, "weights": new.weights}, new.uuid
+
+    def _save_payout_schedule(self, request, values):
+        from django_celery_beat.models import CrontabSchedule
+
+        clean = _validate_payout(values)
+        task = _payout_task()
+        if task is None:
+            raise runtime_config.ConfigError({"detail": "The payout job is not installed."})
+        before = _payout_values(task)
+        cron, _ = CrontabSchedule.objects.get_or_create(
+            minute="0",
+            hour=clean["hour"],
+            day_of_week=clean["dayOfWeek"],
+            day_of_month="*",
+            month_of_year="*",
+            timezone=PAYOUT_TZ,
+        )
+        task.crontab, task.enabled = cron, clean["enabled"]
+        task.save()
+        return before, _payout_values(_payout_task()), PAYOUT_TASK
+
+
 class StaffConfigView(StaffWriteView):
     """GET /staff/config: editable fee fields with limits, plus read-only budgets and ranking.
     PATCH /staff/config {fields..., reason}: saves a new schedule version."""
@@ -269,7 +464,6 @@ class StaffConfigView(StaffWriteView):
     @extend_schema(tags=["staff"], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         fs = FeeSchedule.active()
-        ranking = RankingConfig.objects.filter(status=RankingStatus.ACTIVE).first()
         audit.record(
             "staff.config.read", resource_type="config", actor=request.user,
             ip=request.META.get("REMOTE_ADDR") or None,
@@ -282,15 +476,8 @@ class StaffConfigView(StaffWriteView):
                     "limits": {k: [str(v[0]), str(v[1])] for k, v in FEE_LIMITS.items()},
                     "saved": fs.pk is not None,
                 },
-                "readOnly": {
-                    "aiBudgetsUsd": dict(getattr(settings, "AI_BUDGETS_USD", {})),
-                    "ranking": (
-                        {"version": ranking.version, "weights": ranking.weights}
-                        if ranking
-                        else None
-                    ),
-                },
-                "note": "Secrets are never shown here. Budgets and ranking are changed elsewhere.",
+                "runtime": _runtime_view(),
+                "note": "Secrets are never shown here.",
             }
         )
 

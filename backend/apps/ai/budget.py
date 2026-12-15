@@ -18,7 +18,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
-from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -63,7 +62,9 @@ def estimate_tokens(text: str) -> int:
 
 
 def limits() -> dict:
-    return {**DEFAULT_LIMITS, **getattr(settings, "AI_BUDGETS_USD", {})}
+    from apps.core import runtime_config
+
+    return {**DEFAULT_LIMITS, **runtime_config.ai_budgets()}
 
 
 def scopes(actor, org_ref: str, engine: str, now=None) -> list[tuple[str, str, Decimal]]:

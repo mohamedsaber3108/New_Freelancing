@@ -233,3 +233,19 @@ class MakerChecker(UUIDModel, TimeStampedModel):
                 name="maker_checker_one_pending",
             ),
         ]
+
+
+# ── Runtime config (Spec 12 task 6) ──────────────────────────────────────────
+class RuntimeConfig(UUIDModel, TimeStampedModel):
+    """A value staff can change without a deploy, one row per key. The code reads it through
+    `apps.core.runtime_config.get(key, default)`, so a missing row means the setting default.
+    Only keys listed in `runtime_config.KEYS` can be written, with their limits."""
+
+    key = models.CharField(max_length=80, unique=True)
+    value = models.JSONField(default=dict, blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        db_table = "core_runtime_config"

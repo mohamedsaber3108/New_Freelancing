@@ -124,6 +124,17 @@ export type FlagRow = {
   detail?: { adapter: string; model: string };
 };
 export type FeeValues = Record<string, string>;
+export type RuntimeSection = "ai_budgets" | "exploration" | "ranking" | "payout_schedule";
+export type RuntimeConfigView = {
+  aiBudgets: { values: Record<string, number>; max: string };
+  explorationShare: { value: number; max: number };
+  ranking: {
+    current: { version: string; weights: Record<string, number> } | null;
+    keys: string[];
+    max: string;
+  };
+  payoutSchedule: { dayOfWeek: string; hour: string; enabled: boolean; timezone: string } | null;
+};
 export type ConfigView = {
   fees: {
     values: FeeValues;
@@ -131,11 +142,23 @@ export type ConfigView = {
     limits: Record<string, [string, string]>;
     saved: boolean;
   };
-  readOnly: {
-    aiBudgetsUsd: Record<string, number>;
-    ranking: { version: string; weights: Record<string, number> } | null;
-  };
+  runtime: RuntimeConfigView;
   note: string;
+};
+
+// ── Reviews, messages, profiles (apps/marketplace/content_moderation.py) ─────
+export type ContentKind = "review" | "message" | "profile";
+export type ContentAction = "approve" | "reject" | "hide" | "restore" | "dismiss" | "remove";
+export type ContentCard = {
+  kind: ContentKind;
+  id: string;
+  status: string;
+  title: string;
+  author: string;
+  excerpt: string;
+  createdAt: string;
+  screen: AiScreen | null;
+  lastDecision: { action: string; reason: string; toStatus: string } | null;
 };
 
 // ── Audit ────────────────────────────────────────────────────────────────────
@@ -263,6 +286,21 @@ export const staffControl = {
     apiRequest<{ values: FeeValues }>("/staff/config", {
       method: "PATCH",
       body: { ...values, reason },
+    }),
+
+  saveRuntime: (section: RuntimeSection, values: Record<string, unknown>, reason: string) =>
+    apiRequest<{ section: string; values: unknown }>("/staff/config/runtime", {
+      method: "PATCH",
+      body: { section, values, reason },
+    }),
+
+  // content moderation: reviews, chat messages, profiles
+  contentQueue: async (kind: ContentKind, status: string): Promise<ContentCard[]> =>
+    (await apiList<ContentCard>("/staff/moderation/content", { query: { kind, status } })).results,
+  moderateContent: (kind: ContentKind, id: string, action: ContentAction, reason: string) =>
+    apiRequest<ContentCard>(`/staff/moderation/content/${kind}/${id}/decision`, {
+      method: "POST",
+      body: { action, reason },
     }),
 
   // audit

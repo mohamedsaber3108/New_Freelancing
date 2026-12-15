@@ -249,11 +249,13 @@ def request_changes(user, milestone_id, comments: str) -> tuple[Milestone, Chang
     return ms, cr
 
 
-def open_dispute(user, milestone_id, reason: str) -> Dispute:
+def open_dispute(user, milestone_id, reason: str, reason_code: str = "other") -> Dispute:
     """Open a dispute on a milestone: the Dispute row, and the milestone goes to `disputed`
     (escrow stays held; the auto-release engine skips projects with an open dispute).
 
-    The dispute handling itself belongs to Spec 09; this only creates the record they read.
+    A funded milestone goes through the Spec 09 function (`trust.disputes.open_dispute`): it sets
+    the negotiation deadline and the reason code the Dispute Desk reads. A milestone that is not
+    funded keeps the plain record below, because Spec 09 refuses to dispute money that is not held.
     """
     reason = (reason or "").strip()
     if len(reason) < 10:
@@ -262,6 +264,10 @@ def open_dispute(user, milestone_id, reason: str) -> Dispute:
     is_provider = steps.can_deliver(user, m.project)
     if not (is_provider or can_accept_milestone(user, m.project)):
         raise PermissionDenied("Only a party to this project can open a dispute.")
+    if m.payment == "funded":
+        from apps.trust import disputes as trust_disputes
+
+        return trust_disputes.open_dispute(user, m.uuid, reason_code, reason)
     with transaction.atomic():
         ms = steps._lock(m)
         if ms.state == MilestoneState.DISPUTED:

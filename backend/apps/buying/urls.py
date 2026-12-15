@@ -9,9 +9,12 @@ from .views import (
     EstimateRequestView,
     ExpertSlotsView,
     InvitedEstimateRequestsView,
+    MyConsultationsView,
     SolutionEstimateRequestsView,
     SquadProposalView,
     SubmitEstimateView,
+    TeamContractView,
+    TeamInvoiceView,
     TeamRequestsView,
 )
 
@@ -38,6 +41,7 @@ urlpatterns = [
         name="buying-estimate-submit",
     ),
     # Consultations
+    path("consultations/mine", MyConsultationsView.as_view(), name="consultation-mine"),
     path("consultations/slots", CreateSlotView.as_view(), name="consultation-slot-create"),
     path("consultations/bookings", BookConsultationView.as_view(), name="consultation-book"),
     path(
@@ -59,4 +63,14 @@ urlpatterns = [
     # Squad builder
     path("buying/squads/propose", SquadProposalView.as_view(), name="squad-propose"),
     path("buying/team-requests", TeamRequestsView.as_view(), name="team-requests"),
+    path(
+        "buying/team-requests/<uuid:request_uuid>/contract",
+        TeamContractView.as_view(),
+        name="team-contract",
+    ),
+    path(
+        "buying/team-requests/<uuid:request_uuid>/invoice",
+        TeamInvoiceView.as_view(),
+        name="team-invoice",
+    ),
 ]

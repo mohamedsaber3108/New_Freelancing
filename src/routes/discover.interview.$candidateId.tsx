@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
+import { OfferInterviewForm } from "@/features/buying/interviews-page";
 import { InterviewWorkspace } from "@/features/engagement/interview";
 import { JourneyPage } from "@/features/engagement/journey-kit";
 import { journeyStep, useEngagementStore } from "@/stores/engagement-store";
@@ -26,6 +27,7 @@ function InterviewPage() {
       description="Questions generated from your brief, scored against weighted criteria so the decision is defensible."
     >
       <InterviewWorkspace candidateId={candidateId} />
+      <OfferInterviewForm providerId={candidateId} />
     </JourneyPage>
   );
 }
