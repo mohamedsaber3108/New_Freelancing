@@ -7,8 +7,6 @@
  */
 import type { ApiEnvelope, ApiError, Paginated } from "@/types";
 
-import { mockAdapter } from "./mocks/mock-adapter";
-
 export type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
@@ -27,10 +25,11 @@ export type RequestOptions = {
  *   USAM Django backend via http-transport. The public API of this module is unchanged,
  *   so no UI/hook/service is affected either way.
  */
+// Written as dotted `import.meta.env.NAME` reads (no optional chain or brackets) so the bundler can fold them at build time and drop
+// the mock adapter from a real-API build.
 const USE_REAL_API =
-  import.meta.env?.["VITE_USE_REAL_API"] === "true" ||
-  (typeof import.meta.env?.["VITE_API_URL"] === "string" &&
-    import.meta.env["VITE_API_URL"].length > 0);
+  import.meta.env.VITE_USE_REAL_API === "true" ||
+  (typeof import.meta.env.VITE_API_URL === "string" && import.meta.env.VITE_API_URL.length > 0);
 
 export const API_BASE_URL = USE_REAL_API ? "/api/v1" : "/api";
 
@@ -83,6 +82,9 @@ async function resolveRequest<T>(path: string, options: RequestOptions): Promise
     const { realResolveRequest } = await import("./http-transport");
     return realResolveRequest<T>(path, options);
   }
+  // Loaded on demand: USE_REAL_API is a build-time constant, so a real-API build drops the mock
+  // adapter and its data from the bundle (about 300 KB of source), and a mock build splits it out.
+  const { mockAdapter } = await import("./mocks/mock-adapter");
   return mockAdapter<T>(path, options);
 }
 

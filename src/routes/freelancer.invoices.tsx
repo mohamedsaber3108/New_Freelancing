@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
+import { DataTable } from "@/components/ui/data-table";
 import { MoneyAmount } from "@/design-system/money-amount";
-import { Panel, StatCard } from "@/design-system/primitives";
+import { StatCard } from "@/design-system/primitives";
 import { PaymentLinksPanel } from "@/features/freelancer/payment-links";
 import { FreelancerShell, StatusPill } from "@/features/freelancer/kit";
 import { useInvoices } from "@/hooks/use-freelancer";
@@ -43,36 +44,30 @@ function InvoicesPage() {
                 <StatCard label="Overdue" value={total((s) => s === "overdue")} tone="error" />
               </div>
 
-              <Panel className="overflow-x-auto">
-                <table className="w-full min-w-[44rem] text-sm">
-                  <thead>
-                    <tr className="border-b border-border text-start text-xs uppercase tracking-[0.08em] text-muted-foreground">
-                      <th scope="col" className="py-2 text-start">Invoice</th>
-                      <th scope="col" className="py-2 text-start">Client</th>
-                      <th scope="col" className="py-2 text-start">Project</th>
-                      <th scope="col" className="py-2 text-start">Issued</th>
-                      <th scope="col" className="py-2 text-start">Due</th>
-                      <th scope="col" className="py-2 text-end">Amount</th>
-                      <th scope="col" className="py-2 text-end">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {data.results.map((invoice) => (
-                      <tr key={invoice.id}>
-                        <td className="py-3 font-medium">{invoice.number}</td>
-                        <td className="py-3">{invoice.client}</td>
-                        <td className="py-3 text-muted-foreground">{invoice.project}</td>
-                        <td className="py-3 text-muted-foreground">{invoice.issuedAt}</td>
-                        <td className="py-3 text-muted-foreground">{invoice.dueAt}</td>
-                        <td className="py-3 text-end font-medium"><MoneyAmount amount={invoice.amount} currency={invoice.currency} /></td>
-                        <td className="py-3 text-end">
-                          <StatusPill status={invoice.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Panel>
+              <DataTable
+                rows={data.results}
+                rowId={(invoice) => invoice.id}
+                caption="Invoices"
+                columns={[
+                  { id: "number", header: "Invoice", value: (i) => i.number, cell: (i) => <span className="font-medium">{i.number}</span> },
+                  { id: "client", header: "Client", value: (i) => i.client, cell: (i) => i.client },
+                  { id: "project", header: "Project", value: (i) => i.project, cell: (i) => <span className="text-muted-foreground">{i.project}</span> },
+                  { id: "issued", header: "Issued", value: (i) => i.issuedAt, cell: (i) => <span className="text-muted-foreground">{i.issuedAt}</span> },
+                  { id: "due", header: "Due", value: (i) => i.dueAt, cell: (i) => <span className="text-muted-foreground">{i.dueAt}</span> },
+                  {
+                    id: "amount",
+                    header: "Amount",
+                    className: "text-end",
+                    value: (i) => i.amount,
+                    cell: (i) => (
+                      <span className="font-medium">
+                        <MoneyAmount amount={i.amount} currency={i.currency} />
+                      </span>
+                    ),
+                  },
+                  { id: "status", header: "Status", className: "text-end", value: (i) => i.status, cell: (i) => <StatusPill status={i.status} /> },
+                ]}
+              />
             </div>
           );
         }}

@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { z } from "zod";
 import { CalendarCheck, CheckCircle2, Clock, FileText } from "lucide-react";
 
 import { CTABanner, FeatureGrid, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
@@ -10,14 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { consultationSchema, type ConsultationValues } from "@/features/marketing/form-schemas";
 import { PublicShell } from "@/layouts/public-shell";
 
-const schema = z.object({
-  name: z.string().min(2, "Tell us who you are"),
-  email: z.string().email("Enter a valid email"),
-  problem: z.string().min(20, "Describe the problem in at least 20 characters"),
-});
-type Values = z.infer<typeof schema>;
+type Values = ConsultationValues;
 
 export const Route = createFileRoute("/consultation")({
   head: () =>
@@ -31,7 +26,7 @@ export const Route = createFileRoute("/consultation")({
 function ConsultationPage() {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const form = useForm<Values>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(consultationSchema),
     defaultValues: { name: "", email: "", problem: "" },
   });
 
