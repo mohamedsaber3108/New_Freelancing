@@ -1,8 +1,8 @@
 """
 Junior Launchpad (Spec 10 task 11): the guided first steps for a provider with no history.
 
-Everything is read from the provider's own data. The platform has no mentor program, no
-supervised-work records and no application step yet, so those parts are empty and the page shows
+Everything is read from the provider's own data. `mentor` is the optional peer review of the first proposal (freelancer_mentor.py). The platform has
+no mentor roster, no supervised-work records and no application step yet, so those parts are empty and the page shows
 an honest empty state; nothing is invented to fill them.
 
 `stage` says where the provider is: profile (profile strength under 60), first_proposal (no
@@ -12,7 +12,7 @@ one). `isNew` is true until the first delivered project.
 
 from __future__ import annotations
 
-from . import freelancer_profile
+from . import freelancer_mentor, freelancer_profile
 
 # Starter Quick Services. Ids only: the page owns the English and Arabic text. No prices.
 QUICK_SERVICE_TEMPLATES = (
@@ -49,7 +49,7 @@ def state(user) -> dict:
         "applicationStatus": "not_started",
         "stage": stage,
         "isNew": delivered == 0,
-        "mentor": None,
+        "mentor": freelancer_mentor.state(user),
         "learningModules": [],
         "supervisedWork": [],
         "steps": [

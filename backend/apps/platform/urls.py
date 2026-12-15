@@ -14,6 +14,14 @@ from .freelancer_views import (
     SavedSearchesView,
 )
 from .notify_views import UnreadCountsView, UnsubscribeView
+from .views_pro import (
+    ProCancelView,
+    ProProfileUrlView,
+    ProSubscribeView,
+    ReviewAnswerView,
+    ReviewQueueView,
+    ReviewRequestView,
+)
 from .views import (
     AIMemoryView,
     CalendarView,
@@ -123,6 +131,16 @@ urlpatterns = [
         "freelancer/saved-searches/<uuid:search_id>",
         SavedSearchDetailView.as_view(),
         name="freelancer-search-detail",
+    ),
+    path("freelancer/pro/subscribe", ProSubscribeView.as_view(), name="freelancer-pro-subscribe"),
+    path("freelancer/pro/cancel", ProCancelView.as_view(), name="freelancer-pro-cancel"),
+    path("freelancer/pro/profile-url", ProProfileUrlView.as_view(), name="freelancer-pro-url"),
+    path("freelancer/review-requests", ReviewRequestView.as_view(), name="freelancer-review-req"),
+    path("freelancer/review-queue", ReviewQueueView.as_view(), name="freelancer-review-queue"),
+    path(
+        "freelancer/review-queue/<uuid:request_id>/answer",
+        ReviewAnswerView.as_view(),
+        name="freelancer-review-answer",
     ),
     path("freelancer/entitlements", EntitlementsView.as_view(), name="freelancer-entitlements"),
     path("freelancer/pricing-stats", PricingStatsView.as_view(), name="freelancer-pricing-stats"),
