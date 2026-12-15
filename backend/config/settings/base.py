@@ -591,6 +591,12 @@ UNFOLD = {
 
 # ── Logging (structured JSON by default; LOG_FORMAT=verbose for readable dev output) ──
 LOG_FORMAT = config("LOG_FORMAT", default="json")
+# One access line per request (route name, status, latency, hashed user id). See docs/ops/log-shipping.md.
+ACCESS_LOG_ENABLED = config("ACCESS_LOG_ENABLED", default=True, cast=bool)
+# Log shipping is off by default. Logs always go to stdout (a container collector reads that).
+# Set LOG_FILE_PATH to also write the same JSON lines to a file for a file-tailing shipper.
+LOG_FILE_PATH = config("LOG_FILE_PATH", default="")
+_LOG_HANDLERS = ["console"] + (["file"] if LOG_FILE_PATH else [])
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -608,11 +614,24 @@ LOGGING = {
             "formatter": LOG_FORMAT if LOG_FORMAT in ("json", "verbose") else "json",
             "filters": ["request_context"],
         },
+        **(
+            {
+                "file": {
+                    # WatchedFileHandler reopens the file after logrotate moves it.
+                    "class": "logging.handlers.WatchedFileHandler",
+                    "filename": LOG_FILE_PATH,
+                    "formatter": "json",
+                    "filters": ["request_context"],
+                }
+            }
+            if LOG_FILE_PATH
+            else {}
+        ),
     },
-    "root": {"handlers": ["console"], "level": "INFO"},
+    "root": {"handlers": _LOG_HANDLERS, "level": "INFO"},
     "loggers": {
-        "usam": {"handlers": ["console"], "level": "INFO", "propagate": False},
-        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+        "usam": {"handlers": _LOG_HANDLERS, "level": "INFO", "propagate": False},
+        "django.request": {"handlers": _LOG_HANDLERS, "level": "ERROR", "propagate": False},
     },
 }
 
