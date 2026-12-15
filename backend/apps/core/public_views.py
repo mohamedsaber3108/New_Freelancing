@@ -61,6 +61,18 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.finance.views.StripeWebhookView": (
         "called by Stripe, authenticated by the signature header, not by a user"
     ),
+    "apps.finance.payment_views.PaymobWebhookView": (
+        "called by Paymob, authenticated by the HMAC query parameter, not by a user"
+    ),
+    "apps.finance.link_views.PaymentLinkPublicView": (
+        "payment link page for a client without an account; the unguessable token is the access"
+    ),
+    "apps.finance.link_views.PaymentLinkPayView": (
+        "pays a payment link; the amount comes from the link, never from the request"
+    ),
+    "apps.finance.link_views.PaymentLinkStatusView": (
+        "return page polls the payment status by a random intent id; returns status only"
+    ),
     "apps.legal.views.LegalDocumentCurrentView": ("public legal text"),
     "apps.legal.views.LegalDocumentVersionView": ("public legal text"),
     "apps.legal.views.LegalDocumentsView": ("public legal text"),

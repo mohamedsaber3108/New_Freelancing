@@ -349,6 +349,22 @@ STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
 # Dev and tests only. Never set this in production: it makes the webhook trust unsigned bodies.
 STRIPE_WEBHOOK_ALLOW_UNSIGNED = config("STRIPE_WEBHOOK_ALLOW_UNSIGNED", default=False, cast=bool)
 
+# Paymob (Egypt). Off unless PAYMENT_GATEWAY=paymob. Secrets come from the environment only.
+# PAYMOB_INTEGRATION_IDS maps a method (card, wallet) to its Paymob integration id: "card:123,wallet:456".
+PAYMOB_BASE_URL = config("PAYMOB_BASE_URL", default="https://accept.paymob.com")
+PAYMOB_SECRET_KEY = config("PAYMOB_SECRET_KEY", default="")
+PAYMOB_PUBLIC_KEY = config("PAYMOB_PUBLIC_KEY", default="")
+PAYMOB_HMAC_SECRET = config("PAYMOB_HMAC_SECRET", default="")
+PAYMOB_API_KEY = config("PAYMOB_API_KEY", default="")  # only for the transaction inquiry call
+PAYMOB_INTEGRATION_IDS = config("PAYMOB_INTEGRATION_IDS", default="")
+PAYMOB_TIMEOUT_SECONDS = config("PAYMOB_TIMEOUT_SECONDS", default=10, cast=int)
+# Public origin Paymob redirects the buyer to and calls back (HTTPS in production).
+PAYMENT_RETURN_URL = config("PAYMENT_RETURN_URL", default="")
+PAYMENT_NOTIFICATION_URL = config("PAYMENT_NOTIFICATION_URL", default="")
+# Weekly payout batches need a second person (checker) to approve before a bank file is exported.
+# Off keeps the earlier behaviour (the weekly job pays every eligible balance at once).
+PAYOUT_REQUIRE_APPROVAL = config("PAYOUT_REQUIRE_APPROVAL", default=False, cast=bool)
+
 # ── AI layer (M9) ──────────────────────────────────────────────────────────
 # Default = deterministic provider: no external key required, fully offline + testable.
 # Set AI_PROVIDER=llm AND AI_API_KEY=... to enable a real LLM (falls back to deterministic).

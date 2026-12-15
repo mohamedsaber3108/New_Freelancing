@@ -9,6 +9,27 @@ from .governance_views import (
     RefundRejectView,
     RefundsView,
 )
+from .link_views import (
+    InvoiceHtmlView,
+    PaymentLinkPayView,
+    PaymentLinkPublicView,
+    PaymentLinksView,
+    PaymentLinkStatusView,
+    StatementCsvView,
+)
+from .payment_views import (
+    MilestoneCancelView,
+    MilestoneFundView,
+    MilestoneRefundAgreeView,
+    MilestoneRefundProposeView,
+    MilestoneRequestChangesView,
+    MilestoneSubmitView,
+    MilestoneWarrantyReleaseView,
+    PaymentIntentStatusView,
+    PaymobWebhookView,
+    PayoutDestinationConfirmView,
+    PayoutDestinationsView,
+)
 from .views import (
     CheckoutView,
     ContractView,
@@ -74,4 +95,58 @@ urlpatterns = [
         ChargebackTransitionView.as_view(),
         name="chargeback-transition",
     ),
+    # Paymob (Egypt): HMAC-verified callback, payment status, milestone escrow steps
+    path("finance/webhooks/paymob", PaymobWebhookView.as_view(), name="paymob-webhook"),
+    path(
+        "finance/payment-intents/<uuid:intent_id>",
+        PaymentIntentStatusView.as_view(),
+        name="payment-intent-status",
+    ),
+    path("finance/milestones/fund", MilestoneFundView.as_view(), name="milestone-fund"),
+    path("finance/milestones/submit", MilestoneSubmitView.as_view(), name="milestone-submit"),
+    path(
+        "finance/milestones/request-changes",
+        MilestoneRequestChangesView.as_view(),
+        name="milestone-request-changes",
+    ),
+    path("finance/milestones/cancel", MilestoneCancelView.as_view(), name="milestone-cancel"),
+    path(
+        "finance/milestones/release-warranty",
+        MilestoneWarrantyReleaseView.as_view(),
+        name="milestone-release-warranty",
+    ),
+    path(
+        "finance/milestones/refund-proposals",
+        MilestoneRefundProposeView.as_view(),
+        name="milestone-refund-propose",
+    ),
+    path(
+        "finance/milestones/refund-proposals/<uuid:agreement_id>/agree",
+        MilestoneRefundAgreeView.as_view(),
+        name="milestone-refund-agree",
+    ),
+    # Payout destinations
+    path("finance/payout-destinations", PayoutDestinationsView.as_view(), name="payout-dest"),
+    path(
+        "finance/payout-destinations/<uuid:destination_id>/confirm",
+        PayoutDestinationConfirmView.as_view(),
+        name="payout-dest-confirm",
+    ),
+    # Payment links, invoices, statements
+    path("finance/payment-links", PaymentLinksView.as_view(), name="payment-links"),
+    path(
+        "finance/payment-links/status/<uuid:intent_id>",
+        PaymentLinkStatusView.as_view(),
+        name="payment-link-status",
+    ),
+    path(
+        "finance/payment-links/<str:token>", PaymentLinkPublicView.as_view(), name="payment-link"
+    ),
+    path(
+        "finance/payment-links/<str:token>/pay",
+        PaymentLinkPayView.as_view(),
+        name="payment-link-pay",
+    ),
+    path("finance/invoices/<uuid:invoice_id>/html", InvoiceHtmlView.as_view(), name="invoice-html"),
+    path("finance/statements", StatementCsvView.as_view(), name="statement-csv"),
 ]

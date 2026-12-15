@@ -83,6 +83,8 @@ class Acceptance(BaseModel):
     )
     decision = models.CharField(max_length=12, choices=AcceptanceDecision.choices)
     note = models.CharField(max_length=500, blank=True, default="")
+    # True when the platform accepted for the client (auto-release); `note` then says why.
+    decided_by_system = models.BooleanField(default=False)
 
     class Meta:
         db_table = "trust_acceptance"
