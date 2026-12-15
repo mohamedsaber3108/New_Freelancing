@@ -71,6 +71,13 @@
       "arabic_cases": 12,
       "baseline_score": 0.9688,
       "floor": 0.9688
+    },
+    {
+      "engine": "vetting.score",
+      "cases": 21,
+      "arabic_cases": 20,
+      "baseline_score": 1.0,
+      "floor": 1.0
     }
   ]
 }

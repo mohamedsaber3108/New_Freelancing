@@ -45,7 +45,8 @@ WINDOW = timedelta(days=730)
 DEFAULT_PLATFORM_MEAN = Decimal("70")  # used until enough providers have a shown score
 FORMULA_TEXT = (
     "DSS = 100 x (n x raw + k x platform_mean) / (n + k), with k = 5 and "
-    "raw = 0.30 x first-pass acceptance + 0.20 x on-time delivery + 0.20 x (1 - weighted dispute rate) "
+    "raw = 0.30 x first-pass acceptance + 0.20 x on-time delivery "
+    "+ 0.20 x (1 - weighted dispute rate) "
     "+ 0.15 x rehire rate + 0.15 x review criteria."
 )
 
@@ -95,7 +96,9 @@ def components(provider, now=None) -> tuple[int, dict]:
         )
         first_pass = 1 - revised / len(ms)
     dated = [m for m in ms if m.due and m.submitted_at]
-    on_time = sum(1 for m in dated if m.submitted_at.date() <= m.due) / len(dated) if dated else None
+    on_time = (
+        sum(1 for m in dated if m.submitted_at.date() <= m.due) / len(dated) if dated else None
+    )
 
     weight = Decimal("0")
     for d in Dispute.objects.filter(project__in=projects).select_related("milestone"):

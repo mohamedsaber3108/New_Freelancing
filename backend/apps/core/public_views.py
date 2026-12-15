@@ -55,6 +55,9 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.engagement.views.ProposalView": (
         "public proposal preview, deterministic, nothing stored"
     ),
+    "apps.trust.api.DssFormulaView": (
+        "help centre: the published DSS formula and level thresholds, no user data"
+    ),
     "apps.finance.views.QuoteView": (
         "public price quote preview, computed server side, nothing stored"
     ),

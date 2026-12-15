@@ -495,7 +495,6 @@ class InterviewSession(BaseModel):
     answers = models.JSONField(default=dict, blank=True)  # {question id: text}
     submitted_at = models.DateTimeField(null=True, blank=True)
     baseline_score = models.JSONField(default=dict, blank=True)  # deterministic rubric result
-    ai_score = models.JSONField(default=dict, blank=True)  # gateway result, {} while off
     staff_decision = models.CharField(max_length=8, blank=True, default="")  # pass|fail
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
