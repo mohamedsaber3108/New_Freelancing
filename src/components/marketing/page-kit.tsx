@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import type { ComponentType, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { fadeUp, stagger } from "@/animations/presets";
+import { Reveal } from "@/components/motion/reveal";
 import type { PublicPath } from "@/navigation/nav-config";
 import { cn } from "@/lib/utils";
 import { serializeJsonLd, type JsonLd } from "@/components/seo/json-ld";
@@ -43,19 +42,17 @@ export function SectionIntro({
   align?: "start" | "center";
 }) {
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.3 }}
-      variants={fadeUp}
-      className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}
-    >
+    <Reveal className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
       {eyebrow ? (
-        <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
+        <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-primary">
+          {eyebrow}
+        </p>
       ) : null}
-      <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{title}</h2>
+      <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+        {title}
+      </h2>
       {body ? <p className="mt-4 text-base leading-relaxed text-muted-foreground">{body}</p> : null}
-    </motion.div>
+    </Reveal>
   );
 }
 
@@ -79,32 +76,24 @@ export function PageHero({
       <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
 
       <Container className="relative py-16 sm:py-24">
-        {/* initial={false}: the hero is in the server HTML and visible at once. A hidden first state
-            would hold back the largest paint until the whole bundle has loaded and hydrated. */}
-        <motion.div initial={false} animate="visible" variants={stagger(0.08)} className="max-w-3xl">
+        {/* No entrance animation: the hero is in the server HTML and visible at once. A hidden
+            first state would hold back the largest paint until the bundle has loaded. */}
+        <div className="max-w-3xl">
           {eyebrow ? (
-            <motion.div variants={fadeUp}>
+            <div>
               <Badge variant="secondary" className="mb-4 rounded-full px-3 py-1 text-xs">
                 {eyebrow}
               </Badge>
-            </motion.div>
+            </div>
           ) : null}
-          <motion.h1
-            variants={fadeUp}
-            className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-6xl"
-          >
+          <h1 className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-6xl">
             {title}
-          </motion.h1>
+          </h1>
           {body ? (
-            <motion.p
-              variants={fadeUp}
-              className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground"
-            >
-              {body}
-            </motion.p>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{body}</p>
           ) : null}
           {primary || secondary ? (
-            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               {primary ? (
                 <Button asChild size="lg">
                   <Link to={primary.to}>{primary.label}</Link>
@@ -115,9 +104,9 @@ export function PageHero({
                   <Link to={secondary.to}>{secondary.label}</Link>
                 </Button>
               ) : null}
-            </motion.div>
+            </div>
           ) : null}
-        </motion.div>
+        </div>
         {children}
       </Container>
     </section>
@@ -130,13 +119,7 @@ export interface FeatureItem {
   icon?: ComponentType<{ className?: string }>;
 }
 
-export function FeatureGrid({
-  items,
-  columns = 3,
-}: {
-  items: FeatureItem[];
-  columns?: 2 | 3 | 4;
-}) {
+export function FeatureGrid({ items, columns = 3 }: { items: FeatureItem[]; columns?: 2 | 3 | 4 }) {
   const cols =
     columns === 2
       ? "sm:grid-cols-2"
@@ -144,17 +127,10 @@ export function FeatureGrid({
         ? "sm:grid-cols-2 lg:grid-cols-4"
         : "sm:grid-cols-2 lg:grid-cols-3";
   return (
-    <motion.ul
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={stagger(0.06)}
-      className={cn("mt-10 grid gap-4", cols)}
-    >
+    <Reveal as="ul" className={cn("mt-10 grid gap-4", cols)}>
       {items.map((item) => (
-        <motion.li
+        <li
           key={item.title}
-          variants={fadeUp}
           className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
         >
           {item.icon ? (
@@ -164,31 +140,28 @@ export function FeatureGrid({
           ) : null}
           <h3 className="text-base font-semibold">{item.title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-        </motion.li>
+        </li>
       ))}
-    </motion.ul>
+    </Reveal>
   );
 }
 
 export function NumberedTimeline({ steps }: { steps: { label: string; body: string }[] }) {
   return (
-    <motion.ol
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
-      variants={stagger(0.05)}
+    <Reveal
+      as="ol"
       className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border/70 sm:grid-cols-2 lg:grid-cols-4"
     >
       {steps.map((step, index) => (
-        <motion.li key={step.label} variants={fadeUp} className="bg-card p-6">
+        <li key={step.label} className="bg-card p-6">
           <span className="text-xs font-medium tabular-nums text-primary">
             {String(index + 1).padStart(2, "0")}
           </span>
           <h3 className="mt-3 text-sm font-semibold">{step.label}</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-        </motion.li>
+        </li>
       ))}
-    </motion.ol>
+    </Reveal>
   );
 }
 
@@ -226,7 +199,6 @@ export function CTABanner({
               <Link to={secondary.to}>{secondary.label}</Link>
             </Button>
           </div>
-
         </div>
       </div>
     </Section>
@@ -290,8 +262,12 @@ export function meta(title: string, description: string, options: MetaOptions = 
     meta: metaTags,
     ...(links.length ? { links } : {}),
     ...(docs.length
-      ? { scripts: docs.map((doc) => ({ type: "application/ld+json", children: serializeJsonLd(doc) })) }
+      ? {
+          scripts: docs.map((doc) => ({
+            type: "application/ld+json",
+            children: serializeJsonLd(doc),
+          })),
+        }
       : {}),
   };
 }
-

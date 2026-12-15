@@ -1,16 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { motion } from "motion/react";
 
 import { CTABanner, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { faqPageJsonLd } from "@/components/seo/json-ld";
 import { pricingPlans } from "@/features/marketing/content";
 import { pricingFaqs } from "@/features/marketing/pricing-faqs";
-import { fadeUp, stagger } from "@/animations/presets";
 import { PublicShell } from "@/layouts/public-shell";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion/reveal";
 
 export const Route = createFileRoute("/pricing")({
   head: () =>
@@ -31,17 +35,10 @@ function PricingPage() {
         body="No charge for browsing, matching or scoping. The quote shows the platform fee and taxes before you pay."
       />
       <Section>
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={stagger(0.08)}
-          className="grid gap-4 lg:grid-cols-3"
-        >
+        <Reveal className="grid gap-4 lg:grid-cols-3">
           {pricingPlans.map((plan) => (
-            <motion.div
+            <div
               key={plan.name}
-              variants={fadeUp}
               className={cn(
                 "flex flex-col rounded-lg border p-7",
                 plan.highlighted ? "border-primary/50 bg-card shadow-lg" : "border-border bg-card",
@@ -64,9 +61,9 @@ function PricingPage() {
               <Button asChild className="mt-7" variant={plan.highlighted ? "default" : "outline"}>
                 <Link to={plan.name === "Individual" ? "/explore" : "/contact"}>{plan.cta}</Link>
               </Button>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </Reveal>
       </Section>
       <Section muted>
         <SectionIntro title="Questions people ask before signing" />

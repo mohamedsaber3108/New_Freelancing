@@ -4,15 +4,13 @@ import { Search, Sparkles, SlidersHorizontal, LayoutGrid, List, Rows3 } from "lu
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import type { DiscoveryFilters, ResultView, SearchIntelligence, SearchMode } from "@/types/discovery";
+import type {
+  DiscoveryFilters,
+  ResultView,
+  SearchIntelligence,
+  SearchMode,
+} from "@/types/discovery";
 
 import { searchModes, sortOptions } from "./filter-config";
 
@@ -149,21 +147,22 @@ export function DiscoverySearchBar({
           </div>
 
           <div className="ms-auto flex items-center gap-2">
-            <Select
+            {/* Native select: keyboard, screen reader and mobile pickers work without the select
+                widget library on the catalog pages (spec 14 task 7). */}
+            <select
               value={filters.sort ?? "match"}
-              onValueChange={(value) => onSortChange(value as NonNullable<DiscoveryFilters["sort"]>)}
+              onChange={(event) =>
+                onSortChange(event.target.value as NonNullable<DiscoveryFilters["sort"]>)
+              }
+              aria-label="Sort results"
+              className="h-9 w-[168px] cursor-pointer rounded-md border border-input bg-transparent px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
             >
-              <SelectTrigger className="h-9 w-[168px]" aria-label="Sort results">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
 
             <div className="hidden gap-1 rounded-lg border border-border p-1 sm:flex">
               {views.map((item) => (

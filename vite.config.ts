@@ -33,7 +33,35 @@ function isNodeServerBuild(): boolean {
   return preset.startsWith("node");
 }
 
+/**
+ * Write .br and .gz next to every built asset; the node server sends the smallest one the browser
+ * accepts (Accept-Encoding). Spec 14 task 7: the script budget is counted in bytes on the wire.
+ * The config package types only `preset`, `output` and `cloudflare`, but it passes every nitro
+ * option through, so the object is typed here instead of written inline.
+ */
+const nitroOptions: { preset?: string; compressPublicAssets: { gzip: boolean; brotli: boolean } } = {
+  compressPublicAssets: { gzip: true, brotli: true },
+};
+
+/**
+ * Browser chunk groups (spec 14 task 7). Left to itself the bundler split the router, React,
+ * query and utility packages into dozens of sub-kilobyte chunks and gave most lucide icons a chunk
+ * of their own; a public page loaded 45 to 80 scripts and every response adds its headers to the
+ * bytes Lighthouse counts. Every page needs the "framework" packages, so they load as one file.
+ * Icons used by at least 10 routes share one file; the rest stay with their routes.
+ */
+const FRAMEWORK =
+  /node_modules[\\/](@tanstack[\\/](router-core|react-router|history|store|react-store|query-core|react-query|start-client-core|react-start-client)|react|react-dom|scheduler|use-sync-external-store|zustand|seroval|seroval-plugins|clsx|tailwind-merge|class-variance-authority|@radix-ui[\\/](react-primitive|react-context|react-slot|react-compose-refs|react-use-callback-ref|react-use-layout-effect))[\\/]/;
+
+const clientChunks = {
+  groups: [
+    { name: "framework", test: FRAMEWORK, priority: 2 },
+    { name: "icons", test: /node_modules[\\/]lucide-react[\\/]/, minShareCount: 10, priority: 1 },
+  ],
+};
+
 export default defineConfig({
+  nitro: nitroOptions,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
@@ -56,5 +84,6 @@ export default defineConfig({
           },
         }),
     define: { "import.meta.env.VITE_GIT_SHA": JSON.stringify(gitSha()) },
+    environments: { client: { build: { rolldownOptions: { output: { codeSplitting: clientChunks } } } } },
   },
 });

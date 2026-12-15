@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
 
 import { CTABanner, PageHero, Section, SectionIntro } from "@/components/marketing/page-kit";
 import { listRoute } from "@/components/seo/catalog-head";
 import { categories } from "@/features/marketing/content";
-import { fadeUp, stagger } from "@/animations/presets";
 import { PublicShell } from "@/layouts/public-shell";
+import { Reveal } from "@/components/motion/reveal";
 
 export const Route = createFileRoute("/categories")({
   ...listRoute("categories"),
@@ -23,15 +22,9 @@ function CategoriesPage() {
       />
       <Section>
         <SectionIntro title="Browse by discipline" />
-        <motion.ul
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          variants={stagger(0.05)}
-          className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
+        <Reveal as="ul" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {categories.map((category) => (
-            <motion.li key={category.name} variants={fadeUp}>
+            <li key={category.name}>
               <Link
                 to="/talent"
                 className="focus-ring block h-full rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
@@ -40,9 +33,9 @@ function CategoriesPage() {
                 <h2 className="mt-4 text-sm font-semibold">{category.name}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{category.count} providers</p>
               </Link>
-            </motion.li>
+            </li>
           ))}
-        </motion.ul>
+        </Reveal>
       </Section>
       <CTABanner />
     </PublicShell>
