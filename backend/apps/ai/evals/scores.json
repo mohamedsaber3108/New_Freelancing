@@ -4,80 +4,80 @@
   "engines": [
     {
       "engine": "brief.extract",
-      "cases": 32,
-      "arabic_cases": 21,
-      "baseline_score": 0.75,
-      "floor": 0.75
+      "cases": 50,
+      "arabic_cases": 30,
+      "baseline_score": 0.82,
+      "floor": 0.82
     },
     {
       "engine": "brief.clarify",
-      "cases": 21,
-      "arabic_cases": 11,
-      "baseline_score": 0.9524,
-      "floor": 0.9524
+      "cases": 50,
+      "arabic_cases": 25,
+      "baseline_score": 0.98,
+      "floor": 0.98
     },
     {
       "engine": "route.explain",
-      "cases": 22,
-      "arabic_cases": 11,
+      "cases": 50,
+      "arabic_cases": 24,
       "baseline_score": 1.0,
       "floor": 1.0
     },
     {
       "engine": "scope.blueprint",
-      "cases": 20,
-      "arabic_cases": 9,
-      "baseline_score": 0.95,
-      "floor": 0.95
+      "cases": 50,
+      "arabic_cases": 19,
+      "baseline_score": 0.98,
+      "floor": 0.98
     },
     {
       "engine": "match.explain",
-      "cases": 21,
-      "arabic_cases": 9,
+      "cases": 50,
+      "arabic_cases": 22,
       "baseline_score": 1.0,
       "floor": 1.0
     },
     {
       "engine": "proposal.draft",
-      "cases": 22,
-      "arabic_cases": 6,
+      "cases": 50,
+      "arabic_cases": 15,
       "baseline_score": 1.0,
       "floor": 1.0
     },
     {
       "engine": "contract.draft",
-      "cases": 20,
-      "arabic_cases": 6,
-      "baseline_score": 1.0,
-      "floor": 1.0
+      "cases": 50,
+      "arabic_cases": 17,
+      "baseline_score": 0.98,
+      "floor": 0.98
     },
     {
       "engine": "progress.digest",
-      "cases": 20,
-      "arabic_cases": 7,
+      "cases": 50,
+      "arabic_cases": 21,
       "baseline_score": 1.0,
       "floor": 1.0
     },
     {
       "engine": "dispute.summarise",
-      "cases": 20,
-      "arabic_cases": 6,
+      "cases": 50,
+      "arabic_cases": 19,
       "baseline_score": 1.0,
       "floor": 1.0
     },
     {
       "engine": "moderation.screen",
-      "cases": 32,
-      "arabic_cases": 12,
-      "baseline_score": 0.9688,
-      "floor": 0.9688
+      "cases": 50,
+      "arabic_cases": 20,
+      "baseline_score": 0.98,
+      "floor": 0.98
     },
     {
       "engine": "vetting.score",
-      "cases": 21,
-      "arabic_cases": 20,
-      "baseline_score": 1.0,
-      "floor": 1.0
+      "cases": 50,
+      "arabic_cases": 49,
+      "baseline_score": 0.98,
+      "floor": 0.98
     }
   ]
 }

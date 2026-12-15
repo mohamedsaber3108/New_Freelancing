@@ -1,4 +1,6 @@
-"""Eval sets of the Dalel engines (Spec 05 task 7): size, language mix, and the CI score floor.
+"""Eval sets of the Dalel engines (Spec 05 task 7, req 3.1: at least 50 cases each).
+
+Checks the size, the language mix and the CI score floor.
 
 CI scores the deterministic baseline of every case (no network). The floor in
 apps/ai/evals/scores.json is what the baseline reached when it was recorded; a regression in
@@ -14,7 +16,7 @@ from apps.ai.evals import score
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
-MIN_CASES = 20
+MIN_CASES = 50
 
 
 @pytest.mark.parametrize("engine", routing.ENGINE_NAMES)
