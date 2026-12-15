@@ -19,7 +19,7 @@ def add_triggers(apps, schema_editor):
         return
     schema_editor.execute(
         "CREATE OR REPLACE FUNCTION finance_ledger_block_change() RETURNS trigger AS $$ "
-        "BEGIN RAISE EXCEPTION 'ledger rows are append-only (%)', TG_OP; END; "
+        "BEGIN RAISE EXCEPTION 'ledger rows are append-only'; END; "
         "$$ LANGUAGE plpgsql"
     )
     for table in TABLES:
