@@ -53,6 +53,10 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       AI_PROVIDER: ${AI_PROVIDER:-deterministic}
       AI_API_KEY: ${AI_API_KEY:-}
+      # Staff two-step verification. Set the key before staff enrol, and turn on the
+      # requirement only after every staff user has enrolled.
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-false}
     expose:
       - "8000"
     depends_on:

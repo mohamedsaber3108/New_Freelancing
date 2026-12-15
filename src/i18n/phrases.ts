@@ -574,4 +574,29 @@ export const phrasesAr: Record<string, string> = {
     "يرجى مراجعة التغييرات وقبول الإصدار الجديد لمواصلة استخدام الميزات المشمولة بهذه الشروط.",
   "Read the full Terms of Service": "اقرأ شروط الخدمة كاملة",
   "Accept and continue": "أوافق وأتابع",
+  "Two-step verification": "التحقق بخطوتين",
+  "Staff accounts must set this up before they can sign in to the admin console.":
+    "يجب على حسابات الموظفين إعداد هذا قبل تسجيل الدخول إلى لوحة الإدارة.",
+  "Back to sign in": "العودة إلى تسجيل الدخول",
+  "Setup code": "رمز الإعداد",
+  "A one-time code from a superuser. It expires and works once.":
+    "رمز لمرة واحدة من المسؤول. ينتهي ويعمل مرة واحدة فقط.",
+  "In your authenticator app, add a new account and enter this key by hand.":
+    "في تطبيق المصادقة، أضف حسابًا جديدًا وأدخل هذا المفتاح يدويًا.",
+  "Secret key": "المفتاح السري",
+  "Show the setup link": "إظهار رابط الإعداد",
+  "6-digit code from the app": "الرمز المكوّن من 6 أرقام من التطبيق",
+  "Enter the current code to finish.": "أدخل الرمز الحالي لإنهاء الإعداد.",
+  "Turn on two-step verification": "تفعيل التحقق بخطوتين",
+  "Two-step verification is on.": "التحقق بخطوتين مفعّل.",
+  "Save these recovery codes now. Each works once. They are not shown again.":
+    "احفظ رموز الاسترداد هذه الآن. كل رمز يعمل مرة واحدة ولن يظهر مرة أخرى.",
+  "Copy codes": "نسخ الرموز",
+  "Go to sign in": "الذهاب إلى تسجيل الدخول",
+  "Verification code": "رمز التحقق",
+  "The 6-digit code from your authenticator app, or a recovery code.":
+    "الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو رمز استرداد.",
+  "Staff accounts must set up two-step verification first.":
+    "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
+  "Set it up": "إعداده",
 };
