@@ -64,6 +64,7 @@ import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
+import { Route as AdminEnginesRouteImport } from './routes/admin.engines'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
@@ -481,6 +482,11 @@ const AdminContractsRoute = AdminContractsRouteImport.update({
 const AdminDisputesRoute = AdminDisputesRouteImport.update({
   id: '/disputes',
   path: '/disputes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEnginesRoute = AdminEnginesRouteImport.update({
+  id: '/engines',
+  path: '/engines',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOrganizationsRoute = AdminOrganizationsRouteImport.update({
@@ -1260,6 +1266,7 @@ export interface FileRoutesByFullPath {
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/engines': typeof AdminEnginesRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1454,6 +1461,7 @@ export interface FileRoutesByTo {
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/engines': typeof AdminEnginesRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1655,6 +1663,7 @@ export interface FileRoutesById {
   '/admin/briefs': typeof AdminBriefsRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
+  '/admin/engines': typeof AdminEnginesRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1857,6 +1866,7 @@ export interface FileRouteTypes {
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
+    | '/admin/engines'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2051,6 +2061,7 @@ export interface FileRouteTypes {
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
+    | '/admin/engines'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2251,6 +2262,7 @@ export interface FileRouteTypes {
     | '/admin/briefs'
     | '/admin/contracts'
     | '/admin/disputes'
+    | '/admin/engines'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2887,6 +2899,13 @@ declare module '@tanstack/react-router' {
       path: '/disputes'
       fullPath: '/admin/disputes'
       preLoaderRoute: typeof AdminDisputesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/engines': {
+      id: '/admin/engines'
+      path: '/engines'
+      fullPath: '/admin/engines'
+      preLoaderRoute: typeof AdminEnginesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/organizations': {
@@ -3898,6 +3917,7 @@ interface AdminRouteChildren {
   AdminBriefsRoute: typeof AdminBriefsRoute
   AdminContractsRoute: typeof AdminContractsRoute
   AdminDisputesRoute: typeof AdminDisputesRoute
+  AdminEnginesRoute: typeof AdminEnginesRoute
   AdminOrganizationsRoute: typeof AdminOrganizationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
@@ -3909,6 +3929,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBriefsRoute: AdminBriefsRoute,
   AdminContractsRoute: AdminContractsRoute,
   AdminDisputesRoute: AdminDisputesRoute,
+  AdminEnginesRoute: AdminEnginesRoute,
   AdminOrganizationsRoute: AdminOrganizationsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVerificationRoute: AdminVerificationRoute,

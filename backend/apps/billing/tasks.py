@@ -1,30 +1,25 @@
 """
 Celery tasks for recurring billing + payout processing (spec 09/10).
 
-Scheduled via Celery beat (registered in config): the billing cycle bills all due
-subscriptions/retainers and applies dunning; payouts process eligible provider balances.
-Runnable synchronously in tests via the underlying engine functions.
+Scheduled via Celery beat (django-celery-beat rows seeded by apps.engine). The logic runs as
+registered engines (apps/engine/builtin.py) so every run has an EngineRun row, retries and
+dead-lettering. Task names are unchanged.
 """
 
 from __future__ import annotations
 
 from celery import shared_task
 
-from . import engine
+from apps.engine.tasks import run_scheduled
 
 
-@shared_task(name="usam.billing.run_billing_cycle")
-def run_billing_cycle() -> dict:
+@shared_task(bind=True, name="usam.billing.run_billing_cycle")
+def run_billing_cycle(self, run_uuid: str | None = None) -> dict:
     """Bill all due subscriptions + retainers (with dunning on failure)."""
-    return engine.run_billing_cycle()
+    return run_scheduled(self, "billing.run_billing_cycle", run_uuid=run_uuid)
 
 
-@shared_task(name="usam.billing.process_payouts")
-def process_payouts() -> dict:
+@shared_task(bind=True, name="usam.billing.process_payouts")
+def process_payouts(self, run_uuid: str | None = None) -> dict:
     """Process payouts for every provider with an eligible earnings balance."""
-    batch = engine.process_all_payouts()
-    return {
-        "reference": batch.reference,
-        "total": str(batch.total_amount),
-        "count": batch.item_count,
-    }
+    return run_scheduled(self, "billing.process_payouts", run_uuid=run_uuid)

@@ -1,6 +1,7 @@
 import {
   BadgeCheck,
   Building2,
+  Cpu,
   FileText,
   Gavel,
   LayoutDashboard,
@@ -21,7 +22,8 @@ export type AdminSectionId =
   | "briefs"
   | "contracts"
   | "disputes"
-  | "audit";
+  | "audit"
+  | "engines";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -33,7 +35,8 @@ export type AdminSection = {
     | "/admin/briefs"
     | "/admin/contracts"
     | "/admin/disputes"
-    | "/admin/audit";
+    | "/admin/audit"
+    | "/admin/engines";
   labelKey: AdminMessageKey;
   icon: LucideIcon;
   /** Needed to see the section. Same names the staff API checks (apps/staffapi/views.py). */
@@ -105,6 +108,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     icon: ScrollText,
     permission: "audit.read",
     api: "/staff/audit",
+  },
+  {
+    id: "engines",
+    to: "/admin/engines",
+    labelKey: "admin.nav.engines",
+    icon: Cpu,
+    permission: "config.manage",
+    api: "/staff/engines",
   },
 ];
 

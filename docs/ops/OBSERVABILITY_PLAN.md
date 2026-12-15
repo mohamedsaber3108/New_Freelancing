@@ -12,7 +12,7 @@ this plan was added to `docker-compose.yml`. Add each piece only after checking 
 | Commit id in health responses | `/health/`, `/health/live/`, `/health/ready/` field `sha` | env `GIT_SHA` (default `unknown`) |
 | JSON logs with `request_id` and `correlation_id` | `apps/core/logging.py`, `LOGGING` in base settings | env `LOG_FORMAT=json|verbose` |
 | Sentry error reporting | `config/settings/production.py` (sentry-sdk is pinned in `requirements/production.txt`) | env `SENTRY_DSN`, ignored when empty |
-| TLS expiry check | `manage.py check_tls_expiry`, beat entry `check-tls-expiry` | env `PUBLIC_DOMAIN` |
+| TLS expiry check | `manage.py check_tls_expiry`, beat entry `usam-check-tls-expiry` (seeded by engine migration 0003) | env `PUBLIC_DOMAIN` |
 | Public catalog cache | `apps/core/catalog_cache.py` | env `CATALOG_CACHE_TTL` (0 = off) |
 
 The `X-Request-ID` response header is set on every response, so a user-reported id can be

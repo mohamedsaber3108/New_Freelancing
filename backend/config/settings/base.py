@@ -13,6 +13,7 @@ from pathlib import Path
 
 from corsheaders.defaults import default_headers as default_cors_headers
 from decouple import Csv, config
+from kombu import Queue
 
 # backend/config/settings/base.py -> BASE_DIR = backend/
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -56,6 +57,7 @@ THIRD_PARTY_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
+    "django_celery_beat",
 ]
 
 # USAM domain apps (14-domain modular monolith — foundations start at M0/M1;
@@ -63,6 +65,7 @@ THIRD_PARTY_APPS = [
 # are enabled now; the rest are created milestone-by-milestone to avoid empty apps.
 LOCAL_APPS = [
     "apps.core",  # base models, Money, renderer, exceptions, tenancy, policy, audit, events
+    "apps.engine",  # engine runtime: registry, EngineRun, breaker, dead-letter (Spec 03)
     "apps.accounts",  # identity / auth (custom User)
     "apps.organizations",  # organizations, workspaces, memberships, roles
     "apps.skills",  # skill ontology, industry & technology graphs (M2)
@@ -295,30 +298,32 @@ CELERY_RESULT_BACKEND = config("CELERY_RESULT_BACKEND", default="redis://localho
 CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", default=True, cast=bool)
 CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_TASK_TIME_LIMIT = 300
-CELERY_TASK_DEFAULT_QUEUE = "normal"
-CELERY_TASK_QUEUES_PRIORITIES = ("critical", "high", "normal", "low")
-
-# Scheduled jobs (Celery beat). Recurring billing runs daily; payouts on the weekly cadence.
-CELERY_BEAT_SCHEDULE = {
-    "publish-outbox": {
-        "task": "usam.core.publish_outbox",
-        "schedule": 30.0,  # seconds
-    },
-    "run-billing-cycle": {
-        "task": "usam.billing.run_billing_cycle",
-        "schedule": 60.0 * 60 * 24,  # daily
-    },
-    "process-payouts": {
-        "task": "usam.billing.process_payouts",
-        "schedule": 60.0 * 60 * 24 * 7,  # weekly
-    },
-    # No-op unless PUBLIC_DOMAIN is set; logs an error when the cert has < 14 days left.
-    "check-tls-expiry": {
-        "task": "usam.core.check_tls_expiry",
-        "schedule": 60.0 * 60 * 12,  # twice a day
-    },
+# Four queues, each served by its own worker service in docker-compose.yml.
+CELERY_TASK_DEFAULT_QUEUE = "default"
+CELERY_TASK_QUEUES = tuple(Queue(q) for q in ("critical", "default", "ai", "bulk"))
+# Engine tasks pick their queue per engine (apps.engine.registry); these routes cover the
+# plain tasks. Payment and escrow work only ever runs on `critical`.
+CELERY_TASK_ROUTES = {
+    "usam.billing.*": {"queue": "critical"},
+    "usam.finance.*": {"queue": "critical"},
+    "usam.ai.*": {"queue": "ai"},
+    "usam.search.*": {"queue": "bulk"},
+    "usam.privacy.*": {"queue": "bulk"},
+    "usam.core.*": {"queue": "default"},
+    "usam.engine.*": {"queue": "default"},
 }
+CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 3600}
+CELERY_WORKER_PREFETCH_MULTIPLIER = config("CELERY_PREFETCH_MULTIPLIER", default=4, cast=int)
+# Rate limit for the `ai` queue's engine task (per worker process, Celery semantics).
+CELERY_TASK_ANNOTATIONS = {
+    "usam.engine.run_ai": {"rate_limit": config("AI_QUEUE_RATE_LIMIT", default="30/m")}
+}
+# Periodic jobs live in the database (django-celery-beat), so staff can view and pause them in
+# Django admin. Defaults are seeded by apps/engine migration 0002. Times are Africa/Cairo.
+CELERY_TIMEZONE = "Africa/Cairo"
+CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 
 # ── Observability ────────────────────────────────────────────────────────────
 # Commit sha reported by /health/ (set GIT_SHA at deploy time).

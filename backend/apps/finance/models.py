@@ -17,6 +17,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
+from django_fsm import FSMField, transition
 
 from apps.core.models import BaseModel
 
@@ -466,13 +467,59 @@ class RefundCase(BaseModel):
         on_delete=models.PROTECT,
         related_name="refund_cases",
     )
-    status = models.CharField(max_length=20, choices=STATUS, default="requested", db_index=True)
+    # Moves through the transition methods below. Not `protected` yet: governance.py and the
+    # refund views still assign it directly.
+    status = FSMField(max_length=20, choices=STATUS, default="requested", db_index=True)
     idempotency_key = models.CharField(max_length=200, blank=True, default="", db_index=True)
     reason = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         db_table = "finance_refund_case"
         ordering = ["-created_at"]
+
+    @transition(field=status, source="requested", target="under_review")
+    def review(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="approved")
+    def approve(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="partial")
+    def approve_partial(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="rejected")
+    def reject(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="cancelled")
+    def cancel(self):
+        pass
+
+    @transition(
+        field=status, source=["approved", "partial", "waiting_provider"], target="processing"
+    )
+    def start_processing(self):
+        pass
+
+    @transition(
+        field=status, source=["approved", "partial", "processing"], target="waiting_provider"
+    )
+    def wait_for_provider(self):
+        pass
+
+    @transition(
+        field=status,
+        source=["approved", "partial", "processing", "waiting_provider"],
+        target="refunded",
+    )
+    def mark_refunded(self):
+        pass
+
+    @transition(field=status, source=["processing", "waiting_provider"], target="failed")
+    def mark_failed(self):
+        pass
 
 
 class RefundDecision(BaseModel):
