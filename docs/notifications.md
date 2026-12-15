@@ -78,7 +78,7 @@ delivery row with status `skipped` and the reason. Templates to submit to Meta f
 
 Before the real call is written: Meta Business verification, a phone number, approved templates,
 a stored consent record per user with a phone number (the platform does not collect phone numbers
-for this yet), and a new row in `PROCESSOR_REGISTER.md`.
+for this yet), and a new row in `docs/archive/PROCESSOR_REGISTER.md`.
 
 ## Not wired yet
 
