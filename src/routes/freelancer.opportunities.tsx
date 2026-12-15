@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/design-system/primitives";
+import { ProviderInvitesPanel } from "@/features/freelancer/provider-invites";
 import {
   AIPanel,
   Bullets,
@@ -55,6 +56,8 @@ function OpportunitiesPage() {
         title="These are ranked, not listed"
         body="Every card explains why it matched you. Accept, save or ignore — the ranking learns from it."
       />
+
+      <ProviderInvitesPanel />
 
       <div className="flex flex-wrap gap-2">
         {filters.map((item) => (

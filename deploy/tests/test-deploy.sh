@@ -130,6 +130,9 @@ for mode in none two; do
     grep -q "up -d" "$T/calls" && fail "started with image $mode" || ok "nothing started with image $mode"
   done
 done
+# 9d. the pgvector image (Postgres 16 plus the vector extension) counts as the one postgres image
+rm -f "$STUB_VOLUME"; : > "$STUB_CALLS"; printf 'pgvector/pgvector:pg16\nredis:7-alpine\n' > "$STUB_IMAGES"
+if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1 && grep -q "up -d db" "$T/calls"; then ok "first-deploy accepts the pgvector image"; else fail "first-deploy pgvector image"; fi
 rm -f "$STUB_VOLUME"; printf 'postgres:16-alpine\nredis:7-alpine\n' > "$STUB_IMAGES"
 rm -f "$STUB_DB_DOWN"; : > "$STUB_CALLS"
 if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1; then fail "first-deploy with db running"; else ok "first-deploy refuses when db already runs"; fi

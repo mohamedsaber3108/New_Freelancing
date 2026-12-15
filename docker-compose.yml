@@ -3,7 +3,10 @@
 # Usage:  docker compose up -d --build     (site on http://<host>/  via nginx :80)
 services:
   db:
-    image: postgres:16-alpine
+    # Postgres 16 plus the pgvector extension (Spec 04). Same major version as the old
+    # postgres:16-alpine, so the existing pgdata volume mounts unchanged: no dump or restore.
+    # The image is Debian-based, not alpine; the data format is the same for the same major.
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: usam
       POSTGRES_USER: usam
