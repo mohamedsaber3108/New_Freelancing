@@ -80,6 +80,7 @@ LOCAL_APPS = [
     "apps.ai",  # AI layer: provider abstraction + reply/suggestion + refinement (M9)
     "apps.legal",  # legal/privacy/consent/data-governance (policy, consent, cookies, requests)
     "apps.staffapi",  # read-only staff API (no models)
+    "apps.growth",  # referrals, server-side analytics, lifecycle rules, SEO feeds (Spec 15)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -429,3 +430,25 @@ LOGGING = {
         "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
     },
 }
+
+# ── Growth, SEO and analytics (Spec 15) ──────────────────────────────────
+# Public origin used in sitemaps, canonical links and structured data.
+SITE_PUBLIC_URL = config("SITE_PUBLIC_URL", default="https://freelancing-platform.usamif.com")
+# Referral programme: off until the owner sets the reward. Amount 0 never posts to the ledger.
+REFERRALS_ENABLED = config("REFERRALS_ENABLED", default=False, cast=bool)
+REFERRAL_REWARD_AMOUNT = config("REFERRAL_REWARD_AMOUNT", default="0")
+REFERRAL_REWARD_CURRENCY = config("REFERRAL_REWARD_CURRENCY", default="USD")
+REFERRAL_MAX_REWARDS_PER_REFERRER = config(
+    "REFERRAL_MAX_REWARDS_PER_REFERRER", default=10, cast=int
+)
+REFERRAL_MAX_PER_IP_PER_DAY = config("REFERRAL_MAX_PER_IP_PER_DAY", default=3, cast=int)
+REFERRAL_ATTACH_WINDOW_DAYS = config("REFERRAL_ATTACH_WINDOW_DAYS", default=7, cast=int)
+# Programmatic landing pages are indexable only with at least this many visible providers.
+SEO_MIN_PROVIDERS_FOR_LANDING = config("SEO_MIN_PROVIDERS_FOR_LANDING", default=3, cast=int)
+SEO_SITEMAP_PAGE_SIZE = config("SEO_SITEMAP_PAGE_SIZE", default=45000, cast=int)
+# Analytics forwarder. Off by default; no PostHog package is used (plain HTTPS call).
+ANALYTICS_FORWARD_ENABLED = config("ANALYTICS_FORWARD_ENABLED", default=False, cast=bool)
+POSTHOG_HOST = config("POSTHOG_HOST", default="")
+POSTHOG_PROJECT_KEY = config("POSTHOG_PROJECT_KEY", default="")
+# Lifecycle messaging: the scan runs hourly but each rule is off until staff enable it.
+LIFECYCLE_SCAN_BATCH = config("LIFECYCLE_SCAN_BATCH", default=500, cast=int)

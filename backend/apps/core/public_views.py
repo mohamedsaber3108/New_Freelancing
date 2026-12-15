@@ -61,6 +61,12 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.finance.views.StripeWebhookView": (
         "called by Stripe, authenticated by the signature header, not by a user"
     ),
+    "apps.growth.views.LandingPageView": (
+        "public programmatic landing data, visible providers only"
+    ),
+    "apps.growth.views.PageMetaView": ("public page meta for server-side rendering"),
+    "apps.growth.views.SitemapIndexView": ("public sitemap index for crawlers"),
+    "apps.growth.views.SitemapPartView": ("public sitemap pages for crawlers"),
     "apps.legal.views.LegalDocumentCurrentView": ("public legal text"),
     "apps.legal.views.LegalDocumentVersionView": ("public legal text"),
     "apps.legal.views.LegalDocumentsView": ("public legal text"),
