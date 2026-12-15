@@ -387,6 +387,13 @@ export const phrasesAr: Record<string, string> = {
   "Reviews weighted by verified delivery.": "تقييمات مرجّحة حسب التسليم الموثّق.",
   "Example case studies.": "دراسات حالة توضيحية.",
   "Example": "مثال توضيحي",
+  "Example: a wholesale brand launches a direct-to-consumer store": "مثال: علامة جملة تطلق متجرًا مباشرًا للمستهلك",
+  "Example: a logistics team shortens first-response time": "مثال: فريق لوجستي يقصّر زمن الرد الأول",
+  "Example: a SaaS team finds the real activation blocker": "مثال: فريق SaaS يكتشف عائق التفعيل الحقيقي",
+  "Example only. A real case study shows the delivered result and the evidence behind it.": "مثال فقط. تعرض دراسة الحالة الحقيقية النتيجة المسلّمة والدليل عليها.",
+  "Example only. A real case study shows the measured change and how it was verified.": "مثال فقط. تعرض دراسة الحالة الحقيقية التغيّر المقاس وكيف جرى التحقق منه.",
+  "Example only. A real case study shows the verified cohort result.": "مثال فقط. تعرض دراسة الحالة الحقيقية نتيجة الفوج الموثقة.",
+  "Example, no figures": "مثال بلا أرقام",
   "All case studies": "كل دراسات الحالة",
   "What are you trying to solve?": "ما الذي تحاول حلّه؟",
   "One sentence is enough to start. Nothing is committed until you approve it.":
