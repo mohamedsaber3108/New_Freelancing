@@ -20,6 +20,8 @@ from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status as http
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -34,6 +36,9 @@ from apps.core import audit
 from apps.core.models import AuditLog
 from apps.core.pagination import EnvelopePageNumberPagination
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
+from apps.engine import runner as engine_runner
+from apps.engine.models import EngineRun, RunStatus
+from apps.engine.services import engine_overview
 from apps.finance.models import LedgerEntry
 from apps.organizations.models import Organization
 
@@ -47,6 +52,7 @@ from .serializers import (
     StaffContractListSerializer,
     StaffDisputeDetailSerializer,
     StaffDisputeListSerializer,
+    StaffEngineRunSerializer,
     StaffOrganizationSerializer,
     StaffUserDetailSerializer,
     StaffUserSerializer,
@@ -484,3 +490,69 @@ class StaffVerificationDecisionView(StaffWriteView):
                 reason=reason,
             )
         return Response({"uuid": str(case.uuid), **after})
+
+
+class StaffEngineListView(APIView):
+    """GET /staff/engines: every registered engine with last run, 24 h success rate, p95, dead
+    letters. Read-only; each read writes an audit row."""
+
+    permission_classes = [IsStaffWithPermission]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "staff_read"
+    required_permission = "config.manage"
+
+    @extend_schema(tags=["staff"], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        rows = engine_overview()
+        audit.record(
+            "staff.engines.list",
+            resource_type="engine",
+            after={"count": len(rows)},
+            actor=request.user,
+            ip=request.META.get("REMOTE_ADDR") or None,
+        )
+        return Response({"engines": rows})
+
+
+class StaffEngineRunViewSet(StaffReadViewSet):
+    required_permission = "config.manage"
+    audit_name = "engine_runs"
+    resource_type = "engine_run"
+    list_serializer_class = StaffEngineRunSerializer
+
+    def get_queryset(self):
+        p = self.request.query_params
+        qs = EngineRun.objects.order_by("-created_at", "pk")
+        if p.get("engine"):
+            qs = qs.filter(engine=p["engine"][:128])
+        if p.get("status") in RunStatus.values:
+            qs = qs.filter(status=p["status"])
+        return qs
+
+
+class StaffEngineRunRetryView(StaffWriteView):
+    """POST /staff/engine-runs/<uuid>/retry {reason}. Re-queues a failed run."""
+
+    required_permission = "config.manage"
+    step_up_action = "engine.retry"
+
+    @extend_schema(tags=["staff"], request=ReasonSerializer, responses={200: OpenApiTypes.OBJECT})
+    def post(self, request, uuid):
+        data = ReasonSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        with transaction.atomic():
+            run = get_object_or_404(EngineRun.objects.select_for_update(), uuid=uuid)
+            if run.status not in (RunStatus.FAILED_PERMANENT, RunStatus.FAILED_RETRYABLE):
+                raise Conflict()
+            before = {"status": run.status, "attempts": run.attempts}
+            engine_runner.retry_run(run)
+            self._audit(
+                "engine_runs.retry",
+                resource_type="engine_run",
+                resource_id=run.uuid,
+                before=before,
+                after={"status": RunStatus.QUEUED},
+                reason=data.validated_data["reason"],
+            )
+        run.refresh_from_db()
+        return Response({"uuid": str(run.uuid), "status": run.status})

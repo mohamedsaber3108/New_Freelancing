@@ -42,17 +42,17 @@ import {
 
 import { visibleSections, type AdminSectionId } from "./sections";
 
-const PAGE_SIZE = 20;
+export const PAGE_SIZE = 20;
 
-type T = (key: AdminMessageKey) => string;
+export type T = (key: AdminMessageKey) => string;
 
 /** Known codes get a translated label; an unknown code is shown as it came. */
-function codeLabel(t: T, prefix: string, code: string): string {
+export function codeLabel(t: T, prefix: string, code: string): string {
   const key = `${prefix}.${code}`;
   return key in adminMessages.en ? t(key as AdminMessageKey) : code;
 }
 
-function Heading({ title, lead }: { title: string; lead: string }) {
+export function Heading({ title, lead }: { title: string; lead: string }) {
   return (
     <>
       <h1 className="text-balance text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{title}</h1>
@@ -62,7 +62,7 @@ function Heading({ title, lead }: { title: string; lead: string }) {
 }
 
 /** The staff endpoints do not exist in the demo transport, so show an honest empty frame. */
-function LiveOnly({ id, children }: { id: AdminSectionId; children: ReactNode }) {
+export function LiveOnly({ id, children }: { id: AdminSectionId; children: ReactNode }) {
   const t = useAdminT();
   const { user } = useSession();
   if (!visibleSections(user?.permissions).some((s) => s.id === id)) {
@@ -78,7 +78,7 @@ function LiveOnly({ id, children }: { id: AdminSectionId; children: ReactNode })
   return <>{children}</>;
 }
 
-function Pager({
+export function Pager({
   page,
   count,
   onPage,
@@ -153,7 +153,7 @@ function SearchBox({
   );
 }
 
-function ListFrame<R>({
+export function ListFrame<R>({
   query,
   children,
   empty,
@@ -180,7 +180,7 @@ function ListFrame<R>({
 }
 
 /** Dialog that collects the required reason, then runs the action. */
-function ReasonDialog({
+export function ReasonDialog({
   open,
   onOpenChange,
   title,
@@ -254,7 +254,7 @@ function ReasonDialog({
   );
 }
 
-function failToast(t: T, error: unknown) {
+export function failToast(t: T, error: unknown) {
   const message = toApiError(error).message;
   toast.error(message || t("admin.action.failed"));
 }
