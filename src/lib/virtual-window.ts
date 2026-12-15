@@ -17,7 +17,7 @@ export function windowFor(
   let total = 0;
   for (let i = 0; i < n; i++) {
     offsets[i] = total;
-    total += heights[i];
+    total += heights[i] ?? 0;
   }
   if (n === 0) return { start: 0, end: 0, padTop: 0, padBottom: 0, total: 0 };
   const top = Math.max(0, scrollTop);
@@ -27,15 +27,15 @@ export function windowFor(
   let hi = n - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (offsets[mid] <= top) lo = mid;
+    if ((offsets[mid] ?? 0) <= top) lo = mid;
     else hi = mid - 1;
   }
   let end = lo;
-  while (end < n && offsets[end] < bottom) end++;
+  while (end < n && (offsets[end] ?? 0) < bottom) end++;
   const start = Math.max(0, lo - overscan);
   end = Math.min(n, end + overscan);
-  const after = end < n ? offsets[end] : total;
-  return { start, end, padTop: offsets[start], padBottom: total - after, total };
+  const after = end < n ? (offsets[end] ?? total) : total;
+  return { start, end, padTop: offsets[start] ?? 0, padBottom: total - after, total };
 }
 
 /** True when the reader is within `slack` pixels of the bottom, so a new row should keep them there. */

@@ -178,7 +178,7 @@ def _paymob() -> PaymentGateway:
     return PaymobGateway()
 
 
-def _configured_provider(currency: str) -> str | None:
+def configured_provider(currency: str) -> str | None:
     """The provider an operator turned on for this currency in PaymentProviderConfig, if any.
 
     A row counts only when it is active, marked configured, has its credentials present and lists
@@ -207,7 +207,7 @@ def get_gateway(name: str | None = None, currency: str | None = None) -> Payment
     (default 'mock'). Falls back to mock for unknown names so the platform never breaks on
     misconfiguration.
     """
-    selected = name or (_configured_provider(currency) if currency else None)
+    selected = name or (configured_provider(currency) if currency else None)
     selected = selected or getattr(settings, "PAYMENT_GATEWAY", "mock") or "mock"
     if selected == "paymob":
         return _paymob()

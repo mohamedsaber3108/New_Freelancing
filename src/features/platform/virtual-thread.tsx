@@ -29,7 +29,7 @@ export function VirtualThread<T extends { id: string }>({
     observer.current = new ResizeObserver((entries) => {
       let changed = false;
       for (const entry of entries) {
-        const id = (entry.target as HTMLElement).dataset.rowId;
+        const id = (entry.target as HTMLElement).dataset["rowId"];
         const h = (entry.target as HTMLElement).offsetHeight; // includes the row's bottom gap
         if (id && h > 0 && heights.current.get(id) !== h) {
           heights.current.set(id, h);

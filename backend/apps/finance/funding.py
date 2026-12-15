@@ -68,7 +68,7 @@ def charge(intent: PaymentIntent, billing: dict) -> PaymentIntent:
     """Send the intent to the configured gateway. A provider failure never marks it paid."""
     from .paymob import PaymobBillingDataMissing, PaymobCurrencyNotEnabled, PaymobError
 
-    gateway = gateways.get_gateway(currency=intent.currency)
+    gateway = gateways.get_gateway(gateways.configured_provider(intent.currency))
     try:
         if gateway.name == "paymob":
             return gateway.charge(intent, billing)
