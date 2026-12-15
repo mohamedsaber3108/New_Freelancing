@@ -6,23 +6,42 @@ Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`
 
 ## What this release contains
 
-| PR | Change | Needs on the server |
-|---|---|---|
-| 26 | Docs only | nothing |
-| 27 | `restart: unless-stopped` on db, redis, web, worker, beat | containers are recreated |
-| 29 | Funding needs login, server price, no double funding, unsigned Stripe webhook refused (503) | nothing |
-| 30 | Staff two-step screen `/admin-mfa`, code field on sign-in. Compose now passes `MFA_ENCRYPTION_KEY` and `STAFF_MFA_REQUIRED` from `.env` | `MFA_ENCRYPTION_KEY` in `.env` before first staff enrolment (Step 7) |
-| 31 | Freelancer settings are saved. Replaces PR 28 (close 28) | one migration: `platform_shared 0005` (adds one table) |
-| 32 | Real analytics, honest empty pages | nothing |
-| 33 | A milestone is accepted once, only by the client. Client requests are private. Milestones of funded orders become funded | one data migration: `engagement 0003` (changes `payment` on old milestones, no table change) |
-| 34 | No invented numbers on the site. Case studies marked Example. Honest pricing FAQ | nothing |
+All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs 26 to 34, merged into one chain:
+PR 52 (wave 3) into PR 46 (wave 2) into PR 40 (wave 1) into `main`. Contents in each PR body.
 
-## Step 0. Owner, in the AWS console (before anything else)
+Every new provider and feature is OFF by default: payments stay `mock`, AI engines stay rule-based,
+search index, embeddings, referrals, analytics forwarder, lifecycle messages, WhatsApp, fraud scan and
+message notifications are off. Staff turn them on later in the admin console.
+
+New on the server after this deploy:
+
+| Item | What |
+|---|---|
+| Containers | 11: db, redis, web, asgi (new, WebSockets), worker-critical, worker-default, worker-ai, worker-bulk (replace the old single worker), beat, frontend, nginx |
+| nginx | new `/ws/` location for WebSockets (in `deploy/nginx.conf`) |
+| Migrations | many: new tables only plus data fixes; see Step 2b |
+| Python | Django 5.2.20 and the pinned packages in `backend/requirements/base.txt` |
+| db image | stays `postgres:16-alpine` (no change) |
+
+New `.env` names (values never in chat; all optional unless marked):
+
+| Name | Needed | Value |
+|---|---|---|
+| `NUM_PROXIES` | yes | `1` |
+| `GIT_SHA` | yes | set by the deploy step below |
+| `PUBLIC_DOMAIN` | recommended | `freelancing-platform.usamif.com` (turns on the TLS expiry check) |
+| `MFA_ENCRYPTION_KEY` | before staff enrol | Step 7 |
+| `STAFF_MFA_REQUIRED` | later | `true` only after every staff user enrolled |
+| `API_INTERNAL_URL` | already in compose | page meta for SEO |
+| `ALLOWED_HOSTS` | yes, edit | must also contain `web` (the frontend server calls the API by that name), for example `freelancing-platform.usamif.com,web` |
+
+## Step 0. Owner, in the AWS console and GitHub (before anything else)
 
 1. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
 2. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
 3. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
-4. GitHub: merge PRs 26, 27, 29, 30, 31, 32, 33, 34 in this order, one at a time. Close PR 28 without merging. After each merge, if GitHub says the branch is behind main, press Update branch and wait for it to finish.
+4. Check the TLS certificate (it ended on 2026-12-17 at the last check): Step 1 has the command.
+5. GitHub, in this order: merge PR 52 into its base, then PR 46, then PR 40 into `main`. Then close PRs 26 to 39, 41 to 45 and 47 to 51 without merging (their work is inside PR 40). Close PR 28 too.
 
 ## Step 1. On the server: read only
 
@@ -61,6 +80,15 @@ BK=~/usam-deploy/backups/manual-$(date -u +%Y%m%dT%H%M%SZ).dump; if docker exec 
 ```
 Expected: `OK backup:` and a file larger than 0 bytes. Write the path down: it is your rollback file.
 
+## Step 2b. On the server: check the ledger has no duplicates (read only)
+
+The release adds a unique rule on ledger entries. If the live database already has duplicates, that migration stops.
+
+```bash
+docker exec -i usam-db-1 psql -U usam -d usam -t -c "select count(*) from (select kind, reference from finance_ledger_transaction group by kind, reference having count(*) > 1) d;"
+```
+Expected: `0`. Any other number: STOP and send it to the assistant. Nothing has changed yet.
+
 ## Step 3. On the server: get the code as a git checkout (once)
 
 The old folder `/home/ubuntu/usam` has no `.git`. The scripts need a git checkout. This block clones next to it. It changes nothing on the running site.
@@ -81,7 +109,7 @@ cp -n /home/ubuntu/usam/.env /home/ubuntu/usam-git/.env && cp -an /home/ubuntu/u
 ```
 
 ```bash
-grep -q '^COMPOSE_PROJECT_NAME=' /home/ubuntu/usam-git/.env || echo 'COMPOSE_PROJECT_NAME=usam' >> /home/ubuntu/usam-git/.env; grep -q '^NUM_PROXIES=' /home/ubuntu/usam-git/.env || echo 'NUM_PROXIES=1' >> /home/ubuntu/usam-git/.env; grep -E '^(COMPOSE_PROJECT_NAME|NUM_PROXIES)=' /home/ubuntu/usam-git/.env
+grep -q '^COMPOSE_PROJECT_NAME=' /home/ubuntu/usam-git/.env || echo 'COMPOSE_PROJECT_NAME=usam' >> /home/ubuntu/usam-git/.env; grep -q '^NUM_PROXIES=' /home/ubuntu/usam-git/.env || echo 'NUM_PROXIES=1' >> /home/ubuntu/usam-git/.env; grep -q '^PUBLIC_DOMAIN=' /home/ubuntu/usam-git/.env || echo 'PUBLIC_DOMAIN=freelancing-platform.usamif.com' >> /home/ubuntu/usam-git/.env; grep -E '^(COMPOSE_PROJECT_NAME|NUM_PROXIES|PUBLIC_DOMAIN)=' /home/ubuntu/usam-git/.env; grep -E '^ALLOWED_HOSTS=.*web' /home/ubuntu/usam-git/.env > /dev/null && echo "ALLOWED_HOSTS has web" || echo "EDIT: add ,web to ALLOWED_HOSTS in .env with nano"
 ```
 Expected: `COMPOSE_PROJECT_NAME=usam` and `NUM_PROXIES=1`. This keeps the same database volume (`usam_pgdata`). A different project name would start an empty database.
 
@@ -103,12 +131,12 @@ cd /home/ubuntu/usam-git && git fetch origin && LIVE=$(cat /home/ubuntu/usam/DEP
 ```bash
 cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "Deploying $SHA" && git log --oneline -8 origin/main
 ```
-Check the top lines are the merges of PRs 26 to 34 (28 is closed, not merged).
+Check the top line is the merge of PR 40.
 
 ```bash
-cd /home/ubuntu/usam-git && SHA=$(git rev-parse origin/main) && EXPECTED_HOSTNAME=ip-172-31-47-79 EXPECTED_COMPOSE_PROJECT=usam FORCE=1 PUBLIC_HEALTH_URL=https://freelancing-platform.usamif.com/health/ready/ deploy/deploy.sh "$SHA"
+cd /home/ubuntu/usam-git && SHA=$(git rev-parse origin/main) && (grep -q '^GIT_SHA=' .env && sed -i "s/^GIT_SHA=.*/GIT_SHA=$SHA/" .env || echo "GIT_SHA=$SHA" >> .env) && EXPECTED_HOSTNAME=ip-172-31-47-79 EXPECTED_COMPOSE_PROJECT=usam FORCE=1 PUBLIC_HEALTH_URL=https://freelancing-platform.usamif.com/health/ready/ deploy/deploy.sh "$SHA"
 ```
-What it does: checks host and `.env`, takes its own database snapshot (in `~/usam-deploy/backups`), builds, starts, migrates (`platform_shared 0005`), waits for `/health/ready/`, writes `~/usam-deploy/deploy.log`. It prints `Deploy OK` on success. It will print `Schema change: yes`.
+What it does: checks host and `.env`, takes its own database snapshot (in `~/usam-deploy/backups`), builds, starts, migrates (`platform_shared 0005`), waits for `/health/ready/`, writes `~/usam-deploy/deploy.log`. It prints `Deploy OK` on success. It will print `Schema change: yes`. The first build after this release takes longer (new Python packages).
 The build takes several minutes and needs free disk. If it prints `FAILED`, go to Rollback.
 
 ## Step 5. Check it worked
@@ -124,19 +152,19 @@ docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' usam-db-1 usam-
 Expected: `unless-stopped` for all eleven. The old `usam-worker-1` is gone: the deploy removes it (`--remove-orphans`, containers only, never volumes).
 
 ```bash
-docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations platform_shared
+docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations --plan | grep -c "\[ \]"
 ```
-Expected: `[X] 0005_freelancer_preferences`.
+Expected: `0` (no migration left unapplied).
 
 ```bash
-docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations engagement
+curl -s https://freelancing-platform.usamif.com/health/ready/
 ```
-Expected: `[X] 0003_milestones_of_funded_orders_are_funded`.
+Expected: `"status":"ready"` and `"sha":` equal to the sha you deployed.
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://freelancing-platform.usamif.com/health/ready/
+docker compose -f /home/ubuntu/usam-git/docker-compose.yml logs --tail=20 asgi worker-critical beat
 ```
-Expected: `200`.
+Expected: no `Error` or `Traceback` lines. Beat logs `DatabaseScheduler`.
 
 Security check (the fixed holes). Both must be refused:
 
@@ -150,7 +178,7 @@ curl -s -o /dev/null -w "webhook unsigned: %{http_code}\n" -X POST https://freel
 ```
 Expected: `503`.
 
-Browser check (you, 3 minutes): open the site in a private window, sign in as a freelancer, open Settings, change the headline, press Save settings, reload: the headline stays. Open Analytics: you see `No data yet` instead of `0%`.
+Browser check (you, 5 minutes), in a private window: the home page has no "6 days / 94% / 38" strip; `/admin-mfa` opens; sign in as a freelancer, open Settings, change the headline, Save, reload: it stays; Analytics shows `No data yet` instead of `0%`; Messages opens without an error.
 
 ## Step 6. After success
 

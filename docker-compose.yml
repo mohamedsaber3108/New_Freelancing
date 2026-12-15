@@ -40,6 +40,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
       DEBUG: "False"
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      # Observability (spec 13): sha shown by /health/, domain for the TLS expiry check.
+      GIT_SHA: ${GIT_SHA:-unknown}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-}
       DATABASE_URL: postgres://usam:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/usam
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
