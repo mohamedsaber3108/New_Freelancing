@@ -1,4 +1,5 @@
 /** Contract review, funding checkout and the created-project success state. */
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -81,7 +82,7 @@ export function ContractReview() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{milestone.name}</span>
                   <span>
-                    {money(milestone.amount, contract.currency)} · {milestone.due}
+                    <MoneyAmount amount={milestone.amount} currency={contract.currency} maximumFractionDigits={0} /> · {milestone.due}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{milestone.acceptance}</p>
@@ -206,7 +207,7 @@ export function FundingCheckout() {
                   <span>
                     {milestone.name} <span className="text-muted-foreground">· {milestone.due}</span>
                   </span>
-                  <span className="font-medium">{money(milestone.amount, checkout.currency)}</span>
+                  <span className="font-medium"><MoneyAmount amount={milestone.amount} currency={checkout.currency} maximumFractionDigits={0} /></span>
                 </li>
               ))}
             </ul>
@@ -262,20 +263,31 @@ export function FundingCheckout() {
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Subtotal</dt>
-            <dd>{money(checkout.subtotal, checkout.currency)}</dd>
+            <dd><MoneyAmount amount={checkout.subtotal} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Platform fee</dt>
-            <dd>{money(checkout.platformFee, checkout.currency)}</dd>
+            <dd><MoneyAmount amount={checkout.platformFee} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Taxes</dt>
-            <dd>{money(checkout.taxes, checkout.currency)}</dd>
+            <dd><MoneyAmount amount={checkout.taxes} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
         </dl>
         <div className="flex items-center justify-between border-t border-border pt-3 text-lg font-semibold">
           <span>Total</span>
-          <span>{money(checkout.total, checkout.currency)}</span>
+          <span>
+            <MoneyAmount
+              amount={checkout.total}
+              currency={checkout.currency}
+              maximumFractionDigits={0}
+              breakdown={[
+                { label: tr("Subtotal"), amount: checkout.subtotal },
+                { label: tr("Platform fee"), amount: checkout.platformFee },
+                { label: tr("Taxes"), amount: checkout.taxes },
+              ]}
+            />
+          </span>
         </div>
         <ConfirmAction
           trigger={

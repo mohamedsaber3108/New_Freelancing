@@ -201,6 +201,7 @@ export const ROUTE_STATUS: Record<string, RouteStatus> = {
   "/settings/notifications": "real",
   "/settings/privacy": "real",
   "/settings/profile": "real",
+  "/settings/referrals": "real",
   "/settings/security": "real",
   "/sitemap.xml": "hidden",
   "/sitemaps/$kind/$page": "real",

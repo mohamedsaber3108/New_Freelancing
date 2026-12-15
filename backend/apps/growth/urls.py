@@ -7,6 +7,8 @@ from .staff_views import (
     StaffLifecycleDraftApproveView,
     StaffLifecycleRulesView,
     StaffLifecycleRuleToggleView,
+    StaffReferralReviewView,
+    StaffReferralsView,
 )
 from .views import (
     AnalyticsIngestView,
@@ -39,6 +41,12 @@ urlpatterns = [
         "staff/growth/lifecycle-rules/<uuid:uuid>/enabled",
         StaffLifecycleRuleToggleView.as_view(),
         name="staff-growth-lifecycle-rule-toggle",
+    ),
+    path("staff/growth/referrals", StaffReferralsView.as_view(), name="staff-growth-referrals"),
+    path(
+        "staff/growth/referrals/<uuid:uuid>/review",
+        StaffReferralReviewView.as_view(),
+        name="staff-growth-referral-review",
     ),
     path(
         "staff/growth/lifecycle-messages/<uuid:uuid>/approve",

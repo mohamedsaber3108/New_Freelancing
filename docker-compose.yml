@@ -43,6 +43,10 @@ services:
       # Observability (spec 13): sha shown by /health/, domain for the TLS expiry check.
       GIT_SHA: ${GIT_SHA:-unknown}
       PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-}
+      # Metrics and pooling switches (spec 13). Both off unless set in .env; see deploy/observability/.
+      METRICS_ENABLED: ${METRICS_ENABLED:-false}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      DB_USE_PGBOUNCER: ${DB_USE_PGBOUNCER:-false}
       DATABASE_URL: postgres://usam:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/usam
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
@@ -195,8 +199,102 @@ services:
       - frontend
     restart: unless-stopped
 
+  # ── Optional services (spec 13). Nothing below starts unless its profile is enabled:
+  #    docker compose --profile observability up -d     |     --profile pooling
+  #    Config files and steps: deploy/observability/README.md
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+    mem_limit: 256m
+    depends_on:
+      - web
+
+  node-exporter:
+    profiles: ["observability"]
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave
+    mem_limit: 64m
+
+  postgres-exporter:
+    profiles: ["observability"]
+    image: prometheuscommunity/postgres-exporter:v0.20.1
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://usam:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/usam?sslmode=disable
+    mem_limit: 64m
+    depends_on:
+      db:
+        condition: service_healthy
+
+  redis-exporter:
+    profiles: ["observability"]
+    image: oliver006/redis_exporter:v1.97.0
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    mem_limit: 64m
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:13.2.7
+    restart: unless-stopped
+    # Refuses to start without a password, so a default login never exists.
+    entrypoint:
+      - sh
+      - -c
+      - 'test -n "$$GF_SECURITY_ADMIN_PASSWORD" || { echo "Set GRAFANA_ADMIN_PASSWORD in .env"; exit 1; }; exec /run.sh'
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    mem_limit: 256m
+    depends_on:
+      - prometheus
+
+  pgbouncer:
+    profiles: ["pooling"]
+    image: edoburu/pgbouncer:v1.26.0-p0
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: usam
+      DB_NAME: usam
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "200"
+      DEFAULT_POOL_SIZE: "20"
+    expose:
+      - "5432"
+    mem_limit: 64m
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
   staticfiles:
   media:
   certbot_www:
+  promdata:
+  grafanadata:

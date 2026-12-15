@@ -1,4 +1,5 @@
 /** AI proposal drafting, dynamic quoting and negotiation. */
+import { MoneyAmount } from "@/design-system/money-amount";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Clock, FileSignature, Sparkles } from "lucide-react";
 import { useState } from "react";
@@ -169,7 +170,7 @@ export function ProposalAndQuote() {
                     <span className="font-medium">{addon.label}</span>{" "}
                     <span className="text-muted-foreground">— {addon.detail}</span>
                     <span className="block text-xs text-muted-foreground">
-                      +{money(addon.amount, current.currency)}
+                      +<MoneyAmount amount={addon.amount} currency={current.currency} maximumFractionDigits={0} />
                     </span>
                   </span>
                 </label>
@@ -226,14 +227,14 @@ export function ProposalAndQuote() {
                       <span className="block text-xs text-muted-foreground">{line.detail}</span>
                     </span>
                     <span className="whitespace-nowrap font-medium">
-                      {money(line.amount, quote.currency)}
+                      <MoneyAmount amount={line.amount} currency={quote.currency} maximumFractionDigits={0} />
                     </span>
                   </li>
                 ))}
               </ul>
               <div className="flex items-center justify-between border-t border-border pt-3 text-base font-semibold">
                 <span>Total</span>
-                <span>{money(quote.total, quote.currency)}</span>
+                <span><MoneyAmount amount={quote.total} currency={quote.currency} maximumFractionDigits={0} /></span>
               </div>
               <p className="text-xs text-muted-foreground">{quote.note}</p>
               <div className="space-y-2">
@@ -381,7 +382,7 @@ export function NegotiationThread() {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{entry.message}</p>
               <div className="mt-2 flex flex-wrap gap-4 text-sm">
-                <span className="font-semibold">{money(entry.amount, entry.currency)}</span>
+                <span className="font-semibold"><MoneyAmount amount={entry.amount} currency={entry.currency} maximumFractionDigits={0} /></span>
                 <span className="text-muted-foreground">{entry.weeks} weeks</span>
                 {entry.expiresAt ? (
                   <span className="text-muted-foreground">

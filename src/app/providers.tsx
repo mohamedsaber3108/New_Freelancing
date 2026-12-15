@@ -1,3 +1,4 @@
+import { GrowthEffects } from "@/features/growth/growth-effects";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 
@@ -40,6 +41,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         {/* Terms re-acceptance interstitial — shows when the backend requires reacceptance of
             the current Terms version for the signed-in user. Never auto-accepts. */}
         <PolicyReacceptance />
+        <GrowthEffects />
       </TooltipProvider>
     </I18nProvider>
   );

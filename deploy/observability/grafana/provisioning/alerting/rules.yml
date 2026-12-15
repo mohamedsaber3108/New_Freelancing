@@ -1,0 +1,55 @@
+# Grafana alert rules (spec 13 task 4). Contact points are added by the owner in the UI.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: usam-core
+    folder: USAM
+    interval: 1m
+    rules:
+      - uid: usam-instance-down
+        title: Instance down
+        condition: C
+        for: 2m
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations: {summary: "A scrape target has been down for 2 minutes"}
+        data:
+          - refId: A
+            relativeTimeRange: {from: 300, to: 0}
+            datasourceUid: usam-prometheus
+            model: {refId: A, expr: 'min(up)', instant: true}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: lt, params: [1]}
+      - uid: usam-5xx-rate
+        title: 5xx rate above 2%
+        condition: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: critical}
+        annotations: {summary: "More than 2% of responses are 5xx for 5 minutes"}
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: usam-prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                sum(rate(django_http_responses_total_by_status_total{status=~"5.."}[5m]))
+                / sum(rate(django_http_responses_total_by_status_total[5m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0.02]}

@@ -8,7 +8,7 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 182, partial 2, mock 27, hidden 11 (of 222 files).
+Totals: real 183, partial 2, mock 27, hidden 11 (of 223 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -215,6 +215,7 @@ Totals: real 182, partial 2, mock 27, hidden 11 (of 222 files).
 | `/settings/notifications` | `src/routes/settings.notifications.tsx` | real | All API paths served by backend |
 | `/settings/privacy` | `src/routes/settings.privacy.tsx` | real | All API paths served by backend |
 | `/settings/profile` | `src/routes/settings.profile.tsx` | real | All API paths served by backend |
+| `/settings/referrals` | `src/routes/settings.referrals.tsx` | real | Static content, no API call |
 | `/settings/security` | `src/routes/settings.security.tsx` | real | All API paths served by backend |
 | `/settings` | `src/routes/settings.tsx` | real | Static content, no API call |
 | `/sitemap.xml` | `src/routes/sitemap[.]xml.tsx` | hidden | Generated XML file |

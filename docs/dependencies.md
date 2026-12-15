@@ -156,3 +156,9 @@ Django 5.2.20 and redis 5.2.1.
 | Package | Pin | Why |
 |---|---|---|
 | sentence-transformers | 6.3.0 | Loads `intfloat/multilingual-e5-small` for semantic search (Spec 04 task 5). Apache-2.0. Uploaded 2026-11-11 (older than 7 days on 2026-12-15). Alternative: keep `HashingEncoder` for tests and run keyword search only. Runtime cost: pulls torch (hundreds of MB), about 0.5 GB RAM for the weights. Only the image built with `PRELOAD_EMBEDDING_MODEL=true` installs it. |
+## Observability (Spec 13)
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| django-prometheus | 2.5.0 (2026-05-26) | `/metrics` endpoint and request middleware. Loaded only when `METRICS_ENABLED=true`; the route answers 404 otherwise and is internal-only (see `apps/core/metrics.py`). | Apache-2.0 | Hand-written exporter on prometheus-client | Small per-request timing; nothing when off |
+| prometheus-client | 0.26.0 (2026-07-24) | Metrics registry used by django-prometheus. | Apache-2.0 | none needed | Few MB RAM |

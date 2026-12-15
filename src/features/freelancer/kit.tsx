@@ -1,4 +1,7 @@
 /** Shared shell, navigation and building blocks for the freelancer operating system. */
+import { MoneyAmount } from "@/design-system/money-amount";
+import { formatMoney } from "@/design-system/money-format";
+import { usePreferencesStore } from "@/stores/preferences-store";
 import { Link, useLocation } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
 import {
@@ -209,7 +212,7 @@ export function FreelancerShell({
 /* --------------------------------- helpers -------------------------------- */
 
 export const money = (value: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+  formatMoney(value, currency, usePreferencesStore.getState().locale, 0);
 
 export function Section({
   title,
@@ -423,7 +426,7 @@ export function EarningsPill({ amount, currency = "USD" }: { amount: number; cur
   return (
     <span className="inline-flex items-center gap-1 text-sm font-semibold">
       <CircleDollarSign className="size-4 text-muted-foreground" aria-hidden />
-      {money(amount, currency)}
+      <MoneyAmount amount={amount} currency={currency} maximumFractionDigits={0} />
     </span>
   );
 }

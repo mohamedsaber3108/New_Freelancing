@@ -21,7 +21,12 @@ import {
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
-import { staffService, type GrowthFunnel, type LifecycleRuleRow } from "@/services/staff";
+import {
+  staffService,
+  type GrowthFunnel,
+  type LifecycleRuleRow,
+  type ReferralReviewRow,
+} from "@/services/staff";
 
 import { Heading, LiveOnly, ReasonDialog, codeLabel, failToast } from "./users-pages";
 
@@ -245,6 +250,100 @@ function Rules() {
   );
 }
 
+function HeldReferrals() {
+  const t = useAdminT();
+  const client = useQueryClient();
+  const { formatDate } = useI18n();
+  const [target, setTarget] = useState<{ row: ReferralReviewRow; decision: "release" | "reject" } | null>(null);
+  const query = useQuery({
+    queryKey: ["admin", "growth", "referrals"],
+    queryFn: staffService.heldReferrals,
+    enabled: !IS_MOCK_TRANSPORT,
+  });
+  const review = useMutation({
+    mutationFn: (reason: string) => staffService.reviewReferral(target!.row.uuid, target!.decision, reason),
+    onSuccess: () => {
+      toast.success(t("admin.growth.referrals.done"));
+      setTarget(null);
+      void client.invalidateQueries({ queryKey: ["admin", "growth", "referrals"] });
+    },
+    onError: (error) => failToast(t, error),
+  });
+
+  return (
+    <section className="grid gap-3" aria-labelledby="admin-growth-referrals-title">
+      <h2 id="admin-growth-referrals-title" className="text-lg font-semibold">
+        {t("admin.growth.referrals.title")}
+      </h2>
+      <p className="text-sm text-muted-foreground">{t("admin.growth.referrals.lead")}</p>
+      <AsyncState
+        query={query}
+        skeleton={<InlineLoading label={t("admin.growth.loading")} />}
+        isEmpty={(rows) => rows.length === 0}
+        empty={
+          <EmptyState
+            title={t("admin.growth.referrals.empty.title")}
+            body={t("admin.growth.referrals.empty.body")}
+          />
+        }
+      >
+        {(rows) => (
+          <Table data-testid="admin-growth-referrals">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("admin.growth.referrals.col.referrer")}</TableHead>
+                <TableHead scope="col">{t("admin.growth.referrals.col.referred")}</TableHead>
+                <TableHead scope="col">{t("admin.growth.referrals.col.flags")}</TableHead>
+                <TableHead scope="col">{t("admin.growth.referrals.col.created")}</TableHead>
+                <TableHead scope="col">
+                  <span className="sr-only">{t("admin.col.actions")}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.uuid}>
+                  <TableCell>
+                    <bdi dir="ltr">{r.referrer}</bdi>
+                  </TableCell>
+                  <TableCell>
+                    <bdi dir="ltr">{r.referred}</bdi>
+                  </TableCell>
+                  <TableCell>
+                    {r.flags.map((f) => codeLabel(t, "admin.growth.referrals.flag", f)).join(", ")}
+                  </TableCell>
+                  <TableCell>
+                    <bdi>{formatDate(r.createdAt)}</bdi>
+                  </TableCell>
+                  <TableCell className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => setTarget({ row: r, decision: "release" })}>
+                      {t("admin.growth.referrals.release")}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setTarget({ row: r, decision: "reject" })}>
+                      {t("admin.growth.referrals.reject")}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </AsyncState>
+      <ReasonDialog
+        open={target !== null}
+        onOpenChange={(open) => !open && setTarget(null)}
+        title={t(target?.decision === "reject" ? "admin.growth.referrals.dialog.reject" : "admin.growth.referrals.dialog.release")}
+        description={t("admin.growth.referrals.dialog.body")}
+        label={t("admin.growth.rules.reason")}
+        confirmLabel={t("admin.action.confirm")}
+        destructive={target?.decision === "reject"}
+        pending={review.isPending}
+        onConfirm={(reason) => review.mutate(reason)}
+      />
+    </section>
+  );
+}
+
 export function AdminGrowthPage() {
   const t = useAdminT();
   return (
@@ -253,6 +352,7 @@ export function AdminGrowthPage() {
       <LiveOnly id="growth">
         <Funnel />
         <Rules />
+        <HeldReferrals />
       </LiveOnly>
     </>
   );

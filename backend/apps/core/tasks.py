@@ -99,3 +99,23 @@ def check_tls_expiry() -> float | None:
     if days < DEFAULT_MIN_DAYS:
         logger.error("TLS certificate for %s expires in %.1f days", host, days)
     return days
+
+
+@shared_task(name="usam.core.weekly_slow_query_report")
+def weekly_slow_query_report() -> int:
+    """Log the 20 slowest queries (pg_stat_statements). Returns how many rows were reported."""
+    from .pgstats import slow_query_report
+
+    rows = slow_query_report(20)
+    if rows is None:
+        logger.info("Slow query report skipped: pg_stat_statements not available")
+        return 0
+    for r in rows:
+        logger.info(
+            "slow_query total_ms=%s calls=%s mean_ms=%s query=%s",
+            r["total_ms"],
+            r["calls"],
+            r["mean_ms"],
+            r["query"],
+        )
+    return len(rows)

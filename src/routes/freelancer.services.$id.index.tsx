@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
@@ -64,7 +65,7 @@ function ServiceDetailPage() {
                   <Panel key={pkg.id} className="space-y-3">
                     <div className="flex items-baseline justify-between">
                       <h3 className="font-semibold">{pkg.name}</h3>
-                      <span className="text-lg font-semibold text-primary">{money(pkg.price)}</span>
+                      <span className="text-lg font-semibold text-primary"><MoneyAmount amount={pkg.price} currency={"USD"} maximumFractionDigits={0} /></span>
                     </div>
                     <KeyValue
                       items={[
@@ -101,7 +102,7 @@ function ServiceDetailPage() {
                           <span>
                             {addOn.name} · +{addOn.days} days
                           </span>
-                          <span className="font-medium">{money(addOn.price)}</span>
+                          <span className="font-medium"><MoneyAmount amount={addOn.price} currency={"USD"} maximumFractionDigits={0} /></span>
                         </li>
                       ))}
                     </ul>
