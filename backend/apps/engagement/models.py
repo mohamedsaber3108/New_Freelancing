@@ -510,9 +510,9 @@ class ContractRecord(BaseModel):
 
 
 # ── Dispute ────────────────────────────────────────────────────────────────────
-class Dispute(BaseModel):
+class Dispute(FSMModelMixin, BaseModel):
     """Status moves through the transition methods below (open -> evidence -> mediation ->
-    escalated -> resolved). The field is not `protected` yet: legacy code assigns it directly."""
+    escalated -> resolved). The field is `protected`: assigning it directly raises."""
 
     project = models.ForeignKey(
         Project, on_delete=models.SET_NULL, null=True, blank=True, related_name="disputes"
@@ -526,7 +526,9 @@ class Dispute(BaseModel):
     )
     project_label = models.CharField(max_length=255, blank=True, default="")
     reason = models.TextField(blank=True, default="")
-    status = FSMField(max_length=12, default="open")  # open|evidence|mediation|escalated|resolved
+    status = FSMField(  # open|evidence|mediation|escalated|resolved
+        max_length=12, default="open", protected=True
+    )
     amount = models.CharField(max_length=120, blank=True, default="")
     evidence = models.JSONField(default=list, blank=True)
     deliverables = models.JSONField(default=list, blank=True)
@@ -609,7 +611,7 @@ class ProposalStatus(models.TextChoices):
 PROPOSAL_LIVE = (ProposalStatus.SENT, ProposalStatus.SHORTLISTED)
 
 
-class Proposal(BaseModel):
+class Proposal(FSMModelMixin, BaseModel):
     """A freelancer's offer on a client request. No money moves here (payments are stubbed).
 
     Price and currency are typed by the freelancer; both are required before sending and are
@@ -624,9 +626,13 @@ class Proposal(BaseModel):
     price = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
     currency = models.CharField(max_length=3, blank=True, default="")
     timeline = models.CharField(max_length=120, blank=True, default="")
-    # Moves through the transition methods below. Not `protected` yet: the freelancer views
-    # still assign it directly and write their own audit rows.
-    status = FSMField(max_length=12, choices=ProposalStatus.choices, default=ProposalStatus.DRAFT)
+    # Moves through the transition methods below (protected: no direct assignment).
+    status = FSMField(
+        max_length=12,
+        choices=ProposalStatus.choices,
+        default=ProposalStatus.DRAFT,
+        protected=True,
+    )
     sent_at = models.DateTimeField(null=True, blank=True)
     withdrawn_at = models.DateTimeField(null=True, blank=True)
     # Spec 08: the client's decision and the date after which an unanswered proposal expires.

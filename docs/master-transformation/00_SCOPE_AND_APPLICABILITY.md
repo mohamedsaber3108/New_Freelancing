@@ -43,7 +43,7 @@ Verdict key: DO = do in this repo. PART = do the part that fits. OWNER = needs o
 | 3.2 | Backend audit | DO | Known: projection endpoints return fixed data [D QUESTIONS Q16]. Task: audit all `/freelancer/*` endpoints |
 | 3.3 | Database audit | DO | One Postgres. Task: indexes, constraints, N+1 list. Messages JSON fix is merged (PR 7) |
 | 3.4 | Infrastructure audit | PART | No AWS read rights from this host [V]. Owner or Server Manager runs read commands |
-| 4 | Feature inventory | DO | `USAM-MASTER-FEATURE-LINKS.md` and report exist. Task: add the status classes of the order |
+| 4 | Feature inventory | DO | `docs/archive/USAM-MASTER-FEATURE-LINKS.md` and report exist. Task: add the status classes of the order |
 | 5 | Target architecture | PART | Write it for this repo. Do not split into microservices |
 | 6 | Master Admin Control Center | PART | Admin console exists (8 screens). Missing: roles screen, audit viewer, feature registry, settings, moderation, dispute desk. Build row by row. Cross-project master admin is OTHER |
 | 7 | Admin roles and access | PART | Staff roles, MFA claim and permission matrix exist [V `backend/docs/PERMISSION_MATRIX.md`]. Task: MFA enrolment screen, then turn on `STAFF_MFA_REQUIRED` |

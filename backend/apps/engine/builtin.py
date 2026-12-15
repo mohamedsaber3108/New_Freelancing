@@ -9,8 +9,8 @@ dead-lettering. Imports are lazy so this module loads before the domain apps are
 Scheduled engines use a fresh `run_key` per call, so two beat ticks are never mistaken for
 duplicates. `privacy.process_export` dedupes on the request uuid.
 
-Not registered here: `usam.core.publish_outbox` (the sweeper). It runs every 10 s and would add
-8,640 EngineRun rows a day with no value; it is a plain task.
+`core.publish_outbox` is the outbox sweeper. Its task only creates an EngineRun when events are
+due, so the 10 s beat does not add 8,640 empty rows a day.
 
 shortcut: `budget` is recorded and shown, not enforced. Enforcement arrives with the AI gateway
 budget scopes (Spec 04); none of these engines call a model.
@@ -143,3 +143,17 @@ def recompute_reputation(payload: dict) -> dict:
         engines.update_reputation(provider)
         count += 1
     return {"providers": count}
+
+
+@register(
+    "core.publish_outbox",
+    queue="default",
+    timeout_s=120,
+    max_retries=2,
+    budget="none",
+    idem_key_fn=_RUN_KEY,
+)
+def publish_outbox_engine(payload: dict) -> dict:
+    from apps.core.tasks import sweep_outbox
+
+    return {"value": sweep_outbox(int(payload.get("min_age_s", 0)))}

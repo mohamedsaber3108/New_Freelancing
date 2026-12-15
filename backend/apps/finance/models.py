@@ -624,7 +624,7 @@ class RefundPolicyVersion(BaseModel):
         ]
 
 
-class RefundCase(BaseModel):
+class RefundCase(FSMModelMixin, BaseModel):
     """
     A refund request + its lifecycle (spec §29). Named RefundCase to avoid colliding with the
     pre-existing flat `Refund` record; this is the authoritative workflow entity.
@@ -658,9 +658,10 @@ class RefundCase(BaseModel):
         on_delete=models.PROTECT,
         related_name="refund_cases",
     )
-    # Moves through the transition methods below. Not `protected` yet: governance.py and the
-    # refund views still assign it directly.
-    status = FSMField(max_length=20, choices=STATUS, default="requested", db_index=True)
+    # Moves through the transition methods below (protected: no direct assignment).
+    status = FSMField(
+        max_length=20, choices=STATUS, default="requested", db_index=True, protected=True
+    )
     idempotency_key = models.CharField(max_length=200, blank=True, default="", db_index=True)
     reason = models.CharField(max_length=255, blank=True, default="")
 

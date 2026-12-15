@@ -5,10 +5,9 @@ Each listed engine runs at least once per event and is made idempotent per subsc
 `InboxEvent(event_id, consumer_name)` (see runner.execute). Every name must be a registered
 engine; `validate()` checks that and is run by the test suite.
 
-An event type with no entry is simply marked published (no consumer yet). Add entries here as
-engines that react to events are written, for example:
-
-    "milestone.submitted": ["notify.milestone_submitted", "monitor.progress"],
+An event type with no entry is simply marked published (no consumer yet). Apps add their own
+entries from `ready()` (growth, search) so this file does not need editing for them. Milestone
+notifications are not listed here: they travel as `notification.created` events.
 """
 
 from __future__ import annotations
