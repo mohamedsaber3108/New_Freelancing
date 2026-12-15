@@ -31,6 +31,14 @@ changing the setting changes the alert; no number is repeated in `alerts.yml`.
 The last three are written to Redis by the asgi, worker and web processes (`apps/core/telemetry.py`)
 because only web serves `/metrics`; they are written only while `METRICS_ENABLED=true`.
 
+## Logs: Vector and Loki (profile `observability`)
+
+`vector.toml` reads the app containers and `loki.yml` stores their JSON lines for
+`LOG_RETENTION_DAYS` days (default 14). Grafana has a `Loki` data source. Steps and queries:
+`docs/ops/log-shipping.md`. The image tags (`grafana/loki:3.5.0`, `timberio/vector:0.47.0-alpine`)
+were not pulled or started on the build host (no Docker there): run the profile once on staging
+and check `docker compose --profile observability ps` before relying on it.
+
 ## pgbouncer (profile `pooling`)
 
 `docker compose --profile pooling up -d pgbouncer`, then in `.env` point the app at it:

@@ -173,6 +173,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      # The browser bundle reports errors with release = this commit (spec 13 task 6). Set GIT_SHA
+      # in .env, the same value the backend gets; deploy.sh exports it.
+      args:
+        VITE_GIT_SHA: ${GIT_SHA:-unknown}
     # SSR server calls the API same-origin (/api/v1) via nginx; nothing to publish directly.
     expose:
       - "3000"
@@ -271,6 +275,32 @@ services:
     depends_on:
       - prometheus
 
+  # Logs (spec 13 task 5): vector reads the app containers and sends JSON lines to loki.
+  # Retention comes from LOG_RETENTION_DAYS in .env (default 14). Grafana reads loki as a datasource.
+  loki:
+    profiles: ["observability"]
+    image: grafana/loki:3.5.0
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yml", "-config.expand-env=true"]
+    environment:
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-14}
+    volumes:
+      - ./deploy/observability/loki.yml:/etc/loki/loki.yml:ro
+      - lokidata:/loki
+    mem_limit: 256m
+
+  vector:
+    profiles: ["observability"]
+    image: timberio/vector:0.47.0-alpine
+    restart: unless-stopped
+    command: ["--config", "/etc/vector/vector.toml"]
+    volumes:
+      - ./deploy/observability/vector.toml:/etc/vector/vector.toml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 128m
+    depends_on:
+      - loki
+
   pgbouncer:
     profiles: ["pooling"]
     image: edoburu/pgbouncer:v1.26.0-p0
@@ -298,3 +328,4 @@ volumes:
   certbot_www:
   promdata:
   grafanadata:
+  lokidata:

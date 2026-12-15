@@ -1,0 +1,40 @@
+# Log collector (spec 13 task 5). Runs only under the compose profile `observability`.
+# Reads the stdout of the app containers through the Docker socket, parses the JSON line each
+# one writes (apps/core/logging: request_id, user_hash, route, latency_ms) and sends it to Loki.
+# Lines that are not JSON (a start-up banner, a traceback) are kept as plain text.
+
+[sources.app]
+type = "docker_logs"
+include_labels = [
+  "com.docker.compose.service=web",
+  "com.docker.compose.service=asgi",
+  "com.docker.compose.service=worker-critical",
+  "com.docker.compose.service=worker-default",
+  "com.docker.compose.service=worker-ai",
+  "com.docker.compose.service=worker-bulk",
+  "com.docker.compose.service=beat",
+]
+
+[transforms.parse]
+type = "remap"
+inputs = ["app"]
+source = '''
+service = string(.label."com.docker.compose.service") ?? "unknown"
+parsed, err = parse_json(.message)
+if err == null && is_object(parsed) {
+  . = merge!({"service": service}, object!(parsed))
+} else {
+  . = {"service": service, "message": .message, "level": "RAW"}
+}
+'''
+
+[sinks.loki]
+type = "loki"
+inputs = ["parse"]
+endpoint = "http://loki:3100"
+encoding.codec = "json"
+labels.app = "usam"
+labels.service = "{{ service }}"
+labels.level = "{{ level }}"
+# No user ids or e-mail addresses are in these lines: user_hash is a pseudonym (see
+# docs/ops/log-shipping.md).
