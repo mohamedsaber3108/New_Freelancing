@@ -69,10 +69,13 @@ def state(user) -> dict:
     """What the launchpad shows: my request, whether I may ask, and whether I may review."""
     from apps.engagement.models import Proposal
 
-    count = Proposal.objects.filter(freelancer=user).count()
+    rows = list(Proposal.objects.filter(freelancer=user).values_list("uuid", flat=True)[:2])
+    request = mine(user)
+    can_ask = is_new(user) and len(rows) == 1 and request is None
     return {
-        "request": mine(user),
-        "canRequest": is_new(user) and count == 1 and mine(user) is None,
+        "request": request,
+        "canRequest": can_ask,
+        "proposalId": str(rows[0]) if can_ask else None,
         "canReview": can_review(user),
     }
 

@@ -153,6 +153,7 @@ def test_a_new_provider_can_ask_for_a_review_of_the_first_proposal_only_once(db)
     first = _proposal(user, 1)
     state = c.get(API + "review-requests").json()["state"]
     assert state["canRequest"] is True and state["canReview"] is False
+    assert state["proposalId"] == str(first.uuid)
     short = _proposal(UserFactory(role="freelancer"), 9, letter="short")
     assert client_for(short.freelancer).post(
         API + "review-requests", {"proposalId": str(short.uuid)}, format="json"

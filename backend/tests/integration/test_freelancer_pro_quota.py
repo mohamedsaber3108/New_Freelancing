@@ -275,7 +275,7 @@ LP = "/api/v1/freelancer/launchpad"
 def test_launchpad_for_a_brand_new_user_is_an_honest_empty_state(db):
     data = client_for(UserFactory()).get(LP).json()
     assert data["isNew"] is True and data["stage"] == "profile"
-    assert data["mentor"] == {"request": None, "canRequest": False, "canReview": False}
+    assert data["mentor"] == {"request": None, "canRequest": False, "proposalId": None, "canReview": False}
     assert data["supervisedWork"] == [] and data["learningModules"] == []
     assert [p["met"] for p in data["progression"]] == [False] * 4
     assert data["portfolioEvidence"] == []
