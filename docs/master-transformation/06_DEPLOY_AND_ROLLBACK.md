@@ -21,7 +21,7 @@ New on the server after this deploy:
 | nginx | new `/ws/` location for WebSockets (in `deploy/nginx.conf`) |
 | Migrations | many: new tables only plus data fixes; see Step 2b |
 | Python | Django 5.2.20 and the pinned packages in `backend/requirements/base.txt` |
-| db image | stays `postgres:16-alpine` (no change) |
+| db image | `pgvector/pgvector:pg16` (Postgres 16 + vector extension; collation/`REINDEX` check required) |
 
 New `.env` names (values never in chat; all optional unless marked):
 
