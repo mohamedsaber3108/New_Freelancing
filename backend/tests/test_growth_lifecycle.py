@@ -98,8 +98,11 @@ def test_email_needs_marketing_opt_in_and_no_suppression():
     lifecycle.scan()
     msg = LifecycleMessage.objects.get()
     assert msg.user == opted_in
-    # Nothing here sends mail: the message waits, queued, for the notification sender.
-    assert msg.status == MessageStatus.QUEUED
+    # Spec 15 task 7: the message goes out through the notification layer's e-mail sender, once.
+    assert msg.status == MessageStatus.DELIVERED
+    from django.core import mail
+
+    assert [m.to for m in mail.outbox] == [[opted_in.email]]
     assert not PlatformNotification.objects.exists()
 
 

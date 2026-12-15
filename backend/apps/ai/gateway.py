@@ -221,9 +221,84 @@ def batch_submit(spec: CallSpec, items: list[dict], run_one) -> list[Result]:
     supports provider batches the items go through `Adapter.submit_batch` from the engine's
     batch task; the synchronous path used here runs them one by one, so it is correct on every
     adapter and the batch API is only a cost optimisation.
-    shortcut: no batch polling job yet. Add one when a provider is enabled for a batch engine.
+    The progress digest uses `batch_send` / `batch_fetch` below (poller: dalel/digest_batch.py).
     """
     return [run_one(item) for item in items]
+
+
+def batch_supported(engine: str) -> bool:
+    """True when the engine is live on an adapter that can take a provider batch."""
+    cfg = routing.get_config(engine)
+    if not routing.is_live(cfg):
+        return False
+    adapter = adapters.get(cfg.adapter)
+    return bool(adapter.supports_batch and adapter.available())
+
+
+def batch_send(spec: CallSpec, *, system: str, users: dict[str, str], schema: Field, baselines):
+    """Send one provider batch: custom_id -> redacted user message. Returns the batch id, or
+    None when nothing was sent (not supported, no pricing, budget, provider error). The estimated
+    batch cost is reserved and committed at once (shortcut: no true-up when the answer is read)."""
+    if not users or not batch_supported(spec.engine):
+        return None
+    cfg = routing.get_config(spec.engine)
+    adapter = adapters.get(cfg.adapter)
+    clean = {k: (v if spec.allow_pii else redact(v)[0]) for k, v in users.items()}
+    try:
+        est = sum(
+            (
+                budget.cost_usd(
+                    cfg.model, budget.estimate_tokens(system + u), cfg.max_output_tokens, 0, True
+                )
+                for u in clean.values()
+            ),
+            Decimal(0),
+        )
+    except budget.NoPricing:
+        return None
+    reservation = budget.reserve(budget.scopes(spec.actor, spec.org_ref, spec.engine), est)
+    if reservation is None:
+        return None
+    json_schema = to_json_schema(schema)
+    reqs = {
+        k: AdapterRequest(system, u, json_schema, cfg.max_output_tokens, cfg.model, baselines[k])
+        for k, u in clean.items()
+    }
+    try:
+        batch_id = adapter.submit_batch(reqs)
+    except AdapterError as exc:
+        logger.warning("ai batch submit failed engine=%s: %s", spec.engine, exc)
+        budget.release(reservation)
+        return None
+    budget.commit(reservation, est)
+    return batch_id
+
+
+def batch_fetch(engine: str, batch_id: str) -> dict | None:
+    """custom_id -> AdapterResponse (None for a failed item); None while the batch is running
+    or when the provider cannot be read."""
+    adapter = adapters.get(routing.get_config(engine).adapter)
+    if not adapter.supports_batch:
+        return None
+    try:
+        return adapter.fetch_batch(batch_id)
+    except AdapterError as exc:
+        logger.warning("ai batch fetch failed engine=%s batch=%s: %s", engine, batch_id, exc)
+        return None
+
+
+def batch_usage_cost(resp) -> Decimal:
+    """Batch price of one answer from its real token counts (0 when the model has no price)."""
+    try:
+        return budget.cost_usd(
+            resp.model, resp.tokens_in, resp.tokens_out, resp.tokens_cached, batch=True
+        )
+    except budget.NoPricing:
+        return Decimal(0)
+
+
+def log_batch_item(spec: CallSpec, outcome: str, **kw) -> AICall:
+    return _log(spec, routing.get_config(spec.engine), outcome, **kw)
 
 
 def embed(spec: CallSpec, texts: list[str], *, baseline=None) -> Result:

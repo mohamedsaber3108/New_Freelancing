@@ -217,7 +217,7 @@ def book(client, slot_uuid, type_uuid, metering: str, questions: dict) -> Consul
 
 @transaction.atomic
 def confirm_paid(booking_id) -> ConsultationBooking:
-    """Hook for the payment settlement (not wired yet: see PR). Moves a paid booking on."""
+    """Called by finance settle_consultation_intent once the upfront payment succeeded."""
     b = ConsultationBooking.objects.select_for_update().get(pk=booking_id)
     if b.status == BookingStatus.PENDING_PAYMENT:
         b.status = BookingStatus.CONFIRMED
@@ -303,10 +303,11 @@ def availability_for(expert, limit: int = 60) -> list[dict]:
 
 
 def recap(b: ConsultationBooking) -> dict:
-    """Text recap from the expert's own notes only. No model writes it (meeting.recap, Spec 05,
-    is not built), so nothing is added that the expert did not write."""
+    """The consultation recap. After someone submitted meeting text (`submit_recap_text`) it is
+    the meeting.recap result for that text. Before that it is the expert's own notes only, so
+    nothing is added that nobody wrote."""
     notes = list(b.notes or [])
-    return {
+    out = {
         "reference": b.reference,
         "summary": notes[0] if notes else "",
         "notes": notes,
@@ -314,6 +315,60 @@ def recap(b: ConsultationBooking) -> dict:
         "nextSteps": [],
         "proceedOptions": [],
     }
+    r = b.recap or {}
+    if r:
+        out.update(
+            summary=r.get("summary", ""),
+            decisions=list(r.get("decisions", [])),
+            nextSteps=[a.get("item", "") for a in r.get("action_items", [])],
+            actionItems=list(r.get("action_items", [])),
+            proposedChanges=list(r.get("proposed_changes", [])),
+            openQuestions=list(r.get("open_questions", [])),
+            source="text",
+        )
+    return out
+
+
+@transaction.atomic
+def submit_recap_text(user, reference: str, text: str, kind: str = "notes") -> tuple:
+    """Build the recap from meeting notes or a transcript pasted or uploaded by the client or the
+    expert (no video needed). Returns (booking, ai) where `ai` is the queued refinement
+    descriptor ({"status", "runId"}); the baseline recap is stored at once."""
+    from django.db.models import Q
+
+    from apps.ai.dalel import recap as recap_engine
+    from apps.ai.dalel import runtime
+
+    b = (
+        ConsultationBooking.objects.select_for_update()
+        .filter(reference=reference)
+        .filter(Q(client=user) | Q(expert__provider__owner_user=user))
+        .first()
+    )
+    if b is None:
+        raise NotFound("Consultation not found.")
+    if b.status not in (BookingStatus.CONFIRMED, BookingStatus.COMPLETED):
+        raise ValidationError({"detail": "Add a recap after the consultation is paid."})
+    text = (text or "").strip()
+    if not text:
+        raise ValidationError({"text": "Paste the meeting notes or transcript."})
+    if len(text) > recap_engine.MAX_TEXT:
+        raise ValidationError({"text": f"Use at most {recap_engine.MAX_TEXT} characters."})
+    payload = {"text": text, "kind": "transcript" if kind == "transcript" else "notes"}
+    baseline = recap_engine.RECAP.baseline(payload, user)
+    b.recap = baseline
+    b.save(update_fields=["recap", "updated_at"])
+    ai = runtime.submit(
+        "meeting.recap",
+        payload,
+        actor=user,
+        baseline=baseline,
+        subject_ref=f"consultation:{b.reference}",
+    )
+    audit.record(
+        "consultation.recap_text", resource_type="consultation", resource_id=b.reference, actor=user
+    )
+    return b, ai
 
 
 # ── Squad builder (req 2.5) ────────────────────────────────────────────────────────────────

@@ -8,11 +8,12 @@ from datetime import date
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers as drf
 from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from apps.core import audit
 
-from . import continuity, delivery, monitoring, timesheets, workspace
+from . import continuity, delivery, meeting_recaps, monitoring, timesheets, workspace
 from .access import is_client_side
 from .models import ChangeRequest
 from .views_contracts import Base, _contract, contract_json
@@ -296,6 +297,40 @@ class EndContractView(Base):
             },  # fmt: skip
             status=201,
         )
+
+
+class _MeetingText(drf.Serializer):
+    text = drf.CharField(required=False, allow_blank=True, max_length=20000)
+    kind = drf.ChoiceField(choices=["notes", "transcript"], default="notes")
+
+
+@extend_schema(tags=["engagement"], request=_MeetingText)
+class MeetingRecapsView(Base):
+    """GET the recaps of a project. POST meeting notes or a transcript as JSON {text, kind} or a
+    multipart `file` (.txt or .md, up to 200 KB). The deterministic recap comes back at once."""
+
+    parser_classes = [JSONParser, MultiPartParser]
+
+    def get(self, request, project_id):
+        return Response({"results": meeting_recaps.listing(request.user, project_id)})
+
+    def post(self, request, project_id):
+        upload = request.FILES.get("file")
+        if upload is not None:
+            name = (upload.name or "").lower()
+            if not name.endswith((".txt", ".md")) or upload.size > 200_000:
+                raise drf.ValidationError({"file": "Upload a .txt or .md file of up to 200 KB."})
+            try:
+                text = upload.read().decode("utf-8")
+            except UnicodeDecodeError:
+                raise drf.ValidationError({"file": "The file must be UTF-8 text."}) from None
+            kind = str(request.data.get("kind") or "notes")
+        else:
+            s = _MeetingText(data=request.data)
+            s.is_valid(raise_exception=True)
+            text, kind = s.validated_data.get("text", ""), s.validated_data["kind"]
+        row, ai = meeting_recaps.add(request.user, project_id, text, kind)
+        return Response({**meeting_recaps.shape(row), "ai": ai}, status=201)
 
 
 @extend_schema(tags=["engagement"])

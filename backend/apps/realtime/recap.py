@@ -4,8 +4,8 @@ Call recap from a transcript: the deterministic baseline of `meeting.recap` (Spe
 
 It reads marked lines, in English or Arabic: "Decision: ...", "Action: ...", lines about a change
 of scope, price or date, and lines that end in a question mark. It invents nothing and states no
-number the transcript did not contain. A model refine (registering `meeting.recap` as a Dalel
-engine, with its routing row and evals) belongs to Spec 05 and is not done here.
+number the transcript did not contain. The model refine is the Dalel engine `meeting.recap`
+(apps.ai.dalel.recap); this reader is its baseline.
 """
 
 from __future__ import annotations

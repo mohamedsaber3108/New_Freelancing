@@ -9,8 +9,10 @@ from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers as drf
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import services
@@ -162,8 +164,7 @@ def _booking_json(b: ConsultationBooking) -> dict:
         "metering": b.metering,
         "paymentRequired": b.status == "pending_payment",
         "billed": str(b.billed_amount) if b.billed_amount is not None else None,
-        # No call link and no payment yet: both come after payment, which is not built for
-        # consultations in this base. The UI says so instead of showing a fake link.
+        # No call link: this base has no video. The UI says so instead of showing a fake link.
         "meetingUrl": "",
         "joinInstructions": "",
         "agenda": [],
@@ -292,6 +293,42 @@ class ConsultationView(APIView):
         return Response(services.recap(_visible_booking(request.user, reference)))
 
 
+_RECAP_FILE_MAX = 200_000  # bytes of an uploaded notes or transcript file
+
+
+class _RecapTextIn(drf.Serializer):
+    text = drf.CharField(required=False, allow_blank=True, max_length=20000)
+    kind = drf.ChoiceField(choices=["notes", "transcript"], default="notes")
+
+
+@extend_schema(tags=["buying"], request=_RecapTextIn, responses=OK)
+class ConsultationRecapTextView(APIView):
+    """Build the recap from text: JSON {text, kind} or a multipart `file` (.txt, .md). The
+    client or the expert. The deterministic recap comes back at once; `ai.runId` is polled at
+    GET /ai/runs/{id} when the meeting.recap engine is on."""
+
+    permission_classes = [IsAuthenticated]
+    parser_classes = [JSONParser, MultiPartParser]
+
+    def post(self, request, reference):
+        upload = request.FILES.get("file")
+        if upload is not None:
+            name = (upload.name or "").lower()
+            if not name.endswith((".txt", ".md")) or upload.size > _RECAP_FILE_MAX:
+                raise ValidationError({"file": "Upload a .txt or .md file of up to 200 KB."})
+            try:
+                text = upload.read().decode("utf-8")
+            except UnicodeDecodeError:
+                raise ValidationError({"file": "The file must be UTF-8 text."}) from None
+            kind = str(request.data.get("kind") or "notes")
+        else:
+            s = _RecapTextIn(data=request.data)
+            s.is_valid(raise_exception=True)
+            text, kind = s.validated_data.get("text", ""), s.validated_data["kind"]
+        b, ai = services.submit_recap_text(request.user, reference, text, kind)
+        return Response({**services.recap(b), "ai": ai}, status=status.HTTP_201_CREATED)
+
+
 class _CompleteIn(drf.Serializer):
     actualMinutes = drf.IntegerField(min_value=1, max_value=480)
     notes = drf.ListField(
@@ -310,6 +347,30 @@ class CompleteConsultationView(APIView):
             request.user, reference, s.validated_data["actualMinutes"], s.validated_data["notes"]
         )
         return Response(_booking_json(b))
+
+
+@extend_schema(tags=["buying"], request=None, responses=OK)
+class PayConsultationView(APIView):
+    """Pay the booking's server-side price upfront. The body carries no amount (only an
+    optional billing phone). The client only."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
+
+    def post(self, request, reference):
+        from apps.finance import funding
+
+        b = ConsultationBooking.objects.filter(reference=reference, client=request.user).first()
+        if b is None:
+            raise NotFound("Consultation not found.")
+        intent = funding.pay_consultation(
+            b, request.user, funding.billing_from(request.user, request.data)
+        )
+        b.refresh_from_db()
+        return Response(
+            {**_booking_json(b), "payment": {"intentId": str(intent.uuid), "status": intent.status}}
+        )
 
 
 @extend_schema(tags=["buying"], request=None, responses=OK)

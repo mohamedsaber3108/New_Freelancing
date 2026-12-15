@@ -28,6 +28,7 @@ from . import (  # noqa: F401 - importing the modules defines the engines
     explain,
     moderation,
     proposal,
+    recap,
     vetting,
 )
 from .base import ENGINES, EngineDef
@@ -137,6 +138,8 @@ def run_job(job: AIJob) -> dict:
     job.status = "done"
     job.payload = {}  # the user's own input is not kept once the job is finished
     job.save(update_fields=["result", "ai_status", "status", "payload", "updated_at"])
+    if job.engine == "meeting.recap":
+        recap.apply_job(job)
     return {"cost_usd": cost, "tokens_in": tin, "tokens_out": tout, "ai_status": ai_status}
 
 

@@ -134,6 +134,7 @@ urlpatterns = [
         "projects/<uuid:project_id>/change-requests/<uuid:change_id>/decide",
         vw.ChangeRequestDecideView.as_view(),
     ),
+    path("projects/<uuid:project_id>/meeting-recaps", vw.MeetingRecapsView.as_view()),
     path("projects/<uuid:project_id>/risks", vw.RisksView.as_view()),
     path("projects/<uuid:project_id>/digest", vw.DigestView.as_view()),
     path("projects/<uuid:project_id>/end-contract", vw.EndContractView.as_view()),
