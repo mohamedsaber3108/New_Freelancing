@@ -182,11 +182,14 @@ def _reasons(parts, required, provider_skills, features, brief, budget_note) -> 
     return reasons or [{"type": "experience", "label": "Relevant experience"}]
 
 
-def rank_providers(providers, brief: dict, limit: int = 20):
-    """Return [(provider, MatchResult)] ranked, dropping hard-constraint failures."""
+def rank_providers(providers, brief: dict, limit: int = 20, config=None):
+    """Return [(provider, MatchResult)] ranked, dropping hard-constraint failures.
+
+    `config` selects the weights (see `rank_from_features`); None keeps the built-in ones.
+    """
     scored = []
     for p in providers:
-        result = match_provider(p, brief)
+        result = rank_from_features(provider_features(p), brief, config)
         # Hard constraint: exclude only if score is near-zero (no meaningful fit).
         if result.score < 5:
             continue

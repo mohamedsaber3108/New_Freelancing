@@ -108,3 +108,41 @@ def log_impressions(mode, filters, items, ranking_version, offset=0, user=None) 
         if pos < 10
     )
     return query_id
+
+
+_FEEDBACK_EVENT = {
+    "click": SearchEventKind.CLICK,
+    "shortlist": SearchEventKind.SHORTLIST,
+    "hire": SearchEventKind.HIRE,
+}
+
+
+def record_feedback(query_id, candidate_id, kind, user) -> bool:
+    """Link a click / shortlist / hire to the impression it came from (same query and item).
+
+    Needs the `queryId` the client got in the `X-Search-Query-Id` header. Without a matching
+    impression nothing is written (the MatchFeedback row is still saved by the caller).
+    """
+    event_kind = _FEEDBACK_EVENT.get(kind)
+    if not event_kind or not query_id or not candidate_id:
+        return False
+    try:
+        query_uuid = uuid_lib.UUID(str(query_id))
+    except ValueError:
+        return False
+    shown = SearchEvent.objects.filter(
+        query_id=query_uuid, kind=SearchEventKind.IMPRESSION, entity_uuid=str(candidate_id)
+    ).first()
+    if shown is None:
+        return False
+    SearchEvent.objects.create(
+        query_id=query_uuid,
+        kind=event_kind,
+        mode=shown.mode,
+        entity_uuid=shown.entity_uuid,
+        position=shown.position,
+        ranking_version=shown.ranking_version,
+        query_hash=shown.query_hash,
+        user=user if getattr(user, "is_authenticated", False) else None,
+    )
+    return True

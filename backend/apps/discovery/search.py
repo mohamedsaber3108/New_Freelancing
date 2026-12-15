@@ -138,10 +138,14 @@ def _indexed(mode, query, filters, brief, subject):
     return items, total_in_mode, meta
 
 
-def search(filters: dict, paginate: bool = True, subject: str | None = None) -> dict:
+def search(
+    filters: dict, paginate: bool = True, subject: str | None = None, trace: dict | None = None
+) -> dict:
     """`filters` must come from parse_filters. paginate=False returns every match (internal).
 
     `subject` is a stable caller id used only to pick a ranking version for A/B tests.
+    `trace`, when given, receives `query_id` and `ranking_version` (the view sends them as
+    headers, so the response body keeps its shape).
     """
     mode = filters.get("mode", "talent")
     query = tokens(filters.get("query"))
@@ -206,13 +210,15 @@ def search(filters: dict, paginate: bool = True, subject: str | None = None) -> 
     if meta:
         from apps.search import service
 
-        service.log_impressions(
+        query_id = service.log_impressions(
             mode,
             filters,
             items,
             meta["rankingVersion"],
             offset=(page - 1) * page_size if paginate else 0,
         )
+        if trace is not None:
+            trace.update(query_id=query_id, ranking_version=meta["rankingVersion"])
     return response
 
 
