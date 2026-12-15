@@ -96,9 +96,9 @@ jobs:
           SECRET_KEY: ci-secret-key-not-for-production
 
   # Spec 14 task 7: Lighthouse CI on five public routes of a production build served locally.
-  # shortcut: report only (continue-on-error). The first local run failed every budget (see
-  # docs/lighthouse-plan.md), so the gate blocks only after the baseline is fixed. Remove
-  # continue-on-error then.
+  # shortcut: report only (continue-on-error). After code splitting the local run still fails the
+  # LCP, script size and CLS budgets (see docs/lighthouse-plan.md), so the gate blocks only once
+  # a run passes all three. Remove continue-on-error then.
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 25

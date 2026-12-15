@@ -79,7 +79,9 @@ export function PageHero({
       <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
 
       <Container className="relative py-16 sm:py-24">
-        <motion.div initial="hidden" animate="visible" variants={stagger(0.08)} className="max-w-3xl">
+        {/* initial={false}: the hero is in the server HTML and visible at once. A hidden first state
+            would hold back the largest paint until the whole bundle has loaded and hydrated. */}
+        <motion.div initial={false} animate="visible" variants={stagger(0.08)} className="max-w-3xl">
           {eyebrow ? (
             <motion.div variants={fadeUp}>
               <Badge variant="secondary" className="mb-4 rounded-full px-3 py-1 text-xs">
