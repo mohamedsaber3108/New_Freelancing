@@ -358,6 +358,13 @@ MATCH_SLA_HOURS = config("MATCH_SLA_HOURS", default=6, cast=int)
 MATCH_INVITE_COUNT = config("MATCH_INVITE_COUNT", default=8, cast=int)
 MATCH_CONFIRMED_TARGET = config("MATCH_CONFIRMED_TARGET", default=5, cast=int)
 
+# ── Client and business experience (Spec 11) ────────────────────────────────
+# How long an anonymous discovery session (and the text typed into it) is kept if nobody
+# registers to claim it. After this the purge deletes it.
+DISCOVERY_ANON_RETENTION_HOURS = config("DISCOVERY_ANON_RETENTION_HOURS", default=72, cast=int)
+# Estimates needed before a price band is shown from real catalog data. Below it: no range.
+PRICE_BAND_MIN_SAMPLE = config("PRICE_BAND_MIN_SAMPLE", default=3, cast=int)
+
 # ── Currency ─────────────────────────────────────────────────────────────────
 # Canonical base / default reporting currency. EGP per the USAM financial spec. This is the
 # default for NEW money fields and the reporting currency; it does NOT convert historical

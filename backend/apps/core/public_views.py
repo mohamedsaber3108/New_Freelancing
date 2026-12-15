@@ -42,7 +42,8 @@ PUBLIC_VIEWS: dict[str, str] = {
     ),
     "apps.accounts.views.VerifyEmailView": ("email verification link with an emailed token"),
     "apps.discovery.views.AnalyzeView": (
-        "public problem analysis (Dalel entry), deterministic, no stored user data"
+        "public problem analysis (Dalel entry); an anonymous call stores an expiring session "
+        "that is deleted after DISCOVERY_ANON_RETENTION_HOURS unless claimed"
     ),
     "apps.discovery.views.BlueprintView": ("public blueprint preview for the discovery flow"),
     "apps.discovery.views.DiscoveryItemView": ("public catalog item read"),
