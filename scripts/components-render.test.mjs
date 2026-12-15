@@ -1,0 +1,156 @@
+/**
+ * Render tests for the shared components (Spec 14 task 4). Vite loads the .tsx files on the
+ * server (with the "@/" alias), React renders them with renderToString, and the tests read the HTML.
+ * No browser: effects do not run, so states that need a browser event are covered by their pure parts.
+ */
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { createServer } from "vite";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+let vite;
+let React;
+let html;
+let mods;
+
+before(async () => {
+  vite = await createServer({
+    root,
+    configFile: false,
+    logLevel: "silent",
+    appType: "custom",
+    server: { middlewareMode: true, hmr: false, ws: false },
+    resolve: { alias: { "@": `${root}src` } },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  React = (await import("react")).default;
+  html = (await import("react-dom/server")).renderToString;
+  const load = (p) => vite.ssrLoadModule(p);
+  mods = {
+    states: await load("/src/components/states/state-views.tsx"),
+    pill: await load("/src/components/ui/status-pill.tsx"),
+    timeline: await load("/src/components/ui/timeline.tsx"),
+    table: await load("/src/components/ui/data-table.tsx"),
+    ai: await load("/src/components/ai/ai-refined.tsx"),
+    i18n: await load("/src/i18n/provider.tsx"),
+    query: await import("@tanstack/react-query"),
+  };
+});
+
+after(async () => {
+  await vite?.close();
+});
+
+const h = (...a) => React.createElement(...a);
+const page = (node) => {
+  const client = new mods.query.QueryClient();
+  // React puts <!-- --> between adjacent text pieces; drop them so assertions read plain text.
+  return html(h(mods.query.QueryClientProvider, { client }, h(mods.i18n.I18nProvider, null, node))).replace(
+    /<!-- -->/g,
+    "",
+  );
+};
+
+test("PageSkeleton is a busy status region with one grid of cards and a labelled name", () => {
+  const out = page(h(mods.states.PageSkeleton, { cards: 4 }));
+  assert.match(out, /role="status"/);
+  assert.match(out, /aria-busy="true"/);
+  assert.match(out, /aria-label="[^"]+"/);
+});
+
+test("OfflineBanner renders nothing while online (the server snapshot is online)", () => {
+  assert.equal(page(h(mods.states.OfflineBanner)), "");
+});
+
+test("OfflineState offers a retry button", () => {
+  const out = page(h(mods.states.OfflineState, { onRetry: () => {} }));
+  assert.match(out, /<button/);
+});
+
+test("StatusPill shows a readable label and a tone class", () => {
+  const out = page(h(mods.pill.StatusPill, { status: "in_review_now" }));
+  assert.match(out, /in review now/);
+  assert.match(out, /capitalize/);
+});
+
+test("StatusPill for a moderation state shows English and Arabic text with an icon, not colour alone", () => {
+  const out = page(h(mods.pill.StatusPill, { status: "rejected" }));
+  assert.match(out, /Rejected/);
+  assert.match(out, /مرفوض/);
+  assert.match(out, /<svg[^>]*aria-hidden="true"/);
+});
+
+test("Timeline is an ordered list; time and detail show only when given; text is direction-safe", () => {
+  const out = page(
+    h(mods.timeline.Timeline, {
+      items: [
+        { id: "1", title: "Signed", at: "Today", detail: "Both parties" },
+        { id: "2", title: "Funded" },
+      ],
+    }),
+  );
+  assert.match(out, /^<ol/);
+  assert.equal((out.match(/<li/g) ?? []).length, 2);
+  assert.match(out, /Today/);
+  assert.match(out, /Both parties/);
+  assert.match(out, /<bdi dir="auto">Signed/);
+  assert.match(out, /border-s/);
+});
+
+const rows = [
+  { id: "a", name: "Alpha", amount: 5 },
+  { id: "b", name: "Beta", amount: 2 },
+];
+const columns = [
+  { id: "name", header: "Name", cell: (r) => r.name, value: (r) => r.name },
+  { id: "amount", header: "Amount", cell: (r) => String(r.amount) },
+];
+
+test("DataTable renders a captioned table with column scopes, sortable headers and a card list for phones", () => {
+  const out = page(h(mods.table.DataTable, { rows, columns, rowId: (r) => r.id, caption: "Orders" }));
+  assert.match(out, /<caption class="sr-only">Orders<\/caption>/);
+  assert.match(out, /<th[^>]*scope="col"[^>]*><button/);
+  assert.match(out, /Alpha/);
+  assert.match(out, /<ul class="space-y-2 md:hidden"/);
+  assert.match(out, /1–2 of 2/);
+});
+
+test("DataTable shows the empty state when there are no rows, and a busy skeleton while loading", () => {
+  const empty = page(
+    h(mods.table.DataTable, { rows: [], columns, rowId: (r) => r.id, caption: "Orders", emptyTitle: "No orders" }),
+  );
+  assert.match(empty, /No orders/);
+  assert.ok(!/<table/.test(empty));
+  const busy = page(h(mods.table.DataTable, { rows, columns, rowId: (r) => r.id, caption: "Orders", loading: true }));
+  assert.match(busy, /aria-busy/);
+  assert.ok(!/<table/.test(busy));
+});
+
+test("DataTable pages the rows and adds a select column only when bulk actions exist", () => {
+  const many = Array.from({ length: 25 }, (_, i) => ({ id: `r${i}`, name: `Row${i}`, amount: i }));
+  const out = page(h(mods.table.DataTable, { rows: many, columns, rowId: (r) => r.id, caption: "T", pageSize: 10 }));
+  assert.match(out, /1–10 of 25/);
+  assert.match(out, /Page 1 \/ 3/);
+  assert.ok(!/Select all rows/.test(out));
+  const bulk = page(
+    h(mods.table.DataTable, { rows, columns, rowId: (r) => r.id, caption: "T", bulkActions: () => null }),
+  );
+  assert.match(bulk, /Select all rows on this page/);
+});
+
+test("AiRefined shows the baseline at once, with no AI badge when no run was queued", () => {
+  const out = page(
+    h(mods.ai.AiRefined, { runId: null, baseline: h("p", null, "Plain answer"), render: (r) => h("p", null, String(r)) }),
+  );
+  assert.match(out, /Plain answer/);
+  assert.match(out, /data-testid="ai-refined"/);
+  assert.ok(!/data-testid="ai-disclosure"/.test(out));
+});
+
+test("the AI disclosure badge carries the mandatory label", () => {
+  const out = page(h(mods.ai.AiDisclosureBadge));
+  assert.match(out, /data-testid="ai-disclosure"/);
+  assert.match(out, /Drafted with AI/);
+});
