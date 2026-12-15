@@ -1,14 +1,20 @@
 # PROGRESS: USAM Freelancing
 
-Last update: 2026-12-15 (autonomous mode). Integration branch: `freelancing/integration-wave3` (PR 52 -> PR 46 -> PR 40 -> main). Nothing is merged to `main`; the live server still runs `698f0ce`.
+Last update: 2026-12-15 (autonomous mode). Final integration: `freelancing/integration-wave8` (PR 70) into `freelancing/integration-wave6` (PR 66), then PR 66 into `main`. Nothing is merged to `main`; the live server still runs `698f0ce`.
 
 ## Morning summary
 
-_Written at the end of the run._
+- 177 of 184 code tasks are complete and verified (96%). Seven are blocked on owner accounts, keys, prices, legal text or a staging host. No code task is still in progress.
+- Final code is in [PR 70](https://github.com/mohamedsaber3108/New_Freelancing/pull/70), which feeds the release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). The owner merges PR 66 to `main` and deploys.
+- Verified locally: 1882 backend tests passed; 390 frontend/node tests passed; 192 axe checks passed on desktop and mobile in English and Arabic; all five Lighthouse routes pass LCP, CLS and script-size budgets.
+- Nothing was deployed and AWS was not touched. `DEPLOY.md` has the copy-paste steps and the manual items.
+- The seven blocked tasks are listed below. The important ones are: real embedding model download (host room), Paymob sandbox keys, staging host for load tests, Pro price, staff MFA rollout, and the pgvector/PostgreSQL performance runs.
 
 ## Overall
 
-Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-12-15): 170 of 184 ✅ (92%), 6 ⛔ waiting only on you, 8 🟡 in wave 8. Backend 1876 passed, 6 skipped, 1 xfailed; all 7 GitHub checks green.
+177 ✅, 0 🟡, 7 ⛔. Code completion: 96%. Live completion: 0% until the owner merges and deploys.
+
+`✅` means the code and tests are complete on the final integration branch. It does not mean merged to `main` or live.
 
 ## Conversation tasks
 
@@ -22,18 +28,19 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 | C6 | Freelancer settings save | ✅ (PR 31, in PR 40) |
 | C7 | AllowAny review + security report | ✅ (PR 29, PR 36 registry test) |
 | C8 | Empty analytics pages | ✅ (PR 32) |
-| C9 | Deploy commands | ✅ below and `docs/master-transformation/06_DEPLOY_AND_ROLLBACK.md` |
-| C10 | USAM Kiro Pack, 15 specs | 🟡 see checklist |
-| C11 | Everything live | ⛔ needs you: merge PR 40 to `main` and run the deploy commands |
+| C9 | Deploy commands | ✅ `DEPLOY.md` and `docs/master-transformation/06_DEPLOY_AND_ROLLBACK.md` |
+| C10 | USAM Kiro Pack, 15 specs | ✅ code complete except the seven owner/infra-blocked rows below |
+| C11 | Everything live | ⛔ needs you: merge PR 66 to `main` and run `DEPLOY.md` |
 
 ## Work in progress
 
 | Wave | Scope | State |
 |---|---|---|
 | 6-7 | PRs 63-65, 67 merged into integration-wave6 (PR 66) | ✅ |
-| 8 | OG image per entity, Lighthouse budget, axe incl. mobile | 🟡 running |
-| 8 | tests for proposals panel and risk flags UI | 🟡 running |
-| 8 | Pydantic schemas, realtime presence fan-out + local load run | 🟡 running |
+| 8 | OG images, SSR catalog meta, Lighthouse budgets, axe desktop/mobile | ✅ |
+| 8 | Proposal panel and risk-flag UI tests (PR 68) | ✅ |
+| 8 | Pydantic schemas and realtime presence fix (PR 69) | ✅ code; staging load run is owner-blocked |
+| Final | PR 70 into integration-wave6, then PR 66 into `main` | 🟡 release checks and owner merge |
 
 ## Checklist (spec task lines, last audit)
 
@@ -109,11 +116,11 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | ⛔ | docker-compose.yml still uses postgres:16-alpine (comment says switching to pgvector/pg16 is a planned step, deploy/RUNBOOK.md). Code side (migration, fallback) is complete; only the owner's live-db move is missing. |
+| 1 | ✅ | compose and backend CI now use pgvector/pgvector:pg16; migration enables vector, pg_trgm and unaccent. Live collation/REINDEX step is in `deploy/RUNBOOK.md`. |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | 🟡 | Model download at image build is off by default (arg false); tests use a hashing encoder / fake downloader, real model never loaded. |
+| 5 | ⛔ | Build-time downloader and encoder are coded and tested with a fake downloader. The real 470 MB model and torch were not loaded: the build host had less than the required 4 GB free after dependencies. Needs a host with at least 4 GB free, then build with PRELOAD_EMBEDDING_MODEL=true. |
 | 6 | ✅ |  |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
@@ -131,7 +138,7 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
-| 5 | 🟡 | Schemas are a home-made Field-tree validator, not Pydantic (schema.py says "Upgrade to pydantic"; pydantic is in requirements/base.txt). |
+| 5 | ✅ | Pydantic v2 models now back every engine schema; provider JSON schemas are unchanged. |
 | 6 | ✅ |  |
 | 6.1 | ✅ |  |
 | 6.2 | ✅ |  |
@@ -180,13 +187,13 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 | 9 | ✅ |  |
 | 10 | ✅ |  |
 | 11 | ✅ |  |
-| 12 | 🟡 | Target 500 sockets / 50 msg/s / p95 <300 ms NOT met: 500 sockets got 0 deliveries (run 6); presence N-squared on subscribe is documented but not fixed; no staging run (staging host missing) |
+| 12 | ⛔ | Presence fan-out is fixed: 500 sockets now receive messages where before they received none. Local SQLite/single-process p95 is 153 ms at 100 sockets, 1751 ms at 250 and 3710 ms at 500. The 300 ms target and 50 msg/s need a staging host with Postgres, Redis, workers and k6; not measurable here. |
 
 ### 08 contracts-milestones-workspace
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | UI src/features/org/proposals-panel.tsx exists but no test (frontend or e2e) touches it |
+| 1 | ✅ | Proposal panel tests cover status actions, shortlist, accept, decline with reason, expiry and compare. |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
@@ -194,7 +201,7 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 | 6 | ✅ |  |
 | 7 | ✅ |  |
 | 8 | ✅ |  |
-| 9 | 🟡 | Engines tested; UI flags (src/features/workspace/insight-tabs.tsx) have no test |
+| 9 | ✅ | Risk flags and digest UI tests cover severity, empty states, days filter, resolve removal and Arabic. |
 | 10 | ✅ |  |
 
 ### 09 trust-reputation-disputes
@@ -280,8 +287,8 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 | 3 | ✅ |  |
 | 4 | ✅ |  |
 | 5 | ✅ |  |
-| 6 | 🟡 | I did not re-run Playwright (needs dev server); only the author's recorded result exists. Desktop only, WCAG 2.0 A/AA tags only |
-| 7 | 🟡 | Budgets not met per docs/lighthouse-plan.md: LCP ~3.1-3.2 s on / (budget 2.5 s), script ~1.1 MB raw / ~350 KB gzip per route (budget 200 KB), CLS 0.113 on /talent (budget 0.1). Gate is report-only |
+| 6 | ✅ | Re-run on the final build: 192 axe checks passed on desktop and mobile, English and Arabic, public and authenticated routes. |
+| 7 | ✅ | Final local median: LCP 1615-1741 ms, CLS 0, script 175-191 KB. All five routes pass all budgets; the Lighthouse job now blocks CI. Details in docs/lighthouse-plan.md. |
 | 8 | ✅ |  |
 | 9 | ✅ |  |
 
@@ -289,7 +296,7 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | 🟡 | No generated OG image (satori/resvg per entity, S3 cache, per design.md): seo.py `_provider_image` says "no image service and no generated image"; only an uploaded avatar, else empty. SSR only for detail routes, not list |
+| 1 | ✅ | SSR catalog routes, meta, hreflang and generated per-entity/list OG images with Arabic fonts, cache and avatar fallback; node tests pass. |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
 | 4 | ✅ |  |
@@ -304,7 +311,7 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 | AWS snapshot of every volume | before any deploy | create in EC2 console |
 | Elastic IP + DNS A record | site stays up after stop/start | allocate, associate, set `freelancing-platform` A record, TTL 300 |
 | TLS certificate check | HTTPS | run the check in the deploy commands; renew if under 14 days |
-| Merge PR 40 into `main` | going live | press Merge on GitHub (after PR 52 -> 46 -> 40) |
+| Merge PR 66 into `main` | going live | press Merge on GitHub after all PR 66 checks pass, then follow `DEPLOY.md` |
 | Deploy key on the server `~/.ssh/freelancing_deploy` | server git checkout | read-only GitHub deploy key |
 | `MFA_ENCRYPTION_KEY` | staff two-step | generate on the server (command in deploy section) |
 | Payment provider and merchant account (Paymob) | spec 06, `PAYMENT_GATEWAY` | decision + sandbox keys; stays `mock` until then |
@@ -323,7 +330,7 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 | PostHog host + key | analytics forwarder | values; off until set |
 | Freelancer Pro prices + switch | spec 10 | monthly/annual price, `FREELANCER_PRO_ENABLED` |
 | Staff MFA on | spec 12 | `MFA_ENCRYPTION_KEY`, enrol staff, then `STAFF_MFA_REQUIRED=true` |
-| Embedding model host room | spec 04 semantic search | about 1 GB disk + 1 GB RAM, then build with `PRELOAD_EMBEDDING_MODEL=true` |
+| Embedding model host room | spec 04 task 5 | a build host with at least 4 GB free after torch/deps and 2 GB RAM for the bulk worker; then build with PRELOAD_EMBEDDING_MODEL=true and set SEARCH_EMBEDDING_MODEL_PATH |
 | Privacy retention job | admin, engine schedules | enable `usam-privacy-retention` when ready (it deletes data) |
 
 ## Decisions I made
@@ -332,7 +339,7 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 |---|---|---|
 | Integration branches (PR 40, 46, 52) instead of 25 separate merges | conflicts solved once, tested together | merge spec PRs one by one instead |
 | Django 5.2.20 LTS (not 6.x) | 5.1 left support; 6.x needs more changes | pin back in requirements |
-| db image stays `postgres:16-alpine` for the first release | avoids collation check / REINDEX on live data | switch to `pgvector/pgvector:pg16` later (RUNBOOK) |
+| db image uses `pgvector/pgvector:pg16` | required by spec 04 for vector search; same Postgres major | restore `postgres:16-alpine` and the pre-migration snapshot (see `deploy/RUNBOOK.md`) |
 | Every new provider and feature flag OFF by default | nothing changes for users until you switch it on | admin console Flags screen |
 | Paymob adapter as the Egypt gateway default (mock still default) | Stripe does not serve Egyptian entities | set `PAYMENT_GATEWAY` |
 | Contract signing refused until clauses are approved | placeholders are not legal text | approve clauses in admin |
@@ -344,4 +351,4 @@ Last independent audit of `freelancing/integration-wave6` head `cb6c402` (2026-1
 
 ## Deploy commands
 
-See `docs/master-transformation/06_DEPLOY_AND_ROLLBACK.md` (full, tested offline). Summary will be copied here at the end.
+The owner-run, copy-paste sequence is in `DEPLOY.md` (source detail: `docs/master-transformation/06_DEPLOY_AND_ROLLBACK.md`). It covers: AWS snapshot and Elastic IP, database backup, git checkout/pull, `.env`, build, migrations, restart, verification, staff MFA and rollback. The owner runs every block; the assistant does not deploy.
