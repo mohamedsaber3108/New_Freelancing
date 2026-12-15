@@ -498,7 +498,7 @@ class StaffVerificationDecisionView(StaffWriteView):
             from apps.trust import kyc
 
             kyc.get_provider().record_decision(
-                case, approve=approve, reason=reason, staff=request.user
+                case, approve=approve, reason=request.staff_action.reason, staff=request.user
             )
             after = {"status": case.status, "tier": case.tier}
             self._audit(

@@ -14,6 +14,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 
+from apps.core.staff_actions import sensitive
 from apps.trust import disputes, fraud, vetting
 from apps.trust.models import FraudSignal, InterviewSession, RiskProfile, VettingCase
 
@@ -53,6 +54,9 @@ class StaffDisputeMediationView(StaffWriteView):
     required_permission = "dispute.manage"
 
     @extend_schema(tags=["staff"], request=None, responses={200: OpenApiTypes.OBJECT})
+    @sensitive(
+        "dispute.manage", action="staff.disputes.mediation", reason_required=False, step_up=False
+    )
     def post(self, request, uuid):
         d = disputes.start_mediation(request.user, uuid)
         return Response({"uuid": str(d.uuid), "status": d.status})
@@ -65,6 +69,9 @@ class StaffDisputeDecisionView(StaffWriteView):
     step_up_action = "dispute.decide"
 
     @extend_schema(tags=["staff"], request=_Refund, responses={200: OpenApiTypes.OBJECT})
+    @sensitive(
+        "dispute.decide", action="staff.disputes.decide", reason_required=False, step_up=True
+    )
     def post(self, request, uuid):
         data = _Refund(data=request.data)
         data.is_valid(raise_exception=True)
@@ -93,6 +100,9 @@ class StaffDisputeApproveView(StaffWriteView):
     step_up_action = "dispute.decide"
 
     @extend_schema(tags=["staff"], request=_Approve, responses={200: OpenApiTypes.OBJECT})
+    @sensitive(
+        "dispute.decide", action="staff.disputes.approve", reason_required=False, step_up=True
+    )
     def post(self, request, uuid):
         data = _Approve(data=request.data)
         data.is_valid(raise_exception=True)
@@ -160,6 +170,7 @@ class StaffFraudReviewView(StaffWriteView):
     required_permission = "fraud.review"
 
     @extend_schema(tags=["staff"], request=_Review, responses={200: OpenApiTypes.OBJECT})
+    @sensitive("fraud.review", action="staff.fraud.review", reason_required=False, step_up=False)
     def post(self, request, uuid):
         data = _Review(data=request.data)
         data.is_valid(raise_exception=True)
@@ -176,6 +187,7 @@ class StaffFraudClearHoldView(StaffWriteView):
     step_up_action = "fraud.hold"
 
     @extend_schema(tags=["staff"], request=_Reason, responses={200: OpenApiTypes.OBJECT})
+    @sensitive("fraud.hold", action="staff.fraud.clear_hold", reason_required=False, step_up=True)
     def post(self, request, uuid):
         data = _Reason(data=request.data)
         data.is_valid(raise_exception=True)
@@ -191,6 +203,7 @@ class StaffFraudRestrictView(StaffWriteView):
     step_up_action = "user.suspend"
 
     @extend_schema(tags=["staff"], request=_Reason, responses={200: OpenApiTypes.OBJECT})
+    @sensitive("fraud.hold", action="staff.fraud.restrict", reason_required=False, step_up=True)
     def post(self, request, uuid):
         data = _Reason(data=request.data)
         data.is_valid(raise_exception=True)
@@ -260,6 +273,9 @@ class StaffVettingDecisionView(StaffWriteView):
     step_up_action = "verification.decide"
 
     @extend_schema(tags=["staff"], request=_Decision, responses={200: OpenApiTypes.OBJECT})
+    @sensitive(
+        "verification.decide", action="staff.vetting.decide", reason_required=False, step_up=True
+    )
     def post(self, request, uuid):
         data = _Decision(data=request.data)
         data.is_valid(raise_exception=True)

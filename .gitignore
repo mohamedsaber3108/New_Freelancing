@@ -43,3 +43,4 @@ backend/*.txt
 test-results/
 e2e-report/
 playwright/.cache/
+__pycache__/

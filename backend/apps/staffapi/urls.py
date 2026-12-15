@@ -3,6 +3,7 @@
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
+from . import admin_ops, finance_console, help_cms, support_inbox
 from .trust_views import (
     StaffDisputeApproveView,
     StaffDisputeDecisionView,
@@ -15,7 +16,6 @@ from .trust_views import (
     StaffVettingDecisionView,
     StaffVettingViewSet,
 )
-from . import admin_ops, finance_console, help_cms, support_inbox
 from .views import (
     StaffAuditViewSet,
     StaffBriefViewSet,
