@@ -19,14 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
@@ -239,40 +232,71 @@ export function AdminSupportPage() {
       <ListFrame<SupportTicketRow> query={query}>
         {(rows, count) => (
           <>
-            <Table data-testid="admin-tickets-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("admin.ctl.sup.col.subject")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.sup.col.customer")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.sup.priority")}</TableHead>
-                  <TableHead scope="col">{t("admin.col.status")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.sup.sla.first")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.sup.sla.resolve")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.uuid}>
-                    <TableCell>
-                      <Button variant="link" className="h-auto p-0" onClick={() => setOpen(r.uuid)}>
-                        <bdi dir="auto">{r.subject || r.uuid.slice(0, 8)}</bdi>
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <bdi dir="ltr">{r.customer}</bdi>
-                    </TableCell>
-                    <TableCell>{codeLabel(t, "admin.ctl.sup.priority", r.priority)}</TableCell>
-                    <TableCell>{codeLabel(t, "admin.ctl.sup.status", r.status)}</TableCell>
-                    <TableCell>
-                      <Sla state={r.sla.firstResponse} due={r.sla.firstResponseDueAt} />
-                    </TableCell>
-                    <TableCell>
-                      <Sla state={r.sla.resolution} due={r.sla.resolutionDueAt} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              bare
+              testId="admin-tickets-table"
+              caption={t("admin.ctl.sup.title")}
+              rows={rows}
+              rowId={(r) => String(r.uuid)}
+              columns={[
+              {
+                id: "c0",
+                header: t("admin.ctl.sup.col.subject"),
+                cell: (r) => (
+                  <>
+                    <Button variant="link" className="h-auto p-0" onClick={() => setOpen(r.uuid)}>
+                      <bdi dir="auto">{r.subject || r.uuid.slice(0, 8)}</bdi>
+                    </Button>
+                  </>
+                ),
+              },
+              {
+                id: "c1",
+                header: t("admin.ctl.sup.col.customer"),
+                cell: (r) => (
+                  <>
+                    <bdi dir="ltr">{r.customer}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c2",
+                header: t("admin.ctl.sup.priority"),
+                cell: (r) => (
+                  <>
+                    {codeLabel(t, "admin.ctl.sup.priority", r.priority)}
+                  </>
+                ),
+              },
+              {
+                id: "c3",
+                header: t("admin.col.status"),
+                cell: (r) => (
+                  <>
+                    {codeLabel(t, "admin.ctl.sup.status", r.status)}
+                  </>
+                ),
+              },
+              {
+                id: "c4",
+                header: t("admin.ctl.sup.sla.first"),
+                cell: (r) => (
+                  <>
+                    <Sla state={r.sla.firstResponse} due={r.sla.firstResponseDueAt} />
+                  </>
+                ),
+              },
+              {
+                id: "c5",
+                header: t("admin.ctl.sup.sla.resolve"),
+                cell: (r) => (
+                  <>
+                    <Sla state={r.sla.resolution} due={r.sla.resolutionDueAt} />
+                  </>
+                ),
+              },
+              ]}
+            />
             <Pager page={page} count={count} onPage={setPage} />
           </>
         )}

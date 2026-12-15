@@ -114,6 +114,8 @@ export type NotificationPreferences = {
   channels: NotificationChannelPrefs[];
   digest: "off" | "daily" | "weekly";
   quietHours: { enabled: boolean; from: string; to: string; timezone: string };
+  /** International format (+20…). Used only for WhatsApp messages. Absent from the mock. */
+  whatsappNumber?: string;
 };
 
 /* --------------------------------- calendar -------------------------------- */

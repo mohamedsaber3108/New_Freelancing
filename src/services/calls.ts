@@ -12,7 +12,7 @@ export type CallState = {
 };
 
 export const callsService = {
-  open: (target: { conversationId: string } | { projectId: string }) =>
+  open: (target: { conversationId: string } | { projectId: string } | { interviewId: string }) =>
     apiRequest<CallState>("/calls/rooms", { method: "POST", body: target }),
   token: (roomId: string) =>
     apiRequest<{ token: string; url: string }>(`/calls/rooms/${roomId}/token`, { method: "POST" }),

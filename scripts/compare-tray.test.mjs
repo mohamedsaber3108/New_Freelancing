@@ -59,15 +59,15 @@ test("an empty selection renders nothing", () => {
 
 test("one pick: count, the title, a remove button, and Compare is disabled until there are two", () => {
   const html = m.tray([item("a")]);
-  assert.ok(html.includes("Comparing 1/4") || html.replace(/<!-- -->/g, "").includes("Comparing 1/4"));
+  assert.ok(html.replace(/<!-- -->/g, "").includes("Comparing <bdi>1/4</bdi>"));
   assert.ok(html.includes("Talent a"));
-  assert.ok(html.includes('aria-label="Remove Talent a from compare"'));
+  assert.ok(html.includes('aria-label="Talent a: Remove from compare"'));
   assert.equal(html.split('disabled=""').length - 1, 1, "only the Compare button is disabled");
 });
 
 test("two picks enable Compare, and Clear is there", () => {
   const html = m.tray([item("a"), item("b")]);
-  assert.ok(html.replace(/<!-- -->/g, "").includes("Comparing 2/4"));
+  assert.ok(html.replace(/<!-- -->/g, "").includes("Comparing <bdi>2/4</bdi>"));
   assert.ok(!html.includes('disabled=""'), "Compare is enabled");
   assert.ok(html.includes("Clear"));
 });
@@ -86,7 +86,7 @@ test("the store takes at most 4 and a second toggle removes", () => {
 
 test("the full tray shows 4/4", () => {
   const html = m.tray(["a", "b", "c", "d"].map((id) => item(id)));
-  assert.ok(html.replace(/<!-- -->/g, "").includes("Comparing 4/4"));
+  assert.ok(html.replace(/<!-- -->/g, "").includes("Comparing <bdi>4/4</bdi>"));
 });
 
 test("table: one column per item and the base rows from the item's own fields", () => {

@@ -83,6 +83,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+/** The same text lookup, but returns the English text unchanged outside a provider (shared UI parts). */
+export function useTr(): (english: string) => string {
+  const ctx = useContext(I18nContext);
+  return ctx ? (english) => ctx.tr(english) : (english) => english;
+}
+
 export function useI18n() {
   const ctx = useContext(I18nContext);
   if (!ctx) throw new Error("useI18n must be used inside I18nProvider");

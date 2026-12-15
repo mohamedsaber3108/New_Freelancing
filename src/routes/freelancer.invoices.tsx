@@ -5,6 +5,7 @@ import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { DataTable } from "@/components/ui/data-table";
 import { MoneyAmount } from "@/design-system/money-amount";
 import { StatCard } from "@/design-system/primitives";
+import { OffPlatformInvoiceForm } from "@/features/freelancer/offplatform-invoice-form";
 import { PaymentLinksPanel } from "@/features/freelancer/payment-links";
 import { FreelancerShell, StatusPill } from "@/features/freelancer/kit";
 import { useInvoices } from "@/hooks/use-freelancer";
@@ -18,6 +19,7 @@ function InvoicesPage() {
   const invoices = useInvoices();
   return (
     <FreelancerShell title="Invoices" description="What has been billed, and what is still owed.">
+      <OffPlatformInvoiceForm />
       <PaymentLinksPanel />
       <AsyncState query={invoices} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => {

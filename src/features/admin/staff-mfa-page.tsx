@@ -7,14 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { AsyncState, InlineLoading } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
@@ -48,36 +41,53 @@ export function AdminStaffMfaPage() {
                   : t("admin.ctl.mfa.off")}{" "}
               {t("admin.ctl.mfa.missing")}: <bdi>{formatNumber(s.unenrolled)}</bdi>
             </p>
-            <Table data-testid="admin-mfa-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("admin.col.email")}</TableHead>
-                  <TableHead scope="col">{t("admin.col.role")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.mfa.col.last")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.mfa.col.enrolled")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {s.staff.map((u) => (
-                  <TableRow key={u.uuid}>
-                    <TableCell>
+            <DataTable
+              bare
+              testId="admin-mfa-table"
+              caption={t("admin.ctl.mfa.title")}
+              rows={s.staff}
+              rowId={(u) => String(u.uuid)}
+              columns={[
+                {
+                  id: "c0",
+                  header: t("admin.col.email"),
+                  cell: (u) => (
+                    <>
                       <bdi dir="ltr">{u.email}</bdi>
-                    </TableCell>
-                    <TableCell>
+                    </>
+                  ),
+                },
+                {
+                  id: "c1",
+                  header: t("admin.col.role"),
+                  cell: (u) => (
+                    <>
                       <bdi>{u.role}</bdi>
-                    </TableCell>
-                    <TableCell>
+                    </>
+                  ),
+                },
+                {
+                  id: "c2",
+                  header: t("admin.ctl.mfa.col.last"),
+                  cell: (u) => (
+                    <>
                       <bdi>{u.lastLogin ? formatDate(u.lastLogin) : t("admin.ctl.mfa.never")}</bdi>
-                    </TableCell>
-                    <TableCell>
+                    </>
+                  ),
+                },
+                {
+                  id: "c3",
+                  header: t("admin.ctl.mfa.col.enrolled"),
+                  cell: (u) => (
+                    <>
                       <Badge variant={u.enrolled ? "secondary" : "destructive"}>
                         {u.enrolled ? t("admin.ctl.mfa.yes") : t("admin.ctl.mfa.no")}
                       </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    </>
+                  ),
+                },
+              ]}
+            />
           </>
         )}
       </AsyncState>

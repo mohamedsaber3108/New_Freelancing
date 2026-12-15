@@ -35,7 +35,11 @@ export type ServerMarketingPreference = {
   sms: boolean;
   push: boolean;
   partner: boolean;
+  /** Consent to marketing messages on WhatsApp (spec 15 task 7). */
+  whatsapp: boolean;
   suppressed: boolean;
+  /** Read only: false while the server has WhatsApp messages switched off. */
+  whatsappEnabled: boolean;
 };
 
 export type ServerPrivacyRequest = {
@@ -118,6 +122,7 @@ export const privacyService = {
     push: boolean;
     sms?: boolean;
     partner?: boolean;
+    whatsapp?: boolean;
   }) =>
     apiRequest<ServerMarketingPreference>("/privacy/marketing-preferences", {
       method: "PUT",

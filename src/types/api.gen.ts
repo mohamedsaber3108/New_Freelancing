@@ -7952,6 +7952,7 @@ export interface components {
             partner?: boolean;
             whatsapp?: boolean;
             suppressed?: boolean;
+            readonly whatsappEnabled: boolean;
         };
         MatchFeedbackRequestRequest: {
             candidateId: string;

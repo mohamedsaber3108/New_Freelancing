@@ -10,14 +10,7 @@ import { toast } from "sonner";
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
@@ -38,35 +31,31 @@ function FunnelTable({ data }: { data: GrowthFunnel }) {
     maximumFractionDigits: 0,
   });
   return (
-    <Table data-testid="admin-growth-funnel">
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">{t("admin.growth.col.week")}</TableHead>
-          {data.steps.map((step) => (
-            <TableHead scope="col" key={step}>
-              {codeLabel(t, "admin.growth.step", step)}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.weeks.map((w) => (
-          <TableRow key={w.week}>
-            <TableCell>
-              <bdi>{formatDate(w.week)}</bdi>
-            </TableCell>
-            {w.steps.map((s) => (
-              <TableCell key={s.step}>
+    <DataTable
+      bare
+      testId="admin-growth-funnel"
+      caption={t("admin.growth.title")}
+      rows={data.weeks}
+      rowId={(w) => w.week}
+      columns={[
+        { id: "week", header: t("admin.growth.col.week"), cell: (w) => <bdi>{formatDate(w.week)}</bdi> },
+        ...data.steps.map(
+          (step, n): DataTableColumn<GrowthFunnel["weeks"][number]> => ({
+            id: step,
+            header: codeLabel(t, "admin.growth.step", step),
+            cell: (w) => {
+              const s = w.steps[n];
+              return s ? (
                 <bdi>
                   {formatNumber(s.users)}
                   {s.conversion === null ? "" : ` (${percent.format(s.conversion)})`}
                 </bdi>
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+              ) : null;
+            },
+          }),
+        ),
+      ]}
+    />
   );
 }
 
@@ -75,37 +64,25 @@ function CohortTable({ data }: { data: GrowthFunnel["cohorts"] }) {
   const { formatNumber, formatDate } = useI18n();
   const width = Math.max(...data.map((c) => c.retained.length));
   return (
-    <Table data-testid="admin-growth-cohorts">
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">{t("admin.growth.col.week")}</TableHead>
-          <TableHead scope="col">{t("admin.growth.cohorts.col.size")}</TableHead>
-          {Array.from({ length: width }, (_, i) => (
-            <TableHead scope="col" key={i}>
-              <span className="sr-only">{t("admin.growth.cohorts.col.after")} </span>
-              <bdi>{formatNumber(i)}</bdi>
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.map((c) => (
-          <TableRow key={c.week}>
-            <TableCell>
-              <bdi>{formatDate(c.week)}</bdi>
-            </TableCell>
-            <TableCell>
-              <bdi>{formatNumber(c.size)}</bdi>
-            </TableCell>
-            {Array.from({ length: width }, (_, i) => (
-              <TableCell key={i}>
-                <bdi>{c.retained[i] === undefined ? "" : formatNumber(c.retained[i] ?? 0)}</bdi>
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      bare
+      testId="admin-growth-cohorts"
+      caption={t("admin.growth.title")}
+      rows={data}
+      rowId={(c) => c.week}
+      columns={[
+        { id: "week", header: t("admin.growth.col.week"), cell: (c) => <bdi>{formatDate(c.week)}</bdi> },
+        { id: "size", header: t("admin.growth.cohorts.col.size"), cell: (c) => <bdi>{formatNumber(c.size)}</bdi> },
+        ...Array.from(
+          { length: width },
+          (_, i): DataTableColumn<GrowthFunnel["cohorts"][number]> => ({
+            id: `after-${i}`,
+            header: `${t("admin.growth.cohorts.col.after")} ${formatNumber(i)}`,
+            cell: (c) => <bdi>{c.retained[i] === undefined ? "" : formatNumber(c.retained[i] ?? 0)}</bdi>,
+          }),
+        ),
+      ]}
+    />
   );
 }
 
@@ -189,51 +166,85 @@ function Rules() {
         }
       >
         {(rows) => (
-          <Table data-testid="admin-growth-rules">
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("admin.growth.rules.col.rule")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.rules.col.trigger")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.rules.col.channel")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.rules.col.source")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.rules.col.drafts")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.rules.col.status")}</TableHead>
-                <TableHead scope="col">
-                  <span className="sr-only">{t("admin.col.actions")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r.uuid}>
-                  <TableCell>
-                    <bdi dir="ltr">
-                      <code>{r.key}</code>
-                    </bdi>
-                  </TableCell>
-                  <TableCell>
-                    {codeLabel(t, "admin.growth.rules.trigger", r.trigger)}{" "}
-                    <bdi>({formatNumber(r.delayHours)}h)</bdi>
-                  </TableCell>
-                  <TableCell>{codeLabel(t, "admin.growth.rules.channel", r.channel)}</TableCell>
-                  <TableCell>{codeLabel(t, "admin.growth.rules.source", r.contentSource)}</TableCell>
-                  <TableCell>
-                    <bdi>{formatNumber(r.drafts)}</bdi>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={r.enabled ? "default" : "outline"}>
-                      {t(r.enabled ? "admin.growth.rules.on" : "admin.growth.rules.off")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Button variant="outline" size="sm" onClick={() => setTarget(r)}>
-                      {t(r.enabled ? "admin.growth.rules.turn_off" : "admin.growth.rules.turn_on")}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            bare
+            testId="admin-growth-rules"
+            caption={t("admin.growth.title")}
+            rows={rows}
+            rowId={(r) => String(r.uuid)}
+            columns={[
+            {
+              id: "c0",
+              header: t("admin.growth.rules.col.rule"),
+              cell: (r) => (
+                <>
+                  <bdi dir="ltr">
+                    <code>{r.key}</code>
+                  </bdi>
+                </>
+              ),
+            },
+            {
+              id: "c1",
+              header: t("admin.growth.rules.col.trigger"),
+              cell: (r) => (
+                <>
+                  {codeLabel(t, "admin.growth.rules.trigger", r.trigger)}{" "}
+                  <bdi>({formatNumber(r.delayHours)}h)</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c2",
+              header: t("admin.growth.rules.col.channel"),
+              cell: (r) => (
+                <>
+                  {codeLabel(t, "admin.growth.rules.channel", r.channel)}
+                </>
+              ),
+            },
+            {
+              id: "c3",
+              header: t("admin.growth.rules.col.source"),
+              cell: (r) => (
+                <>
+                  {codeLabel(t, "admin.growth.rules.source", r.contentSource)}
+                </>
+              ),
+            },
+            {
+              id: "c4",
+              header: t("admin.growth.rules.col.drafts"),
+              cell: (r) => (
+                <>
+                  <bdi>{formatNumber(r.drafts)}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c5",
+              header: t("admin.growth.rules.col.status"),
+              cell: (r) => (
+                <>
+                  <Badge variant={r.enabled ? "default" : "outline"}>
+                    {t(r.enabled ? "admin.growth.rules.on" : "admin.growth.rules.off")}
+                  </Badge>
+                </>
+              ),
+            },
+            {
+              id: "c6",
+              header: t("admin.col.actions"),
+              cell: (r) => (
+                <>
+                  <Button variant="outline" size="sm" onClick={() => setTarget(r)}>
+                    {t(r.enabled ? "admin.growth.rules.turn_off" : "admin.growth.rules.turn_on")}
+                  </Button>
+                </>
+              ),
+            },
+            ]}
+          />
         )}
       </AsyncState>
       <ReasonDialog
@@ -288,45 +299,65 @@ function HeldReferrals() {
         }
       >
         {(rows) => (
-          <Table data-testid="admin-growth-referrals">
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("admin.growth.referrals.col.referrer")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.referrals.col.referred")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.referrals.col.flags")}</TableHead>
-                <TableHead scope="col">{t("admin.growth.referrals.col.created")}</TableHead>
-                <TableHead scope="col">
-                  <span className="sr-only">{t("admin.col.actions")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r.uuid}>
-                  <TableCell>
-                    <bdi dir="ltr">{r.referrer}</bdi>
-                  </TableCell>
-                  <TableCell>
-                    <bdi dir="ltr">{r.referred}</bdi>
-                  </TableCell>
-                  <TableCell>
-                    {r.flags.map((f) => codeLabel(t, "admin.growth.referrals.flag", f)).join(", ")}
-                  </TableCell>
-                  <TableCell>
-                    <bdi>{formatDate(r.createdAt)}</bdi>
-                  </TableCell>
-                  <TableCell className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setTarget({ row: r, decision: "release" })}>
-                      {t("admin.growth.referrals.release")}
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setTarget({ row: r, decision: "reject" })}>
-                      {t("admin.growth.referrals.reject")}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            bare
+            testId="admin-growth-referrals"
+            caption={t("admin.growth.title")}
+            rows={rows}
+            rowId={(r) => String(r.uuid)}
+            columns={[
+            {
+              id: "c0",
+              header: t("admin.growth.referrals.col.referrer"),
+              cell: (r) => (
+                <>
+                  <bdi dir="ltr">{r.referrer}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c1",
+              header: t("admin.growth.referrals.col.referred"),
+              cell: (r) => (
+                <>
+                  <bdi dir="ltr">{r.referred}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c2",
+              header: t("admin.growth.referrals.col.flags"),
+              cell: (r) => (
+                <>
+                  {r.flags.map((f) => codeLabel(t, "admin.growth.referrals.flag", f)).join(", ")}
+                </>
+              ),
+            },
+            {
+              id: "c3",
+              header: t("admin.growth.referrals.col.created"),
+              cell: (r) => (
+                <>
+                  <bdi>{formatDate(r.createdAt)}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c4",
+              header: t("admin.col.actions"),
+              cell: (r) => (
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setTarget({ row: r, decision: "release" })}>
+                    {t("admin.growth.referrals.release")}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setTarget({ row: r, decision: "reject" })}>
+                    {t("admin.growth.referrals.reject")}
+                  </Button>
+                </div>
+              ),
+            },
+            ]}
+          />
         )}
       </AsyncState>
       <ReasonDialog

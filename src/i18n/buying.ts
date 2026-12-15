@@ -98,6 +98,7 @@ const en = {
   ivCancelled: "Cancelled",
   ivWith: "With",
   ivOpenLink: "Open the meeting link",
+  ivJoin: "Join the interview",
   // rehire
   rhTitle: "Work with this provider again",
   rhLead: "Both shortcuts make a draft contract. Nothing is charged until you send it, both sign and you fund it.",
@@ -201,6 +202,7 @@ const ar: Record<keyof typeof en, string> = {
   ivCancelled: "ملغاة",
   ivWith: "مع",
   ivOpenLink: "افتح رابط الاجتماع",
+  ivJoin: "انضم إلى المقابلة",
   rhTitle: "اعمل مع مقدّم الخدمة هذا مرة أخرى",
   rhLead: "كلا الاختصارين ينشئ مسودة عقد. لا يُخصم شيء حتى ترسلها ويوقّع الطرفان وتموّلها.",
   rhRehire: "أعد التعاقد بنفس الشروط",

@@ -16,12 +16,16 @@ import { callsService } from "@/services/calls";
 type Phase = "idle" | "consent" | "joining" | "live";
 type LiveRoom = import("livekit-client").Room;
 
-export function CallPanel({ conversationId }: { conversationId: string }) {
+/** What the room belongs to. The server opens one room per context and returns the open one again. */
+export type CallTarget = { conversationId: string } | { interviewId: string };
+
+export function CallPanel({ conversationId, interviewId }: { conversationId?: string; interviewId?: string }) {
   if (!callsEnabled(import.meta.env as { VITE_CALLS_ENABLED?: string })) return null;
-  return <CallPanelInner conversationId={conversationId} />;
+  const target: CallTarget | null = interviewId ? { interviewId } : conversationId ? { conversationId } : null;
+  return target ? <CallPanelInner target={target} joinLabel={interviewId ? "Join the interview" : undefined} /> : null;
 }
 
-function CallPanelInner({ conversationId }: { conversationId: string }) {
+function CallPanelInner({ target, joinLabel }: { target: CallTarget; joinLabel?: string | undefined }) {
   const { tr } = useI18n();
   const [phase, setPhase] = useState<Phase>("idle");
   const [record, setRecord] = useState(false);
@@ -44,7 +48,7 @@ function CallPanelInner({ conversationId }: { conversationId: string }) {
     setError(null);
     setPhase("joining");
     try {
-      const opened = await callsService.open({ conversationId });
+      const opened = await callsService.open(target);
       roomId.current = opened.id;
       await callsService.consent(opened.id, record);
       const details = connectionFrom(await callsService.token(opened.id));
@@ -94,7 +98,7 @@ function CallPanelInner({ conversationId }: { conversationId: string }) {
       {phase === "idle" ? (
         <Button type="button" variant="outline" size="sm" onClick={() => setPhase("consent")}>
           <Video className="size-4" aria-hidden />
-          {tr("Start video call")}
+          {tr(joinLabel ?? "Start video call")}
         </Button>
       ) : null}
 

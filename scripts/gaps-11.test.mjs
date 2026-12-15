@@ -164,7 +164,7 @@ test("interview buttons follow role and status", () => {
 });
 
 test("interview page links open in a new tab without the opener", () => {
-  assert.match(read("src/features/buying/interviews-page.tsx"), /rel="noopener noreferrer"/);
+  assert.match(read("src/features/buying/interview-row.tsx"), /rel="noopener noreferrer"/);
 });
 
 test("rehire and retainer show only to the client of an accepted project", () => {

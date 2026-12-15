@@ -494,6 +494,16 @@ export const freelancerService = {
   paymentLinks: () => apiRequest<{ results: PaymentLinkRow[] }>("/finance/payment-links"),
   createPaymentLink: (payload: { title: string; amount: string; description?: string; clientEmail?: string }) =>
     apiRequest<PaymentLinkRow>("/finance/payment-links", { method: "POST", body: payload }),
+  /** Invoice a client who has no account (Spec 10 task 9). Returns the invoice and its payment link. */
+  createOffPlatformInvoice: (payload: {
+    clientName: string;
+    title: string;
+    amount: string;
+    clientEmail?: string;
+    description?: string;
+    dueDate?: string;
+  }) =>
+    apiRequest<{ invoice: Invoice; link: PaymentLinkRow }>("/freelancer/invoices", { method: "POST", body: payload }),
 };
 
 /* ------------------------------ operational OS ----------------------------- */

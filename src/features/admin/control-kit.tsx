@@ -6,15 +6,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useAdminT, type AdminMessageKey } from "@/i18n/admin";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
 import type { Paginated } from "@/types";
@@ -76,26 +69,17 @@ export function DataList<R extends { uuid: string }>({
       <ListFrame<R> query={query}>
         {(rows, count) => (
           <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {columns.map((c) => (
-                    <TableHead key={c.header} scope="col">
-                      {t(c.header)}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.uuid}>
-                    {columns.map((c) => (
-                      <TableCell key={c.header}>{c.cell(row)}</TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              bare
+              caption={id}
+              rows={rows}
+              rowId={(row) => row.uuid}
+              columns={columns.map((c): DataTableColumn<R> => ({
+                id: c.header,
+                header: t(c.header),
+                cell: (row) => c.cell(row),
+              }))}
+            />
             <Pager page={page} count={count} onPage={setPage} />
           </>
         )}

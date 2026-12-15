@@ -103,6 +103,21 @@ export function interviewActions(i: { status: string; myRole: string }): string[
   return [];
 }
 
+/**
+ * What the "Join" control does for one interview (Spec 11 task 8 / Spec 07 calls).
+ * call = open the call panel on the interview's room; link = open the pasted https link; null = hide.
+ * `callsOn` is the build flag (VITE_CALLS_ENABLED). Only a confirmed interview can be joined.
+ */
+export function interviewJoin(
+  i: { status: string; link: string; callRoomId?: string | null },
+  callsOn: boolean,
+): "call" | "link" | null {
+  if (i.status !== "confirmed") return null;
+  if (callsOn && i.callRoomId) return "call";
+  if (i.link.trim() !== "" && isHttps(i.link)) return "link";
+  return null;
+}
+
 export function canRehire(c: { myRole: string | null; completedProject?: boolean | undefined }): boolean {
   return c.myRole === "client" && c.completedProject === true;
 }

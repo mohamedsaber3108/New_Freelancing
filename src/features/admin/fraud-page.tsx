@@ -12,14 +12,7 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
@@ -80,57 +73,91 @@ function Signals({ onAct }: { onAct: (p: Pending) => void }) {
       >
         {(rows, count) => (
           <>
-            <Table data-testid="admin-fraud-signals">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("admin.fraud.col.rule")}</TableHead>
-                  <TableHead scope="col">{t("admin.fraud.col.subject")}</TableHead>
-                  <TableHead scope="col">{t("admin.fraud.col.weight")}</TableHead>
-                  <TableHead scope="col">{t("admin.fraud.col.severity")}</TableHead>
-                  <TableHead scope="col">{t("admin.fraud.col.detail")}</TableHead>
-                  <TableHead scope="col">{t("admin.fraud.col.created")}</TableHead>
-                  <TableHead scope="col">
-                    <span className="sr-only">{t("admin.col.actions")}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((s) => (
-                  <TableRow key={s.uuid}>
-                    <TableCell>{codeLabel(t, "admin.fraud.rule", s.signal)}</TableCell>
-                    <TableCell>
-                      <bdi dir="ltr" className="text-xs">
-                        {s.subject_id}
-                      </bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi>{s.weight}</bdi>
-                    </TableCell>
-                    <TableCell>{codeLabel(t, "admin.fraud.severity", s.severity)}</TableCell>
-                    <TableCell>
-                      <bdi dir="auto">{s.detail}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi>{formatDate(s.created_at)}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-2">
-                        {fraudActions(s).map((a) => (
-                          <Button
-                            key={a}
-                            size="sm"
-                            variant={a === "restrict" ? "destructive" : "outline"}
-                            onClick={() => onAct({ kind: a, signal: s })}
-                          >
-                            {t(`admin.fraud.${a}`)}
-                          </Button>
-                        ))}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              bare
+              testId="admin-fraud-signals"
+              caption={t("admin.fraud.title")}
+              rows={rows}
+              rowId={(s) => String(s.uuid)}
+              columns={[
+              {
+                id: "c0",
+                header: t("admin.fraud.col.rule"),
+                cell: (s) => (
+                  <>
+                    {codeLabel(t, "admin.fraud.rule", s.signal)}
+                  </>
+                ),
+              },
+              {
+                id: "c1",
+                header: t("admin.fraud.col.subject"),
+                cell: (s) => (
+                  <>
+                    <bdi dir="ltr" className="text-xs">
+                      {s.subject_id}
+                    </bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c2",
+                header: t("admin.fraud.col.weight"),
+                cell: (s) => (
+                  <>
+                    <bdi>{s.weight}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c3",
+                header: t("admin.fraud.col.severity"),
+                cell: (s) => (
+                  <>
+                    {codeLabel(t, "admin.fraud.severity", s.severity)}
+                  </>
+                ),
+              },
+              {
+                id: "c4",
+                header: t("admin.fraud.col.detail"),
+                cell: (s) => (
+                  <>
+                    <bdi dir="auto">{s.detail}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c5",
+                header: t("admin.fraud.col.created"),
+                cell: (s) => (
+                  <>
+                    <bdi>{formatDate(s.created_at)}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c6",
+                header: t("admin.col.actions"),
+                cell: (s) => (
+                  <>
+                    <div className="flex flex-wrap gap-2">
+                      {fraudActions(s).map((a) => (
+                        <Button
+                          key={a}
+                          size="sm"
+                          variant={a === "restrict" ? "destructive" : "outline"}
+                          onClick={() => onAct({ kind: a, signal: s })}
+                        >
+                          {t(`admin.fraud.${a}`)}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                ),
+              },
+              ]}
+            />
             <Pager page={page} count={count} onPage={setPage} />
           </>
         )}
@@ -155,46 +182,68 @@ function Profiles({ onAct }: { onAct: (p: Pending) => void }) {
     >
       {(rows, count) => (
         <>
-          <Table data-testid="admin-fraud-profiles">
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("admin.fraud.col.subject")}</TableHead>
-                <TableHead scope="col">{t("admin.fraud.col.score")}</TableHead>
-                <TableHead scope="col">{t("admin.fraud.col.band")}</TableHead>
-                <TableHead scope="col">{t("admin.fraud.col.hold")}</TableHead>
-                <TableHead scope="col">
-                  <span className="sr-only">{t("admin.col.actions")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((p) => (
-                <TableRow key={p.uuid}>
-                  <TableCell>
-                    <bdi dir="ltr" className="text-xs">
-                      {p.user}
-                    </bdi>
-                  </TableCell>
-                  <TableCell>
-                    <bdi>{p.score}</bdi>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={bandVariant(p.band)}>
-                      {codeLabel(t, "admin.fraud.band", p.band)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{p.payout_hold ? t("admin.fraud.hold.on") : t("admin.fraud.hold.off")}</TableCell>
-                  <TableCell>
-                    {canClearHold(p) ? (
-                      <Button size="sm" variant="outline" onClick={() => onAct({ kind: "clearhold", profile: p })}>
-                        {t("admin.fraud.clearhold")}
-                      </Button>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            bare
+            testId="admin-fraud-profiles"
+            caption={t("admin.fraud.title")}
+            rows={rows}
+            rowId={(p) => String(p.uuid)}
+            columns={[
+            {
+              id: "c0",
+              header: t("admin.fraud.col.subject"),
+              cell: (p) => (
+                <>
+                  <bdi dir="ltr" className="text-xs">
+                    {p.user}
+                  </bdi>
+                </>
+              ),
+            },
+            {
+              id: "c1",
+              header: t("admin.fraud.col.score"),
+              cell: (p) => (
+                <>
+                  <bdi>{p.score}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c2",
+              header: t("admin.fraud.col.band"),
+              cell: (p) => (
+                <>
+                  <Badge variant={bandVariant(p.band)}>
+                    {codeLabel(t, "admin.fraud.band", p.band)}
+                  </Badge>
+                </>
+              ),
+            },
+            {
+              id: "c3",
+              header: t("admin.fraud.col.hold"),
+              cell: (p) => (
+                <>
+                  {p.payout_hold ? t("admin.fraud.hold.on") : t("admin.fraud.hold.off")}
+                </>
+              ),
+            },
+            {
+              id: "c4",
+              header: t("admin.col.actions"),
+              cell: (p) => (
+                <>
+                  {canClearHold(p) ? (
+                    <Button size="sm" variant="outline" onClick={() => onAct({ kind: "clearhold", profile: p })}>
+                      {t("admin.fraud.clearhold")}
+                    </Button>
+                  ) : null}
+                </>
+              ),
+            },
+            ]}
+          />
           <Pager page={page} count={count} onPage={setPage} />
         </>
       )}

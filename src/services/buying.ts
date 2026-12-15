@@ -69,6 +69,8 @@ export type Interview = {
   chosenEnd: string | null;
   link: string;
   note: string;
+  /** Set when the server opened a call room for this interview (calls on, interview confirmed). */
+  callRoomId?: string | null;
 };
 
 const post = <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: "POST", body });

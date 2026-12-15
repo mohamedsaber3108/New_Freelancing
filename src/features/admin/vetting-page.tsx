@@ -11,14 +11,7 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
@@ -117,66 +110,91 @@ export function AdminVettingPage() {
       >
         {(rows, count) => (
           <>
-            <Table data-testid="admin-vetting-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("admin.vetting.col.provider")}</TableHead>
-                  <TableHead scope="col">{t("admin.vetting.col.role")}</TableHead>
-                  <TableHead scope="col">{t("admin.vetting.col.stage")}</TableHead>
-                  <TableHead scope="col">{t("admin.vetting.col.score")}</TableHead>
-                  <TableHead scope="col">{t("admin.vetting.col.opened")}</TableHead>
-                  <TableHead scope="col">
-                    <span className="sr-only">{t("admin.col.actions")}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((c) => (
-                  <TableRow key={c.uuid}>
-                    <TableCell>
-                      <bdi dir="ltr" className="text-xs">
-                        {c.provider}
-                      </bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi dir="auto">{c.role}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{codeLabel(t, "admin.vetting.stage", c.stage)}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {typeof c.interview?.baseline?.score === "number" ? (
-                        <bdi>{c.interview.baseline.score}</bdi>
-                      ) : (
-                        t("admin.vetting.score.none")
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <bdi>{formatDate(c.created_at)}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-2">
-                        {c.interview ? (
-                          <Button size="sm" variant="ghost" onClick={() => setOpen(open === c.uuid ? null : c.uuid)}>
-                            {t("admin.vetting.view")}
-                          </Button>
-                        ) : null}
-                        {vettingDecisions(c).map((d) => (
-                          <Button
-                            key={d}
-                            size="sm"
-                            variant={d === "fail" || d === "reject" ? "destructive" : "outline"}
-                            onClick={() => setPending({ c, d })}
-                          >
-                            {t(`admin.vetting.${d}`)}
-                          </Button>
-                        ))}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              bare
+              testId="admin-vetting-table"
+              caption={t("admin.vetting.title")}
+              rows={rows}
+              rowId={(c) => String(c.uuid)}
+              columns={[
+              {
+                id: "c0",
+                header: t("admin.vetting.col.provider"),
+                cell: (c) => (
+                  <>
+                    <bdi dir="ltr" className="text-xs">
+                      {c.provider}
+                    </bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c1",
+                header: t("admin.vetting.col.role"),
+                cell: (c) => (
+                  <>
+                    <bdi dir="auto">{c.role}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c2",
+                header: t("admin.vetting.col.stage"),
+                cell: (c) => (
+                  <>
+                    <Badge variant="secondary">{codeLabel(t, "admin.vetting.stage", c.stage)}</Badge>
+                  </>
+                ),
+              },
+              {
+                id: "c3",
+                header: t("admin.vetting.col.score"),
+                cell: (c) => (
+                  <>
+                    {typeof c.interview?.baseline?.score === "number" ? (
+                      <bdi>{c.interview.baseline.score}</bdi>
+                    ) : (
+                      t("admin.vetting.score.none")
+                    )}
+                  </>
+                ),
+              },
+              {
+                id: "c4",
+                header: t("admin.vetting.col.opened"),
+                cell: (c) => (
+                  <>
+                    <bdi>{formatDate(c.created_at)}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c5",
+                header: t("admin.col.actions"),
+                cell: (c) => (
+                  <>
+                    <div className="flex flex-wrap gap-2">
+                      {c.interview ? (
+                        <Button size="sm" variant="ghost" onClick={() => setOpen(open === c.uuid ? null : c.uuid)}>
+                          {t("admin.vetting.view")}
+                        </Button>
+                      ) : null}
+                      {vettingDecisions(c).map((d) => (
+                        <Button
+                          key={d}
+                          size="sm"
+                          variant={d === "fail" || d === "reject" ? "destructive" : "outline"}
+                          onClick={() => setPending({ c, d })}
+                        >
+                          {t(`admin.vetting.${d}`)}
+                        </Button>
+                      ))}
+                    </div>
+                  </>
+                ),
+              },
+              ]}
+            />
             {rows.filter((c) => c.uuid === open).map((c) => <Detail key={c.uuid} c={c} />)}
             <Pager page={page} count={count} onPage={setPage} />
           </>
