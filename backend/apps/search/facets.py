@@ -65,7 +65,7 @@ def sql_postgres() -> str:
     for name in LIST_FACETS:
         path = "{facets," + name + "}"
         parts.append(
-            f"SELECT '{name}' AS facet, v AS value, COUNT(*) AS n FROM search_document d "
+            f"SELECT '{name}' AS facet, v AS value, COUNT(*) AS n FROM search_document d "  # nosec B608 # noqa: E501
             "CROSS JOIN LATERAL jsonb_array_elements_text("
             f"CASE WHEN jsonb_typeof(d.card #> '{path}') = 'array' "
             f"THEN d.card #> '{path}' ELSE '[]'::jsonb END) AS v "
@@ -80,17 +80,19 @@ def sql_postgres() -> str:
 
 
 def sql_sqlite(n_ids: int) -> str:
+    """Same statement for SQLite. Only constants (facet names) and `%s` marks are formatted in;
+    every value is a bound parameter (bandit B608 is a false positive here)."""
     marks = ",".join(["%s"] * n_ids)
     where = f"d.kind = %s AND d.entity_uuid IN ({marks})"
     parts = [
-        f"SELECT '{name}' AS facet, j.value AS value, COUNT(*) AS n "
+        f"SELECT '{name}' AS facet, j.value AS value, COUNT(*) AS n "  # nosec B608
         f"FROM search_document d, json_each(d.card, '$.facets.{name}') j "
         f"WHERE {where} GROUP BY j.value"
         for name in LIST_FACETS
     ]
     parts.append(
         "SELECT 'countries' AS facet, json_extract(d.card, '$.facets.country') AS value, "
-        f"COUNT(*) AS n FROM search_document d WHERE {where} "
+        f"COUNT(*) AS n FROM search_document d WHERE {where} "  # nosec B608
         "AND COALESCE(json_extract(d.card, '$.facets.country'), '') <> '' GROUP BY 2"
     )
     return " UNION ALL ".join(parts)
