@@ -96,8 +96,8 @@ jobs:
           SECRET_KEY: ci-secret-key-not-for-production
 
   # Spec 14 task 7: Lighthouse CI on five public routes of a production build served locally.
-  # Report only until a run passes every budget. The current measured gaps are in
-  # docs/lighthouse-plan.md; making this blocking now would leave every PR red.
+  # Blocking: the final measured run passes the LCP, CLS and script-size budgets.
+  # Results and before/after numbers are in docs/lighthouse-plan.md.
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -121,7 +121,6 @@ jobs:
           NITRO_PRESET: node-server
 
       - name: Lighthouse CI
-        continue-on-error: true
         run: npm run lhci
 
       - name: Upload Lighthouse reports
