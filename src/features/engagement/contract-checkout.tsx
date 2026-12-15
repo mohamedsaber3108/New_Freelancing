@@ -8,9 +8,11 @@ import { PaymentTermsNotice } from "@/components/legal/point-of-action-notices";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCreateCheckout, useFundProject } from "@/hooks/use-platform-data";
 import { useRequireLogin } from "@/hooks/use-require-login";
+import { useI18n } from "@/i18n/provider";
 import { useEngagementStore } from "@/stores/engagement-store";
 
 import { Bullets, ConfirmAction, KeyValue, StepGate, money } from "./journey-kit";
@@ -138,8 +140,10 @@ export function FundingCheckout() {
   const { checkout, contract, setFunding } = useEngagementStore();
   const fund = useFundProject();
   const requireLogin = useRequireLogin();
+  const { tr } = useI18n();
   const [method, setMethod] = useState("card");
   const [confirming, setConfirming] = useState(false);
+  const [phone, setPhone] = useState("");
 
   if (!checkout || !contract)
     return (
@@ -161,9 +165,15 @@ export function FundingCheckout() {
         engagement: checkout.engagement,
         amount: checkout.total,
         currency: checkout.currency,
+        ...(phone.trim() ? { phone: phone.trim() } : {}),
       },
       {
         onSuccess: (result) => {
+          // A payment provider takes the buyer to its own hosted page. We never see card data.
+          if (result.status === "processing" && result.checkout?.url) {
+            window.location.assign(result.checkout.url);
+            return;
+          }
           // The server answers "processing" while the provider has not confirmed the payment.
           // Nothing is funded yet, so stay here instead of showing a funded project.
           if (result.status === "processing") {
@@ -220,6 +230,21 @@ export function FundingCheckout() {
               </Label>
             ))}
           </RadioGroup>
+          <div className="space-y-1 pt-2">
+            <Label htmlFor="pay-phone">{tr("Mobile number")}</Label>
+            <Input
+              id="pay-phone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              dir="ltr"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {tr("Needed by the payment provider when you pay by card or wallet.")}
+            </p>
+          </div>
         </Panel>
 
         <Panel padding="lg" variant="muted" className="space-y-3">

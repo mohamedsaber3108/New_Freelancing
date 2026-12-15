@@ -9,6 +9,7 @@ import {
   catalogService,
   notificationService,
   opportunityService,
+  paymentService,
   projectService,
   talentService,
   type ListParams,
@@ -196,3 +197,23 @@ export const useCreateQuote = () => useMutation({ mutationFn: engagementService.
 export const useCreateContract = () => useMutation({ mutationFn: engagementService.contract });
 export const useCreateCheckout = () => useMutation({ mutationFn: engagementService.checkout });
 export const useFundProject = () => useMutation({ mutationFn: engagementService.fund });
+export const useFundMilestone = () => useMutation({ mutationFn: paymentService.fundMilestone });
+export const useRequestChanges = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: paymentService.requestChanges,
+    onSuccess: () => void queryClient.invalidateQueries(),
+  });
+};
+
+/** Poll a payment until the provider confirms it. Stops once the state is final. */
+export const usePaymentStatus = (intentId: string | undefined) =>
+  useQuery({
+    queryKey: ["payment-status", intentId],
+    queryFn: () => paymentService.intentStatus(intentId as string),
+    enabled: Boolean(intentId),
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === "processing" || status === "requires_payment" || !status ? 3000 : false;
+    },
+  });

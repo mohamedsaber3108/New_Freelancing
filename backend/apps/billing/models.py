@@ -148,15 +148,69 @@ class Compensation(BaseModel):
 
 
 class PayoutBatch(BaseModel):
+    """A weekly payout run.
+
+    Without PAYOUT_REQUIRE_APPROVAL the job pays at once and the batch ends `processed` (the
+    earlier behaviour). With it, the job only drafts the batch (maker). A different staff user
+    approves it (checker), a bank file is exported, and staff mark it paid after the bank
+    confirms.
+    """
+
+    STATUS = [
+        ("draft", "Draft, waiting for a checker"),
+        ("approved", "Approved"),
+        ("exported", "Bank file exported"),
+        ("paid", "Paid"),
+        ("cancelled", "Cancelled"),
+        ("processed", "Processed"),
+    ]
     reference = models.CharField(max_length=64, db_index=True)
     currency = models.CharField(max_length=3, default="USD")
     total_amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     item_count = models.PositiveIntegerField(default=0)
-    status = models.CharField(max_length=16, default="processed")
+    status = models.CharField(max_length=16, choices=STATUS, default="processed")
+    maker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payout_batches_made",
+    )
+    checker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payout_batches_checked",
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "billing_payout_batch"
         ordering = ["-created_at"]
+
+
+class PayoutBatchItem(BaseModel):
+    """One provider's payout in a batch. Holds a masked destination only, never a full account."""
+
+    batch = models.ForeignKey(PayoutBatch, on_delete=models.CASCADE, related_name="items")
+    provider_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="payout_batch_items"
+    )
+    destination = models.ForeignKey(
+        "finance.PayoutDestination", on_delete=models.PROTECT, related_name="batch_items"
+    )
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    currency = models.CharField(max_length=3, default="EGP")
+    reference = models.CharField(max_length=64, db_index=True)
+    status = models.CharField(max_length=16, default="pending")  # pending|in_transit|paid
+
+    class Meta:
+        db_table = "billing_payout_batch_item"
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["batch", "provider_user"], name="uniq_batch_provider"),
+        ]
 
 
 class BillingInvoiceRun(BaseModel):

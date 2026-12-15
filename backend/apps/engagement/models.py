@@ -163,6 +163,7 @@ class MilestonePayment(models.TextChoices):
     UNFUNDED = "unfunded", "Unfunded"
     FUNDED = "funded", "Funded"
     RELEASED = "released", "Released"
+    REFUNDED = "refunded", "Refunded"
 
 
 class MilestoneAcceptance(models.TextChoices):
@@ -193,6 +194,8 @@ def milestone_state_from_legacy(payment: str, acceptance: str, progress: int = 0
     """Map the old `payment` + `acceptance` pair onto the single FSM state."""
     if payment == MilestonePayment.RELEASED:
         return _S.RELEASED
+    if payment == MilestonePayment.REFUNDED:
+        return _S.REFUNDED
     if acceptance == MilestoneAcceptance.ACCEPTED:
         return _S.ACCEPTED
     if acceptance == MilestoneAcceptance.IN_REVIEW:
@@ -230,6 +233,15 @@ class Milestone(FSMModelMixin, BaseModel):
     )
     deliverable_labels = models.JSONField(default=list, blank=True)
     position = models.PositiveIntegerField(default=0)
+    # Escrow timing (spec 06). `auto_release_at` is set when the provider submits and cleared when
+    # the client asks for changes. The auto-release engine accepts the milestone after it.
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    auto_release_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    reminders_sent = models.JSONField(default=list, blank=True)  # days before release: [3, 1]
+    released_at = models.DateTimeField(null=True, blank=True)
+    platform_fee = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
+    warranty_held = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
+    warranty_until = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         db_table = "engagement_milestone"
@@ -282,11 +294,25 @@ class Milestone(FSMModelMixin, BaseModel):
 
     @transition(field=state, source=_S.DISPUTED, target=_S.REFUNDED)
     def resolve_refund(self):
-        pass
+        self.payment = MilestonePayment.REFUNDED
 
     @transition(field=state, source=_S.DISPUTED, target=_S.SPLIT)
     def resolve_split(self):
-        pass
+        self.payment = MilestonePayment.RELEASED
+
+    @transition(field=state, source=_S.FUNDED, target=_S.REFUNDED)
+    def cancel_refund(self):
+        """Client cancels a funded milestone before work starts: full refund."""
+        self.payment = MilestonePayment.REFUNDED
+
+    @transition(
+        field=state,
+        source=[_S.FUNDED, _S.IN_PROGRESS, _S.SUBMITTED, _S.REVISION_REQUESTED],
+        target=_S.SPLIT,
+    )
+    def agree_split(self):
+        """Both parties agree a partial refund; the rest goes to the provider."""
+        self.payment = MilestonePayment.RELEASED
 
 
 class DeliverableStatus(models.TextChoices):

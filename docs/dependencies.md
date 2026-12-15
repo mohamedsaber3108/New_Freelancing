@@ -33,7 +33,7 @@ that is outside any security advisory range, then run the full backend test suit
 | django-unfold | 0.110.1 | Admin theme. Newer 0.111+ needs Python 3.13, so 0.110.1 is the newest for 3.12. |
 | django-storages | 1.14.4 | Object storage abstraction (S3-ready, local fallback). |
 | stripe | 11.4.1 | Stripe SDK, used only when `PAYMENT_GATEWAY=stripe`. |
-| httpx | 0.28.1 | HTTP client for the LLM provider, used only when `AI_PROVIDER=llm`. |
+| httpx | 0.28.1 | HTTP client for the LLM provider (`AI_PROVIDER=llm`) and the Paymob adapter (`PAYMENT_GATEWAY=paymob`). No new package for spec 06. PDF invoices: no PDF library is installed, so invoices are printable HTML (see `apps/finance/invoices.py`). |
 
 ## production.txt (adds to base)
 

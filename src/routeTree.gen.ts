@@ -87,6 +87,7 @@ import { Route as BusinessTalentRouteImport } from './routes/business.talent'
 import { Route as BusinessTeamsRouteImport } from './routes/business.teams'
 import { Route as BusinessVendorsRouteImport } from './routes/business.vendors'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
+import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as ClientIndexRouteImport } from './routes/client.index'
 import { Route as ClientCalendarRouteImport } from './routes/client.calendar'
@@ -175,6 +176,7 @@ import { Route as LegalProviderTermsRouteImport } from './routes/legal.provider-
 import { Route as LegalSecurityRouteImport } from './routes/legal.security'
 import { Route as LegalSubprocessorsRouteImport } from './routes/legal.subprocessors'
 import { Route as LegalTermsRouteImport } from './routes/legal.terms'
+import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
@@ -600,6 +602,11 @@ const BusinessVendorsRoute = BusinessVendorsRouteImport.update({
 const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
   id: '/checkout/',
   path: '/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutReturnRoute = CheckoutReturnRouteImport.update({
+  id: '/checkout/return',
+  path: '/checkout/return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
@@ -1045,6 +1052,11 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
   path: '/legal/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PayTokenRoute = PayTokenRouteImport.update({
+  id: '/pay/$token',
+  path: '/pay/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
   id: '/services/',
   path: '/services/',
@@ -1304,6 +1316,7 @@ export interface FileRoutesByFullPath {
   '/business/talent': typeof BusinessTalentRoute
   '/business/teams': typeof BusinessTeamsRoute
   '/business/vendors': typeof BusinessVendorsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/client/calendar': typeof ClientCalendarRoute
   '/client/consultations': typeof ClientConsultationsRoute
@@ -1384,6 +1397,7 @@ export interface FileRoutesByFullPath {
   '/legal/security': typeof LegalSecurityRoute
   '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/pay/$token': typeof PayTokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
@@ -1502,6 +1516,7 @@ export interface FileRoutesByTo {
   '/business/talent': typeof BusinessTalentRoute
   '/business/teams': typeof BusinessTeamsRoute
   '/business/vendors': typeof BusinessVendorsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/client/calendar': typeof ClientCalendarRoute
   '/client/consultations': typeof ClientConsultationsRoute
@@ -1582,6 +1597,7 @@ export interface FileRoutesByTo {
   '/legal/security': typeof LegalSecurityRoute
   '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/pay/$token': typeof PayTokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
@@ -1707,6 +1723,7 @@ export interface FileRoutesById {
   '/business/talent': typeof BusinessTalentRoute
   '/business/teams': typeof BusinessTeamsRoute
   '/business/vendors': typeof BusinessVendorsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/client/calendar': typeof ClientCalendarRoute
   '/client/consultations': typeof ClientConsultationsRoute
@@ -1787,6 +1804,7 @@ export interface FileRoutesById {
   '/legal/security': typeof LegalSecurityRoute
   '/legal/subprocessors': typeof LegalSubprocessorsRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/pay/$token': typeof PayTokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/settings/ai-memory': typeof SettingsAiMemoryRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
@@ -1913,6 +1931,7 @@ export interface FileRouteTypes {
     | '/business/talent'
     | '/business/teams'
     | '/business/vendors'
+    | '/checkout/return'
     | '/checkout/success'
     | '/client/calendar'
     | '/client/consultations'
@@ -1993,6 +2012,7 @@ export interface FileRouteTypes {
     | '/legal/security'
     | '/legal/subprocessors'
     | '/legal/terms'
+    | '/pay/$token'
     | '/services/$slug'
     | '/settings/ai-memory'
     | '/settings/notifications'
@@ -2111,6 +2131,7 @@ export interface FileRouteTypes {
     | '/business/talent'
     | '/business/teams'
     | '/business/vendors'
+    | '/checkout/return'
     | '/checkout/success'
     | '/client/calendar'
     | '/client/consultations'
@@ -2191,6 +2212,7 @@ export interface FileRouteTypes {
     | '/legal/security'
     | '/legal/subprocessors'
     | '/legal/terms'
+    | '/pay/$token'
     | '/services/$slug'
     | '/settings/ai-memory'
     | '/settings/notifications'
@@ -2315,6 +2337,7 @@ export interface FileRouteTypes {
     | '/business/talent'
     | '/business/teams'
     | '/business/vendors'
+    | '/checkout/return'
     | '/checkout/success'
     | '/client/calendar'
     | '/client/consultations'
@@ -2395,6 +2418,7 @@ export interface FileRouteTypes {
     | '/legal/security'
     | '/legal/subprocessors'
     | '/legal/terms'
+    | '/pay/$token'
     | '/services/$slug'
     | '/settings/ai-memory'
     | '/settings/notifications'
@@ -2497,6 +2521,7 @@ export interface RootRouteChildren {
   VerificationRoute: typeof VerificationRoute
   WorkspaceRoute: typeof WorkspaceRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CheckoutReturnRoute: typeof CheckoutReturnRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   ConsultationOutcomeReferenceRoute: typeof ConsultationOutcomeReferenceRoute
   ContractsContractIdRoute: typeof ContractsContractIdRoute
@@ -2527,6 +2552,7 @@ export interface RootRouteChildren {
   LegalSecurityRoute: typeof LegalSecurityRoute
   LegalSubprocessorsRoute: typeof LegalSubprocessorsRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  PayTokenRoute: typeof PayTokenRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   SolutionsSlugRoute: typeof SolutionsSlugRoute
   TalentUsernameRoute: typeof TalentUsernameRoute
@@ -3098,6 +3124,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout/'
       preLoaderRoute: typeof CheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/return': {
+      id: '/checkout/return'
+      path: '/checkout/return'
+      fullPath: '/checkout/return'
+      preLoaderRoute: typeof CheckoutReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/success': {
@@ -3716,6 +3749,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pay/$token': {
+      id: '/pay/$token'
+      path: '/pay/$token'
+      fullPath: '/pay/$token'
+      preLoaderRoute: typeof PayTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/': {
       id: '/services/'
       path: '/services'
@@ -4276,6 +4316,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificationRoute: VerificationRoute,
   WorkspaceRoute: WorkspaceRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CheckoutReturnRoute: CheckoutReturnRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   ConsultationOutcomeReferenceRoute: ConsultationOutcomeReferenceRoute,
   ContractsContractIdRoute: ContractsContractIdRoute,
@@ -4306,6 +4347,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalSecurityRoute: LegalSecurityRoute,
   LegalSubprocessorsRoute: LegalSubprocessorsRoute,
   LegalTermsRoute: LegalTermsRoute,
+  PayTokenRoute: PayTokenRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   SolutionsSlugRoute: SolutionsSlugRoute,
   TalentUsernameRoute: TalentUsernameRoute,

@@ -141,15 +141,15 @@ def execute_refund(case: RefundCase, *, provider: str = "mock") -> RefundAttempt
 
         # Post the compensating ledger movement regardless (internal truth): debit platform
         # revenue/escrow, credit the client's payable. Reuse the balanced poster.
-        escrow = ledger.get_account("escrow", "liability", currency=case.currency)
-        payable = ledger.get_account(
-            "client_payable", "liability", user=case.user, currency=case.currency
-        )
-        txn = ledger.post(
-            reference=f"refund:{case.uuid}",
-            entries=[(escrow, amount, ZERO), (payable, ZERO, amount)],
-            kind="refund",
+        # Reverse the funding: the client's held funds go down, escrow (cash we hold) goes down.
+        # (This posted escrow DR / client_payable CR, which raised escrow on a refund.)
+        txn = ledger.post_refund(
+            f"refund:{case.uuid}",
+            client_user=case.user,
+            amount=amount,
+            currency=case.currency,
             memo=f"Refund for {case.order_reference or case.uuid}",
+            enforce=False,
         )
         attempt.ledger_transaction_ref = txn.reference
 

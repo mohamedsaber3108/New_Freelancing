@@ -644,4 +644,66 @@ export const phrasesAr: Record<string, string> = {
   "Not available": "غير متاح",
   "Your answer could not be saved. This request may have closed.":
     "تعذر حفظ إجابتك. ربما أُغلق هذا الطلب.",
+  "Mobile number":
+    "رقم الجوال",
+  "Needed by the payment provider when you pay by card or wallet.":
+    "يطلبه مزود الدفع عند الدفع بالبطاقة أو المحفظة.",
+  "Requested by":
+    "مطلوب من",
+  "Amount":
+    "المبلغ",
+  "This payment link has been paid.":
+    "تم دفع رابط الدفع هذا.",
+  "This payment link can no longer be paid.":
+    "لم يعد بالإمكان الدفع عبر رابط الدفع هذا.",
+  "Payment received. Thank you.":
+    "تم استلام الدفعة. شكراً لك.",
+  "Your payment is being confirmed.":
+    "جارٍ تأكيد دفعتك.",
+  "Email for your receipt":
+    "البريد الإلكتروني لإيصالك",
+  "Pay":
+    "ادفع",
+  "The payment could not start. Nothing was charged.":
+    "تعذّر بدء الدفع. لم يتم خصم أي مبلغ.",
+  "No payment to show":
+    "لا توجد دفعة لعرضها",
+  "Open this page from the payment you just made, or check your projects.":
+    "افتح هذه الصفحة من الدفعة التي أجريتها للتو، أو راجع مشاريعك.",
+  "We could not check your payment":
+    "تعذّر التحقق من دفعتك",
+  "Your payment is safe. Try again in a moment.":
+    "دفعتك في أمان. حاول مرة أخرى بعد قليل.",
+  "Payment received":
+    "تم استلام الدفعة",
+  "The money is held in escrow until you accept the work.":
+    "المبلغ محفوظ في الضمان إلى أن تقبل العمل.",
+  "Go to my projects":
+    "الذهاب إلى مشاريعي",
+  "The payment did not go through":
+    "لم تتم عملية الدفع",
+  "Nothing was taken, or it was returned. You can try again.":
+    "لم يُخصم أي مبلغ، أو تم رده. يمكنك المحاولة مرة أخرى.",
+  "Back to checkout":
+    "العودة إلى الدفع",
+  "We are checking your payment":
+    "نراجع دفعتك",
+  "Our team is reviewing it. You do not need to pay again.":
+    "يراجعها فريقنا. لا حاجة للدفع مرة أخرى.",
+  "Confirming your payment":
+    "جارٍ تأكيد دفعتك",
+  "This usually takes a few seconds. Keep this page open.":
+    "يستغرق ذلك عادةً بضع ثوانٍ. أبقِ هذه الصفحة مفتوحة.",
+  "Milestone funded into escrow.":
+    "تم تمويل المرحلة في الضمان.",
+  "Request changes":
+    "طلب تعديلات",
+  "Auto-approves if you do not respond:":
+    "تُقبل تلقائياً إن لم تردّ:",
+  "day left":
+    "يوم متبقٍ",
+  "days left":
+    "أيام متبقية",
+  "Auto-approval is due. Accept or request changes now.":
+    "حان موعد القبول التلقائي. اقبل أو اطلب تعديلات الآن.",
 };
