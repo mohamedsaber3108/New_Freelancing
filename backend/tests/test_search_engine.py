@@ -719,3 +719,22 @@ def test_ui_intelligence_semantic_counts_as_a_semantic_request(corpus):
     assert data["mode_fallback"] is True  # no encoder: keyword results, and the response says so
     keyword = search({"mode": "talent", "query": "react", "intelligence": "keyword"}).json()["data"]
     assert "mode_fallback" not in keyword
+
+
+@pytest.mark.skipif(
+    connection.vendor != "postgresql",
+    reason="the 600 ms target is for PostgreSQL with pg_trgm; run with DATABASE_URL on the prod host size",
+)
+def test_postgres_first_page_p95_under_600ms_with_10k_providers_and_30k_services():
+    import time
+
+    call_command("seed_search_load", "--providers", "10000", "--services", "30000")
+    times = []
+    for q in ("react", "wordpress", "seo", "figma", "django") * 8:
+        raw = discovery_search.parse_filters({"mode": "talent", "query": q, "pageSize": 20})
+        t0 = time.perf_counter()
+        with override_settings(SEARCH_USE_INDEX=True):
+            discovery_search.search(raw)
+        times.append((time.perf_counter() - t0) * 1000)
+    times.sort()
+    assert times[int(len(times) * 0.95)] < 600
