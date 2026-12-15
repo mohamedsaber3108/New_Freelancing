@@ -8,10 +8,10 @@ ENV NITRO_PRESET=node-server \
     # Use the real backend API via same-origin /api/v1 (nginx proxies it). No IP baked in.
     VITE_USE_REAL_API=true
 
-# Install deps (package.json + lock). Uses npm; peer deps resolved (react pinned ~19.2).
-COPY package.json ./
-COPY bun.lock ./
-RUN npm install --no-audit --no-fund --legacy-peer-deps
+# Install exactly the versions in package-lock.json (reviewed with the 7-day rule).
+# .npmrc carries legacy-peer-deps, the rule the lockfile was resolved with.
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --no-audit --no-fund
 
 # Build the SSR bundle.
 COPY . .
