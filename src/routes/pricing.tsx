@@ -4,7 +4,6 @@ import { motion } from "motion/react";
 
 import { CTABanner, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { pricingPlans } from "@/features/marketing/content";
 import { fadeUp, stagger } from "@/animations/presets";
@@ -20,11 +19,25 @@ export const Route = createFileRoute("/pricing")({
   component: PricingPage,
 });
 
+// Answers repeat what the contract and checkout already say. No fee numbers here: the quote
+// shows the fee and taxes before anyone funds a project.
 const faqs = [
-  { q: "When am I charged?", a: "Milestones are funded before work starts and released on acceptance. Platform fees apply to completed work only." },
-  { q: "What if scope changes?", a: "A scope change is a documented amendment with its own price and acceptance criteria. Nothing changes silently." },
-  { q: "Can I cancel mid-engagement?", a: "Yes, between milestones. Delivered work is settled through the resolution process." },
-  { q: "Do freelancers pay to join?", a: "No. Providers keep a published share of each accepted milestone." },
+  {
+    q: "When am I charged?",
+    a: "You fund the project before work starts. The money is held, and released milestone by milestone after you accept the work.",
+  },
+  {
+    q: "What if scope changes?",
+    a: "Scope changes are written down as a change order. Nothing changes silently.",
+  },
+  {
+    q: "Can I cancel mid-engagement?",
+    a: "Either side may cancel with 7 days notice. Funds that were not spent are refunded. The contract you sign has the exact terms.",
+  },
+  {
+    q: "What fees will I see?",
+    a: "The quote shows the platform fee and any taxes before you fund. Nothing is charged before you fund.",
+  },
 ];
 
 function PricingPage() {
@@ -54,7 +67,6 @@ function PricingPage() {
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">{plan.name}</h2>
-                {plan.highlighted ? <Badge>Most chosen</Badge> : null}
               </div>
               <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]">{plan.price}</p>
               <p className="text-sm text-muted-foreground">{plan.period}</p>
