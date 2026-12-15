@@ -99,7 +99,7 @@ function LegalCenterPage() {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-base font-semibold">{doc.title}</h3>
                     {review ? (
-                      <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-warning-foreground">
+                      <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-foreground">
                         {tr("Review")}
                       </span>
                     ) : null}

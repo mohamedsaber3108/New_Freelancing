@@ -63,8 +63,8 @@ function ProjectDetailPage() {
             </Panel>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Budget" value={money(data.budget)} />
-              <StatCard label="Paid" value={money(data.paid)} />
+              <StatCard label="Budget" value={<MoneyAmount amount={data.budget} currency="USD" maximumFractionDigits={0} />} />
+              <StatCard label="Paid" value={<MoneyAmount amount={data.paid} currency="USD" maximumFractionDigits={0} />} />
               <StatCard label="Started" value={data.startedAt} />
               <StatCard label="Due" value={data.dueAt} />
             </div>
@@ -100,7 +100,7 @@ function ProjectDetailPage() {
                               description="The client is notified and the review clock starts. Payment is released only after acceptance."
                               details={[
                                 { label: "Milestone", value: milestone.name },
-                                { label: "Amount", value: money(milestone.amount) },
+                                { label: "Amount", value: <MoneyAmount amount={milestone.amount} currency="USD" maximumFractionDigits={0} /> },
                                 { label: "Client", value: data.client },
                               ]}
                               acknowledgement="I confirm the work for this milestone is complete and ready for client review."

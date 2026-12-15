@@ -1,23 +1,28 @@
 import type { FaqItem } from "@/components/seo/json-ld";
 
-// Answers repeat what the contract and checkout already say. No fee numbers here: the quote
-// shows the fee and taxes before anyone funds a project. The cancellation answer names no notice
-// period because no policy text in the repo sets one; the signed contract holds the terms.
+// Each answer repeats what the backend does. The source of every sentence is listed in
+// docs/faq-sources.md, and a node test checks that the file lists every question here.
+// No fee numbers: the active fee schedule sets them and the quote shows them. No cancellation
+// period: the signed contract holds it.
 export const pricingFaqs: FaqItem[] = [
   {
     q: "When am I charged?",
-    a: "You fund the project before work starts. The money is held, and released milestone by milestone after you accept the work.",
+    a: "You pay for one milestone at a time. The first milestone is paid at checkout and the others are funded later. Funded money is held until the milestone is released.",
+  },
+  {
+    q: "When is the money released to the provider?",
+    a: "When you accept a milestone. If you do not respond after the provider submits it, it is accepted automatically after a set number of days. Asking for changes stops that timer, and so does a dispute.",
   },
   {
     q: "What if scope changes?",
-    a: "Scope changes are written down as a change order. Nothing changes silently.",
+    a: "Contracts say that scope changes are handled through written change orders.",
   },
   {
-    q: "Can I cancel mid-engagement?",
-    a: "The contract you sign sets the cancellation terms. Read them before you sign.",
+    q: "Can I cancel a milestone?",
+    a: "Before work starts on a funded milestone, the client can cancel it and the full amount is refunded. After work has started, the contract you sign sets the terms, and a dispute or an agreed partial refund is possible.",
   },
   {
     q: "What fees will I see?",
-    a: "The quote shows the platform fee and any taxes before you fund. Nothing is charged before you fund.",
+    a: "The quote shows the platform fee and any taxes before you pay.",
   },
 ];
