@@ -217,7 +217,7 @@ def book(client, slot_uuid, type_uuid, metering: str, questions: dict) -> Consul
 
 @transaction.atomic
 def confirm_paid(booking_id) -> ConsultationBooking:
-    """Hook for the payment settlement (not wired yet: see PR). Moves a paid booking on."""
+    """Called by finance settle_consultation_intent once the upfront payment succeeded."""
     b = ConsultationBooking.objects.select_for_update().get(pk=booking_id)
     if b.status == BookingStatus.PENDING_PAYMENT:
         b.status = BookingStatus.CONFIRMED

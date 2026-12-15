@@ -11,6 +11,7 @@ from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import services
@@ -310,6 +311,30 @@ class CompleteConsultationView(APIView):
             request.user, reference, s.validated_data["actualMinutes"], s.validated_data["notes"]
         )
         return Response(_booking_json(b))
+
+
+@extend_schema(tags=["buying"], request=None, responses=OK)
+class PayConsultationView(APIView):
+    """Pay the booking's server-side price upfront. The body carries no amount (only an
+    optional billing phone). The client only."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
+
+    def post(self, request, reference):
+        from apps.finance import funding
+
+        b = ConsultationBooking.objects.filter(reference=reference, client=request.user).first()
+        if b is None:
+            raise NotFound("Consultation not found.")
+        intent = funding.pay_consultation(
+            b, request.user, funding.billing_from(request.user, request.data)
+        )
+        b.refresh_from_db()
+        return Response(
+            {**_booking_json(b), "payment": {"intentId": str(intent.uuid), "status": intent.status}}
+        )
 
 
 @extend_schema(tags=["buying"], request=None, responses=OK)

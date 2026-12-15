@@ -262,6 +262,20 @@ def post_payout_confirmed(
 
 
 @transaction.atomic
+def post_consultation_payment(
+    reference: str, *, provider_user, amount: Decimal, currency: str = "EGP"
+) -> LedgerTransaction:
+    """A consultation paid upfront: cash in (escrow DR), owed to the expert (earnings CR)."""
+    escrow = _acct(ESCROW, AccountType.ASSET, None, currency)
+    earnings = _acct(PROVIDER_EARNINGS, AccountType.LIABILITY, provider_user, currency)
+    return post(
+        reference,
+        [(escrow, amount, ZERO), (earnings, ZERO, amount)],
+        kind="consultation_payment",
+        memo="Consultation paid",
+    )
+
+
 def post_link_payment(
     reference: str, *, provider_user, amount: Decimal, fee: Decimal, currency: str = "EGP"
 ) -> LedgerTransaction:

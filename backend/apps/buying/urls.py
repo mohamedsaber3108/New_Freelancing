@@ -10,6 +10,7 @@ from .views import (
     ExpertSlotsView,
     InvitedEstimateRequestsView,
     MyConsultationsView,
+    PayConsultationView,
     SolutionEstimateRequestsView,
     SquadProposalView,
     SubmitEstimateView,
@@ -54,6 +55,11 @@ urlpatterns = [
         "consultations/<str:reference>/complete",
         CompleteConsultationView.as_view(),
         name="consultation-complete",
+    ),
+    path(
+        "consultations/<str:reference>/pay",
+        PayConsultationView.as_view(),
+        name="consultation-pay",
     ),
     path(
         "consultations/<str:reference>/cancel",
