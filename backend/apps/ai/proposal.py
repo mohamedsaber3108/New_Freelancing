@@ -9,7 +9,8 @@ Given a client's project text and the signed-in freelancer's own provider profil
   5. drafts a personalised proposal letter.
 
 Principles (same as the rest of apps.ai): the structured analysis is deterministic and is the
-source of truth; the LLM provider may only improve the wording of the letter. Nothing is sent
+source of truth; a model may only improve the wording of the letter, and only through the async
+`proposal.draft` engine. Nothing is sent
 to the client — the freelancer reviews, edits and sends it themselves.
 """
 
@@ -18,8 +19,6 @@ from __future__ import annotations
 from decimal import Decimal
 
 from apps.discovery import extraction
-
-from .providers import refine
 
 _MILESTONE_TEMPLATES = {
     "build": [
@@ -173,14 +172,9 @@ def build_proposal(user, project_text: str, client_name: str = "") -> dict:
             f"Best regards,\n{name}".strip(),
         ]
     )
-    letter = refine(
-        draft,
-        prompt=(
-            "Improve the wording of this freelance proposal. Keep every fact, skill, step and "
-            "question exactly as given. Do not add experience, prices or promises."
-        ),
-        context={"skills": matched, "goal": brief["goal"]},
-    )
+    # The letter is the deterministic draft. Wording by a model is the async `proposal.draft`
+    # engine (apps.ai.dalel.proposal); no model call runs in the request.
+    letter = draft
 
     return {
         "requirements": {
