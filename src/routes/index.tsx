@@ -20,6 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { HomeMetrics } from "@/features/help/home-metrics";
 import { useI18n } from "@/i18n/provider";
 import { caseStudies, journeySteps, solveWays } from "@/features/marketing/content";
 import {
@@ -397,6 +398,7 @@ function LandingPage() {
               ))}
             </dl>
           </div>
+          <HomeMetrics />
         </Section>
 
         {/* 13 — Outcomes */}

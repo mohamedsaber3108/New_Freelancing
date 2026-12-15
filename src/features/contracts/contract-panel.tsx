@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/design-system/primitives";
+import { RehirePanel } from "@/features/buying/rehire-panel";
 import { useContractDiff, useEngagementMutation, useLegalContract } from "@/hooks/use-engagement";
 import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
@@ -197,5 +198,14 @@ export function ContractPanel({ contractId }: { contractId: string }) {
       </p>
     );
   }
-  return <ContractBody c={query.data} />;
+  return (
+    <div className="space-y-4">
+      <ContractBody c={query.data} />
+      <RehirePanel
+        contractId={contractId}
+        myRole={query.data.myRole}
+        completedProject={query.data.completedProject}
+      />
+    </div>
+  );
 }

@@ -8,7 +8,7 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
+Totals: real 182, partial 2, mock 27, hidden 11 (of 222 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 | `/admin/engines` | `src/routes/admin.engines.tsx` | real | All API paths served by backend |
 | `/admin/finance` | `src/routes/admin.finance.tsx` | real | All API paths served by backend |
 | `/admin/flags` | `src/routes/admin.flags.tsx` | real | All API paths served by backend |
+| `/admin/fraud` | `src/routes/admin.fraud.tsx` | real | All API paths served by backend |
 | `/admin/growth` | `src/routes/admin.growth.tsx` | real | All API paths served by backend |
 | `/admin` | `src/routes/admin.index.tsx` | real | All API paths served by backend |
 | `/admin/moderation` | `src/routes/admin.moderation.tsx` | real | All API paths served by backend |
@@ -35,6 +36,7 @@ Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 | `/admin` | `src/routes/admin.tsx` | real | All API paths served by backend |
 | `/admin/users` | `src/routes/admin.users.tsx` | real | All API paths served by backend |
 | `/admin/verification` | `src/routes/admin.verification.tsx` | real | All API paths served by backend |
+| `/admin/vetting` | `src/routes/admin.vetting.tsx` | real | All API paths served by backend |
 | `/blog/$slug` | `src/routes/blog.$slug.tsx` | real | Static content, no API call |
 | `/blog` | `src/routes/blog.index.tsx` | real | Static content, no API call |
 | `/business/analytics` | `src/routes/business.analytics.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
@@ -64,7 +66,7 @@ Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 | `/checkout/return` | `src/routes/checkout.return.tsx` | real | All API paths served by backend |
 | `/checkout/success` | `src/routes/checkout.success.tsx` | hidden | Reached only after checkout |
 | `/client/calendar` | `src/routes/client.calendar.tsx` | real | All API paths served by backend |
-| `/client/consultations` | `src/routes/client.consultations.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/client/consultations` | `src/routes/client.consultations.tsx` | real | Static content, no API call |
 | `/client/discover` | `src/routes/client.discover.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client/disputes` | `src/routes/client.disputes.tsx` | real | Static content, no API call |
 | `/client/documents` | `src/routes/client.documents.tsx` | real | All API paths served by backend |
@@ -82,6 +84,7 @@ Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 | `/client/services` | `src/routes/client.services.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client/settings` | `src/routes/client.settings.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client/solutions` | `src/routes/client.solutions.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/client/squad` | `src/routes/client.squad.tsx` | real | All API paths served by backend |
 | `/client/talent` | `src/routes/client.talent.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client/teams` | `src/routes/client.teams.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
 | `/client` | `src/routes/client.tsx` | real | Static content, no API call |
@@ -138,8 +141,10 @@ Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 | `/freelancer/capacity` | `src/routes/freelancer.capacity.tsx` | real | All API paths served by backend |
 | `/freelancer/case-studies` | `src/routes/freelancer.case-studies.tsx` | real | All API paths served by backend |
 | `/freelancer/clients` | `src/routes/freelancer.clients.tsx` | real | All API paths served by backend |
+| `/freelancer/consultations` | `src/routes/freelancer.consultations.tsx` | real | Static content, no API call |
 | `/freelancer/crm` | `src/routes/freelancer.crm.tsx` | real | All API paths served by backend |
 | `/freelancer/earnings` | `src/routes/freelancer.earnings.tsx` | real | All API paths served by backend |
+| `/freelancer/estimates` | `src/routes/freelancer.estimates.tsx` | real | All API paths served by backend |
 | `/freelancer/growth` | `src/routes/freelancer.growth.tsx` | real | All API paths served by backend |
 | `/freelancer` | `src/routes/freelancer.index.tsx` | real | All API paths served by backend |
 | `/freelancer/invoices` | `src/routes/freelancer.invoices.tsx` | real | All API paths served by backend |
@@ -161,10 +166,12 @@ Totals: real 174, partial 2, mock 28, hidden 11 (of 215 files).
 | `/freelancer/skills` | `src/routes/freelancer.skills.tsx` | real | All API paths served by backend |
 | `/freelancer` | `src/routes/freelancer.tsx` | real | Static content, no API call |
 | `/help` | `src/routes/help.tsx` | real | Static content, no API call |
+| `/help_/$slug` | `src/routes/help_.$slug.tsx` | real | Static content, no API call |
 | `/help_/delivery-success-score` | `src/routes/help_.delivery-success-score.tsx` | real | Static content, no API call |
 | `/hire/$skill/$city` | `src/routes/hire.$skill.$city.tsx` | real | Static content, no API call |
 | `/how-it-works` | `src/routes/how-it-works.tsx` | real | Static content, no API call |
 | `/` | `src/routes/index.tsx` | real | All API paths served by backend |
+| `/interviews` | `src/routes/interviews.tsx` | real | Static content, no API call |
 | `/legal/acceptable-use` | `src/routes/legal.acceptable-use.tsx` | real | Static content, no API call |
 | `/legal/ai-data-use` | `src/routes/legal.ai-data-use.tsx` | real | Static content, no API call |
 | `/legal/business-terms` | `src/routes/legal.business-terms.tsx` | real | Static content, no API call |

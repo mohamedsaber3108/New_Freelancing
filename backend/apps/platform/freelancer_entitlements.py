@@ -4,8 +4,9 @@ Freelancer Pro entitlements and the monthly proposal quota (Spec 10 tasks 6 and 
 * Pro is a `billing.Subscription` with plan `freelancer_pro`. The whole feature is off until
   `FREELANCER_PRO_ENABLED` is set; while it is off nobody has an entitlement and no price shows.
 * Prices are owner data (`FreelancerPlanPrice`). No row is seeded, so nothing is priced.
-* The free monthly proposal limit is `FREELANCER_FREE_PROPOSALS_PER_MONTH`. 0 means no limit.
-  default taken, owner may change (the number is an open owner decision). There are no paid
+* The free monthly proposal limit is `FREELANCER_FREE_PROPOSALS_PER_MONTH` (spec default 30, 0
+  means no limit). It is enforced only while FREELANCER_PRO_ENABLED is on, so turning Pro on is
+  the one switch that starts both the limit and the way out of it. There are no paid
   per-proposal credits: a Pro subscription lifts the limit, nothing else does.
 """
 
@@ -46,7 +47,11 @@ def has_entitlement(user, name: str) -> bool:
 
 
 def monthly_limit() -> int:
-    return max(0, int(getattr(settings, "FREELANCER_FREE_PROPOSALS_PER_MONTH", 0) or 0))
+    """Free proposals per month. 0 = no limit. The limit only applies while Pro is on, because Pro
+    is the only way to lift it: a limit nobody can buy out of would be a trap, not a plan."""
+    if not pro_enabled():
+        return 0
+    return max(0, int(getattr(settings, "FREELANCER_FREE_PROPOSALS_PER_MONTH", 30) or 0))
 
 
 def _month_start():

@@ -52,6 +52,7 @@ class MilestoneChangesView(Base):
 
 class _Reason(drf.Serializer):
     reason = drf.CharField(max_length=2000)
+    reasonCode = drf.CharField(max_length=40, required=False, default="other")  # noqa: N815
 
 
 @extend_schema(tags=["engagement"], request=_Reason)
@@ -59,7 +60,12 @@ class MilestoneDisputeView(Base):
     def post(self, request, milestone_id):
         s = _Reason(data=request.data)
         s.is_valid(raise_exception=True)
-        d = delivery.open_dispute(request.user, milestone_id, s.validated_data["reason"])
+        d = delivery.open_dispute(
+            request.user,
+            milestone_id,
+            s.validated_data["reason"],
+            s.validated_data["reasonCode"],
+        )
         return Response({"disputeId": str(d.uuid), "status": d.status}, status=201)
 
 

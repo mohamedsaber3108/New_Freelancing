@@ -12,15 +12,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateBooking } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
+import { METERING } from "@/features/buying/buying-logic";
+import { buyingFor } from "@/i18n/buying";
 import type { BookingConfirmation, ExpertProfile } from "@/types/offering";
 
 export function BookingFlow({ expert }: { expert: ExpertProfile }) {
-  const { tr } = useI18n();
+  const { tr, locale } = useI18n();
   const firstType = expert.consultationTypes[0];
   const [typeId, setTypeId] = useState(firstType?.id ?? "");
   const [slot, setSlot] = useState<{ id: string; date: string; time: string } | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [email, setEmail] = useState("");
+  const [metering, setMetering] = useState<"per_slot" | "per_minute">("per_slot");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const booking = useCreateBooking();
@@ -51,6 +54,7 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
         time: slot.time,
         answers,
         email,
+        metering,
       });
       setConfirmation(result);
     } catch {
@@ -188,6 +192,21 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
               <FieldError message={errors[question.id]} />
             </div>
           ))}
+          <fieldset className="space-y-1.5" data-testid="booking-metering">
+            <legend className="text-sm font-medium">{buyingFor(locale).conMetering}</legend>
+            {METERING.map((m) => (
+              <label key={m} className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="booking-metering"
+                  value={m}
+                  checked={metering === m}
+                  onChange={() => setMetering(m)}
+                />
+                {m === "per_minute" ? buyingFor(locale).conPerMinute : buyingFor(locale).conPerSlot}
+              </label>
+            ))}
+          </fieldset>
           <div className="space-y-1.5">
             <Label htmlFor="booking-email">Email for the invite</Label>
             <Input

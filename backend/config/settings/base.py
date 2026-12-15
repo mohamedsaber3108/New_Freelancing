@@ -624,9 +624,10 @@ LIFECYCLE_SCAN_BATCH = config("LIFECYCLE_SCAN_BATCH", default=500, cast=int)
 FREELANCER_FEED_USE_INDEX = config("FREELANCER_FEED_USE_INDEX", default=False, cast=bool)
 # Saved-search alerts when a request opens.
 FREELANCER_ALERTS_ENABLED = config("FREELANCER_ALERTS_ENABLED", default=False, cast=bool)
-# Free proposals sent per calendar month. 0 = no limit. The number is an owner decision (open).
+# Free proposals sent per calendar month (spec default 30, 0 = no limit). Enforced only while
+# FREELANCER_PRO_ENABLED is on.
 FREELANCER_FREE_PROPOSALS_PER_MONTH = config(
-    "FREELANCER_FREE_PROPOSALS_PER_MONTH", default=0, cast=int
+    "FREELANCER_FREE_PROPOSALS_PER_MONTH", default=30, cast=int
 )
 # Freelancer Pro. Prices are set by the owner in the database; none are seeded.
 FREELANCER_PRO_ENABLED = config("FREELANCER_PRO_ENABLED", default=False, cast=bool)

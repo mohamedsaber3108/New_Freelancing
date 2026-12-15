@@ -130,6 +130,11 @@ urlpatterns = [
     path("staff/flags", admin_ops.StaffFlagsView.as_view(), name="staff-flags"),
     path("staff/flags/<str:key>", admin_ops.StaffFlagSetView.as_view(), name="staff-flag-set"),
     path("staff/config", admin_ops.StaffConfigView.as_view(), name="staff-config"),
+    path(
+        "staff/config/runtime",
+        admin_ops.StaffRuntimeConfigView.as_view(),
+        name="staff-config-runtime",
+    ),
     path("staff/audit/export", admin_ops.StaffAuditExportView.as_view(), name="staff-audit-export"),
     path(
         "staff/finance/approvals/<uuid:uuid>/decision",

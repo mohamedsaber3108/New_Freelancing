@@ -16,6 +16,7 @@ import { useAdminT, type AdminMessageKey } from "@/i18n/admin";
 import { IS_MOCK_TRANSPORT, toApiError } from "@/services/api-client";
 import { staffControl, type ConfigView } from "@/services/staff-control";
 
+import { RuntimeConfigForms } from "./runtime-config";
 import { Heading, LiveOnly, ReasonDialog, failToast } from "./users-pages";
 
 const WHOLE = new Set(["auto_release_days", "warranty_days"]);
@@ -137,37 +138,7 @@ export function AdminConfigPage() {
         {(config) => (
           <>
             <FeesForm key={JSON.stringify(config.fees.values)} config={config} />
-            <section className="grid gap-2" aria-labelledby="cfg-ro">
-              <h2 id="cfg-ro" className="text-lg font-semibold">
-                {t("admin.ctl.cfg.readonly")}
-              </h2>
-              <p className="text-sm text-muted-foreground">{t("admin.ctl.cfg.readonly.lead")}</p>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                {Object.entries(config.readOnly.aiBudgetsUsd).map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="text-muted-foreground">
-                      <bdi dir="ltr">{k}</bdi>
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">${v}</bdi>
-                    </dd>
-                  </div>
-                ))}
-                {config.readOnly.ranking ? (
-                  <div className="contents">
-                    <dt className="text-muted-foreground">{t("admin.ctl.cfg.ranking")}</dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        {config.readOnly.ranking.version}:{" "}
-                        {Object.entries(config.readOnly.ranking.weights)
-                          .map(([k, v]) => `${k} ${v}`)
-                          .join(", ")}
-                      </bdi>
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
-            </section>
+            <RuntimeConfigForms key={JSON.stringify(config.runtime)} runtime={config.runtime} />
           </>
         )}
       </AsyncState>
