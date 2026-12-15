@@ -65,6 +65,12 @@ def members_of(room: CallRoom) -> list:
     """Everyone who may join: the conversation members, or the project's client and provider."""
     if room.conversation_id:
         return list(room.conversation.members.all())
+    if room.consultation_id:
+        b = room.consultation
+        return [b.client, b.expert.provider.owner_user]
+    if room.interview_id:
+        i = room.interview
+        return [i.client, i.provider.owner_user]
     project = room.project
     people = [project.client_user]
     if project.provider_id and project.provider.owner_user_id:
@@ -91,13 +97,46 @@ def get_room_for(user, room_uuid) -> CallRoom:
 
 # ── rooms ───────────────────────────────────────────────────────────────────────
 @transaction.atomic
-def open_room(user, *, conversation_id: str = "", project_id: str = "") -> CallRoom:
-    """Start a call for a conversation or a project the user belongs to. One open room per
-    context: asking again returns the room that is already open."""
+def open_room(
+    user,
+    *,
+    conversation_id: str = "",
+    project_id: str = "",
+    consultation_ref: str = "",
+    interview_id: str = "",
+) -> CallRoom:
+    """Start a call for a conversation, a project, a paid consultation or a confirmed interview
+    the user belongs to. One open room per context: asking again returns the room that is open."""
     require_enabled()
-    if bool(conversation_id) == bool(project_id):
-        raise CallError("Send either conversationId or projectId.")
-    if conversation_id:
+    if sum(bool(x) for x in (conversation_id, project_id, consultation_ref, interview_id)) != 1:
+        raise CallError("Send one of conversationId, projectId, consultationRef or interviewId.")
+    if consultation_ref:
+        from django.db.models import Q
+
+        from apps.buying.models import BookingStatus, ConsultationBooking
+
+        ctx = ConsultationBooking.objects.filter(
+            Q(client=user) | Q(expert__provider__owner_user=user),
+            reference=consultation_ref,
+            status=BookingStatus.CONFIRMED,
+        ).first()
+        lookup = {"consultation": ctx}
+    elif interview_id:
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        from django.db.models import Q
+
+        from apps.engagement.models import InterviewSchedule, InterviewStatus
+
+        try:
+            ctx = InterviewSchedule.objects.filter(
+                Q(client=user) | Q(provider__owner_user=user),
+                uuid=interview_id,
+                status=InterviewStatus.CONFIRMED,
+            ).first()
+        except (ValueError, DjangoValidationError):
+            ctx = None
+        lookup = {"interview": ctx}
+    elif conversation_id:
         from apps.platform.models import Conversation
 
         ctx = Conversation.objects.filter(uuid=conversation_id, members=user).first()
