@@ -99,6 +99,10 @@ def accept_milestone(milestone, *, user=None, note="") -> Acceptance:
     milestone.save(update_fields=["acceptance", "payment", "progress", "updated_at"])
 
     _release_escrow(milestone)
+    # Legacy writer: keep the milestone state machine in step with payment/acceptance above.
+    from apps.engine.fsm import sync_milestone_state
+
+    sync_milestone_state(milestone)
 
     project = milestone.project
     _recompute_project_progress(project)

@@ -62,6 +62,31 @@ export type StaffVerificationRow = {
 
 export type StaffVerificationEvidence = StaffVerificationRow & { note: string };
 
+export type StaffEngine = {
+  name: string;
+  queue: "critical" | "default" | "ai" | "bulk";
+  timeout_s: number;
+  max_retries: number;
+  budget: string;
+  last_run_at: string | null;
+  /** 0 to 1, or null when no run finished in the last 24 hours. */
+  success_rate_24h: number | null;
+  p95_duration_ms: number | null;
+  dead_letter_count: number;
+};
+
+export type StaffEngineRun = {
+  uuid: string;
+  engine: string;
+  status: string;
+  attempts: number;
+  idem_key: string;
+  error: string;
+  duration_ms: number;
+  created_at: string;
+  finished_at: string | null;
+};
+
 export type StaffListQuery = Record<string, string | number | boolean | undefined>;
 
 export const staffService = {
@@ -84,6 +109,17 @@ export const staffService = {
     apiRequest<{ uuid: string; status: string }>(`/staff/verifications/${uuid}/decision`, {
       method: "POST",
       body: { decision, reason },
+    }),
+  engines: async (): Promise<StaffEngine[]> => {
+    const body = await apiRequest<{ engines: StaffEngine[] }>("/staff/engines");
+    return body.engines;
+  },
+  engineRuns: (query: StaffListQuery) => apiList<StaffEngineRun>("/staff/engine-runs", { query }),
+  /** Re-queue a failed run. Needs a fresh step-up (the transport asks for the password). */
+  retryEngineRun: (uuid: string, reason: string) =>
+    apiRequest<{ uuid: string; status: string }>(`/staff/engine-runs/${uuid}/retry`, {
+      method: "POST",
+      body: { reason },
     }),
   /** Total rows of one staff list. Asks for one row, reads `count`. */
   count: async (path: string): Promise<number> => {

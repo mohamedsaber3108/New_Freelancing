@@ -10,6 +10,7 @@ from rest_framework import serializers
 from apps.accounts.models import VerificationCase
 from apps.core.models import AuditLog
 from apps.engagement.models import ClientRequest, ContractRecord, Dispute
+from apps.engine.models import EngineRun
 from apps.organizations.models import Organization
 
 User = get_user_model()
@@ -215,3 +216,29 @@ class StaffAuditSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = fields
+
+
+class StaffEngineRunSerializer(serializers.ModelSerializer):
+    error = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EngineRun
+        fields = [
+            "uuid",
+            "engine",
+            "status",
+            "attempts",
+            "idem_key",
+            "error",
+            "duration_ms",
+            "cost_usd",
+            "tokens_in",
+            "tokens_out",
+            "created_at",
+            "started_at",
+            "finished_at",
+        ]
+        read_only_fields = fields
+
+    def get_error(self, obj) -> str:
+        return obj.error[:500]

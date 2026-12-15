@@ -29,6 +29,8 @@ celery==5.4.0                                   # background jobs + beat schedul
 kombu==5.6.2                                    # pin: kombu 5.7 needs redis-py>=6.1, we pin redis==5.2.1
 redis==5.2.1                                    # broker + cache + locks
 django-redis==5.4.0                             # Django cache backend on Redis
+django-celery-beat==2.9.0                       # DB-backed periodic schedules, editable in admin
+django-fsm-2==4.2.4                             # state machines (4.3.0 would pull Django 6; Django stays pinned)
 
 # --- Image handling (avatars, uploads) ---
 Pillow>=11.1,<13                                 # >=12.3 provides py3.14 wheels; 11.x for py3.12

@@ -21,6 +21,8 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
+from django_fsm import FSMField, FSMModelMixin, transition
 
 from apps.core.models import BaseModel
 
@@ -169,7 +171,44 @@ class MilestoneAcceptance(models.TextChoices):
     ACCEPTED = "accepted", "Accepted"
 
 
-class Milestone(BaseModel):
+class MilestoneState(models.TextChoices):
+    DRAFT = "draft", "Draft"
+    FUNDED = "funded", "Funded"
+    IN_PROGRESS = "in_progress", "In progress"
+    SUBMITTED = "submitted", "Submitted"
+    REVISION_REQUESTED = "revision_requested", "Revision requested"
+    ACCEPTED = "accepted", "Accepted"
+    RELEASED = "released", "Released"
+    DISPUTED = "disputed", "Disputed"
+    REFUNDED = "refunded", "Refunded"
+    SPLIT = "split", "Split"
+
+
+_S = MilestoneState
+# States from which a dispute may be opened (anything still in play, before money has settled).
+_DISPUTABLE = [_S.FUNDED, _S.IN_PROGRESS, _S.SUBMITTED, _S.REVISION_REQUESTED, _S.ACCEPTED]
+
+
+def milestone_state_from_legacy(payment: str, acceptance: str, progress: int = 0) -> str:
+    """Map the old `payment` + `acceptance` pair onto the single FSM state."""
+    if payment == MilestonePayment.RELEASED:
+        return _S.RELEASED
+    if acceptance == MilestoneAcceptance.ACCEPTED:
+        return _S.ACCEPTED
+    if acceptance == MilestoneAcceptance.IN_REVIEW:
+        return _S.SUBMITTED
+    if payment == MilestonePayment.FUNDED:
+        return _S.IN_PROGRESS if progress > 0 else _S.FUNDED
+    return _S.DRAFT
+
+
+class Milestone(FSMModelMixin, BaseModel):
+    """
+    `state` is the state machine (django-fsm-2, protected: change it only through the
+    transition methods). `payment` and `acceptance` are the legacy fields: other code still
+    reads them, so every transition keeps them in step. Do not remove them yet.
+    """
+
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="milestones")
     name = models.CharField(max_length=255)
     due = models.DateField(null=True, blank=True)
@@ -182,12 +221,72 @@ class Milestone(BaseModel):
     acceptance = models.CharField(
         max_length=12, choices=MilestoneAcceptance.choices, default=MilestoneAcceptance.PENDING
     )
+    state = FSMField(
+        max_length=20,
+        choices=MilestoneState.choices,
+        default=_S.DRAFT,
+        protected=True,
+        db_index=True,
+    )
     deliverable_labels = models.JSONField(default=list, blank=True)
     position = models.PositiveIntegerField(default=0)
 
     class Meta:
         db_table = "engagement_milestone"
         ordering = ["position"]
+
+    def save(self, *args, **kwargs):
+        # A row created with legacy values (builders, fixtures) starts in the matching state.
+        if self._state.adding and self.state == _S.DRAFT:
+            self.__dict__["state"] = milestone_state_from_legacy(
+                self.payment, self.acceptance, self.progress
+            )
+        super().save(*args, **kwargs)
+
+    @transition(field=state, source=_S.DRAFT, target=_S.FUNDED)
+    def fund(self):
+        self.payment = MilestonePayment.FUNDED
+
+    @transition(field=state, source=_S.FUNDED, target=_S.IN_PROGRESS)
+    def start(self):
+        pass
+
+    @transition(field=state, source=_S.IN_PROGRESS, target=_S.SUBMITTED)
+    def submit(self):
+        self.acceptance = MilestoneAcceptance.IN_REVIEW
+
+    @transition(field=state, source=_S.SUBMITTED, target=_S.ACCEPTED)
+    def accept(self):
+        self.acceptance = MilestoneAcceptance.ACCEPTED
+        self.progress = 100
+
+    @transition(field=state, source=_S.SUBMITTED, target=_S.REVISION_REQUESTED)
+    def request_revision(self):
+        self.acceptance = MilestoneAcceptance.PENDING
+
+    @transition(field=state, source=_S.REVISION_REQUESTED, target=_S.IN_PROGRESS)
+    def resume(self):
+        pass
+
+    @transition(field=state, source=_S.ACCEPTED, target=_S.RELEASED)
+    def release(self):
+        self.payment = MilestonePayment.RELEASED
+
+    @transition(field=state, source=_DISPUTABLE, target=_S.DISPUTED)
+    def dispute(self):
+        pass
+
+    @transition(field=state, source=_S.DISPUTED, target=_S.RELEASED)
+    def resolve_release(self):
+        self.payment = MilestonePayment.RELEASED
+
+    @transition(field=state, source=_S.DISPUTED, target=_S.REFUNDED)
+    def resolve_refund(self):
+        pass
+
+    @transition(field=state, source=_S.DISPUTED, target=_S.SPLIT)
+    def resolve_split(self):
+        pass
 
 
 class DeliverableStatus(models.TextChoices):
@@ -344,6 +443,9 @@ class ContractRecord(BaseModel):
 
 # ── Dispute ────────────────────────────────────────────────────────────────────
 class Dispute(BaseModel):
+    """Status moves through the transition methods below (open -> evidence -> mediation ->
+    escalated -> resolved). The field is not `protected` yet: legacy code assigns it directly."""
+
     project = models.ForeignKey(
         Project, on_delete=models.SET_NULL, null=True, blank=True, related_name="disputes"
     )
@@ -356,9 +458,7 @@ class Dispute(BaseModel):
     )
     project_label = models.CharField(max_length=255, blank=True, default="")
     reason = models.TextField(blank=True, default="")
-    status = models.CharField(
-        max_length=12, default="open"
-    )  # open|evidence|mediation|escalated|resolved
+    status = FSMField(max_length=12, default="open")  # open|evidence|mediation|escalated|resolved
     amount = models.CharField(max_length=120, blank=True, default="")
     evidence = models.JSONField(default=list, blank=True)
     deliverables = models.JSONField(default=list, blank=True)
@@ -369,6 +469,24 @@ class Dispute(BaseModel):
     class Meta:
         db_table = "engagement_dispute"
         ordering = ["-created_at"]
+
+    @transition(field=status, source="open", target="evidence")
+    def collect_evidence(self):
+        pass
+
+    @transition(field=status, source=["open", "evidence"], target="mediation")
+    def start_mediation(self):
+        pass
+
+    @transition(field=status, source=["evidence", "mediation"], target="escalated")
+    def escalate(self):
+        pass
+
+    @transition(
+        field=status, source=["open", "evidence", "mediation", "escalated"], target="resolved"
+    )
+    def resolve(self):
+        pass
 
 
 # ── Procurement (enterprise) ──────────────────────────────────────────────────
@@ -417,9 +535,9 @@ class Proposal(BaseModel):
     price = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
     currency = models.CharField(max_length=3, blank=True, default="")
     timeline = models.CharField(max_length=120, blank=True, default="")
-    status = models.CharField(
-        max_length=12, choices=ProposalStatus.choices, default=ProposalStatus.DRAFT
-    )
+    # Moves through the transition methods below. Not `protected` yet: the freelancer views
+    # still assign it directly and write their own audit rows.
+    status = FSMField(max_length=12, choices=ProposalStatus.choices, default=ProposalStatus.DRAFT)
     sent_at = models.DateTimeField(null=True, blank=True)
     withdrawn_at = models.DateTimeField(null=True, blank=True)
 
@@ -434,6 +552,26 @@ class Proposal(BaseModel):
                 name="uniq_live_proposal_per_request",
             )
         ]
+
+    @transition(field=status, source=ProposalStatus.DRAFT, target=ProposalStatus.SENT)
+    def send(self):
+        self.sent_at = timezone.now()
+
+    @transition(
+        field=status,
+        source=[ProposalStatus.DRAFT, ProposalStatus.SENT],
+        target=ProposalStatus.WITHDRAWN,
+    )
+    def withdraw(self):
+        self.withdrawn_at = timezone.now()
+
+    @transition(field=status, source=ProposalStatus.SENT, target=ProposalStatus.ACCEPTED)
+    def accept(self):
+        pass
+
+    @transition(field=status, source=ProposalStatus.SENT, target=ProposalStatus.REJECTED)
+    def reject(self):
+        pass
 
 
 # ── Integration (connected systems) ────────────────────────────────────────────

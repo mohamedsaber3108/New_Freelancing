@@ -149,6 +149,7 @@ PERMISSIONS: dict[str, list[str]] = {
         "admin.access",
         "moderation.manage",
         "config.manage",
+        "engine.retry",
         "featureflag.manage",
         "audit.read",
         "support.manage",
@@ -565,6 +566,7 @@ STEP_UP_ACTIONS: set[str] = {
     "user.suspend",
     "verification.decide",
     "security.manage",
+    "engine.retry",
 }
 
 # Actions an AI agent may never auto-execute (require human approval).

@@ -39,7 +39,8 @@ case "$ROLE" in
     ;;
   worker)
     wait_for_db
-    exec celery -A config worker -l info --concurrency "${CELERY_CONCURRENCY:-4}"
+    exec celery -A config worker -l info -Q "${CELERY_QUEUES:-critical,default,ai,bulk}" \
+      --concurrency "${CELERY_CONCURRENCY:-4}"
     ;;
   beat)
     wait_for_db

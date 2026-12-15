@@ -39,6 +39,7 @@ export type Permission =
   | "compliance.manage"
   | "dispute.manage"
   | "audit.read"
+  | "config.manage"
   | "verification.review"
   | "verification.decide"
   | "user.suspend";
