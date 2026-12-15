@@ -385,8 +385,8 @@ def _pick(lang: str, en: str, ar: str = "") -> str:
 
 
 def _provider_image(provider) -> str:
-    """Absolute URL of the provider owner's avatar, or "" (the page then uses the site default).
-    There is no image service and no generated image: only an uploaded avatar is ever used.
+    """Absolute URL of the provider owner's avatar, or "". With "" the frontend uses the card it
+    generates from this meta (src/routes/og.$kind.$ident.tsx, 1200x630 PNG).
     Services have no cover field, so a service page uses its provider's avatar too."""
     owner = getattr(provider, "owner_user", None)
     avatar = getattr(owner, "avatar", None)

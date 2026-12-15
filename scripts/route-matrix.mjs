@@ -32,6 +32,7 @@ export const OVERRIDES = {
   "/__root": ["hidden", "Root layout, not a page"],
   "/oauth/google/callback": ["hidden", "OAuth redirect target, never linked"],
   "/sitemap.xml": ["hidden", "Generated XML file"],
+  "/og/$kind/$ident": ["hidden", "Generated Open Graph PNG for crawlers"],
   "/forbidden": ["hidden", "Error page"],
   "/maintenance": ["hidden", "Error page"],
   "/offline": ["hidden", "Error page"],

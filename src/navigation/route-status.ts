@@ -181,6 +181,7 @@ export const ROUTE_STATUS: Record<string, RouteStatus> = {
   "/notifications": "real",
   "/oauth/google/callback": "hidden",
   "/offline": "hidden",
+  "/og/$kind/$ident": "hidden",
   "/onboarding": "real",
   "/pay/$token": "real",
   "/pricing": "real",

@@ -247,7 +247,10 @@ type MetaOptions = {
   jsonLd?: JsonLd | JsonLd[];
 };
 
-/** Static branded preview image (public/og-default.png). No per-entity image service exists yet. */
+/**
+ * Static branded preview image (public/og-default.png), for pages without their own card. Catalog
+ * list and detail pages use the generated card instead (src/routes/og.$kind.$ident.tsx).
+ */
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
 
 /** Shared head() builder: title, description, OpenGraph, Twitter, canonical, JSON-LD. */

@@ -1,17 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 
-import { CTABanner, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
+import { CTABanner, PageHero, Section, SectionIntro } from "@/components/marketing/page-kit";
+import { listRoute } from "@/components/seo/catalog-head";
 import { categories } from "@/features/marketing/content";
 import { fadeUp, stagger } from "@/animations/presets";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/categories")({
-  head: () =>
-    meta(
-      "Categories — every discipline on the platform",
-      "Browse talent, services, solutions and teams by discipline, from engineering and data to growth, commerce and advisory.",
-    ),
+  ...listRoute("categories"),
   component: CategoriesPage,
 });
 
