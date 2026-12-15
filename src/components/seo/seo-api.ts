@@ -63,7 +63,24 @@ export async function loadPageMeta(
   }
 }
 
+export type LandingPriceStats = {
+  available: boolean;
+  cluster: string;
+  minSample: number;
+  rows: { scope: string; currency: string; sample: number; p25: string; p50: string; p75: string }[];
+};
+
+export type LandingFaq = {
+  slug: string;
+  questionEn: string;
+  answerEn: string;
+  questionAr: string;
+  answerAr: string;
+};
+
 export type LandingPage = {
+  priceStats: LandingPriceStats | null;
+  faqs: LandingFaq[];
   indexable: boolean;
   robots: string;
   minimum: number;

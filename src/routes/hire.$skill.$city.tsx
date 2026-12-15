@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { Section, meta } from "@/components/marketing/page-kit";
+import { LandingFaqs, LandingPriceStats } from "@/components/seo/landing-extras";
 import { loadLanding } from "@/components/seo/seo-api";
 import { EmptyState } from "@/components/states/state-views";
 import { Rating } from "@/design-system/primitives";
@@ -11,7 +12,8 @@ import { PublicShell } from "@/layouts/public-shell";
  * Programmatic landing page: providers who list one skill and work from one city.
  * The API decides whether the page may be indexed (apps/growth/seo.py::landing_decision): below
  * the minimum number of visible providers the page carries `noindex` and stays out of the sitemap.
- * Only real provider fields are shown. Price statistics and help-centre FAQs are not shown yet.
+ * Only real provider fields are shown, plus price statistics (only rows with enough accepted
+ * proposals) and published help-centre FAQs, each from the API.
  */
 export const Route = createFileRoute("/hire/$skill/$city")({
   loader: ({ params }) => loadLanding(params.skill, params.city),
@@ -92,6 +94,12 @@ function HirePage() {
           </ul>
         )}
       </Section>
+      {providers.length > 0 ? (
+        <Section className="space-y-8 pt-0">
+          <LandingPriceStats stats={data?.priceStats} city={data?.city.name || params.city} />
+          <LandingFaqs faqs={data?.faqs} />
+        </Section>
+      ) : null}
     </PublicShell>
   );
 }

@@ -619,6 +619,17 @@ export const phrasesAr: Record<string, string> = {
   "No public providers match this skill and city yet.":
     "لا يوجد مقدّمو خدمات معلنون لهذه المهارة وهذه المدينة بعد.",
   "No reviews yet": "لا توجد تقييمات بعد",
+  "What similar work costs": "تكلفة الأعمال المشابهة",
+  "Size of request": "حجم الطلب",
+  "Lower quarter": "الربع الأدنى",
+  "Upper quarter": "الربع الأعلى",
+  "Accepted proposals": "العروض المقبولة",
+  "Small request": "طلب صغير",
+  "Medium request": "طلب متوسط",
+  "Large request": "طلب كبير",
+  "Prices are what clients accepted on USAM for this kind of work. They are not limited to": "هذه الأسعار هي ما قبله العملاء على أُسام لهذا النوع من العمل، وهي غير مقتصرة على",
+  "A row appears only when enough proposals back it.": "لا يظهر صف إلا عندما تدعمه عروض كافية.",
+  "Questions people ask": "أسئلة يطرحها الناس",
   "View profile": "عرض الملف الشخصي",
   "Published services in this category from providers who work in this industry.":
     "خدمات منشورة في هذا التصنيف من مقدّمي خدمات يعملون في هذا القطاع.",
