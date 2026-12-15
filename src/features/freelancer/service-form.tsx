@@ -287,7 +287,7 @@ export function ServiceForm({
             details={[
               { label: "Title", value: draft.title || "Untitled" },
               { label: "Packages", value: `${draft.packages.length}` },
-              { label: "From", value: money(Math.min(...draft.packages.map((p) => p.price))) },
+              { label: "From", value: <MoneyAmount amount={Math.min(...draft.packages.map((p) => p.price))} currency="USD" maximumFractionDigits={0} /> },
             ]}
             acknowledgement="I confirm the scope and prices are correct and can be shown publicly."
             confirmLabel={mode === "create" ? "Publish" : "Republish"}
@@ -372,7 +372,7 @@ export function ServiceForm({
                     label: "Suggested range",
                     value: `${money(pricing.data.suggestedRange.min)} – ${money(pricing.data.suggestedRange.max)}`,
                   },
-                  { label: "Recommended", value: money(pricing.data.recommended) },
+                  { label: "Recommended", value: <MoneyAmount amount={pricing.data.recommended} currency="USD" maximumFractionDigits={0} /> },
                   { label: "Market percentile", value: `${pricing.data.marketPercentile}th` },
                   { label: "Historic win rate", value: `${pricing.data.historicalWinRatePct}%` },
                 ]}

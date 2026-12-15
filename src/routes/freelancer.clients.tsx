@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { MoneyAmount } from "@/design-system/money-amount";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Panel } from "@/design-system/primitives";
@@ -38,7 +39,7 @@ function ClientsPage() {
                 <KeyValue
                   items={[
                     { label: "Projects", value: `${client.projects}` },
-                    { label: "Lifetime value", value: money(client.lifetimeValue) },
+                    { label: "Lifetime value", value: <MoneyAmount amount={client.lifetimeValue} currency="USD" maximumFractionDigits={0} /> },
                     { label: "Last engagement", value: client.lastEngagement },
                     { label: "Satisfaction", value: `${client.satisfaction} / 5` },
                   ]}

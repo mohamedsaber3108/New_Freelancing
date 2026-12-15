@@ -56,7 +56,7 @@ export function FeatureCard({ feature, className }: { feature: FeatureEntry; cla
       <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
 
       {feature.note ? (
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground/80">{tr(feature.note)}</p>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{tr(feature.note)}</p>
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

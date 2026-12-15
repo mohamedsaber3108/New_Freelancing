@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { MoneyAmount } from "@/design-system/money-amount";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
@@ -45,8 +46,8 @@ function ProjectsPage() {
                 <MetricBar label="Progress" value={project.progress} />
                 <KeyValue
                   items={[
-                    { label: "Budget", value: money(project.budget) },
-                    { label: "Paid", value: money(project.paid) },
+                    { label: "Budget", value: <MoneyAmount amount={project.budget} currency="USD" maximumFractionDigits={0} /> },
+                    { label: "Paid", value: <MoneyAmount amount={project.paid} currency="USD" maximumFractionDigits={0} /> },
                     { label: "Started", value: project.startedAt },
                     { label: "Due", value: project.dueAt },
                   ]}

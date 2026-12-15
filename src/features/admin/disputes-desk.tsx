@@ -8,6 +8,7 @@
  * staff member approves it. Both steps need a fresh step-up; the transport asks for the password.
  * The amounts the server moves come from the milestone on the server, never from this form.
  */
+import { Timeline } from "@/components/ui/timeline";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -365,19 +366,14 @@ function Detail({ id }: { id: string }) {
             <h3 id="admin-dispute-timeline" className="font-semibold">
               {t("admin.disputes.timeline")}
             </h3>
-            <ol className="grid gap-1 text-sm">
-              {d.timeline.map((e) => (
-                <li key={e.id}>
-                  <bdi>{e.at ? formatDate(e.at) : ""}</bdi> · <bdi dir="auto">{e.title}</bdi>
-                  {e.detail ? (
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · <bdi dir="auto">{e.detail}</bdi>
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
+            <Timeline
+              items={d.timeline.map((e) => ({
+                id: e.id,
+                title: e.title,
+                at: e.at ? formatDate(e.at) : undefined,
+                detail: e.detail,
+              }))}
+            />
           </section>
 
           <section className="grid gap-2" aria-labelledby="admin-dispute-evidence">

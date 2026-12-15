@@ -16,6 +16,7 @@ from .views import (
     PageMetaView,
     ReferralAttachView,
     ReferralMeView,
+    SectorPageView,
     SitemapIndexView,
     SitemapPartView,
 )
@@ -26,6 +27,7 @@ urlpatterns = [
     path("seo/sitemap/<slug:kind>/<int:page>", SitemapPartView.as_view(), name="seo-sitemap-part"),
     path("seo/meta/<slug:kind>/<str:ident>", PageMetaView.as_view(), name="seo-meta"),
     path("seo/landing/<slug:skill>/<slug:city>", LandingPageView.as_view(), name="seo-landing"),
+    path("seo/sector/<slug:category>/<slug:industry>", SectorPageView.as_view(), name="seo-sector"),
     # Referrals and analytics (signed-in users)
     path("growth/referrals/me", ReferralMeView.as_view(), name="growth-referral-me"),
     path("growth/referrals/attach", ReferralAttachView.as_view(), name="growth-referral-attach"),

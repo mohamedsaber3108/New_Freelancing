@@ -613,6 +613,12 @@ export const phrasesAr: Record<string, string> = {
     "لا يوجد مقدّمو خدمات معلنون لهذه المهارة وهذه المدينة بعد.",
   "No reviews yet": "لا توجد تقييمات بعد",
   "View profile": "عرض الملف الشخصي",
+  "Published services in this category from providers who work in this industry.":
+    "خدمات منشورة في هذا التصنيف من مقدّمي خدمات يعملون في هذا القطاع.",
+  "No services listed yet": "لا توجد خدمات معلنة بعد",
+  "No published services match this category and industry yet.":
+    "لا توجد خدمات منشورة لهذا التصنيف وهذا القطاع بعد.",
+  "View service": "عرض الخدمة",
 
   // ── Search and matching (Spec 04): shortlist, invitations, semantic fallback ──
   "Semantic search is unavailable. Showing keyword results.":

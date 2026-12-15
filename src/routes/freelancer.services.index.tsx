@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Plus } from "lucide-react";
 
 import { meta } from "@/components/marketing/page-kit";
@@ -68,7 +69,7 @@ function ServicesPage() {
                 </div>
                 <KeyValue
                   items={[
-                    { label: "From", value: money(Math.min(...service.packages.map((p) => p.price))) },
+                    { label: "From", value: <MoneyAmount amount={Math.min(...service.packages.map((p) => p.price))} currency="USD" maximumFractionDigits={0} /> },
                     { label: "Orders", value: `${service.stats.orders}` },
                     { label: "Conversion", value: `${service.stats.conversionPct}%` },
                     { label: "Rating", value: `${service.stats.rating}★` },

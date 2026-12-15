@@ -94,6 +94,30 @@ export async function loadLanding(skill: string, city: string): Promise<LandingP
   }
 }
 
+export type SectorPage = {
+  indexable: boolean;
+  robots: string;
+  minimum: number;
+  providerCount: number;
+  category: { key: string; name: string };
+  industry: { key: string; name: string };
+  path: string;
+  services: { slug: string; title: string; summary: string; providerName: string }[];
+};
+
+export async function loadSector(category: string, industry: string): Promise<SectorPage | null> {
+  const res = await request(
+    `/seo/sector/${encodeURIComponent(category)}/${encodeURIComponent(industry)}`,
+  );
+  if (!res) return null;
+  try {
+    const body = (await res.json()) as { data?: SectorPage };
+    return body.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Raw sitemap XML from the API (`index` or `<kind>/<page>`), or null. */
 export async function loadSitemapXml(part: "index" | { kind: string; page: number }): Promise<string | null> {
   const path = part === "index" ? "/seo/sitemap.xml" : `/seo/sitemap/${part.kind}/${part.page}`;

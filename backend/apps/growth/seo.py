@@ -47,7 +47,7 @@ STATIC_PUBLIC_PATHS = (
 )
 
 INDIVIDUAL_TYPES = ("freelancer", "specialist", "expert", "consultant")
-KINDS = ("pages", "talent", "services", "solutions", "teams", "experts", "landing")
+KINDS = ("pages", "talent", "services", "solutions", "teams", "experts", "landing", "sectors")
 LANGS = ("en", "ar")
 
 
@@ -144,6 +144,79 @@ def landing_page(skill_key: str, city_slug: str) -> dict:
     }
 
 
+# ── Service category x industry pages (spec 15 task 4) ───────────────────────
+def sector_groups() -> dict[tuple[str, str], dict[str, list[int]]]:
+    """{(category_key, industry_key): {"providers": [ids], "services": [ids]}}.
+
+    A service counts when it is published, has a category, and its provider is visible
+    (`_discoverable`) and lists the industry. The threshold counts distinct visible providers, the
+    same unit and the same setting as the skill x city pages.
+
+    shortcut: built in Python on each call, like `landing_groups`. Move to a grouped query when
+    published services pass a few tens of thousands.
+    """
+    from apps.marketplace.models import Service, ServiceStatus
+    from apps.talent.views import _discoverable
+
+    visible = {p.id: p for p in _discoverable().prefetch_related("industries")}
+    industries = {pid: [i.key for i in p.industries.all()] for pid, p in visible.items()}
+    rows = Service.objects.filter(
+        status=ServiceStatus.PUBLISHED, category__isnull=False, provider_id__in=list(visible)
+    ).values_list("id", "provider_id", "category__key")
+    groups: dict[tuple[str, str], dict[str, set[int]]] = {}
+    for sid, pid, cat in rows:
+        for ind in industries.get(pid, []):
+            g = groups.setdefault((cat, ind), {"providers": set(), "services": set()})
+            g["providers"].add(pid)
+            g["services"].add(sid)
+    return {
+        k: {"providers": sorted(v["providers"]), "services": sorted(v["services"])}
+        for k, v in groups.items()
+    }
+
+
+def sector_page(category_key: str, industry_key: str) -> dict:
+    """Data for /services/for/<category>/<industry>. Same rule as `landing_page`: below the
+    minimum number of visible providers the page carries noindex and stays out of the sitemap."""
+    from apps.marketplace.models import Service, ServiceCategory
+    from apps.skills.models import Industry
+
+    group = sector_groups().get((category_key, industry_key), {"providers": [], "services": []})
+    decision = landing_decision(len(group["providers"]))
+    category = ServiceCategory.objects.filter(key=category_key, is_active=True).first()
+    industry = Industry.objects.filter(key=industry_key).first()
+    known = category is not None and industry is not None
+    services = (
+        list(
+            Service.objects.filter(id__in=group["services"])
+            .select_related("provider")
+            .order_by("-rating", "title")[:24]
+        )
+        if known
+        else []
+    )
+    # Unknown category or industry: empty and noindex, whatever the counts say.
+    indexable = decision["indexable"] and known
+    return {
+        "indexable": indexable,
+        "robots": "index, follow" if indexable else "noindex, nofollow",
+        "minimum": decision["minimum"],
+        "providerCount": len(group["providers"]) if known else 0,
+        "category": {"key": category_key, "name": category.name if category else ""},
+        "industry": {"key": industry_key, "name": industry.name if industry else ""},
+        "path": f"/services/for/{category_key}/{industry_key}",
+        "services": [
+            {
+                "slug": sv.slug,
+                "title": sv.title,
+                "summary": sv.summary,
+                "providerName": sv.provider.name if sv.provider_id else "",
+            }
+            for sv in services
+        ],
+    }
+
+
 # ── Sitemap ──────────────────────────────────────────────────────────────────
 def _entries(kind: str) -> list[tuple[str, datetime | None]]:
     """All (path, lastmod) pairs of `kind`, stable order."""
@@ -182,6 +255,12 @@ def _entries(kind: str) -> list[tuple[str, datetime | None]]:
             (f"/hire/{skill}/{city}", None)
             for (skill, city), ids in sorted(landing_groups().items())
             if landing_decision(len(ids))["indexable"]
+        ]
+    if kind == "sectors":
+        return [
+            (f"/services/for/{cat}/{ind}", None)
+            for (cat, ind), g in sorted(sector_groups().items())
+            if landing_decision(len(g["providers"]))["indexable"]
         ]
     raise KeyError(kind)
 
@@ -252,6 +331,21 @@ def _pick(lang: str, en: str, ar: str = "") -> str:
     return ar if lang == "ar" and ar else en
 
 
+def _provider_image(provider) -> str:
+    """Absolute URL of the provider owner's avatar, or "" (the page then uses the site default).
+    There is no image service and no generated image: only an uploaded avatar is ever used.
+    Services have no cover field, so a service page uses its provider's avatar too."""
+    owner = getattr(provider, "owner_user", None)
+    avatar = getattr(owner, "avatar", None)
+    if not avatar:
+        return ""
+    try:
+        url = avatar.url
+    except ValueError:
+        return ""
+    return url if url.startswith(("http://", "https://")) else f"{site_url()}{url}"
+
+
 def _crumbs(lang: str, section: str, section_path: str, name: str, path: str) -> list[dict]:
     home = "الرئيسية" if lang == "ar" else "Home"
     return [
@@ -282,6 +376,7 @@ def page_meta(kind: str, ident: str, lang: str = "en") -> dict | None:
             "description": _plain(p.about or headline or name),
             "path": path,
             "ogType": "profile",
+            "image": _provider_image(p),
             "noindex": False,
             "breadcrumbs": _crumbs(lang, "المواهب" if ar else "Talent", "/talent", name, path),
             "entity": {
@@ -311,6 +406,7 @@ def page_meta(kind: str, ident: str, lang: str = "en") -> dict | None:
             "description": _plain(s.summary or s.description or title),
             "path": path,
             "ogType": "website",
+            "image": _provider_image(s.provider) if s.provider_id else "",
             "noindex": False,
             "breadcrumbs": _crumbs(lang, "الخدمات" if ar else "Services", "/services", title, path),
             "entity": {

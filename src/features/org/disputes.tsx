@@ -1,4 +1,5 @@
 /** Disputes: evidence, messages, timeline, resolution and escalation. */
+import { Timeline } from "@/components/ui/timeline";
 import { useState } from "react";
 
 import { AsyncState, CardSkeleton } from "@/components/states/state-views";
@@ -138,14 +139,14 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
                     </div>
                     <div className="space-y-2">
                       <Text token="label">Timeline</Text>
-                      {dispute.timeline.map((entry) => (
-                        <div key={entry.id} className="flex gap-3 text-sm">
-                          <span className="w-28 shrink-0 text-muted-foreground">{entry.at}</span>
-                          <span>
-                            <span className="font-medium">{entry.title}</span> — {entry.detail}
-                          </span>
-                        </div>
-                      ))}
+                      <Timeline
+                        items={dispute.timeline.map((entry) => ({
+                          id: entry.id,
+                          title: entry.title,
+                          at: entry.at,
+                          detail: entry.detail,
+                        }))}
+                      />
                     </div>
                     {dispute.status !== "resolved" ? (
                       <div className="flex flex-wrap gap-2">
