@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { slugForItem } from "@/lib/slug";
-import { motion } from "motion/react";
 import { Bookmark, BookmarkCheck, Clock, GitCompareArrows, MapPin, Users } from "lucide-react";
 
 import {
@@ -16,8 +15,6 @@ import {
   Rating,
   VerificationBadge,
 } from "@/design-system/primitives";
-import { fadeUp } from "@/animations/presets";
-import { useMotionVariants } from "@/animations/use-reduced-motion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,7 +59,9 @@ function ItemActions({ item }: { item: DiscoveryItem }) {
         size="icon"
         variant="ghost"
         aria-pressed={comparing}
-        aria-label={comparing ? `Remove ${item.title} from compare` : `Add ${item.title} to compare`}
+        aria-label={
+          comparing ? `Remove ${item.title} from compare` : `Add ${item.title} to compare`
+        }
         onClick={() => toggleCompare(item)}
       >
         <GitCompareArrows className={cn("size-4", comparing && "text-primary")} aria-hidden />
@@ -156,14 +155,9 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
 }
 
 export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view: ResultView }) {
-  const variants = useMotionVariants(fadeUp);
-
   if (view === "compact") {
     return (
-      <motion.div
-        variants={variants}
-        className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3"
-      >
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
         <Avatar className="size-9">
           <AvatarFallback className="text-xs">{item.initials}</AvatarFallback>
         </Avatar>
@@ -180,13 +174,12 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <MatchScore score={item.matchScore} size="sm" />
         </div>
         <ItemActions item={item} />
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.article
-      variants={variants}
+    <article
       className={cn(
         "group flex flex-col gap-4 rounded-lg border border-border bg-card p-5 transition-shadow hover:shadow-lg",
         view === "list" && "sm:flex-row sm:items-start",
@@ -200,7 +193,9 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="truncate text-base font-semibold tracking-[-0.01em]">{item.title}</h3>
+                <h3 className="truncate text-base font-semibold tracking-[-0.01em]">
+                  {item.title}
+                </h3>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{item.subtitle}</p>
               </div>
               <ItemActions item={item} />
@@ -246,7 +241,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
         <MatchExplanation reasons={item.matchReasons.slice(0, 3).map((r) => r.label)} />
         <DetailLink item={item} label={ctaFor[item.kind]} />
       </div>
-    </motion.article>
+    </article>
   );
 }
 
@@ -259,15 +254,35 @@ function DetailLink({ item, label }: { item: DiscoveryItem; label: string }) {
   );
   switch (item.kind) {
     case "talent":
-      return button(<Link to="/talent/$username" params={{ username: slug }}>{label}</Link>);
+      return button(
+        <Link to="/talent/$username" params={{ username: slug }}>
+          {label}
+        </Link>,
+      );
     case "service":
-      return button(<Link to="/services/$slug" params={{ slug }}>{label}</Link>);
+      return button(
+        <Link to="/services/$slug" params={{ slug }}>
+          {label}
+        </Link>,
+      );
     case "solution":
-      return button(<Link to="/solutions/$slug" params={{ slug }}>{label}</Link>);
+      return button(
+        <Link to="/solutions/$slug" params={{ slug }}>
+          {label}
+        </Link>,
+      );
     case "team":
-      return button(<Link to="/teams/$teamId" params={{ teamId: slug }}>{label}</Link>);
+      return button(
+        <Link to="/teams/$teamId" params={{ teamId: slug }}>
+          {label}
+        </Link>,
+      );
     case "expert":
-      return button(<Link to="/experts/$expertId" params={{ expertId: slug }}>{label}</Link>);
+      return button(
+        <Link to="/experts/$expertId" params={{ expertId: slug }}>
+          {label}
+        </Link>,
+      );
   }
 }
 

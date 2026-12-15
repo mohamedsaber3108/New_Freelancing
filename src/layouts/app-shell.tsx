@@ -111,7 +111,7 @@ export function AppShell({
       </a>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-e border-border bg-background lg:block">
         <div className="flex h-16 items-center border-b border-border px-5">
-          <Link to="/" aria-label={t("brand.name")} className="focus-ring inline-flex items-center rounded-md">
+          <Link to="/" className="focus-ring inline-flex items-center rounded-md">
             <UsamLogo className="h-7" title={t("brand.name")} />
           </Link>
         </div>
@@ -136,7 +136,7 @@ export function AppShell({
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
                 <SheetTitle className="px-5 py-4">
-                  <Link to="/" aria-label={t("brand.name")} className="focus-ring inline-flex items-center rounded-md">
+                  <Link to="/" className="focus-ring inline-flex items-center rounded-md">
                     <UsamLogo className="h-6" title={t("brand.name")} />
                   </Link>
                 </SheetTitle>
@@ -145,7 +145,6 @@ export function AppShell({
             </Sheet>
             <Link
               to="/"
-              aria-label={t("brand.name")}
               className="focus-ring inline-flex items-center rounded-md lg:hidden"
             >
               <UsamLogo className="h-6" title={t("brand.name")} />

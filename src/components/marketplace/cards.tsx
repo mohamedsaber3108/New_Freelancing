@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import { ArrowRight, Clock, MapPin, ShieldCheck, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -15,8 +14,6 @@ import {
   Rating,
   VerificationBadge,
 } from "@/design-system/primitives";
-import { fadeUp, stagger } from "@/animations/presets";
-import { useMotionVariants } from "@/animations/use-reduced-motion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,13 +37,10 @@ export function AnimatedGrid({
   children: ReactNode;
   columns?: 2 | 3 | 4;
 }) {
-  const variants = useMotionVariants(stagger());
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={variants}
+    <div
       className={cn(
+        "reveal-in",
         "grid gap-4",
         columns === 2 && "sm:grid-cols-2",
         columns === 3 && "sm:grid-cols-2 xl:grid-cols-3",
@@ -54,17 +48,12 @@ export function AnimatedGrid({
       )}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 function Item({ children, className }: { children: ReactNode; className?: string }) {
-  const variants = useMotionVariants(fadeUp);
-  return (
-    <motion.div variants={variants} className={className}>
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function TalentCard({ provider, compact }: { provider: Provider; compact?: boolean }) {
@@ -123,7 +112,10 @@ export function TalentCard({ provider, compact }: { provider: Provider; compact?
           <CapacityIndicator pct={provider.capacityPct} />
           <div className="flex items-center justify-between gap-3">
             <div>
-              <PriceDisplay price={provider.hourlyRate ?? provider.startingPrice} suffix={provider.hourlyRate ? "/hr" : "start"} />
+              <PriceDisplay
+                price={provider.hourlyRate ?? provider.startingPrice}
+                suffix={provider.hourlyRate ? "/hr" : "start"}
+              />
               <div className="pt-1">
                 <AvailabilityIndicator status={provider.availability} />
               </div>
@@ -173,7 +165,9 @@ export function SolutionCard({ solution }: { solution: Solution }) {
         <p className="text-xs font-medium uppercase tracking-[0.08em] text-primary">
           {solution.category}
         </p>
-        <p className="text-lg font-semibold">{locale === "ar" ? solution.titleAr : solution.title}</p>
+        <p className="text-lg font-semibold">
+          {locale === "ar" ? solution.titleAr : solution.title}
+        </p>
         <p className="text-sm text-muted-foreground">
           <span className="font-medium text-foreground">Problem: </span>
           {solution.problem}

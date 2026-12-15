@@ -9,7 +9,7 @@ import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingNavbar } from "@/components/marketing/navbar";
 import { Container, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { WorkGraph } from "@/components/marketing/work-graph";
-import { ScrollProgress } from "@/components/motion/motion-kit";
+import { ScrollProgress } from "@/components/motion/reveal";
 import {
   ProofOfWorkCard,
   ServiceCard,

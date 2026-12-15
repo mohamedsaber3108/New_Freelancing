@@ -2,13 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { megaNav, type MegaLink, type MegaSection } from "@/navigation/mega-nav";
 
 /** Some entries carry a seeded search query; the rest are plain destinations. */
-function MegaAnchor({
+export function MegaAnchor({
   link,
   className,
   onNavigate,
@@ -85,7 +84,9 @@ function Panel({ section, onNavigate }: { section: MegaSection; onNavigate: () =
             <p className="mt-2 text-balance text-base font-semibold tracking-[-0.01em]">
               {tr(section.feature.title)}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{tr(section.feature.body)}</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {tr(section.feature.body)}
+            </p>
           </div>
           <Link
             to={section.feature.to}
@@ -107,7 +108,12 @@ export function MegaMenu() {
   const [open, setOpen] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
 
   const schedule = (id: string | null) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -156,7 +162,10 @@ export function MegaMenu() {
               >
                 {tr(section.label)}
                 <ChevronDown
-                  className={cn("size-3.5 transition-transform duration-200", isOpen && "rotate-180")}
+                  className={cn(
+                    "size-3.5 transition-transform duration-200",
+                    isOpen && "rotate-180",
+                  )}
                   aria-hidden
                 />
               </button>
@@ -183,62 +192,5 @@ export function MegaMenu() {
         ) : null,
       )}
     </nav>
-  );
-}
-
-/** Mobile: the same structure as an accordion drawer, never a squeezed mega menu. */
-export function MegaMenuMobile({ onNavigate }: { onNavigate: () => void }) {
-  const { tr } = useI18n();
-  const direct = megaNav.filter((s) => !s.columns);
-  const grouped = megaNav.filter((s) => s.columns);
-
-  return (
-    <div>
-      <Accordion type="single" collapsible className="w-full">
-        {grouped.map((section) => (
-          <AccordionItem key={section.id} value={section.id}>
-            <AccordionTrigger className="py-3 text-sm">{tr(section.label)}</AccordionTrigger>
-            <AccordionContent>
-              <div className="space-y-4 pb-2">
-                {section.columns?.map((column) => (
-                  <div key={column.heading}>
-                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                      {tr(column.heading)}
-                    </p>
-                    <ul className="space-y-0.5">
-                      {column.links.map((link) => (
-                        <li key={link.label}>
-                          <MegaAnchor
-                            link={link}
-                            onNavigate={onNavigate}
-                            className="focus-ring flex min-h-11 items-center gap-2.5 rounded-md px-1 text-sm"
-                          >
-                            {link.icon ? <link.icon className="size-4 text-primary" aria-hidden /> : null}
-                            {tr(link.label)}
-                          </MegaAnchor>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-
-      <nav aria-label="Mobile" className="flex flex-col">
-        {direct.map((section) => (
-          <Link
-            key={section.id}
-            to={section.to!}
-            onClick={onNavigate}
-            className="flex min-h-11 items-center border-b border-border text-sm"
-          >
-            {tr(section.label)}
-          </Link>
-        ))}
-      </nav>
-    </div>
   );
 }

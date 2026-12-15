@@ -1,6 +1,6 @@
 /** Declarative filter definitions — presentation reads these, never business rules. */
 import type { DiscoveryFilters, SearchMode } from "@/types/discovery";
-import { discoveryFilterOptions } from "@/services/mocks/mock-discovery";
+import { discoveryFilterOptions } from "./filter-options";
 
 export type MultiFilterKey =
   | "skills"

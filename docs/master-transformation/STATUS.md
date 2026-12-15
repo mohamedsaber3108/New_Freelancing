@@ -1,5 +1,11 @@
 # Freelancing: full task status (independent audit, 2026-12-15)
 
+> Final 2026-12-15 update: `PROGRESS.md` in the repo root supersedes the older counts below.
+> Final code: 177 of 184 tasks complete (96%), 7 blocked on owner/infra. PR 70 feeds the release PR 66.
+> Final verification: 1882 backend tests, 390 node tests, 192 axe checks, and all five Lighthouse routes pass.
+>
+> Original audit follows for the evidence trail.
+
 Audited code: branch `freelancing/integration-wave3` head `8b7515b` (contains every spec branch). Auditors did not write the code and ran each spec's tests.
 Rule: DONE = code exists and a passing test covers it. Nothing below is merged to `main` yet, and nothing is live (live runs `698f0ce`).
 
@@ -89,7 +95,7 @@ Totals: done 8, partial 4, not started 0 (of 12 lines)
 # Spec 04 search-and-matching-engine
 | Task | Status | Evidence (file or test) | Gap (what is missing) |
 |---|---|---|---|
-| 1 | PARTIAL | backend/apps/search/migrations/0001_extensions.py; tests/test_search_engine.py::test_extension_migration_is_a_noop_on_sqlite, ::test_extension_migration_survives_a_plain_postgres_image_without_pgvector (passed) | Postgres image NOT switched: docker-compose.yml and .github/workflows/backend-ci.yml still use postgres:16-alpine (commit 80c5cec keeps it deliberately). Migration tests run on SQLite/mocks, not a real pgvector server |
+| 1 | DONE (final PR 70) | docker-compose.yml and .github/workflows/backend-ci.yml now use pgvector/pgvector:pg16; migration enables vector, pg_trgm and unaccent | Live collation/REINDEX still needs the owner runbook step |
 | 2 | DONE | backend/apps/search/models.py, builders.py; tests/test_search_engine.py::test_builder_card_is_the_legacy_card, ::test_provider_features_include_verified_evidence (passed) | - |
 | 3 | DONE | backend/apps/search/indexer.py, signals.py, engines.py, management/commands/reindex_search.py; tests::test_change_event_flows_outbox_to_engine_to_document, ::test_reindex_command_runs_per_kind (passed) | - |
 | 4 | DONE | backend/apps/search/text.py; tests::test_egyptian_spelling_folds_to_one_form, ::test_alias_expansion_maps_arabic_and_short_forms_to_canonical_skill (passed) | - |

@@ -6,7 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";

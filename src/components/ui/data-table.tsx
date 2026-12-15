@@ -145,7 +145,7 @@ export function DataTable<T>({
         <div className="flex shrink-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="min-h-11">
+              <Button variant="outline" size="sm" className="min-h-11" aria-label={tr("Columns")}>
                 <SlidersHorizontal className="size-4" aria-hidden />
                 <span className="hidden sm:inline">{tr("Columns")}</span>
               </Button>
@@ -166,7 +166,13 @@ export function DataTable<T>({
             </DropdownMenuContent>
           </DropdownMenu>
           {onExport ? (
-            <Button variant="outline" size="sm" className="min-h-11" onClick={() => onExport(sorted)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              aria-label={tr("Export")}
+              onClick={() => onExport(sorted)}
+            >
               <Download className="size-4" aria-hidden />
               <span className="hidden sm:inline">{tr("Export")}</span>
             </Button>

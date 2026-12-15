@@ -3,11 +3,11 @@
 # Usage:  docker compose up -d --build     (site on http://<host>/  via nginx :80)
 services:
   db:
-    # Kept on the live image for the first release, so the deploy needs no collation check or
-    # REINDEX. pg_trgm and unaccent ship with this image; vector search stays off (migration
-    # search.0001 warns and continues without pgvector). Switching to pgvector/pgvector:pg16
-    # later is a separate, planned step: deploy/RUNBOOK.md "Moving the live db ...".
-    image: postgres:16-alpine
+    # pgvector provides the `vector` type for semantic search (spec 04). It keeps Postgres 16:
+    # an existing pgdata volume mounts unchanged. Before the first start on a live server, read
+    # deploy/RUNBOOK.md "Moving the live db": take a snapshot and check the collation (REINDEX
+    # may be needed after the glibc switch).
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: usam
       POSTGRES_USER: usam
