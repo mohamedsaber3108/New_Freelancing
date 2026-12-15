@@ -48,4 +48,4 @@ django-storages==1.14.4
 stripe==11.4.1                                  # Stripe SDK (used only when PAYMENT_GATEWAY=stripe)
 
 # --- HTTP client (real LLM provider transport; deterministic AI is the default) ---
-httpx==0.28.1                                   # used only when AI_PROVIDER=llm + AI_API_KEY set
+httpx==0.28.1                                   # AI provider (AI_PROVIDER=llm) and Paymob adapter (PAYMENT_GATEWAY=paymob)

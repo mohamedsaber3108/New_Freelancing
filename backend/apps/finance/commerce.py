@@ -14,6 +14,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django_fsm import can_proceed
 from rest_framework.exceptions import APIException, NotFound
 
 from apps.core import audit
@@ -167,6 +168,7 @@ def build_checkout(payload: dict, user=None) -> dict:
         taxes=Decimal(str(quote_data.get("taxes", 0))),
         total=Decimal(str(quote_data.get("total", 0))),
         status=OrderStatus.PENDING,
+        funding_mode="per_milestone" if payload.get("fundingMode") == "per_milestone" else "full",
     )
     return {
         "id": str(order.uuid),
@@ -205,13 +207,21 @@ def _funded_result(order: Order, intent: PaymentIntent) -> dict:
     }
 
 
-def _processing_result(order: Order, intent: PaymentIntent) -> dict:
+def _checkout_info(intent: PaymentIntent) -> dict | None:
+    gateway = gateways.get_gateway(intent.gateway)
+    info = getattr(gateway, "checkout_info", None)
+    return info(intent) if info else None
+
+
+def _processing_result(order: Order | None, intent: PaymentIntent) -> dict:
     return {
         "status": "processing",
+        "intentId": str(intent.uuid),
+        "checkout": _checkout_info(intent),
         "projectId": "",
         "reference": intent.reference,
-        "providerName": order.provider_name,
-        "engagement": order.engagement,
+        "providerName": order.provider_name if order else "",
+        "engagement": order.engagement if order else "",
         "fundedAmount": 0.0,
         "currency": intent.currency,
         "startDate": "",
@@ -224,8 +234,8 @@ def _flag_for_review(intent: PaymentIntent, detail: str) -> None:
     """Park an intent for a human and open a reconciliation mismatch. Never settles."""
     from .models import ReconciliationMismatch, ReconciliationRun
 
-    if intent.status != PaymentStatus.NEEDS_REVIEW:
-        intent.status = PaymentStatus.NEEDS_REVIEW
+    if can_proceed(intent.flag_review):
+        intent.flag_review()
         intent.save(update_fields=["status", "updated_at"])
     run = ReconciliationRun.objects.create(
         provider=intent.gateway, status="completed", mismatches_found=1, note="payment event"
@@ -257,10 +267,19 @@ def settle_intent(intent: PaymentIntent, status: str) -> PaymentIntent:
     order = Order.objects.select_for_update().get(pk=intent.order_id) if intent.order_id else None
 
     if status != PaymentStatus.SUCCEEDED:
-        if intent.status in OPEN_INTENT_STATUSES and intent.status != PaymentStatus.NEEDS_REVIEW:
-            intent.status = PaymentStatus.FAILED
+        if can_proceed(intent.fail):
+            intent.fail()
             intent.save(update_fields=["status", "updated_at"])
         return intent  # a failure never undoes a success
+
+    if intent.milestone_uuid is not None:
+        from . import funding
+
+        return funding.settle_milestone_intent(intent)
+    if intent.payment_link_id is not None:
+        from . import funding
+
+        return funding.settle_link_intent(intent)
 
     if order is not None and order.status == OrderStatus.FUNDED:
         return intent  # already settled
@@ -276,8 +295,8 @@ def settle_intent(intent: PaymentIntent, status: str) -> PaymentIntent:
         _flag_for_review(intent, f"Payment succeeded but order is {order.status}.")
         return intent
 
-    if intent.status != PaymentStatus.SUCCEEDED:
-        intent.status = PaymentStatus.SUCCEEDED
+    if can_proceed(intent.succeed):
+        intent.succeed()
         intent.save(update_fields=["status", "updated_at"])
     if order is None:
         return intent
@@ -292,7 +311,7 @@ def settle_intent(intent: PaymentIntent, status: str) -> PaymentIntent:
             memo=f"Escrow for {order.engagement}",
         )
     project_id = _ref("PRJ")
-    order.status = OrderStatus.FUNDED
+    order.fund()
     order.project_id = project_id
     order.save(update_fields=["status", "project_id", "updated_at"])
     Invoice.objects.create(
@@ -321,6 +340,8 @@ def settle_intent(intent: PaymentIntent, status: str) -> PaymentIntent:
 
 @transaction.atomic
 def fund_order(payload: dict, user=None) -> dict:
+    from . import funding
+
     checkout_id = payload.get("checkoutId", "")
     method = payload.get("method", "card")
     try:
@@ -337,6 +358,9 @@ def fund_order(payload: dict, user=None) -> dict:
     if order.user_id is None and user is not None and getattr(user, "is_authenticated", False):
         order.user = user
         order.save(update_fields=["user", "updated_at"])
+    billing = funding.billing_from(user, payload)
+    if order.funding_mode == "per_milestone":
+        return funding.fund_first_milestone(order, user, method, billing)
 
     # One open intent per order: a repeated request returns it instead of charging again.
     open_intent = order.payment_intents.filter(status__in=OPEN_INTENT_STATUSES).first()
@@ -353,13 +377,6 @@ def fund_order(payload: dict, user=None) -> dict:
         currency=order.currency,
         status=PaymentStatus.PROCESSING,
     )
-    intent = gateways.get_gateway().charge(intent)
-    if intent.status == PaymentStatus.SUCCEEDED:
-        settle_intent(intent, PaymentStatus.SUCCEEDED)
-        order.refresh_from_db()
-        return _funded_result(order, intent)
-    if intent.status == PaymentStatus.FAILED:
-        # Keep the failed intent on the order. The order stays PENDING and can be retried.
-        # The view turns this into a 402 after this block commits, so the intent is kept.
-        return {**_processing_result(order, intent), "status": "failed", "nextStep": ""}
-    return _processing_result(order, intent)
+    # A failed intent stays on the order, which stays PENDING and can be retried. The view turns
+    # "failed" into a 402 after this block commits, so the intent is kept.
+    return funding.result_for(order, funding.charge(intent, billing))

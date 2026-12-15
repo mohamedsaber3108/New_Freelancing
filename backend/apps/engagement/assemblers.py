@@ -108,6 +108,7 @@ def _milestone(m):
         "amount": _fmt(m.amount, m.currency),
         "payment": m.payment,
         "acceptance": m.acceptance,
+        "autoReleaseAt": m.auto_release_at.isoformat() if m.auto_release_at else None,
         "deliverables": m.deliverable_labels or [],
     }
 

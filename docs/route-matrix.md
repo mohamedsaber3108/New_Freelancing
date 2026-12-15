@@ -8,7 +8,7 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 149, partial 2, mock 38, hidden 11 (of 200 files).
+Totals: real 151, partial 2, mock 38, hidden 11 (of 202 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -52,6 +52,7 @@ Totals: real 149, partial 2, mock 38, hidden 11 (of 200 files).
 | `/case-studies` | `src/routes/case-studies.tsx` | real | Static content, no API call |
 | `/categories` | `src/routes/categories.tsx` | real | Static content, no API call |
 | `/checkout` | `src/routes/checkout.index.tsx` | real | All API paths served by backend |
+| `/checkout/return` | `src/routes/checkout.return.tsx` | real | All API paths served by backend |
 | `/checkout/success` | `src/routes/checkout.success.tsx` | hidden | Reached only after checkout |
 | `/client/calendar` | `src/routes/client.calendar.tsx` | real | All API paths served by backend |
 | `/client/consultations` | `src/routes/client.consultations.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
@@ -177,6 +178,7 @@ Totals: real 149, partial 2, mock 38, hidden 11 (of 200 files).
 | `/oauth/google/callback` | `src/routes/oauth.google.callback.tsx` | hidden | OAuth redirect target, never linked |
 | `/offline` | `src/routes/offline.tsx` | hidden | Error page |
 | `/onboarding` | `src/routes/onboarding.tsx` | real | All API paths served by backend |
+| `/pay/$token` | `src/routes/pay.$token.tsx` | real | All API paths served by backend |
 | `/pricing` | `src/routes/pricing.tsx` | real | Static content, no API call |
 | `/profile-setup` | `src/routes/profile-setup.tsx` | real | All API paths served by backend |
 | `/rate-limit` | `src/routes/rate-limit.tsx` | hidden | Error page |

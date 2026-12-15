@@ -20,7 +20,18 @@ if STAFF_MFA_REQUIRED and not MFA_ENCRYPTION_KEY:  # noqa: F405
     raise RuntimeError("MFA_ENCRYPTION_KEY must be set when STAFF_MFA_REQUIRED is on.")
 
 # A real payment gateway needs a webhook secret, and unsigned webhooks are never allowed here.
-if PAYMENT_GATEWAY != "mock" and not STRIPE_WEBHOOK_SECRET:  # noqa: F405
+if PAYMENT_GATEWAY == "paymob":  # noqa: F405
+    _missing = [
+        n
+        for n in ("PAYMOB_SECRET_KEY", "PAYMOB_PUBLIC_KEY", "PAYMOB_HMAC_SECRET")
+        if not globals().get(n)
+    ]
+    if _missing or not PAYMOB_INTEGRATION_IDS:  # noqa: F405
+        raise RuntimeError(
+            "PAYMENT_GATEWAY=paymob needs PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY, "
+            "PAYMOB_HMAC_SECRET and PAYMOB_INTEGRATION_IDS."
+        )
+elif PAYMENT_GATEWAY != "mock" and not STRIPE_WEBHOOK_SECRET:  # noqa: F405
     raise RuntimeError("STRIPE_WEBHOOK_SECRET must be set when PAYMENT_GATEWAY is not mock.")
 if STRIPE_WEBHOOK_ALLOW_UNSIGNED:  # noqa: F405
     raise RuntimeError("STRIPE_WEBHOOK_ALLOW_UNSIGNED must be off in production.")
