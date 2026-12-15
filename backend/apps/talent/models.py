@@ -275,6 +275,9 @@ class PortfolioItem(BaseModel):
     outcomes = models.JSONField(default=list, blank=True)  # [{metric,value}]
     verified = models.BooleanField(default=False)
     year = models.CharField(max_length=8, blank=True, default="")
+    # Set when the item was imported from a link (Spec 10): the page it came from.
+    source_url = models.CharField(max_length=500, blank=True, default="")
+    source_kind = models.CharField(max_length=16, blank=True, default="")
 
     class Meta:
         db_table = "talent_portfolio_item"

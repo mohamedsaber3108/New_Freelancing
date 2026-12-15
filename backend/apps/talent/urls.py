@@ -8,6 +8,7 @@ from .views import (
     FreelancerAvailabilityView,
     FreelancerCapacityView,
     FreelancerCaseStudiesView,
+    FreelancerPortfolioImportView,
     FreelancerPortfolioView,
     FreelancerSkillsView,
     ProviderDetailView,
@@ -29,6 +30,11 @@ urlpatterns = [
     path("freelancer/skills", FreelancerSkillsView.as_view(), name="freelancer-skills"),
     path("freelancer/skills/add", AddProviderSkillView.as_view(), name="freelancer-skill-add"),
     path("freelancer/portfolio", FreelancerPortfolioView.as_view(), name="freelancer-portfolio"),
+    path(
+        "freelancer/portfolio/import",
+        FreelancerPortfolioImportView.as_view(),
+        name="freelancer-portfolio-import",
+    ),
     path(
         "freelancer/case-studies",
         FreelancerCaseStudiesView.as_view(),

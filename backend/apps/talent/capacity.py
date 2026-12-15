@@ -11,6 +11,7 @@ AVAILABLE = "available"
 TENTATIVE = "tentative"
 COMMITTED = "committed"
 FULLY_BOOKED = "fully_booked"
+UNAVAILABLE = "unavailable"  # same value as talent.Availability.UNAVAILABLE
 
 
 def committed_hours(provider) -> int:
@@ -37,6 +38,33 @@ def capacity_state(provider) -> str:
     if used >= cap * 0.8:
         return COMMITTED
     return TENTATIVE
+
+
+def _day(value):
+    from datetime import date
+
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
+
+
+def on_vacation(provider, today=None) -> bool:
+    """True when today falls inside one of the provider's vacation ranges ({from, to, label})."""
+    from datetime import date
+
+    plan = getattr(provider, "availability_plan", None)
+    today = today or date.today()
+    for v in (plan.vacations if plan else None) or []:
+        start, end = _day(v.get("from")), _day(v.get("to"))
+        if start and end and start <= today <= end:
+            return True
+    return False
+
+
+def effective_availability(provider) -> str:
+    """The availability matching uses: 'unavailable' while on vacation, else the stored value."""
+    return UNAVAILABLE if on_vacation(provider) else provider.availability
 
 
 def can_commit(provider, additional_hours: int) -> bool:

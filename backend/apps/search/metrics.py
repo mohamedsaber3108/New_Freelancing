@@ -47,3 +47,27 @@ def compute_day(day: date) -> list[SearchMetricDaily]:
         )
         out.append(obj)
     return out
+
+
+def exploration_report(start: date, end: date) -> dict:
+    """Exploration slots against the rest of talent search, from `start` to `end` (inclusive).
+
+    Reports only. The exploration share is changed by the owner in settings, never by this."""
+    from .service import MODE_EXPLORE
+
+    lo = timezone.make_aware(datetime.combine(start, time.min))
+    hi = timezone.make_aware(datetime.combine(end, time.min)) + timedelta(days=1)
+    events = SearchEvent.objects.filter(
+        created_at__gte=lo, created_at__lt=hi, mode__startswith="talent"
+    )
+    out = {}
+    for label, mode_q in (("exploration", Q(mode=MODE_EXPLORE)), ("other", ~Q(mode=MODE_EXPLORE))):
+        agg = events.filter(mode_q).aggregate(
+            impressions=Count("id", filter=Q(kind=SearchEventKind.IMPRESSION)),
+            clicks=Count("id", filter=Q(kind=SearchEventKind.CLICK)),
+            shortlists=Count("id", filter=Q(kind=SearchEventKind.SHORTLIST)),
+            hires=Count("id", filter=Q(kind=SearchEventKind.HIRE)),
+        )
+        agg["ctr"] = round(agg["clicks"] / agg["impressions"], 4) if agg["impressions"] else None
+        out[label] = agg
+    return out

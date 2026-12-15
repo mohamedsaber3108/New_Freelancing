@@ -7,6 +7,7 @@ from .models import (
     DataRoom,
     Document,
     DocumentFolder,
+    FreelancerPlanPrice,
     Lead,
     Message,
     PlatformNotification,
@@ -48,3 +49,8 @@ class FlaggedMessageAdmin(admin.ModelAdmin):
 admin.site.register(
     [DocumentFolder, PlatformNotification, SupportTicket, Conversation, Lead, ClientRecord]
 )
+
+
+@admin.register(FreelancerPlanPrice)
+class FreelancerPlanPriceAdmin(admin.ModelAdmin):
+    list_display = ("plan", "interval", "amount", "currency", "active")

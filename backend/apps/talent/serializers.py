@@ -304,7 +304,10 @@ class PortfolioItemSerializer(serializers.ModelSerializer):
             "outcomes",
             "verified",
             "year",
+            "source_url",
+            "source_kind",
         ]
+        read_only_fields = ["source_url", "source_kind"]
 
 
 class CaseStudyFreelancerSerializer(serializers.ModelSerializer):
