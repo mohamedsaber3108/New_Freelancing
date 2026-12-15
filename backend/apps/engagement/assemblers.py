@@ -78,7 +78,7 @@ def project_workspace(project) -> dict:
             {"id": str(q.uuid), "check": q.label, "status": q.status, "detail": q.detail}
             for q in project.qa_checks.all()
         ],
-        "risks": [_risk(r) for r in project.risks.all()],
+        "risks": [_risk(r) for r in project.risks.all() if r.resolved_at is None],
         "dependencies": project.dependencies or [],
         "activity": project.activity or [],
         "aiPm": ai_pm(project),
@@ -96,6 +96,7 @@ def _card(c):
         "priority": c.priority,
         "due": _iso(c.due),
         "dependsOn": c.depends_on,
+        "milestoneId": str(c.milestone.uuid) if c.milestone_id else None,
     }
 
 
@@ -149,6 +150,8 @@ def _risk(r):
         "owner": r.owner,
         "mitigation": r.mitigation,
         "aiRecommendation": r.ai_recommendation,
+        "source": r.source,
+        "code": r.code,
     }
 
 
@@ -262,7 +265,7 @@ def freelancer_project(project) -> dict:
             for m in project.milestones.all()
         ],
         "deliverables": [{"name": d.name, "status": d.status} for d in project.deliverables.all()],
-        "risks": [r.title for r in project.risks.all()],
+        "risks": [r.title for r in project.risks.all() if r.resolved_at is None],
         "outcomeTargets": (
             [
                 {

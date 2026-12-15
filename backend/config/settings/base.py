@@ -217,8 +217,17 @@ REST_FRAMEWORK = {
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
         "proposal_write": "30/min",
+        "contract_write": "60/min",
     },
 }
+
+# ── Contracts and proposals (Spec 08) ────────────────────────────────────
+PROPOSAL_EXPIRY_DAYS = config("PROPOSAL_EXPIRY_DAYS", default=14, cast=int)
+# The clause library ships as placeholder text (LEGAL_REVIEW_REQUIRED). Signing is refused while
+# any clause is unapproved, unless an operator sets this on. Keep it off in production.
+CONTRACT_ALLOW_UNREVIEWED_SIGNING = config(
+    "CONTRACT_ALLOW_UNREVIEWED_SIGNING", default=False, cast=bool
+)
 
 # ── Login lockout + step-up (T5) ─────────────────────────────────────────
 AUTH_LOCKOUT_FAILURES = config("AUTH_LOCKOUT_FAILURES", default=5, cast=int)
