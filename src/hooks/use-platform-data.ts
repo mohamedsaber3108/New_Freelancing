@@ -47,92 +47,87 @@ export const queryKeys = {
   opportunities: (p: ListParams) => ["opportunities", p] as const,
 };
 
-const noRetry = { retry: false } as const;
 
 export const useDiscoverySearch = (filters: DiscoveryFilters) =>
   useQuery({
     queryKey: queryKeys.discovery(filters),
     queryFn: () => discoveryService.search(filters),
     placeholderData: (prev) => prev,
-    ...noRetry,
   });
 
 export const useTalentProfile = (slug: string) =>
-  useQuery({ queryKey: queryKeys.talentProfile(slug), queryFn: () => offeringService.talent(slug), ...noRetry });
+  useQuery({ queryKey: queryKeys.talentProfile(slug), queryFn: () => offeringService.talent(slug) });
 
 export const useServiceOffering = (slug: string) =>
-  useQuery({ queryKey: queryKeys.serviceOffering(slug), queryFn: () => offeringService.service(slug), ...noRetry });
+  useQuery({ queryKey: queryKeys.serviceOffering(slug), queryFn: () => offeringService.service(slug) });
 
 export const useSolutionOffering = (slug: string) =>
-  useQuery({ queryKey: queryKeys.solutionOffering(slug), queryFn: () => offeringService.solution(slug), ...noRetry });
+  useQuery({ queryKey: queryKeys.solutionOffering(slug), queryFn: () => offeringService.solution(slug) });
 
 export const useTeamProfile = (slug: string) =>
-  useQuery({ queryKey: queryKeys.teamProfile(slug), queryFn: () => offeringService.team(slug), ...noRetry });
+  useQuery({ queryKey: queryKeys.teamProfile(slug), queryFn: () => offeringService.team(slug) });
 
 export const useExpertProfile = (slug: string) =>
-  useQuery({ queryKey: queryKeys.expertProfile(slug), queryFn: () => offeringService.expert(slug), ...noRetry });
+  useQuery({ queryKey: queryKeys.expertProfile(slug), queryFn: () => offeringService.expert(slug) });
 
 export const useConsultationOutcome = (reference: string) =>
   useQuery({
     queryKey: queryKeys.consultationOutcome(reference),
     queryFn: () => consultationService.outcome(reference),
-    ...noRetry,
   });
 
 export const useCreateBooking = () =>
   useMutation({ mutationFn: consultationService.book });
 
 export const useTalent = (filters: ProviderFilters = {}) =>
-  useQuery({ queryKey: queryKeys.talent(filters), queryFn: () => talentService.list(filters), ...noRetry });
+  useQuery({ queryKey: queryKeys.talent(filters), queryFn: () => talentService.list(filters) });
 
 export const useTalentDetail = (id: string) =>
-  useQuery({ queryKey: queryKeys.talentDetail(id), queryFn: () => talentService.detail(id), ...noRetry });
+  useQuery({ queryKey: queryKeys.talentDetail(id), queryFn: () => talentService.detail(id) });
 
 export const useReviews = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.reviews(p), queryFn: () => talentService.reviews(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.reviews(p), queryFn: () => talentService.reviews(p) });
 
 export const useProofOfWork = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.proofOfWork(p), queryFn: () => talentService.proofOfWork(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.proofOfWork(p), queryFn: () => talentService.proofOfWork(p) });
 
 export const useServices = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.services(p), queryFn: () => catalogService.services(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.services(p), queryFn: () => catalogService.services(p) });
 
 export const useSolutions = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.solutions(p), queryFn: () => catalogService.solutions(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.solutions(p), queryFn: () => catalogService.solutions(p) });
 
 export const useTeams = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.teams(p), queryFn: () => catalogService.teams(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.teams(p), queryFn: () => catalogService.teams(p) });
 
 export const useProjects = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.projects(p), queryFn: () => projectService.list(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.projects(p), queryFn: () => projectService.list(p) });
 
 export const useProjectDetail = (id: string) =>
-  useQuery({ queryKey: queryKeys.projectDetail(id), queryFn: () => projectService.detail(id), ...noRetry });
+  useQuery({ queryKey: queryKeys.projectDetail(id), queryFn: () => projectService.detail(id) });
 
 export const useActivity = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.activity(p), queryFn: () => projectService.activity(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.activity(p), queryFn: () => projectService.activity(p) });
 
 export const useContracts = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.contracts(p), queryFn: () => projectService.contracts(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.contracts(p), queryFn: () => projectService.contracts(p) });
 
 export const useNotifications = (p: ListParams = {}) =>
   useQuery({
     queryKey: queryKeys.notifications(p),
     queryFn: () => notificationService.list(p),
-    ...noRetry,
   });
 
 export const useAISuggestions = (p: ListParams = {}) =>
-  useQuery({ queryKey: queryKeys.aiSuggestions(p), queryFn: () => aiService.suggestions(p), ...noRetry });
+  useQuery({ queryKey: queryKeys.aiSuggestions(p), queryFn: () => aiService.suggestions(p) });
 
 export const useAIMessages = () =>
-  useQuery({ queryKey: queryKeys.aiMessages(), queryFn: () => aiService.messages(), ...noRetry });
+  useQuery({ queryKey: queryKeys.aiMessages(), queryFn: () => aiService.messages() });
 
 export const useOpportunities = (p: ListParams = {}) =>
   useQuery({
     queryKey: queryKeys.opportunities(p),
     queryFn: () => opportunityService.list(p),
-    ...noRetry,
   });
 
 export function useAIReply() {
@@ -157,7 +152,6 @@ export const useRoutingOptions = (brief: ExtractedBrief | null) =>
     queryKey: ["engagement", "route", brief?.goal ?? "none", brief?.priority ?? ""],
     queryFn: () => engagementService.route({ brief: brief as ExtractedBrief }),
     enabled: Boolean(brief),
-    ...noRetry,
   });
 
 export const useBlueprint = (brief: ExtractedBrief | null, path: RoutePathId | null) =>
@@ -165,7 +159,6 @@ export const useBlueprint = (brief: ExtractedBrief | null, path: RoutePathId | n
     queryKey: ["engagement", "blueprint", brief?.goal ?? "none", path ?? "none"],
     queryFn: () => engagementService.blueprint({ brief: brief as ExtractedBrief, path: path as RoutePathId }),
     enabled: Boolean(brief && path),
-    ...noRetry,
   });
 
 export const useMatches = (brief: ExtractedBrief | null, path: RoutePathId | null) =>
@@ -173,7 +166,6 @@ export const useMatches = (brief: ExtractedBrief | null, path: RoutePathId | nul
     queryKey: ["engagement", "matches", brief?.goal ?? "none", path ?? "none"],
     queryFn: () => engagementService.matches({ brief: brief as ExtractedBrief, path: path as RoutePathId }),
     enabled: Boolean(brief && path),
-    ...noRetry,
   });
 
 export const useInterviewKit = (candidate: MatchCandidate | null, brief: ExtractedBrief | null) =>
@@ -182,7 +174,6 @@ export const useInterviewKit = (candidate: MatchCandidate | null, brief: Extract
     queryFn: () =>
       engagementService.interview({ candidate: candidate as MatchCandidate, brief: brief as ExtractedBrief }),
     enabled: Boolean(candidate && brief),
-    ...noRetry,
   });
 
 export const useProposalDraft = (
@@ -199,7 +190,6 @@ export const useProposalDraft = (
         blueprint: blueprint as SolutionBlueprint,
       }),
     enabled: Boolean(candidate && brief && blueprint),
-    ...noRetry,
   });
 
 export const useCreateQuote = () => useMutation({ mutationFn: engagementService.quote });

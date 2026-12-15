@@ -457,6 +457,9 @@ export const phrasesAr: Record<string, string> = {
   "About": "من نحن",
   "Contact": "تواصل معنا",
   "Terms": "الشروط",
+  "Terms of Service": "شروط الخدمة",
+  "Privacy Notice": "إشعار الخصوصية",
+  "Optional": "اختياري",
   "Privacy": "الخصوصية",
   "Cookies": "ملفات تعريف الارتباط",
   "Problem-first work. Describe the outcome you need — we route it to the right way to solve it, and prove it was delivered.":

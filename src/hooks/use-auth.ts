@@ -15,7 +15,6 @@ import { useAuthStore } from "@/stores/auth-store";
 import type { ApiError } from "@/types";
 import type { Intent, ProfileVisibility, Session } from "@/types/auth";
 
-const noRetry = { retry: false as const };
 
 /** Turns a thrown ApiError into field errors + a form-level error. */
 export function useServerErrors() {
@@ -113,11 +112,10 @@ export const useProfileCompleteness = () =>
   useQuery({
     queryKey: ["profile-completeness"],
     queryFn: () => onboardingService.completeness(),
-    ...noRetry,
   });
 
 export const useVerifications = () =>
-  useQuery({ queryKey: ["verifications"], queryFn: () => identityService.list(), ...noRetry });
+  useQuery({ queryKey: ["verifications"], queryFn: () => identityService.list() });
 
 export function useSubmitVerification() {
   const queryClient = useQueryClient();
@@ -128,7 +126,7 @@ export function useSubmitVerification() {
 }
 
 export const useSecurityOverview = () =>
-  useQuery({ queryKey: ["security"], queryFn: () => securityService.overview(), ...noRetry });
+  useQuery({ queryKey: ["security"], queryFn: () => securityService.overview() });
 
 export const useChangePassword = () => useMutation({ mutationFn: securityService.changePassword });
 
@@ -149,7 +147,7 @@ export function useSignOutAllDevices() {
 }
 
 export const useVisibility = () =>
-  useQuery({ queryKey: ["visibility"], queryFn: () => accountService.visibility(), ...noRetry });
+  useQuery({ queryKey: ["visibility"], queryFn: () => accountService.visibility() });
 
 export function useSetVisibility() {
   const queryClient = useQueryClient();
@@ -160,6 +158,6 @@ export function useSetVisibility() {
 }
 
 export const useDeletionState = () =>
-  useQuery({ queryKey: ["deletion"], queryFn: () => accountService.deletionState(), ...noRetry });
+  useQuery({ queryKey: ["deletion"], queryFn: () => accountService.deletionState() });
 
 export const useRequestDeletion = () => useMutation({ mutationFn: accountService.requestDeletion });

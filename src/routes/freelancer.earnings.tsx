@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel, StatCard } from "@/design-system/primitives";
 import { ConfirmAction, FreelancerShell, Section, StatusPill, money } from "@/features/freelancer/kit";
 import { useEarnings } from "@/hooks/use-freelancer";
@@ -29,11 +30,11 @@ function EarningsPage() {
         {(data) => (
           <div className="space-y-8">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-              <StatCard label="Revenue" value={money(data.totals.revenue, data.currency)} />
-              <StatCard label="Pending" value={money(data.totals.pending, data.currency)} tone="warning" />
-              <StatCard label="Available" value={money(data.totals.available, data.currency)} tone="success" />
-              <StatCard label="Paid out" value={money(data.totals.paid, data.currency)} />
-              <StatCard label="Platform fees" value={money(data.totals.fees, data.currency)} />
+              <StatCard label="Revenue" value={<MoneyAmount amount={data.totals.revenue} currency={data.currency} />} />
+              <StatCard label="Pending" value={<MoneyAmount amount={data.totals.pending} currency={data.currency} />} tone="warning" />
+              <StatCard label="Available" value={<MoneyAmount amount={data.totals.available} currency={data.currency} />} tone="success" />
+              <StatCard label="Paid out" value={<MoneyAmount amount={data.totals.paid} currency={data.currency} />} />
+              <StatCard label="Platform fees" value={<MoneyAmount amount={data.totals.fees} currency={data.currency} />} />
             </div>
 
             <Section title="Month by month" description="Gross, fees and what actually reached you.">
@@ -45,8 +46,8 @@ function EarningsPage() {
                       <div className="flex justify-between text-xs text-muted-foreground">
                         <span>{row.month}</span>
                         <span>
-                          {money(row.gross, data.currency)} gross · {money(row.fees, data.currency)} fees ·{" "}
-                          {money(row.net, data.currency)} net
+                          <MoneyAmount amount={row.gross} currency={data.currency} /> gross · <MoneyAmount amount={row.fees} currency={data.currency} /> fees ·{" "}
+                          <MoneyAmount amount={row.net} currency={data.currency} /> net
                         </span>
                       </div>
                       <div className="h-2.5 overflow-hidden rounded-full bg-muted">
@@ -81,7 +82,7 @@ function EarningsPage() {
                 <ul className="divide-y divide-border">
                   {data.payouts.map((payout) => (
                     <li key={payout.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                      <span className="font-medium">{money(payout.amount, data.currency)}</span>
+                      <span className="font-medium"><MoneyAmount amount={payout.amount} currency={data.currency} /></span>
                       <span className="text-muted-foreground">{payout.method}</span>
                       <span className="text-muted-foreground">{payout.at}</span>
                       <StatusPill status={payout.status} />
@@ -98,7 +99,7 @@ function EarningsPage() {
                     <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                       <span className="font-medium">{invoice.number}</span>
                       <span className="text-muted-foreground">{invoice.client}</span>
-                      <span>{money(invoice.amount, invoice.currency)}</span>
+                      <span><MoneyAmount amount={invoice.amount} currency={invoice.currency} /></span>
                       <StatusPill status={invoice.status} />
                     </li>
                   ))}

@@ -3,6 +3,7 @@ import { AsyncState, CardSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 
+import { ServerMoney } from "@/design-system/money-amount";
 import { MetricGrid, DataTable, Section } from "@/features/org/kit";
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
 import { useFinanceOverview, useFinanceRows } from "@/hooks/use-platform";
@@ -48,9 +49,9 @@ export function FinanceOverviewView({ persona }: { persona?: SurfacePersona }) {
           <div className="space-y-8">
             <MetricGrid
               items={[
-                { label: "Available balance", value: data.balance, hint: data.currency },
-                { label: "Pending / in escrow", value: data.pending },
-                { label: "Paid to date", value: data.paid },
+                { label: "Available balance", value: <ServerMoney value={data.balance} currency={data.currency} />, hint: data.currency },
+                { label: "Pending / in escrow", value: <ServerMoney value={data.pending} currency={data.currency} /> },
+                { label: "Paid to date", value: <ServerMoney value={data.paid} currency={data.currency} /> },
                 { label: "Next payout", value: data.nextPayout },
               ]}
             />
@@ -58,7 +59,7 @@ export function FinanceOverviewView({ persona }: { persona?: SurfacePersona }) {
               <MetricGrid
                 items={data.breakdown.map((row) => ({
                   label: row.label,
-                  value: row.value,
+                  value: <ServerMoney value={row.value} currency={data.currency} />,
                   hint: row.hint,
                 }))}
               />
@@ -66,8 +67,8 @@ export function FinanceOverviewView({ persona }: { persona?: SurfacePersona }) {
             <Section title="Fees and credits">
               <MetricGrid
                 items={[
-                  { label: "Platform fees", value: data.fees },
-                  { label: "Credits available", value: data.credits },
+                  { label: "Platform fees", value: <ServerMoney value={data.fees} currency={data.currency} /> },
+                  { label: "Credits available", value: <ServerMoney value={data.credits} currency={data.currency} /> },
                 ]}
               />
             </Section>
@@ -104,7 +105,7 @@ export function FinanceLedgerView({ tab, persona }: { tab: FinanceTab; persona?:
                 row.reference,
                 row.counterparty,
                 row.description,
-                row.amount,
+                <ServerMoney key="amount" value={row.amount} />,
                 row.date,
                 row.method ?? "—",
               ],

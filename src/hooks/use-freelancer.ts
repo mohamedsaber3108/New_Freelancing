@@ -31,16 +31,15 @@ export const freelancerKeys = {
   settings: ["freelancer", "settings"] as const,
 };
 
-const noRetry = { retry: false } as const;
 
 export const useFreelancerOverview = () =>
-  useQuery({ queryKey: freelancerKeys.overview, queryFn: freelancerService.overview, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.overview, queryFn: freelancerService.overview });
 
 export const useOpportunityFeed = () =>
-  useQuery({ queryKey: freelancerKeys.opportunities, queryFn: freelancerService.opportunities, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.opportunities, queryFn: freelancerService.opportunities });
 
 export const useMatchPreferences = () =>
-  useQuery({ queryKey: freelancerKeys.matchPreferences, queryFn: freelancerService.matchPreferences, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.matchPreferences, queryFn: freelancerService.matchPreferences });
 
 export const useOpportunityAction = () => {
   const qc = useQueryClient();
@@ -51,10 +50,10 @@ export const useOpportunityAction = () => {
 };
 
 export const useFreelancerServices = () =>
-  useQuery({ queryKey: freelancerKeys.services, queryFn: freelancerService.services, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.services, queryFn: freelancerService.services });
 
 export const useFreelancerServiceDetail = (id: string) =>
-  useQuery({ queryKey: freelancerKeys.service(id), queryFn: () => freelancerService.service(id), ...noRetry });
+  useQuery({ queryKey: freelancerKeys.service(id), queryFn: () => freelancerService.service(id) });
 
 export const useSaveService = () => {
   const qc = useQueryClient();
@@ -67,7 +66,7 @@ export const useSaveService = () => {
 export const usePricingIntelligence = () => useMutation({ mutationFn: freelancerService.pricing });
 
 export const useProposals = () =>
-  useQuery({ queryKey: freelancerKeys.proposals, queryFn: freelancerService.proposals, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.proposals, queryFn: freelancerService.proposals });
 
 export const useSendProposal = () => {
   const client = useQueryClient();
@@ -88,28 +87,28 @@ export const useWithdrawProposal = () => {
 export const useGenerateProposal = () => useMutation({ mutationFn: freelancerService.generateProposal });
 
 export const useFreelancerProjects = () =>
-  useQuery({ queryKey: freelancerKeys.projects, queryFn: freelancerService.projects, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.projects, queryFn: freelancerService.projects });
 
 export const useFreelancerProject = (id: string) =>
-  useQuery({ queryKey: freelancerKeys.project(id), queryFn: () => freelancerService.project(id), ...noRetry });
+  useQuery({ queryKey: freelancerKeys.project(id), queryFn: () => freelancerService.project(id) });
 
 export const useLeads = () =>
-  useQuery({ queryKey: freelancerKeys.leads, queryFn: freelancerService.leads, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.leads, queryFn: freelancerService.leads });
 
 export const useFreelancerClients = () =>
-  useQuery({ queryKey: freelancerKeys.clients, queryFn: freelancerService.clients, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.clients, queryFn: freelancerService.clients });
 
 export const useInvoices = () =>
-  useQuery({ queryKey: freelancerKeys.invoices, queryFn: freelancerService.invoices, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.invoices, queryFn: freelancerService.invoices });
 
 export const useEarnings = () =>
-  useQuery({ queryKey: freelancerKeys.earnings, queryFn: freelancerService.earnings, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.earnings, queryFn: freelancerService.earnings });
 
 export const useFreelancerAnalytics = () =>
-  useQuery({ queryKey: freelancerKeys.analytics, queryFn: freelancerService.analytics, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.analytics, queryFn: freelancerService.analytics });
 
 export const useAvailability = () =>
-  useQuery({ queryKey: freelancerKeys.availability, queryFn: freelancerService.availability, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.availability, queryFn: freelancerService.availability });
 
 export const useSaveAvailability = () => {
   const qc = useQueryClient();
@@ -120,34 +119,34 @@ export const useSaveAvailability = () => {
 };
 
 export const useCapacity = () =>
-  useQuery({ queryKey: freelancerKeys.capacity, queryFn: freelancerService.capacity, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.capacity, queryFn: freelancerService.capacity });
 
 export const usePortfolio = () =>
-  useQuery({ queryKey: freelancerKeys.portfolio, queryFn: freelancerService.portfolio, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.portfolio, queryFn: freelancerService.portfolio });
 
 export const useCaseStudies = () =>
-  useQuery({ queryKey: freelancerKeys.caseStudies, queryFn: freelancerService.caseStudies, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.caseStudies, queryFn: freelancerService.caseStudies });
 
 export const useSkillRecords = () =>
-  useQuery({ queryKey: freelancerKeys.skills, queryFn: freelancerService.skills, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.skills, queryFn: freelancerService.skills });
 
 export const useReputation = () =>
-  useQuery({ queryKey: freelancerKeys.reputation, queryFn: freelancerService.reputation, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.reputation, queryFn: freelancerService.reputation });
 
 export const useGrowthPlan = () =>
-  useQuery({ queryKey: freelancerKeys.growth, queryFn: freelancerService.growth, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.growth, queryFn: freelancerService.growth });
 
 export const useLearningPlan = () =>
-  useQuery({ queryKey: freelancerKeys.learning, queryFn: freelancerService.learning, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.learning, queryFn: freelancerService.learning });
 
 export const useRetainers = () =>
-  useQuery({ queryKey: freelancerKeys.retainers, queryFn: freelancerService.retainers, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.retainers, queryFn: freelancerService.retainers });
 
 export const useLaunchpad = () =>
-  useQuery({ queryKey: freelancerKeys.launchpad, queryFn: freelancerService.launchpad, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.launchpad, queryFn: freelancerService.launchpad });
 
 export const useFreelancerSettings = () =>
-  useQuery({ queryKey: freelancerKeys.settings, queryFn: freelancerService.settings, ...noRetry });
+  useQuery({ queryKey: freelancerKeys.settings, queryFn: freelancerService.settings });
 
 export function useSaveFreelancerSettings() {
   const qc = useQueryClient();
