@@ -133,7 +133,7 @@ class _ImmutableQuerySet(models.QuerySet):
 
 
 class _ImmutableMixin:
-    """App-level guard. A PostgreSQL trigger (finance 0008) enforces the same rule in the database."""
+    """App-level guard. A PostgreSQL trigger (finance 0009) enforces the same rule in the DB."""
 
     def save(self, *args, **kwargs):
         if not self._state.adding:
@@ -397,7 +397,9 @@ class PaymentIntent(FSMModelMixin, BaseModel):
 
     _OPEN = [PaymentStatus.REQUIRES_PAYMENT, PaymentStatus.PROCESSING]
 
-    @transition(field=status, source=PaymentStatus.REQUIRES_PAYMENT, target=PaymentStatus.PROCESSING)
+    @transition(
+        field=status, source=PaymentStatus.REQUIRES_PAYMENT, target=PaymentStatus.PROCESSING
+    )
     def mark_processing(self):
         pass
 
@@ -409,7 +411,9 @@ class PaymentIntent(FSMModelMixin, BaseModel):
     def fail(self):
         pass
 
-    @transition(field=status, source=[*_OPEN, PaymentStatus.SUCCEEDED], target=PaymentStatus.NEEDS_REVIEW)
+    @transition(
+        field=status, source=[*_OPEN, PaymentStatus.SUCCEEDED], target=PaymentStatus.NEEDS_REVIEW
+    )
     def flag_review(self):
         pass
 

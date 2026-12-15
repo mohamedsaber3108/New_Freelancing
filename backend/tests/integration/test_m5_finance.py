@@ -116,7 +116,8 @@ def test_finance_overview_shape(db):
         "breakdown",
     ):
         assert key in data
-    assert data["balance"].startswith("$")
+    # Amounts now come from the ledger in the base currency (EGP), so no "$" is added.
+    assert data["currency"] == "EGP" and data["balance"] == "0"
 
 
 def test_finance_rows_kinds(db):

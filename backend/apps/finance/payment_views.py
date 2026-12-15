@@ -274,7 +274,6 @@ class PayoutDestinationsView(APIView):
         )
 
 
-
 @extend_schema(tags=["finance"], request=None, responses={200: OpenApiResponse(description="ok")})
 class PayoutDestinationConfirmView(APIView):
     """Apply a destination change once its cooling-off time has passed."""

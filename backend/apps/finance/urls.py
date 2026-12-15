@@ -13,8 +13,8 @@ from .link_views import (
     InvoiceHtmlView,
     PaymentLinkPayView,
     PaymentLinkPublicView,
-    PaymentLinksView,
     PaymentLinkStatusView,
+    PaymentLinksView,
     StatementCsvView,
 )
 from .payment_views import (
@@ -139,9 +139,7 @@ urlpatterns = [
         PaymentLinkStatusView.as_view(),
         name="payment-link-status",
     ),
-    path(
-        "finance/payment-links/<str:token>", PaymentLinkPublicView.as_view(), name="payment-link"
-    ),
+    path("finance/payment-links/<str:token>", PaymentLinkPublicView.as_view(), name="payment-link"),
     path(
         "finance/payment-links/<str:token>/pay",
         PaymentLinkPayView.as_view(),

@@ -62,6 +62,8 @@ import type {
   FundingResult,
   InterviewKit,
   MatchCandidate,
+  PaymentLinkView,
+  PaymentStatus,
   ProposalDraft,
   RoutePathId,
   RoutingOption,
@@ -317,7 +319,33 @@ export const engagementService = {
     engagement: string;
     amount: number;
     currency: string;
+    /** Mobile number the payment provider requires. Only used when paying through a provider. */
+    phone?: string;
   }) => apiRequest<FundingResult>("/engagement/fund", { method: "POST", body: payload }),
+};
+
+/* ------------------------------------------------------------------ */
+/* Payments and escrow (spec 06)                                       */
+/* ------------------------------------------------------------------ */
+
+export const paymentService = {
+  intentStatus: (intentId: string) =>
+    apiRequest<PaymentStatus>(`/finance/payment-intents/${intentId}`),
+  fundMilestone: (payload: { milestoneId: string; phone?: string }) =>
+    apiRequest<FundingResult>("/finance/milestones/fund", { method: "POST", body: payload }),
+  requestChanges: (payload: { milestoneId: string }) =>
+    apiRequest<{ milestoneId: string; state: string }>("/finance/milestones/request-changes", {
+      method: "POST",
+      body: payload,
+    }),
+  paymentLink: (token: string) => apiRequest<PaymentLinkView>(`/finance/payment-links/${token}`),
+  payLink: (token: string, payload: { phone?: string; email?: string }) =>
+    apiRequest<{ intentId: string; status: string; checkout: FundingResult["checkout"] }>(
+      `/finance/payment-links/${token}/pay`,
+      { method: "POST", body: payload },
+    ),
+  linkStatus: (intentId: string) =>
+    apiRequest<{ status: PaymentStatus["status"] }>(`/finance/payment-links/status/${intentId}`),
 };
 
 /* ------------------------------------------------------------------ */

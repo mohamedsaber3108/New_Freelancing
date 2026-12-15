@@ -38,13 +38,13 @@ _DEAD = (PaymentStatus.FAILED, PaymentStatus.REFUNDED, PaymentStatus.NEEDS_REVIE
 class BillingPhoneRequired(APIException):
     status_code = 422
     default_detail = "Enter a mobile number to continue to payment."
-    default_code = "billing_phone_required"
+    default_code = "BILLING_PHONE_REQUIRED"
 
 
 class PaymentProviderUnavailable(APIException):
     status_code = 503
     default_detail = "The payment provider is not available right now. Nothing was charged."
-    default_code = "payment_provider_unavailable"
+    default_code = "PAYMENT_PROVIDER_UNAVAILABLE"
 
 
 def billing_from(user, payload: dict) -> dict:

@@ -41,9 +41,7 @@ class BatchError(ValueError):
 
 def _required_levels() -> tuple:
     return tuple(
-        getattr(
-            settings, "PAYOUT_REQUIRED_VERIFICATION", ("identity", "business", "enterprise")
-        )
+        getattr(settings, "PAYOUT_REQUIRED_VERIFICATION", ("identity", "business", "enterprise"))
     )
 
 
@@ -80,9 +78,7 @@ def build_batch(*, maker=None, currency: str = "EGP") -> tuple[PayoutBatch, dict
     count = 0
     for provider in Provider.objects.select_related("owner_user"):
         user = provider.owner_user
-        balance = (
-            ledger.account_balance(ledger.PROVIDER_EARNINGS, user=user) if user else ZERO
-        )
+        balance = ledger.account_balance(ledger.PROVIDER_EARNINGS, user=user) if user else ZERO
         if balance <= ZERO:
             continue
         reason = _eligible(provider, balance, minimum, blocked)

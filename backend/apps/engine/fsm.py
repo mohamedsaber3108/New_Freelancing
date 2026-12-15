@@ -1,7 +1,8 @@
 """
 State-machine glue (django-fsm-2).
 
-* Every transition on Milestone, Proposal, Dispute, RefundCase, Order and PaymentIntent writes an audit row and emits
+* Every transition on Milestone, Proposal, Dispute, RefundCase, Order and PaymentIntent writes an
+  audit row and emits
   the outbox event `<entity>.<transition>` (for example `milestone.release`).
 * `TransitionNotAllowed` becomes HTTP 409 in `apps.core.exceptions`.
 * `sync_milestone_state` is the bridge for legacy code that still writes

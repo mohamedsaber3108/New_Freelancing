@@ -23,7 +23,14 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import commerce, funding, invoices
-from .models import FeeSchedule, Invoice, PaymentIntent, PaymentLink, PaymentLinkStatus, PaymentStatus
+from .models import (
+    FeeSchedule,
+    Invoice,
+    PaymentIntent,
+    PaymentLink,
+    PaymentLinkStatus,
+    PaymentStatus,
+)
 
 MAX_LINK_AMOUNT = Decimal("1000000.00")
 
@@ -156,7 +163,7 @@ class PaymentLinkPayView(APIView):
 class LinkNotPayable(APIException):
     status_code = 409
     default_detail = "This payment link can no longer be paid."
-    default_code = "link_not_payable"
+    default_code = "LINK_NOT_PAYABLE"
 
 
 @extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Link status")})
@@ -195,7 +202,9 @@ class InvoiceHtmlView(APIView):
             raise NotFound("Invoice not found.")
         lang = request.query_params.get("lang", "en")
         resp = HttpResponse(invoices.render_invoice_html(inv, lang), content_type="text/html")
-        resp["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+        resp["Content-Security-Policy"] = (
+            "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+        )
         return resp
 
 
@@ -214,6 +223,8 @@ class StatementCsvView(APIView):
                 raise ValueError
         except ValueError:
             raise ValidationError("year and month must be numbers.") from None
-        resp = HttpResponse(invoices.statement_csv(request.user, year, month), content_type="text/csv")
+        resp = HttpResponse(
+            invoices.statement_csv(request.user, year, month), content_type="text/csv"
+        )
         resp["Content-Disposition"] = f'attachment; filename="statement-{year}-{month:02d}.csv"'
         return resp

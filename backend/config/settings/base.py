@@ -350,7 +350,7 @@ STRIPE_WEBHOOK_SECRET = config("STRIPE_WEBHOOK_SECRET", default="")
 STRIPE_WEBHOOK_ALLOW_UNSIGNED = config("STRIPE_WEBHOOK_ALLOW_UNSIGNED", default=False, cast=bool)
 
 # Paymob (Egypt). Off unless PAYMENT_GATEWAY=paymob. Secrets come from the environment only.
-# PAYMOB_INTEGRATION_IDS maps a method (card, wallet) to its Paymob integration id: "card:123,wallet:456".
+# PAYMOB_INTEGRATION_IDS maps a method to its Paymob integration id: "card:123,wallet:456".
 PAYMOB_BASE_URL = config("PAYMOB_BASE_URL", default="https://accept.paymob.com")
 PAYMOB_SECRET_KEY = config("PAYMOB_SECRET_KEY", default="")
 PAYMOB_PUBLIC_KEY = config("PAYMOB_PUBLIC_KEY", default="")

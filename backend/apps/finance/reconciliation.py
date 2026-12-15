@@ -138,6 +138,7 @@ def reconcile_paymob(*, days: int = 3, gateway=None) -> ReconciliationRun:
 def blocked_provider_ids() -> set:
     """User ids whose payouts are blocked: they earn from a payment with an open mismatch."""
     from apps.engagement.models import Milestone
+
     refs = ReconciliationMismatch.objects.filter(status__in=["open", "investigating"]).exclude(
         payment_reference=""
     )
@@ -167,4 +168,3 @@ def blocked_provider_ids() -> set:
 
 def payouts_blocked(user) -> bool:
     return user.id in blocked_provider_ids()
-
