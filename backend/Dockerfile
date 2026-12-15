@@ -23,6 +23,17 @@ RUN pip install --upgrade pip && pip install -r requirements/production.txt
 # App source.
 COPY . .
 
+# Optional, off by default: bake the semantic-search model into the image (about 470 MB of
+# weights plus torch). Build with --build-arg PRELOAD_EMBEDDING_MODEL=true, then set
+# SEARCH_EMBEDDING_MODEL_PATH to the same folder at run time. See docs/search-embeddings.md.
+# shortcut: this step was written without building an image (the build host has no room).
+ARG PRELOAD_EMBEDDING_MODEL=false
+ARG SEARCH_EMBEDDING_MODEL_PATH=/opt/models/e5-small
+RUN if [ "$PRELOAD_EMBEDDING_MODEL" = "true" ]; then \
+      pip install -r requirements/embeddings.txt \
+      && python -m apps.search.model_fetch "$SEARCH_EMBEDDING_MODEL_PATH"; \
+    fi
+
 # Non-root runtime user.
 RUN useradd --create-home --uid 10001 appuser \
     && mkdir -p /app/staticfiles /app/media \

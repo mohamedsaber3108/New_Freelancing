@@ -14,6 +14,9 @@ the non-AI path: nothing here raises to the caller for a provider problem.
 
 Personal data (phones, e-mails, IDs, IBANs, cards) is redacted from `user` before it leaves,
 unless the call sets `allow_pii=True` (the user's own private drafting, opted in).
+
+Public functions: `structured`, `complete`, `stream` (text in pieces), `embed` (vectors) and
+`batch_submit`. `stream` and `embed` follow the same off / budget / redaction / log rules.
 """
 
 from __future__ import annotations
@@ -221,3 +224,157 @@ def batch_submit(spec: CallSpec, items: list[dict], run_one) -> list[Result]:
     shortcut: no batch polling job yet. Add one when a provider is enabled for a batch engine.
     """
     return [run_one(item) for item in items]
+
+
+def embed(spec: CallSpec, texts: list[str], *, baseline=None) -> Result:
+    """Vectors for `texts` from the engine's configured adapter, or `baseline` (nothing is raised).
+
+    Same rules as `structured`: engine off -> baseline; budget reserved first (embedding price is
+    the model's input price); personal data redacted unless the call opts in; one AICall row.
+    Used where an engine needs a hosted embedding model; the self-hosted search encoder
+    (apps.search.embeddings) is a separate, local path and does not go through here.
+    """
+    try:
+        return _embed(spec, texts, baseline)
+    except Exception:  # noqa: BLE001 - a failed AI call must never break the non-AI path
+        logger.exception("ai gateway embed failure engine=%s", spec.engine)
+        return Result(baseline, "error")
+
+
+def _embed(spec, texts, baseline) -> Result:
+    cfg = routing.get_config(spec.engine)
+    if not routing.is_live(cfg):
+        return Result(baseline, "off")
+    adapter = adapters.get(cfg.adapter)
+    if not texts or not adapter.available() or not getattr(adapter, "supports_embed", False):
+        return Result(baseline, "unavailable", call=_log(spec, cfg, "error"))
+    clean = list(texts) if spec.allow_pii else [redact(t)[0] for t in texts]
+    try:
+        est = budget.cost_usd(cfg.model, budget.estimate_tokens(" ".join(clean)), 0, 0)
+    except budget.NoPricing:
+        return Result(baseline, "no_pricing", call=_log(spec, cfg, "error"))
+    reservation = budget.reserve(budget.scopes(spec.actor, spec.org_ref, spec.engine), est)
+    if reservation is None:
+        return Result(baseline, "budget_exceeded", call=_log(spec, cfg, "budget_exceeded"))
+    t0 = time.monotonic()
+    status, vectors, tin, actual = "error", None, 0, Decimal(0)
+    try:
+        try:
+            resp = adapter.embed(clean, cfg.model)
+        except AdapterError as exc:
+            logger.warning("ai embed failed engine=%s model=%s: %s", spec.engine, cfg.model, exc)
+        else:
+            tin = resp.tokens_in
+            actual = budget.cost_usd(cfg.model, tin, 0, 0)
+            vectors = resp.data
+            ok = isinstance(vectors, list) and len(vectors) == len(clean)
+            status = "ok" if ok else "invalid_output"
+    finally:
+        budget.commit(reservation, actual)
+    call = _log(
+        spec,
+        cfg,
+        status,
+        tokens_in=tin,
+        cost_usd=actual,
+        latency_ms=int((time.monotonic() - t0) * 1000),
+    )
+    if status != "ok":
+        return Result(baseline, status, call=call)
+    return Result(vectors, "ok", True, call)
+
+
+class TextStream:
+    """Pieces of a streamed answer. Iterate it; `ai_status`, `from_ai` and `call` are final once
+    the iteration ends (or is closed early). When the model cannot be used the stream yields the
+    baseline text as one piece, so the reader never sees an empty or broken stream."""
+
+    def __init__(self, spec: CallSpec, system: str, user: str, baseline: str):
+        self.spec, self.system, self.user, self.baseline = spec, system, user, baseline
+        self.ai_status, self.from_ai, self.call = "off", False, None
+
+    def __iter__(self):
+        try:
+            yield from self._run()
+        except Exception:  # noqa: BLE001 - a failed AI call must never break the non-AI path
+            logger.exception("ai gateway stream failure engine=%s", self.spec.engine)
+            if not self.from_ai:
+                self.ai_status = "error"
+                yield self.baseline
+
+    def _fallback(self, status: str, call=None):
+        self.ai_status, self.call = status, call
+        yield self.baseline
+
+    def _run(self):
+        spec = self.spec
+        cfg = routing.get_config(spec.engine)
+        if not routing.is_live(cfg):
+            yield from self._fallback("off")
+            return
+        adapter = adapters.get(cfg.adapter)
+        if not adapter.available():
+            yield from self._fallback("unavailable", _log(spec, cfg, "error"))
+            return
+        clean = self.user if spec.allow_pii else redact(self.user)[0]
+        max_tokens = spec.max_output_tokens or cfg.max_output_tokens
+        try:
+            est = budget.cost_usd(
+                cfg.model, budget.estimate_tokens(self.system + clean), max_tokens, 0
+            )
+        except budget.NoPricing:
+            yield from self._fallback("no_pricing", _log(spec, cfg, "error"))
+            return
+        reservation = budget.reserve(budget.scopes(spec.actor, spec.org_ref, spec.engine), est)
+        if reservation is None:
+            yield from self._fallback("budget_exceeded", _log(spec, cfg, "budget_exceeded"))
+            return
+        req = AdapterRequest(self.system, clean, None, max_tokens, cfg.model, self.baseline)
+        t0 = time.monotonic()
+        sent, final, status = False, None, "error"
+        actual = Decimal(0)
+        pieces = adapter.stream(req)
+        try:
+            while True:
+                try:
+                    piece = next(pieces)
+                except StopIteration as done:
+                    final, status = done.value, "ok"
+                    break
+                except AdapterError as exc:
+                    logger.warning("ai stream failed engine=%s: %s", spec.engine, exc)
+                    break
+                sent = True
+                yield piece
+        except GeneratorExit:  # the reader stopped early: settle what was used so far
+            status = "cancelled"
+            raise
+        finally:
+            if final is not None and cfg.adapter != "deterministic":
+                actual = budget.cost_usd(
+                    cfg.model, final.tokens_in, final.tokens_out, final.tokens_cached
+                )
+            budget.commit(reservation, actual)
+            self.call = _log(
+                spec,
+                cfg,
+                status,
+                tokens_in=getattr(final, "tokens_in", 0),
+                tokens_out=getattr(final, "tokens_out", 0),
+                tokens_cached=getattr(final, "tokens_cached", 0),
+                cost_usd=actual,
+                latency_ms=int((time.monotonic() - t0) * 1000),
+            )
+            self.ai_status, self.from_ai = status, sent
+        if not sent:
+            yield self.baseline
+
+
+def stream(spec: CallSpec, *, system: str, user: str, baseline: str) -> TextStream:
+    """Plain-text answer in pieces (for the streaming endpoint served by the ASGI process).
+
+    Nothing is requested until the result is iterated. A stream that fails before sending a
+    piece yields the baseline; one that fails after sending pieces ends there (the reader already
+    has partial text) and the AICall row records the error.
+    """
+    return TextStream(spec, system, user, baseline)

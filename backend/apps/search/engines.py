@@ -14,6 +14,9 @@ _RUN_KEY = lambda p: p["run_key"]  # noqa: E731
 
 # outbox event -> engine. Added here (not in apps/engine) so the engine app stays untouched.
 subscriptions.SUBSCRIPTIONS.setdefault("search.entity_changed", ["search.index_entity"])
+subscriptions.SUBSCRIPTIONS.setdefault("match.invite", [])
+if "match.notify_invite" not in subscriptions.SUBSCRIPTIONS["match.invite"]:
+    subscriptions.SUBSCRIPTIONS["match.invite"].append("match.notify_invite")
 
 
 @register(
@@ -85,6 +88,20 @@ def shortlist(payload: dict) -> dict:
     from . import recruiter
 
     return recruiter.run_shortlist(payload["request_uuid"])
+
+
+@register(
+    "match.notify_invite",
+    queue="default",
+    timeout_s=120,
+    max_retries=3,
+    budget="none",
+    idem_key_fn=lambda p: p["event_id"],
+)
+def notify_invite(payload: dict) -> dict:
+    from . import recruiter
+
+    return recruiter.notify_invite(payload)
 
 
 @register(

@@ -347,11 +347,11 @@ def test_talent_cap_is_reported_from_the_index(corpus, monkeypatch):
 
 
 # ── task 6 and 8: query counts ───────────────────────────────────────────────
-@override_settings(SEARCH_USE_INDEX=True)
+@override_settings(SEARCH_USE_INDEX=True, SEARCH_FACET_CACHE_SECONDS=60)
 @pytest.mark.parametrize("mode", ["talent", "services", "solutions", "teams", "experts"])
 def test_indexed_search_query_count_is_fixed(corpus, mode, django_assert_max_num_queries):
     build_index()
-    search({"mode": mode, "query": "a"})  # warm the alias and ranking caches
+    search({"mode": mode, "query": "a"})  # warm the alias, ranking and facet caches
     with django_assert_max_num_queries(3):
         search({"mode": mode, "query": "a"})
 
@@ -362,15 +362,18 @@ def test_query_count_does_not_grow_with_result_size(corpus, django_assert_num_qu
 
     build_index()
     search({"mode": "talent", "query": "dev"})
-    counts = []
-    for extra in (0, 30):
-        for i in range(extra):
+    counts, made = [], 0
+    for extra in (5, 30):
+        for i in range(made, extra):
             make_provider(f"bulk{i}", f"Bulk Dev {i}", ["React"])
+        made = extra
         indexer.reindex("provider")
         with CaptureQueriesContext(connection) as ctx:
             search({"mode": "talent", "query": "dev", "pageSize": 50})
         counts.append(len(ctx))
-    assert counts[0] == counts[1] <= 3
+    # 3 retrieval queries at most, plus the one facet GROUP BY (a cache miss here: every reindex
+    # drops the facet cache). The count does not depend on the number of results.
+    assert counts[0] == counts[1] <= 4
 
 
 def test_rrf_fuses_text_and_vector_ranks_on_the_python_path(corpus):

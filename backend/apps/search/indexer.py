@@ -14,7 +14,7 @@ from collections.abc import Iterable, Iterator
 from django.db import connection, transaction
 from django.utils import timezone
 
-from . import builders
+from . import builders, facets
 from .models import SearchDocument
 
 logger = logging.getLogger("usam")
@@ -83,11 +83,15 @@ def upsert_documents(kind: str, entities: Iterable) -> dict:
                 ).values_list("id", flat=True)
             )
             _fill_tsv(ids)
+            facets.invalidate()
     return {"created": len(create), "updated": len(update), "unchanged": unchanged}
 
 
 def delete_document(kind: str, entity_uuid) -> int:
-    return SearchDocument.objects.filter(kind=kind, entity_uuid=entity_uuid).delete()[0]
+    removed = SearchDocument.objects.filter(kind=kind, entity_uuid=entity_uuid).delete()[0]
+    if removed:
+        facets.invalidate()
+    return removed
 
 
 def index_entity(kind: str, entity_uuid) -> str:
@@ -135,4 +139,6 @@ def reindex(kind: str | None = None, batch_size: int = BATCH) -> dict:
             totals["removed"] += SearchDocument.objects.filter(
                 kind=k, entity_uuid__in=stale[i : i + batch_size]
             ).delete()[0]
+        if stale:
+            facets.invalidate()
     return totals

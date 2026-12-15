@@ -3,9 +3,11 @@ Recruiter shortlist (Spec 04 req 6): a client asks for a shortlist, the system r
 providers, invites the best ones to confirm interest, and publishes up to 5 confirmed providers
 at the SLA deadline (or sooner once enough confirm).
 
-Everything here is deterministic. The optional "why" text written by the AI gateway (Spec 05) is
-not wired: `why_text()` builds the line from the structured reasons and is the fallback that
-stays when the gateway exists.
+The ranking, the invites and the publishing are deterministic. The "why" line of each finalist is
+worded by the AI gateway (engine `match.explain`, Spec 05) only when that engine is switched on;
+`why_text()` builds the line from the structured reasons and stays the answer whenever the engine
+is off, over budget, slow, or its answer is rejected (for example it names a number the reasons
+do not contain).
 
 State machine on MatchRequest.status: searching -> collecting -> published.
 """
@@ -171,13 +173,60 @@ def confirmed_target() -> int:
     return int(getattr(settings, "MATCH_CONFIRMED_TARGET", SHORTLIST_SIZE))
 
 
-def publish(mr: MatchRequest) -> MatchRequest:
-    """Publish up to 5 confirmed providers; expire the rest. Caller holds the row lock."""
-    interested = list(
+def _finalists(mr: MatchRequest) -> list[MatchInvite]:
+    return list(
         mr.invites.filter(status=InviteStatus.INTERESTED)
         .select_related("provider")
         .order_by("-score", "rank")
     )[:SHORTLIST_SIZE]
+
+
+def ai_why_lines(mr: MatchRequest) -> dict[str, str]:
+    """Provider uuid -> the gateway's wording of the 'why' line. Empty when the engine is off or
+    fails, so every caller falls back to `why_text`. Runs in an engine job, never under a lock."""
+    from apps.ai import routing
+    from apps.ai.dalel import runtime
+    from apps.ai.dalel.base import ENGINES
+
+    try:
+        if not routing.is_live(routing.get_config("match.explain")):
+            return {}
+        finalists = _finalists(mr)
+        if not finalists:
+            return {}
+        candidates = [
+            {
+                "id": str(inv.provider.uuid),
+                "name": inv.provider.name,
+                "why": [r["label"] for r in inv.reasons[:2] if r.get("label")],
+                "risk": {"level": "low", "note": ""},
+            }
+            for inv in finalists
+        ]
+        payload = {"brief": mr.brief or {}, "_candidates": candidates}
+        defn = ENGINES["match.explain"]
+        baseline = defn.baseline(payload, None)
+        view, ai_status, *_ = runtime.refine(defn, payload, baseline, None)
+        if ai_status not in ("ok", "cache"):
+            return {}
+        # A unit the model did not improve comes back as the engine's own baseline text; keep
+        # only the lines it actually reworded, the rest use `why_text`.
+        plain = {i["id"]: i["why"] for i in baseline["items"]}
+        return {
+            i["id"]: i["why"] for i in view["items"] if i.get("why") and i["why"] != plain[i["id"]]
+        }
+    except Exception:  # noqa: BLE001 - the shortlist must publish with the deterministic text
+        logger.exception("match.why_lines_failed request=%s", mr.uuid)
+        return {}
+
+
+def publish(mr: MatchRequest, why: dict[str, str] | None = None) -> MatchRequest:
+    """Publish up to 5 confirmed providers; expire the rest. Caller holds the row lock.
+
+    `why` holds gateway-written lines by provider uuid; a provider without one gets `why_text`.
+    """
+    why = why or {}
+    interested = _finalists(mr)
     total = mr.invites.count()
     mr.shortlist = [
         {
@@ -185,7 +234,7 @@ def publish(mr: MatchRequest) -> MatchRequest:
             "name": inv.provider.name,
             "score": inv.score,
             "reasons": inv.reasons,
-            "why": why_text(inv.reasons),
+            "why": why.get(str(inv.provider.uuid)) or why_text(inv.reasons),
             "note": inv.note,
             "earliestStart": inv.earliest_start.isoformat() if inv.earliest_start else None,
         }
@@ -221,15 +270,94 @@ def check_deadlines(now=None) -> dict:
     for pk in MatchRequest.objects.filter(status=MatchStatus.COLLECTING).values_list(
         "pk", flat=True
     ):
+        # Look first without a lock: the model call for the 'why' lines must not hold one.
+        peek = MatchRequest.objects.get(pk=pk)
+        if not _due(peek, now):
+            continue
+        why = ai_why_lines(peek)
         with transaction.atomic():
             mr = MatchRequest.objects.select_for_update().get(pk=pk)
-            if mr.status != MatchStatus.COLLECTING:
+            if mr.status != MatchStatus.COLLECTING or not _due(mr, now):
                 continue
-            confirmed = mr.invites.filter(status=InviteStatus.INTERESTED).count()
-            if (mr.sla_deadline and mr.sla_deadline <= now) or confirmed >= confirmed_target():
-                publish(mr)
-                published += 1
+            publish(mr, why)
+            published += 1
     return {"published": published}
+
+
+def _due(mr: MatchRequest, now) -> bool:
+    if mr.status != MatchStatus.COLLECTING:
+        return False
+    confirmed = mr.invites.filter(status=InviteStatus.INTERESTED).count()
+    return bool((mr.sla_deadline and mr.sla_deadline <= now) or confirmed >= confirmed_target())
+
+
+_INVITE_TEXT = {
+    "en": {
+        "title": "A client wants to know if you are available",
+        "body": "Confirm or decline before the deadline so the client can shortlist you.",
+    },
+    "ar": {
+        "title": "عميل يسأل هل أنت متاح لمشروعه",
+        "body": "أكّد أو اعتذر قبل الموعد النهائي ليتمكن العميل من إضافتك إلى القائمة المختصرة.",
+    },
+}
+_INVITE_ROLES = ("owner", "admin", "manager")  # members who can answer for a team or agency
+
+
+def invite_recipients(provider: Provider) -> list:
+    """The owner, plus the team members who may answer for the provider (not every member)."""
+    users = {provider.owner_user_id: provider.owner_user}
+    for m in provider.members.filter(role__in=_INVITE_ROLES).select_related("user"):
+        users.setdefault(m.user_id, m.user)
+    return [u for u in users.values() if u is not None and u.is_active]
+
+
+def notify_invite(event: dict) -> dict:
+    """Engine body for `match.notify_invite` (outbox event `match.invite`): tell the provider.
+
+    One in-app notification per recipient (category "matches"); the channels the person chose
+    (push, email, digest) are applied by `notify.fan_out`. Nothing is sent for an invite that
+    is already answered or whose request is no longer collecting. The notification carries the
+    request id and the page that answers it (`/freelancer/opportunities`), and the answer itself
+    is `POST /discovery/match-requests/<id>/respond`.
+    """
+    from apps.platform.notify import _lang, notify
+
+    body = event.get("payload") or {}
+    provider = (
+        Provider.objects.filter(uuid=event.get("aggregate_id")).select_related("owner_user").first()
+    )
+    invite = (
+        MatchInvite.objects.select_related("match_request")
+        .filter(match_request__uuid=body.get("request_uuid"), provider=provider)
+        .first()
+        if provider
+        else None
+    )
+    if invite is None:
+        return {"value": "no_invite"}
+    if invite.status != InviteStatus.INVITED or invite.match_request.status != (
+        MatchStatus.COLLECTING
+    ):
+        return {"value": "closed"}
+    sent = 0
+    for user in invite_recipients(provider):
+        text = _INVITE_TEXT[_lang(user)]
+        made = notify(
+            user,
+            "match.invite",
+            str(invite.match_request.uuid),
+            {
+                "category": "matches",
+                "title": text["title"],
+                "body": text["body"],
+                "requestId": str(invite.match_request.uuid),
+                "deadline": body.get("deadline", ""),
+                "path": "/freelancer/opportunities",
+            },
+        )
+        sent += made is not None
+    return {"value": "notified", "recipients": sent}
 
 
 def providers_of(user):

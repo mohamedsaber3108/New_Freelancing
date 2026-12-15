@@ -6,6 +6,7 @@ from .views import (
     AIReplyView,
     AIRunCreateView,
     AIRunDetailView,
+    AIRunStreamView,
     AISuggestionsView,
     StaffAIOverviewView,
     StaffDisputeSummaryView,
@@ -18,6 +19,7 @@ urlpatterns = [
     path("ai/proposal-draft", AIProposalDraftView.as_view(), name="ai-proposal-draft"),
     path("ai/runs", AIRunCreateView.as_view(), name="ai-run-create"),
     path("ai/runs/<uuid:run_id>", AIRunDetailView.as_view(), name="ai-run-detail"),
+    path("ai/runs/<uuid:run_id>/stream", AIRunStreamView.as_view(), name="ai-run-stream"),
     path("staff/ai/overview", StaffAIOverviewView.as_view(), name="staff-ai-overview"),
     path("staff/ai/dispute-summary", StaffDisputeSummaryView.as_view(), name="staff-ai-dispute"),
 ]

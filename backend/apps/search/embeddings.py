@@ -161,14 +161,29 @@ def embed_pending(limit: int = 1000) -> dict:
 
 
 def health() -> dict:
-    """For a health endpoint: is semantic search available, and how much is embedded."""
+    """For a health endpoint: is semantic search available, and how much is embedded.
+
+    `state`: "off" (flag off, no query run), "no_encoder" (on, but no encoder could be loaded:
+    search falls back to keywords), "partial" (some visible documents have no vector yet) or "ok".
+    """
     from .models import SearchDocument
 
+    if not enabled():
+        return {"enabled": False, "state": "off", "encoder": None, "documents": 0, "embedded": 0}
     encoder = get_encoder()
     visible = SearchDocument.objects.filter(is_visible=True)
+    documents = visible.count()
+    embedded = visible.filter(embedding__isnull=False).count()
+    if encoder is None:
+        state = "no_encoder"
+    elif embedded < documents:
+        state = "partial"
+    else:
+        state = "ok"
     return {
-        "enabled": enabled(),
+        "enabled": True,
+        "state": state,
         "encoder": getattr(encoder, "name", None),
-        "documents": visible.count(),
-        "embedded": visible.filter(embedding__isnull=False).count(),
+        "documents": documents,
+        "embedded": embedded,
     }
