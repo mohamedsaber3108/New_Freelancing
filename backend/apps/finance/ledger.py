@@ -7,11 +7,19 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from .models import AccountType, LedgerAccount, LedgerEntry, LedgerTransaction
 
 ZERO = Decimal("0.00")
+
+
+class LedgerConflict(ValueError):
+    """A (kind, reference) pair is already posted with different entries."""
+
+
+def _signature(pairs) -> list[tuple]:
+    return sorted((str(a), Decimal(d), Decimal(c)) for a, d, c in pairs)
 
 
 def get_account(
@@ -35,14 +43,30 @@ def post(
 ) -> LedgerTransaction:
     """
     Post a balanced transaction. `entries` is a list of (account, debit, credit).
-    Raises ValueError if debits != credits.
+    Raises ValueError if debits != credits. Posting the same (kind, reference) again with
+    identical entries returns the existing transaction; different entries raise LedgerConflict.
     """
     total_debit = sum((e[1] for e in entries), ZERO)
     total_credit = sum((e[2] for e in entries), ZERO)
     if total_debit != total_credit:
         raise ValueError(f"Unbalanced transaction: debit {total_debit} != credit {total_credit}")
 
-    txn = LedgerTransaction.objects.create(reference=reference, kind=kind, memo=memo)
+    wanted = _signature((acct.pk, debit, credit) for acct, debit, credit in entries)
+
+    def _existing_or_conflict(txn: LedgerTransaction) -> LedgerTransaction:
+        have = _signature((e.account_id, e.debit, e.credit) for e in txn.entries.all())
+        if have != wanted:
+            raise LedgerConflict(f"Ledger {kind}/{reference} already posted with different entries")
+        return txn
+
+    existing = LedgerTransaction.objects.filter(kind=kind, reference=reference).first()
+    if existing:
+        return _existing_or_conflict(existing)
+    try:
+        with transaction.atomic():
+            txn = LedgerTransaction.objects.create(reference=reference, kind=kind, memo=memo)
+    except IntegrityError:  # lost a race on unique (kind, reference)
+        return _existing_or_conflict(LedgerTransaction.objects.get(kind=kind, reference=reference))
     LedgerEntry.objects.bulk_create(
         [
             LedgerEntry(transaction=txn, account=acct, debit=debit, credit=credit)

@@ -223,13 +223,13 @@ def test_throttle_ident_ignores_spoofed_forwarded_for_by_default():
 
 # ── Scoped throttles ─────────────────────────────────────────────────────────
 @pytest.mark.security
-def test_payment_endpoint_returns_429_after_rate_limit(api_client, monkeypatch):
+def test_payment_endpoint_returns_429_after_rate_limit(auth_client, monkeypatch):
     from django.core.cache import cache
 
     cache.clear()
     monkeypatch.setitem(ScopedRateThrottle.THROTTLE_RATES, "payment", "2/min")
     codes = [
-        api_client.post("/api/v1/engagement/checkout", {}, format="json").status_code
+        auth_client.post("/api/v1/engagement/checkout", {}, format="json").status_code
         for _ in range(3)
     ]
     cache.clear()

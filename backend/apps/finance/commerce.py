@@ -16,14 +16,31 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from rest_framework.exceptions import APIException, NotFound
 
+from apps.core import audit
+
 from . import gateways, ledger
-from .models import Contract, Invoice, Order, OrderStatus, PaymentIntent, PaymentStatus, Quote
+from .models import (
+    OPEN_INTENT_STATUSES,
+    Contract,
+    Invoice,
+    Order,
+    OrderStatus,
+    PaymentIntent,
+    PaymentStatus,
+    Quote,
+)
 
 
 class AlreadyFunded(APIException):
     status_code = 409
     default_detail = "This checkout is already funded."
     default_code = "already_funded"
+
+
+class PaymentFailed(APIException):
+    status_code = 402
+    default_detail = "The payment did not go through. Your order is unchanged."
+    default_code = "payment_failed"
 
 
 def _ref(prefix: str) -> str:
@@ -172,12 +189,140 @@ def build_checkout(payload: dict, user=None) -> dict:
     }
 
 
+def _funded_result(order: Order, intent: PaymentIntent) -> dict:
+    first_ms = order.milestones[0]["name"] if order.milestones else "Kickoff"
+    return {
+        "status": "funded",
+        "projectId": order.project_id,
+        "reference": intent.reference,
+        "providerName": order.provider_name,
+        "engagement": order.engagement,
+        "fundedAmount": float(intent.amount),
+        "currency": intent.currency,
+        "startDate": (date.today() + timedelta(days=2)).isoformat(),
+        "firstMilestone": first_ms,
+        "nextStep": "Your provider has been notified and will confirm kickoff within 48 hours.",
+    }
+
+
+def _processing_result(order: Order, intent: PaymentIntent) -> dict:
+    return {
+        "status": "processing",
+        "projectId": "",
+        "reference": intent.reference,
+        "providerName": order.provider_name,
+        "engagement": order.engagement,
+        "fundedAmount": 0.0,
+        "currency": intent.currency,
+        "startDate": "",
+        "firstMilestone": "",
+        "nextStep": "Your payment is being confirmed. The order is funded once it clears.",
+    }
+
+
+def _flag_for_review(intent: PaymentIntent, detail: str) -> None:
+    """Park an intent for a human and open a reconciliation mismatch. Never settles."""
+    from .models import ReconciliationMismatch, ReconciliationRun
+
+    if intent.status != PaymentStatus.NEEDS_REVIEW:
+        intent.status = PaymentStatus.NEEDS_REVIEW
+        intent.save(update_fields=["status", "updated_at"])
+    run = ReconciliationRun.objects.create(
+        provider=intent.gateway, status="completed", mismatches_found=1, note="payment event"
+    )
+    ReconciliationMismatch.objects.create(
+        run=run,
+        mismatch_type="status_mismatch",
+        payment_reference=intent.reference,
+        provider_reference=intent.gateway_ref,
+        detail=detail[:255],
+    )
+    audit.record(
+        "payment.needs_review",
+        resource_type="payment_intent",
+        resource_id=str(intent.uuid),
+        after={"detail": detail[:255]},
+    )
+
+
+@transaction.atomic
+def settle_intent(intent: PaymentIntent, status: str) -> PaymentIntent:
+    """
+    The only place an order becomes FUNDED. `status` is the gateway's verdict: SUCCEEDED or
+    FAILED. On success: mark the intent, post escrow, mark the order FUNDED, issue a paid
+    invoice, spawn the project. Safe to call twice. A FAILED, REFUNDED or NEEDS_REVIEW intent
+    never becomes SUCCEEDED, and a failure never overwrites a success.
+    """
+    intent = PaymentIntent.objects.select_for_update().get(pk=intent.pk)
+    order = Order.objects.select_for_update().get(pk=intent.order_id) if intent.order_id else None
+
+    if status != PaymentStatus.SUCCEEDED:
+        if intent.status in OPEN_INTENT_STATUSES and intent.status != PaymentStatus.NEEDS_REVIEW:
+            intent.status = PaymentStatus.FAILED
+            intent.save(update_fields=["status", "updated_at"])
+        return intent  # a failure never undoes a success
+
+    if order is not None and order.status == OrderStatus.FUNDED:
+        return intent  # already settled
+    if intent.status in (PaymentStatus.FAILED, PaymentStatus.REFUNDED, PaymentStatus.NEEDS_REVIEW):
+        audit.record(
+            "payment.settle_blocked",
+            resource_type="payment_intent",
+            resource_id=str(intent.uuid),
+            after={"from": intent.status},
+        )
+        return intent
+    if order is not None and order.status != OrderStatus.PENDING:
+        _flag_for_review(intent, f"Payment succeeded but order is {order.status}.")
+        return intent
+
+    if intent.status != PaymentStatus.SUCCEEDED:
+        intent.status = PaymentStatus.SUCCEEDED
+        intent.save(update_fields=["status", "updated_at"])
+    if order is None:
+        return intent
+
+    payer = order.user or intent.user
+    if payer is not None:
+        ledger.fund_escrow(
+            intent.reference,
+            payer_user=payer,
+            amount=intent.amount,
+            currency=intent.currency,
+            memo=f"Escrow for {order.engagement}",
+        )
+    project_id = _ref("PRJ")
+    order.status = OrderStatus.FUNDED
+    order.project_id = project_id
+    order.save(update_fields=["status", "project_id", "updated_at"])
+    Invoice.objects.create(
+        number=_ref("INV"),
+        order=order,
+        client=(payer.email if payer is not None else "Client"),
+        project=order.engagement,
+        amount=intent.amount,
+        currency=intent.currency,
+        issued_at=date.today(),
+        due_at=date.today() + timedelta(days=7),
+        status="paid",
+    )
+    # Spawn the delivery project workspace (hire -> fund -> project -> milestone).
+    from apps.engagement.builders import create_project_from_order
+
+    create_project_from_order(
+        order,
+        provider_name=order.provider_name,
+        engagement=order.engagement,
+        user=payer,
+        project_reference=project_id,
+    )
+    return intent
+
+
 @transaction.atomic
 def fund_order(payload: dict, user=None) -> dict:
     checkout_id = payload.get("checkoutId", "")
     method = payload.get("method", "card")
-    provider_name = payload.get("providerName", "Provider")
-    engagement = payload.get("engagement", "Engagement")
     try:
         order = Order.objects.select_for_update().filter(uuid=checkout_id).first()
     except (ValueError, ValidationError):
@@ -192,69 +337,29 @@ def fund_order(payload: dict, user=None) -> dict:
     if order.user_id is None and user is not None and getattr(user, "is_authenticated", False):
         order.user = user
         order.save(update_fields=["user", "updated_at"])
-    # The server price is the only price. The client amount and currency are ignored.
-    amount = order.total
-    currency = order.currency
-    reference = _ref("PAY")
 
+    # One open intent per order: a repeated request returns it instead of charging again.
+    open_intent = order.payment_intents.filter(status__in=OPEN_INTENT_STATUSES).first()
+    if open_intent is not None:
+        return _processing_result(order, open_intent)
+
+    # The server price is the only price. The client amount and currency are ignored.
     intent = PaymentIntent.objects.create(
         order=order,
         user=user if (user and user.is_authenticated) else None,
-        reference=reference,
+        reference=_ref("PAY"),
         method=method,
-        amount=amount,
-        currency=currency,
+        amount=order.total,
+        currency=order.currency,
         status=PaymentStatus.PROCESSING,
     )
-    gateways.get_gateway().charge(intent)
-
-    # Post escrow to the ledger when we have an authenticated payer.
-    if user and user.is_authenticated:
-        ledger.fund_escrow(
-            reference,
-            payer_user=user,
-            amount=amount,
-            currency=currency,
-            memo=f"Escrow for {engagement}",
-        )
-
-    project_id = _ref("PRJ")
-    if order:
-        order.status = OrderStatus.FUNDED
-        order.project_id = project_id
-        order.save(update_fields=["status", "project_id", "updated_at"])
-        Invoice.objects.create(
-            number=_ref("INV"),
-            order=order,
-            client=(user.email if user and user.is_authenticated else "Client"),
-            project=engagement,
-            amount=amount,
-            currency=currency,
-            issued_at=date.today(),
-            due_at=date.today() + timedelta(days=7),
-            status="paid",
-        )
-        # Spawn the delivery project workspace (hire -> fund -> project -> milestone).
-        from apps.engagement.builders import create_project_from_order
-
-        create_project_from_order(
-            order,
-            provider_name=provider_name,
-            engagement=engagement,
-            user=user,
-            project_reference=project_id,
-        )
-
-    first_ms = order.milestones[0]["name"] if (order and order.milestones) else "Kickoff"
-    start = date.today() + timedelta(days=2)
-    return {
-        "projectId": project_id,
-        "reference": reference,
-        "providerName": provider_name,
-        "engagement": engagement,
-        "fundedAmount": float(amount),
-        "currency": currency,
-        "startDate": start.isoformat(),
-        "firstMilestone": first_ms,
-        "nextStep": "Your provider has been notified and will confirm kickoff within 48 hours.",
-    }
+    intent = gateways.get_gateway().charge(intent)
+    if intent.status == PaymentStatus.SUCCEEDED:
+        settle_intent(intent, PaymentStatus.SUCCEEDED)
+        order.refresh_from_db()
+        return _funded_result(order, intent)
+    if intent.status == PaymentStatus.FAILED:
+        # Keep the failed intent on the order. The order stays PENDING and can be retried.
+        # The view turns this into a 402 after this block commits, so the intent is kept.
+        return {**_processing_result(order, intent), "status": "failed", "nextStep": ""}
+    return _processing_result(order, intent)
