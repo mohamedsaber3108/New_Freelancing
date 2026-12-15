@@ -86,6 +86,7 @@ LOCAL_APPS = [
     "apps.growth",  # referrals, server-side analytics, lifecycle rules, SEO feeds (Spec 15)
     "apps.realtime",  # WebSocket consumers, masking, missed-event sync (Spec 07)
     "apps.files",  # uploads, scan, signed downloads (Spec 07)
+    "apps.buying",  # solution price-band estimates, consultation bookings, squads (Spec 11)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
