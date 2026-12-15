@@ -16,15 +16,23 @@ export const useBusinessOrg = () =>
     select: (page) => {
       const active = page.results.filter((m) => m.status === "active");
       const pick = active.find((m) => m.is_primary) ?? active[0];
-      return pick ? { id: pick.organization.id, name: pick.organization.name, role: pick.role } : null;
+      return pick
+        ? { id: pick.organization.id, name: pick.organization.name, role: pick.role }
+        : null;
     },
   });
 
 export const useApprovalPolicies = (org: string) =>
-  useQuery({ queryKey: keys.scoped(org, "policies"), queryFn: () => businessService.policies(org) });
+  useQuery({
+    queryKey: keys.scoped(org, "policies"),
+    queryFn: () => businessService.policies(org),
+  });
 
 export const useApprovalRequests = (org: string) =>
-  useQuery({ queryKey: keys.scoped(org, "approvals"), queryFn: () => businessService.approvals(org) });
+  useQuery({
+    queryKey: keys.scoped(org, "approvals"),
+    queryFn: () => businessService.approvals(org),
+  });
 
 export const useCreatePolicy = (org: string) => {
   const qc = useQueryClient();

@@ -74,7 +74,8 @@ const statusLabel = (tr: Tr, key: string) =>
   })[key] ?? key;
 
 const budgetLabel = (tr: Tr, key: string) =>
-  ({ ok: tr("Within budget"), alert: tr("Near the limit"), stopped: tr("Limit reached") })[key] ?? key;
+  ({ ok: tr("Within budget"), alert: tr("Near the limit"), stopped: tr("Limit reached") })[key] ??
+  key;
 
 async function download(path: string, filename: string, onFail: () => void) {
   const { downloadAuthed } = await import("@/services/http-transport");
@@ -113,7 +114,9 @@ function ApprovalQueue({ org }: { org: string }) {
         query={requests}
         skeleton={<CardSkeleton rows={2} />}
         isEmpty={(d) => d.results.length === 0}
-        empty={<EmptyState title={tr("No requests")} body={tr("Nothing is waiting for a decision.")} />}
+        empty={
+          <EmptyState title={tr("No requests")} body={tr("Nothing is waiting for a decision.")} />
+        }
       >
         {(data) => (
           <ul className="space-y-3">
@@ -126,7 +129,9 @@ function ApprovalQueue({ org }: { org: string }) {
                         {r.amount} {r.currency}
                       </bdi>
                     </p>
-                    <Badge variant={r.status === "pending" ? "default" : "secondary"}>{statusLabel(tr, r.status)}</Badge>
+                    <Badge variant={r.status === "pending" ? "default" : "secondary"}>
+                      {statusLabel(tr, r.status)}
+                    </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {tr("Requested by")}: <bdi>{r.requestedBy ?? "—"}</bdi> · {tr("Decided by")}:{" "}
@@ -136,7 +141,11 @@ function ApprovalQueue({ org }: { org: string }) {
                     <div className="flex flex-wrap items-end gap-2">
                       <div className="min-w-48 flex-1">
                         <Label htmlFor={`note-${r.id}`}>{tr("Note")}</Label>
-                        <Input id={`note-${r.id}`} value={note} onChange={(e) => setNote(e.target.value)} />
+                        <Input
+                          id={`note-${r.id}`}
+                          value={note}
+                          onChange={(e) => setNote(e.target.value)}
+                        />
                       </div>
                       <Button
                         disabled={decide.isPending}
@@ -187,7 +196,12 @@ function PolicyEditor({ org }: { org: string }) {
         query={policies}
         skeleton={<CardSkeleton rows={1} />}
         isEmpty={(d) => d.results.filter((p) => p.isActive).length === 0}
-        empty={<EmptyState title={tr("No rules")} body={tr("Every payment goes ahead without approval.")} />}
+        empty={
+          <EmptyState
+            title={tr("No rules")}
+            body={tr("Every payment goes ahead without approval.")}
+          />
+        }
       >
         {(data) => (
           <ul className="space-y-2">
@@ -201,7 +215,8 @@ function PolicyEditor({ org }: { org: string }) {
                       <bdi className="tabular-nums">
                         {p.threshold} {p.currency}
                       </bdi>{" "}
-                      · {tr("Approved by")}: {p.approverRoles.map((r) => roleLabel(tr, r)).join(", ")}
+                      · {tr("Approved by")}:{" "}
+                      {p.approverRoles.map((r) => roleLabel(tr, r)).join(", ")}
                     </span>
                     <Button size="sm" variant="ghost" onClick={() => disable.mutate(p.id)}>
                       {tr("Turn off")}
@@ -216,7 +231,8 @@ function PolicyEditor({ org }: { org: string }) {
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (threshold.trim()) create.mutate({ threshold: threshold.trim(), currency, approverRoles: roles });
+          if (threshold.trim())
+            create.mutate({ threshold: threshold.trim(), currency, approverRoles: roles });
         }}
       >
         <div>
@@ -245,7 +261,9 @@ function PolicyEditor({ org }: { org: string }) {
                 type="checkbox"
                 checked={roles.includes(r)}
                 onChange={() =>
-                  setRoles((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]))
+                  setRoles((prev) =>
+                    prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r],
+                  )
                 }
               />
               {roleLabel(tr, r)}
@@ -300,7 +318,12 @@ function Budgets({ org }: { org: string }) {
         query={budgets}
         skeleton={<CardSkeleton rows={1} />}
         isEmpty={(d) => d.results.length === 0}
-        empty={<EmptyState title={tr("No budgets")} body={tr("Add a budget to get an alert at 80% and a stop at 100%.")} />}
+        empty={
+          <EmptyState
+            title={tr("No budgets")}
+            body={tr("Add a budget to get an alert at 80% and a stop at 100%.")}
+          />
+        }
       >
         {(data) => (
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -309,7 +332,9 @@ function Budgets({ org }: { org: string }) {
                 <Panel className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-medium">{b.name}</p>
-                    <Badge variant={b.state === "ok" ? "secondary" : "default"}>{budgetLabel(tr, b.state)}</Badge>
+                    <Badge variant={b.state === "ok" ? "secondary" : "default"}>
+                      {budgetLabel(tr, b.state)}
+                    </Badge>
                   </div>
                   <p className="text-sm tabular-nums">
                     <bdi>
@@ -319,7 +344,10 @@ function Budgets({ org }: { org: string }) {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {tr("Alert at")} {formatNumber(b.alertPct)}% ·{" "}
-                    {b.hardStop ? `${tr("Stops at")} ${formatNumber(b.hardStopPct)}%` : tr("No hard stop")} · <bdi>{b.periodLabel}</bdi>
+                    {b.hardStop
+                      ? `${tr("Stops at")} ${formatNumber(b.hardStopPct)}%`
+                      : tr("No hard stop")}{" "}
+                    · <bdi>{b.periodLabel}</bdi>
                   </p>
                 </Panel>
               </li>
@@ -332,7 +360,14 @@ function Budgets({ org }: { org: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (name.trim() && amount.trim())
-            create.mutate({ name: name.trim(), amount: amount.trim(), currency, period: "monthly", alertPct: 80, hardStop: true });
+            create.mutate({
+              name: name.trim(),
+              amount: amount.trim(),
+              currency,
+              period: "monthly",
+              alertPct: 80,
+              hardStop: true,
+            });
         }}
       >
         <div>
@@ -341,7 +376,12 @@ function Budgets({ org }: { org: string }) {
         </div>
         <div>
           <Label htmlFor="budget-amount">{tr("Monthly amount")}</Label>
-          <Input id="budget-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Input
+            id="budget-amount"
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
         </div>
         <div>
           <Label htmlFor="budget-currency">{tr("Currency")}</Label>
@@ -403,7 +443,9 @@ function SpendBreakdown({ org }: { org: string }) {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => void download(businessDownloads.spendCsv(org), "spend.csv", () => setFailed(true))}
+          onClick={() =>
+            void download(businessDownloads.spendCsv(org), "spend.csv", () => setFailed(true))
+          }
         >
           {tr("Export CSV")}
         </Button>
@@ -446,8 +488,10 @@ function MonthlyInvoice({ org }: { org: string }) {
           variant="outline"
           size="sm"
           onClick={() =>
-            void download(businessDownloads.invoiceCsv(org, year, month), `invoices-${year}-${month}.csv`, () =>
-              setFailed(true),
+            void download(
+              businessDownloads.invoiceCsv(org, year, month),
+              `invoices-${year}-${month}.csv`,
+              () => setFailed(true),
             )
           }
         >
@@ -455,7 +499,9 @@ function MonthlyInvoice({ org }: { org: string }) {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        {tr("A summary of the invoices already issued this month. Each invoice keeps its own number.")}
+        {tr(
+          "A summary of the invoices already issued this month. Each invoice keeps its own number.",
+        )}
       </p>
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
@@ -483,7 +529,10 @@ function MonthlyInvoice({ org }: { org: string }) {
               ))}
             </ul>
             {data.totals.map((t) => (
-              <p key={t.currency} className="flex justify-between border-t border-border pt-2 font-medium">
+              <p
+                key={t.currency}
+                className="flex justify-between border-t border-border pt-2 font-medium"
+              >
                 {tr("Total")}
                 <bdi className="tabular-nums">
                   {t.amount} {t.currency}
@@ -517,7 +566,8 @@ function PoolBody({ org }: { org: string }) {
   const pool = usePrivatePool(org);
   const search = usePoolSearch(org, submitted);
   const change = usePoolChange(org);
-  const entryFor = (providerId: string) => pool.data?.results.find((e) => e.providerId === providerId);
+  const entryFor = (providerId: string) =>
+    pool.data?.results.find((e) => e.providerId === providerId);
   return (
     <div className="space-y-5">
       <form
@@ -531,7 +581,12 @@ function PoolBody({ org }: { org: string }) {
         <Label htmlFor="pool-q" className="sr-only">
           {tr("Search providers")}
         </Label>
-        <Input id="pool-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search providers")} />
+        <Input
+          id="pool-q"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={tr("Search providers")}
+        />
         <Button type="submit">{tr("Search")}</Button>
       </form>
       <AsyncState
@@ -556,7 +611,11 @@ function PoolBody({ org }: { org: string }) {
                       </p>
                     </div>
                     {entry ? (
-                      <Button variant="outline" size="sm" onClick={() => change.mutate({ remove: entry.id })}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => change.mutate({ remove: entry.id })}
+                      >
                         {tr("Remove from pool")}
                       </Button>
                     ) : (

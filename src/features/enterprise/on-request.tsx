@@ -32,7 +32,9 @@ export function OnRequestPage({
       <Panel padding="lg" className="max-w-2xl space-y-4">
         <Badge variant="secondary">{tr("Available on request")}</Badge>
         <Text>
-          {tr("This is not switched on in USAM yet. We set it up with your team when you ask for it, so there is nothing to configure on this page.")}
+          {tr(
+            "This is not switched on in USAM yet. We set it up with your team when you ask for it, so there is nothing to configure on this page.",
+          )}
         </Text>
         {ticket.isSuccess ? (
           <p role="status" className="text-sm">
@@ -58,7 +60,9 @@ export function OnRequestPage({
                 rows={4}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                placeholder={tr("For example: your identity provider, number of users, and a date you need it by.")}
+                placeholder={tr(
+                  "For example: your identity provider, number of users, and a date you need it by.",
+                )}
               />
             </div>
             <Button type="submit" disabled={ticket.isPending || body.trim().length < 10}>
