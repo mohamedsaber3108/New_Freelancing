@@ -606,4 +606,11 @@ export const phrasesAr: Record<string, string> = {
   "Staff accounts must set up two-step verification first.":
     "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
   "Set it up": "إعداده",
+  "Providers who list this skill and work from this city.":
+    "مقدّمو خدمات يذكرون هذه المهارة ويعملون من هذه المدينة.",
+  "No providers listed yet": "لا يوجد مقدّمو خدمات بعد",
+  "No public providers match this skill and city yet.":
+    "لا يوجد مقدّمو خدمات معلنون لهذه المهارة وهذه المدينة بعد.",
+  "No reviews yet": "لا توجد تقييمات بعد",
+  "View profile": "عرض الملف الشخصي",
 };

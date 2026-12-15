@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { fadeUp, stagger } from "@/animations/presets";
 import type { PublicPath } from "@/navigation/nav-config";
 import { cn } from "@/lib/utils";
+import { serializeJsonLd, type JsonLd } from "@/components/seo/json-ld";
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("mx-auto w-full max-w-7xl px-4 sm:px-6", className)}>{children}</div>;
@@ -236,17 +237,20 @@ export const SITE_URL = "https://freelancing-platform.usamif.com";
 type MetaOptions = {
   /** Path for canonical + og:url, e.g. "/services". */
   path?: string;
-  /** Absolute https image URL for social previews. */
+  /** Absolute https image URL for social previews. Defaults to the branded static image. */
   image?: string;
   type?: "website" | "article" | "profile";
   noindex?: boolean;
-  /** Structured data object rendered as JSON-LD. */
-  jsonLd?: Record<string, unknown>;
+  /** Structured data (one document or several), each rendered as its own JSON-LD script. */
+  jsonLd?: JsonLd | JsonLd[];
 };
+
+/** Static branded preview image (public/og-default.png). No per-entity image service exists yet. */
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
 
 /** Shared head() builder: title, description, OpenGraph, Twitter, canonical, JSON-LD. */
 export function meta(title: string, description: string, options: MetaOptions = {}) {
-  const { path, image, type = "website", noindex, jsonLd } = options;
+  const { path, image = DEFAULT_OG_IMAGE, type = "website", noindex, jsonLd } = options;
   const url = path ? `${SITE_URL}${path}` : undefined;
 
   const metaTags: Record<string, string>[] = [
@@ -261,17 +265,27 @@ export function meta(title: string, description: string, options: MetaOptions = 
     { name: "twitter:description", content: description },
   ];
   if (url) metaTags.push({ property: "og:url", content: url });
-  if (image) {
-    metaTags.push({ property: "og:image", content: image });
-    metaTags.push({ name: "twitter:image", content: image });
-  }
+  metaTags.push({ property: "og:image", content: image });
+  metaTags.push({ name: "twitter:image", content: image });
   if (noindex) metaTags.push({ name: "robots", content: "noindex, nofollow" });
+
+  // The language is chosen with ?lang=ar|en (the app reads it on load), so the alternates are
+  // those URLs; x-default is the plain URL.
+  const links = url
+    ? [
+        { rel: "canonical", href: url },
+        { rel: "alternate", hreflang: "en", href: `${url}?lang=en` },
+        { rel: "alternate", hreflang: "ar", href: `${url}?lang=ar` },
+        { rel: "alternate", hreflang: "x-default", href: url },
+      ]
+    : [];
+  const docs = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 
   return {
     meta: metaTags,
-    ...(url ? { links: [{ rel: "canonical", href: url }] } : {}),
-    ...(jsonLd
-      ? { scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }] }
+    ...(links.length ? { links } : {}),
+    ...(docs.length
+      ? { scripts: docs.map((doc) => ({ type: "application/ld+json", children: serializeJsonLd(doc) })) }
       : {}),
   };
 }

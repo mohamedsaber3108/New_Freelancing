@@ -26,6 +26,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLocale = usePreferencesStore((s) => s.setLocale);
   const dir = locale === "ar" ? "rtl" : "ltr";
 
+  // A shared or hreflang link (?lang=ar or ?lang=en) opens the page in that language.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("lang");
+    if ((requested === "ar" || requested === "en") && requested !== usePreferencesStore.getState().locale) {
+      setLocale(requested);
+    }
+  }, [setLocale]);
+
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("lang", locale);

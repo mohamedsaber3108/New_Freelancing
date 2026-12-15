@@ -65,6 +65,7 @@ import { Route as AdminBriefsRouteImport } from './routes/admin.briefs'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminDisputesRouteImport } from './routes/admin.disputes'
 import { Route as AdminEnginesRouteImport } from './routes/admin.engines'
+import { Route as AdminGrowthRouteImport } from './routes/admin.growth'
 import { Route as AdminOrganizationsRouteImport } from './routes/admin.organizations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
@@ -205,7 +206,9 @@ import { Route as FreelancerProjectsIndexRouteImport } from './routes/freelancer
 import { Route as FreelancerProjectsIdRouteImport } from './routes/freelancer.projects.$id'
 import { Route as FreelancerServicesIndexRouteImport } from './routes/freelancer.services.index'
 import { Route as FreelancerServicesNewRouteImport } from './routes/freelancer.services.new'
+import { Route as HireSkillCityRouteImport } from './routes/hire.$skill.$city'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
+import { Route as SitemapsKindPageRouteImport } from './routes/sitemaps.$kind.$page'
 import { Route as FreelancerServicesIdIndexRouteImport } from './routes/freelancer.services.$id.index'
 import { Route as FreelancerServicesIdEditRouteImport } from './routes/freelancer.services.$id.edit'
 
@@ -487,6 +490,11 @@ const AdminDisputesRoute = AdminDisputesRouteImport.update({
 const AdminEnginesRoute = AdminEnginesRouteImport.update({
   id: '/engines',
   path: '/engines',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGrowthRoute = AdminGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOrganizationsRoute = AdminOrganizationsRouteImport.update({
@@ -1193,9 +1201,19 @@ const FreelancerServicesNewRoute = FreelancerServicesNewRouteImport.update({
   path: '/services/new',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const HireSkillCityRoute = HireSkillCityRouteImport.update({
+  id: '/hire/$skill/$city',
+  path: '/hire/$skill/$city',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthGoogleCallbackRoute = OauthGoogleCallbackRouteImport.update({
   id: '/oauth/google/callback',
   path: '/oauth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapsKindPageRoute = SitemapsKindPageRouteImport.update({
+  id: '/sitemaps/$kind/$page',
+  path: '/sitemaps/$kind/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FreelancerServicesIdIndexRoute =
@@ -1267,6 +1285,7 @@ export interface FileRoutesByFullPath {
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1401,7 +1420,9 @@ export interface FileRoutesByFullPath {
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
+  '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects/': typeof BusinessProjectsIndexRoute
   '/business/requests/': typeof BusinessRequestsIndexRoute
   '/client/projects/': typeof ClientProjectsIndexRoute
@@ -1462,6 +1483,7 @@ export interface FileRoutesByTo {
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1596,7 +1618,9 @@ export interface FileRoutesByTo {
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
+  '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects': typeof BusinessProjectsIndexRoute
   '/business/requests': typeof BusinessRequestsIndexRoute
   '/client/projects': typeof ClientProjectsIndexRoute
@@ -1664,6 +1688,7 @@ export interface FileRoutesById {
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/disputes': typeof AdminDisputesRoute
   '/admin/engines': typeof AdminEnginesRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/admin/organizations': typeof AdminOrganizationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/verification': typeof AdminVerificationRoute
@@ -1798,7 +1823,9 @@ export interface FileRoutesById {
   '/experts/$expertId/book': typeof ExpertsExpertIdBookRoute
   '/freelancer/projects/$id': typeof FreelancerProjectsIdRoute
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
+  '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects/': typeof BusinessProjectsIndexRoute
   '/business/requests/': typeof BusinessRequestsIndexRoute
   '/client/projects/': typeof ClientProjectsIndexRoute
@@ -1867,6 +1894,7 @@ export interface FileRouteTypes {
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/growth'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2001,7 +2029,9 @@ export interface FileRouteTypes {
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
+    | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/sitemaps/$kind/$page'
     | '/business/projects/'
     | '/business/requests/'
     | '/client/projects/'
@@ -2062,6 +2092,7 @@ export interface FileRouteTypes {
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/growth'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2196,7 +2227,9 @@ export interface FileRouteTypes {
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
+    | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/sitemaps/$kind/$page'
     | '/business/projects'
     | '/business/requests'
     | '/client/projects'
@@ -2263,6 +2296,7 @@ export interface FileRouteTypes {
     | '/admin/contracts'
     | '/admin/disputes'
     | '/admin/engines'
+    | '/admin/growth'
     | '/admin/organizations'
     | '/admin/users'
     | '/admin/verification'
@@ -2397,7 +2431,9 @@ export interface FileRouteTypes {
     | '/experts/$expertId/book'
     | '/freelancer/projects/$id'
     | '/freelancer/services/new'
+    | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/sitemaps/$kind/$page'
     | '/business/projects/'
     | '/business/requests/'
     | '/client/projects/'
@@ -2510,7 +2546,9 @@ export interface RootRouteChildren {
   VerifyEmailIndexRoute: typeof VerifyEmailIndexRoute
   DiscoverInterviewCandidateIdRoute: typeof DiscoverInterviewCandidateIdRoute
   ExpertsExpertIdBookRoute: typeof ExpertsExpertIdBookRoute
+  HireSkillCityRoute: typeof HireSkillCityRoute
   OauthGoogleCallbackRoute: typeof OauthGoogleCallbackRoute
+  SitemapsKindPageRoute: typeof SitemapsKindPageRoute
   ExpertsExpertIdIndexRoute: typeof ExpertsExpertIdIndexRoute
 }
 
@@ -2906,6 +2944,13 @@ declare module '@tanstack/react-router' {
       path: '/engines'
       fullPath: '/admin/engines'
       preLoaderRoute: typeof AdminEnginesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/growth': {
+      id: '/admin/growth'
+      path: '/growth'
+      fullPath: '/admin/growth'
+      preLoaderRoute: typeof AdminGrowthRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/organizations': {
@@ -3888,11 +3933,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerServicesNewRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/hire/$skill/$city': {
+      id: '/hire/$skill/$city'
+      path: '/hire/$skill/$city'
+      fullPath: '/hire/$skill/$city'
+      preLoaderRoute: typeof HireSkillCityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/google/callback': {
       id: '/oauth/google/callback'
       path: '/oauth/google/callback'
       fullPath: '/oauth/google/callback'
       preLoaderRoute: typeof OauthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemaps/$kind/$page': {
+      id: '/sitemaps/$kind/$page'
+      path: '/sitemaps/$kind/$page'
+      fullPath: '/sitemaps/$kind/$page'
+      preLoaderRoute: typeof SitemapsKindPageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/freelancer/services/$id/': {
@@ -3918,6 +3977,7 @@ interface AdminRouteChildren {
   AdminContractsRoute: typeof AdminContractsRoute
   AdminDisputesRoute: typeof AdminDisputesRoute
   AdminEnginesRoute: typeof AdminEnginesRoute
+  AdminGrowthRoute: typeof AdminGrowthRoute
   AdminOrganizationsRoute: typeof AdminOrganizationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
@@ -3930,6 +3990,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContractsRoute: AdminContractsRoute,
   AdminDisputesRoute: AdminDisputesRoute,
   AdminEnginesRoute: AdminEnginesRoute,
+  AdminGrowthRoute: AdminGrowthRoute,
   AdminOrganizationsRoute: AdminOrganizationsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVerificationRoute: AdminVerificationRoute,
@@ -4264,7 +4325,9 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailIndexRoute: VerifyEmailIndexRoute,
   DiscoverInterviewCandidateIdRoute: DiscoverInterviewCandidateIdRoute,
   ExpertsExpertIdBookRoute: ExpertsExpertIdBookRoute,
+  HireSkillCityRoute: HireSkillCityRoute,
   OauthGoogleCallbackRoute: OauthGoogleCallbackRoute,
+  SitemapsKindPageRoute: SitemapsKindPageRoute,
   ExpertsExpertIdIndexRoute: ExpertsExpertIdIndexRoute,
 }
 export const routeTree = rootRouteImport
