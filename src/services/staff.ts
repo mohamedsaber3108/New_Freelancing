@@ -38,7 +38,26 @@ export type StaffUserOrganisation = {
   is_owner: boolean;
 };
 
-export type StaffUserDetail = StaffUserRow & { organisations: StaffUserOrganisation[] };
+export type StaffRiskSignal = {
+  uuid: string;
+  signal: string;
+  severity: "low" | "medium" | "high" | string;
+  detail: string;
+  resolved: boolean;
+  created_at: string;
+};
+export type StaffUserSession = {
+  uuid: string;
+  device: string;
+  browser: string;
+  last_active: string;
+  revoked: boolean;
+};
+export type StaffUserDetail = StaffUserRow & {
+  organisations: StaffUserOrganisation[];
+  risk_signals: StaffRiskSignal[];
+  sessions: StaffUserSession[];
+};
 
 export type StaffOrganizationRow = {
   uuid: string;

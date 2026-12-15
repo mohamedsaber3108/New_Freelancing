@@ -15,7 +15,7 @@ def check_staff_mfa_off(app_configs=None, **kwargs):
     return [
         checks.Warning(
             "STAFF_MFA_REQUIRED is off: staff sign in without a second factor.",
-            hint="Enrol every staff user (admin page 'Staff MFA'), then set STAFF_MFA_REQUIRED=true.",
+            hint="Enrol every staff user (admin page 'Staff MFA'), then set STAFF_MFA_REQUIRED.",
             id="staffapi.W001",
         )
     ]

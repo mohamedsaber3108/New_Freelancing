@@ -2,11 +2,13 @@
  * Admin console strings (FRL-ADM-02). Kept apart from messages.ts and phrases.ts on purpose so the
  * admin work does not touch the shared translation files. Every key exists in both languages.
  */
+import { controlAr, controlEn } from "./admin-control";
 import type { Locale } from "./messages";
 import { useI18n } from "./provider";
 
 export const adminMessages = {
   en: {
+    ...controlEn,
     "admin.title": "Admin console",
     "admin.skip": "Skip to admin content",
     "admin.nav.label": "Admin sections",
@@ -275,6 +277,7 @@ export const adminMessages = {
     "admin.ai.evals.col.threshold": "Model threshold",
   },
   ar: {
+    ...controlAr,
     "admin.title": "لوحة الإدارة",
     "admin.skip": "انتقل إلى محتوى الإدارة",
     "admin.nav.label": "أقسام الإدارة",

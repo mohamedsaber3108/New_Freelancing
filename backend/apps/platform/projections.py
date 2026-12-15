@@ -195,10 +195,28 @@ def forget_memory(user, memory_id) -> dict:
 
 
 # ── support ───────────────────────────────────────────────────────────────────
+def _published_articles() -> list[dict]:
+    """Help centre articles a human published (Spec 12). Empty until staff publish one."""
+    from apps.helpcentre.models import ArticleStatus, HelpArticle
+
+    rows = HelpArticle.objects.filter(status=ArticleStatus.PUBLISHED)[:50]
+    return [
+        {
+            "id": a.slug,
+            "title": a.title_en,
+            "category": a.category,
+            "excerpt": a.excerpt_en,
+            "body": a.body_en,
+        }
+        for a in rows
+    ]
+
+
 def support_data(user) -> dict:
     tickets = SupportTicket.objects.filter(user=user)
     return {
-        "articles": [
+        "articles": _published_articles()
+        or [
             {
                 "id": "getting-started",
                 "title": "Getting started with USAM",

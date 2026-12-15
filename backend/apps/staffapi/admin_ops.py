@@ -19,7 +19,6 @@ from decimal import Decimal, InvalidOperation
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.http import HttpResponse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -172,12 +171,18 @@ class StaffFlagSetView(StaffWriteView):
         before = flags.state(flag)
         Switch = get_waffle_switch_model()
         if value is None:
-            Switch.objects.filter(name=flags.switch_name(key)).delete()
+            for row in Switch.objects.filter(name=flags.switch_name(key)):
+                row.delete()  # row.delete() makes waffle clear its cache; a bulk delete does not
         else:
             Switch.objects.update_or_create(
                 name=flags.switch_name(key), defaults={"active": value, "note": "admin screen"}
             )
-        after = flags.state(flag)
+        # waffle clears its cache on commit, so build the answer from what was just written.
+        after = {
+            **before,
+            "override": value,
+            "value": before["envValue"] if value is None else value,
+        }
         request.staff_action.change(
             resource_type="feature_flag",
             resource_id=key,
@@ -332,13 +337,14 @@ def _safe_cell(value) -> str:
 
 
 class StaffAuditExportView(_StaffRead):
-    """GET /staff/audit/export?<same filters as the list>: CSV, newest first, at most 10 000 rows.
+    """GET /staff/audit/export?<same filters as the list>: JSON with the CSV text, newest first,
+    at most 10 000 rows.
     Needs step-up. The export is audited with the filter NAMES and the row count."""
 
     required_permission = "audit.read"
     throttle_scope = "staff_write"
 
-    @extend_schema(tags=["staff"], responses={200: OpenApiTypes.BINARY})
+    @extend_schema(tags=["staff"], responses={200: OpenApiTypes.OBJECT})
     @sensitive(
         "audit.read",
         action="staff.audit.export",
@@ -368,7 +374,11 @@ class StaffAuditExportView(_StaffRead):
             resource_id="export",
             after={"filters": names, "count": len(rows), "truncated": truncated},
         )
-        response = HttpResponse(out.getvalue(), content_type="text/csv; charset=utf-8")
-        response["Content-Disposition"] = 'attachment; filename="audit-export.csv"'
-        response["X-Export-Truncated"] = "true" if truncated else "false"
-        return response
+        return Response(
+            {
+                "filename": f"audit-export-{timezone.now():%Y%m%d-%H%M}.csv",
+                "csv": out.getvalue(),
+                "count": len(rows),
+                "truncated": truncated,
+            }
+        )

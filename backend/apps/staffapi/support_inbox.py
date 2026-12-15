@@ -31,8 +31,10 @@ class TicketSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SupportTicket
-        fields = ["uuid", "subject", "category", "priority", "status", "customer", "assignee",
-                  "created_at", "updated_at", "first_response_at", "resolved_at", "sla"]  # fmt: skip
+        fields = [
+            "uuid", "subject", "category", "priority", "status", "customer", "assignee",
+            "created_at", "updated_at", "first_response_at", "resolved_at", "sla",
+        ]  # fmt: skip
         read_only_fields = fields
 
     def get_assignee(self, obj) -> str | None:
