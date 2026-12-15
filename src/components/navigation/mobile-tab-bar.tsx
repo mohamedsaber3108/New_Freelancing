@@ -4,6 +4,7 @@ import { Bell, Compass, FolderKanban, LayoutDashboard, MessageSquare } from "luc
 import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
 import { roleHome, type AppPath } from "@/navigation/nav-config";
+import { isLinkable } from "@/navigation/visibility";
 import type { Role } from "@/types";
 
 type Tab = { id: string; to: AppPath; label: string; icon: typeof Compass };
@@ -22,25 +23,26 @@ export function MobileTabBar() {
   const { isAuthenticated, user } = useSession();
   if (!isAuthenticated || !user) return null;
 
-  const tabs: Tab[] = [
+  const allTabs: Tab[] = [
     { id: "home", to: roleHome[user.role], label: "Home", icon: LayoutDashboard },
     { id: "dalel", to: "/dalel", label: "Dalel", icon: Compass },
     { id: "work", to: projectsFor[user.role] ?? "/contracts", label: "Work", icon: FolderKanban },
     { id: "messages", to: "/messages", label: "Messages", icon: MessageSquare },
     { id: "alerts", to: "/notifications", label: "Alerts", icon: Bell },
   ];
+  const tabs = allTabs.filter((tab) => isLinkable(tab.to));
 
   return (
     <nav
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="flex">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = pathname === tab.to || pathname.startsWith(`${tab.to}/`);
           return (
-            <li key={tab.id}>
+            <li key={tab.id} className="flex-1">
               <Link
                 to={tab.to}
                 aria-current={active ? "page" : undefined}
