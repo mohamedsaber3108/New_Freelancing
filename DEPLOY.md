@@ -129,6 +129,23 @@ Point the checkout at the commit that is live now, so the script sees the real s
 cd /home/ubuntu/usam-git && git fetch origin && LIVE=$(cat /home/ubuntu/usam/DEPLOYED_SHA 2>/dev/null); if [ -n "$LIVE" ] && git cat-file -e "$LIVE^{commit}" 2>/dev/null; then git checkout --detach "$LIVE" && echo "OK at $LIVE"; else git checkout --detach 0492079f9714d48f7c5957b04b3e88d5fef2c2ea && echo "OK at fallback 0492079 (no usable DEPLOYED_SHA)"; fi
 ```
 
+## Step 3b. Owner: pre-release load run, against STAGING only (before every release)
+
+The k6 scripts in `deploy/load/` check the release against the targets (p95 under 800 ms, errors
+under 1%). They refuse any address that is not localhost or does not contain `staging`, so they
+cannot hit the live site by mistake. Run them from the repository folder on any machine with Docker.
+Do not run them against production.
+
+```bash
+cd /home/ubuntu/usam-git && read -r -p "Staging address, for example https://staging.yoursite.com : " STAGING && for s in catalog search register; do docker run --rm -i -v "$PWD/deploy/load:/load:ro" grafana/k6 run -e BASE_URL="$STAGING" /load/$s.js || { echo "STOP: $s.js failed its thresholds. Do not deploy; send the output."; break; }; done
+```
+Expected: each script ends with `thresholds ... ✓` for every line. `register.js` takes about 3 minutes
+(it makes one test account every 13 seconds because registration is throttled). `auth.js` and
+`flows.js` need a staging test user and seeded ids: see `docs/perf/capacity.md`.
+If a script fails, stop and send the output. After a clean run, add the figures to
+`docs/perf/capacity.md` (date, commit, host size, RPS at the threshold); until a run is recorded
+there, the capacity page says "not measured".
+
 ## Step 4. On the server: deploy
 
 ```bash
