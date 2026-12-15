@@ -17,6 +17,7 @@ from .link_views import (
     PaymentLinksView,
     StatementCsvView,
 )
+from .org_invoice import ConsolidatedInvoiceView
 from .payment_views import (
     MilestoneCancelView,
     MilestoneFundView,
@@ -44,6 +45,11 @@ from .views import (
 )
 
 urlpatterns = [
+    path(
+        "finance/org/<uuid:org_uuid>/consolidated-invoice",
+        ConsolidatedInvoiceView.as_view(),
+        name="finance-org-consolidated-invoice",
+    ),
     # engagementService commerce flow
     path("engagement/quote", QuoteView.as_view(), name="engagement-quote"),
     path("engagement/contract", ContractView.as_view(), name="engagement-contract"),

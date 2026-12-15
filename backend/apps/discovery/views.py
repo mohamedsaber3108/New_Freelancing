@@ -197,9 +197,7 @@ class ClaimSessionView(APIView):
 
             raise NotFound("This intake session is no longer available.")
         p = session.problem
-        audit.record(
-            "discovery.session.claimed", resource_type="problem", resource_id=str(p.uuid)
-        )
+        audit.record("discovery.session.claimed", resource_type="problem", resource_id=str(p.uuid))
         return Response(
             {
                 "claimed": True,

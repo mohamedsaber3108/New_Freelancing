@@ -8,13 +8,7 @@ from rest_framework.test import APIClient
 
 from apps.discovery import anon, bands, router
 from apps.discovery.models import DiscoverySession, DiscoveryTurn, Intent, Problem
-from apps.marketplace.models import (
-    ConsultationType,
-    Expert,
-    Service,
-    ServicePackage,
-    ServiceStatus,
-)
+from apps.marketplace.models import ConsultationType, Expert, Service, ServicePackage, ServiceStatus
 from apps.talent.models import Provider
 from tests.factories import UserFactory
 
@@ -66,9 +60,9 @@ class TestAnonymousIntake:
 
     def test_claim_twice_same_user_is_ok_other_user_is_404(self, user):
         key = (
-            APIClient().post(ANALYZE, {"text": "Need SEO help"}, format="json").json()["data"]["session"][
-                "claimKey"
-            ]
+            APIClient()
+            .post(ANALYZE, {"text": "Need SEO help"}, format="json")
+            .json()["data"]["session"]["claimKey"]
         )
         assert _login(user).post(CLAIM, {"claimKey": key}, format="json").status_code == 200
         assert _login(user).post(CLAIM, {"claimKey": key}, format="json").status_code == 200
@@ -85,9 +79,9 @@ class TestAnonymousIntake:
 
     def test_expired_session_cannot_be_claimed(self, user):
         key = (
-            APIClient().post(ANALYZE, {"text": "Need a video"}, format="json").json()["data"]["session"][
-                "claimKey"
-            ]
+            APIClient()
+            .post(ANALYZE, {"text": "Need a video"}, format="json")
+            .json()["data"]["session"]["claimKey"]
         )
         DiscoverySession.objects.update(expires_at=timezone.now() - timedelta(minutes=1))
         assert _login(user).post(CLAIM, {"claimKey": key}, format="json").status_code == 404
@@ -162,9 +156,7 @@ class TestPriceBands:
     def test_consultation_band_uses_active_experts_only(self):
         prov = _provider()
         for i, price in enumerate([50, 60, 70]):
-            ex = Expert.objects.create(
-                provider=prov, slug=f"e{i}", name=f"E{i}", is_active=i != 2
-            )
+            ex = Expert.objects.create(provider=prov, slug=f"e{i}", name=f"E{i}", is_active=i != 2)
             ConsultationType.objects.create(expert=ex, label="30 min", price_amount=price)
         assert bands.band_for("consultation") is None  # only 2 active rows, minimum is 3
 

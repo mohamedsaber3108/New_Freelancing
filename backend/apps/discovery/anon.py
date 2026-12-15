@@ -78,8 +78,9 @@ def claim_discovery_session(user, key: str) -> DiscoverySession:
 def purge_expired(limit: int = PURGE_BATCH) -> int:
     """Delete unclaimed sessions past their expiry, with their problem text. Returns the count."""
     ids = list(
-        DiscoverySession.objects.filter(user__isnull=True, expires_at__lt=timezone.now())
-        .values_list("problem_id", flat=True)[:limit]
+        DiscoverySession.objects.filter(
+            user__isnull=True, expires_at__lt=timezone.now()
+        ).values_list("problem_id", flat=True)[:limit]
     )
     if not ids:
         return 0
