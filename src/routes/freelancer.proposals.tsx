@@ -205,7 +205,7 @@ function ProposalBuilder({
         <KeyValue
           items={[
             { label: "Client", value: proposal.client },
-            { label: "Value", value: money(total || proposal.value, proposal.currency) },
+            { label: "Value", value: <MoneyAmount amount={total || proposal.value} currency={proposal.currency} maximumFractionDigits={0} /> },
             { label: "Sent", value: proposal.sentAt ?? "Not sent yet" },
             { label: "Proposal", value: proposal.id },
           ]}
@@ -285,7 +285,7 @@ function ProposalBuilder({
           description="The client sees this document exactly as written, including price and terms. It cannot be unsent."
           details={[
             { label: "Client", value: proposal.client },
-            { label: "Total", value: money(total, proposal.currency) },
+            { label: "Total", value: <MoneyAmount amount={total} currency={proposal.currency} maximumFractionDigits={0} /> },
             { label: "Phases", value: `${proposal.timeline.length}` },
           ]}
           acknowledgement="I have reviewed the scope, price and terms and want the client to receive this proposal."

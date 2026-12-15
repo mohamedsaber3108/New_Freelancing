@@ -106,7 +106,7 @@ export function ContractReview() {
         <Panel padding="lg" className="space-y-3">
           <KeyValue label="Provider" value={contract.providerName} />
           <KeyValue label="Timeline" value={contract.timeline} />
-          <KeyValue label="Contract value" value={money(contract.total, contract.currency)} />
+          <KeyValue label="Contract value" value={<MoneyAmount amount={contract.total} currency={contract.currency} maximumFractionDigits={0} />} />
           <p className="text-xs text-muted-foreground">
             Accepting the contract does not move money. Funding is a separate, explicit step.
           </p>
@@ -121,7 +121,7 @@ export function ContractReview() {
             details={[
               { label: "Contract", value: contract.reference },
               { label: "Provider", value: contract.providerName },
-              { label: "Value", value: money(contract.total, contract.currency) },
+              { label: "Value", value: <MoneyAmount amount={contract.total} currency={contract.currency} maximumFractionDigits={0} /> },
               { label: "Timeline", value: contract.timeline },
             ]}
             acknowledgement="I have read the contract and agree to its terms on behalf of my organisation."
@@ -300,7 +300,7 @@ export function FundingCheckout() {
           details={[
             { label: "Provider", value: checkout.providerName },
             { label: "Contract", value: contract.reference },
-            { label: "Amount held in escrow", value: money(checkout.total, checkout.currency) },
+            { label: "Amount held in escrow", value: <MoneyAmount amount={checkout.total} currency={checkout.currency} maximumFractionDigits={0} /> },
             { label: "Payment method", value: method },
           ]}
           acknowledgement="I authorise this payment into escrow and understand the refund policy."
@@ -353,7 +353,7 @@ export function FundingSuccess() {
         <KeyValue label="Payment reference" value={funding.reference} />
         <KeyValue label="Provider" value={funding.providerName} />
         <KeyValue label="Engagement" value={funding.engagement} />
-        <KeyValue label="Funded" value={money(funding.fundedAmount, funding.currency)} />
+        <KeyValue label="Funded" value={<MoneyAmount amount={funding.fundedAmount} currency={funding.currency} maximumFractionDigits={0} />} />
         <KeyValue label="Kickoff" value={new Date(funding.startDate).toLocaleDateString()} />
         <KeyValue label="First milestone" value={funding.firstMilestone} />
         <KeyValue label="Next step" value={funding.nextStep} />

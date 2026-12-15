@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/pricing")({
   head: () =>
     meta(
-      "Pricing — you pay for outcomes, not for access",
-      "Free to start, a business plan for teams running several engagements, and negotiated enterprise terms.",
+      "Pricing — fees shown on the quote before you fund",
+      "Free to browse and scope. The quote shows the platform fee and taxes before you fund. Business and enterprise terms on request.",
       { path: "/pricing", jsonLd: faqPageJsonLd(pricingFaqs) ?? [] },
     ),
   component: PricingPage,
@@ -27,8 +27,8 @@ function PricingPage() {
     <PublicShell>
       <PageHero
         eyebrow="Pricing"
-        title="Priced around delivered outcomes."
-        body="No charge for browsing, matching or scoping. Fees apply when work is accepted."
+        title="Know the fee before you fund."
+        body="No charge for browsing, matching or scoping. The quote shows the platform fee and taxes before you pay."
       />
       <Section>
         <motion.div
@@ -62,7 +62,7 @@ function PricingPage() {
                 ))}
               </ul>
               <Button asChild className="mt-7" variant={plan.highlighted ? "default" : "outline"}>
-                <Link to={plan.name === "Enterprise" ? "/contact" : "/explore"}>{plan.cta}</Link>
+                <Link to={plan.name === "Individual" ? "/explore" : "/contact"}>{plan.cta}</Link>
               </Button>
             </motion.div>
           ))}

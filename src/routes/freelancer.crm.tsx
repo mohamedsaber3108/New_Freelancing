@@ -55,9 +55,7 @@ function CrmPage() {
           {(data) => (
             <StatCard
               label="Awaiting payment"
-              value={money(
-                data.results.filter((inv) => inv.status !== "paid").reduce((sum, inv) => sum + inv.amount, 0),
-              )}
+              value={<MoneyAmount amount={data.results.filter((inv) => inv.status !== "paid").reduce((sum, inv) => sum + inv.amount, 0)} currency="USD" maximumFractionDigits={0} />}
               tone="warning"
             />
           )}

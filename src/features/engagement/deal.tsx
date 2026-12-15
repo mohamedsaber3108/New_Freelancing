@@ -442,7 +442,7 @@ export function NegotiationThread() {
             description="This locks the commercial terms and generates a contract for review. No payment is taken at this step."
             details={[
               { label: "Provider", value: candidate.name },
-              { label: "Amount", value: money(latest?.amount ?? quote.total, quote.currency) },
+              { label: "Amount", value: <MoneyAmount amount={latest?.amount ?? quote.total} currency={quote.currency} maximumFractionDigits={0} /> },
               { label: "Timeline", value: `${latest?.weeks ?? quote.weeks} weeks` },
             ]}
             acknowledgement="I understand this fixes the commercial terms and creates a contract to review."

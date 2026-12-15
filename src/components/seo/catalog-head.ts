@@ -5,7 +5,7 @@
  */
 import { SITE_URL, meta } from "@/components/marketing/page-kit";
 
-import { jsonLdForMeta, type PageMeta } from "./json-ld";
+import { jsonLdForMeta, ogImageFor, type PageMeta } from "./json-ld";
 import { loadPageMeta, type SeoKind, type SeoLang } from "./seo-api";
 
 export type LangSearch = { lang?: SeoLang };
@@ -32,8 +32,10 @@ export function catalogHead(
   fallback: { title: string; description: string },
 ) {
   if (!loaded) return meta(fallback.title, fallback.description);
+  const image = ogImageFor(loaded);
   return meta(loaded.title, loaded.description, {
     path: loaded.path,
+    ...(image ? { image } : {}),
     type: loaded.ogType,
     jsonLd: jsonLdForMeta(SITE_URL, loaded),
   });

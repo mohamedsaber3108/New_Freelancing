@@ -19,7 +19,14 @@ export async function expectNoSeriousA11yViolations(page: Page, context?: string
 
   if (serious.length) {
     const summary = serious
-      .map((v) => `  [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s))`)
+      .map(
+        (v) =>
+          `  [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} node(s))\n` +
+          v.nodes
+            .slice(0, 3)
+            .map((n) => `      ${n.target.join(" ")} :: ${(n.any[0]?.message ?? "").slice(0, 140)}`)
+            .join("\n"),
+      )
       .join("\n");
     // eslint-disable-next-line no-console
     console.error(`axe serious/critical violations${context ? ` on ${context}` : ""}:\n${summary}`);

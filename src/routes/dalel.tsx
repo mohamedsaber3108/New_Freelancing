@@ -46,8 +46,6 @@ const CAPABILITIES = [
 
 function DalelPage() {
   const { tr, formatNumber } = useI18n();
-  const money = (value: number, currency = "USD") =>
-    currency === "USD" ? `$${formatNumber(Math.round(value))}` : `${formatNumber(Math.round(value))} ${currency}`;
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [asked, setAsked] = useState("");

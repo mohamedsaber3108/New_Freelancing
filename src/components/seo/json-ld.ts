@@ -134,6 +134,8 @@ export type PageMeta = {
   description: string;
   path: string;
   ogType: "website" | "profile" | "article";
+  /** Absolute URL of the provider's uploaded avatar, or "" when there is none. */
+  image?: string;
   noindex: boolean;
   breadcrumbs: Crumb[];
   entity:
@@ -148,6 +150,15 @@ export type PageMeta = {
       })
     | { type: "Person" | "Organization"; name: string; description?: string; jobTitle?: string; location?: string; skills?: string[] };
 };
+
+/**
+ * The og:image for a catalog page: the entity's own image when the API sent a safe absolute URL,
+ * otherwise undefined so the caller keeps the site default. No image service, nothing generated.
+ */
+export function ogImageFor(meta: Pick<PageMeta, "image">): string | undefined {
+  const url = meta.image?.trim();
+  return url && /^https?:\/\/[^\s"'<>]+$/.test(url) ? url : undefined;
+}
 
 export type FaqItem = { q: string; a: string };
 

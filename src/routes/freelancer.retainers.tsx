@@ -82,7 +82,7 @@ function RetainersPage() {
                       description="Pausing stops billing and delivery from the next cycle. The client is notified immediately."
                       details={[
                         { label: "Client", value: retainer.client },
-                        { label: "Monthly value", value: money(retainer.monthlyValue, retainer.currency) },
+                        { label: "Monthly value", value: <MoneyAmount amount={retainer.monthlyValue} currency={retainer.currency} maximumFractionDigits={0} /> },
                       ]}
                       acknowledgement="I understand this changes an active agreement and the client will be told."
                       confirmLabel={retainer.status === "paused" ? "Resume" : "Pause"}

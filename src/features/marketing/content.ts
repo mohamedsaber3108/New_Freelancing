@@ -410,46 +410,43 @@ export const categories = [
   { name: "Strategy & Advisory", count: 98, icon: Compass },
 ];
 
+// Every line below has a source in docs/faq-sources.md. No plan price and no per-plan fee
+// percentage exists in the backend (FeeSchedule holds one platform fee; no plan table), so none is shown.
 export const pricingPlans = [
   {
     name: "Individual",
     price: "Free",
-    period: "to start",
+    period: "to browse and scope",
     body: "For people solving one problem at a time.",
     features: [
       "AI discovery and scoping",
       "Escrow-funded milestones",
-      "Proof of work on every acceptance",
-      "5% platform fee on completed work",
+      "Platform fee and taxes shown on the quote before you fund",
     ],
     cta: "Describe your problem",
     highlighted: false,
   },
   {
     name: "Business",
-    price: "$249",
-    period: "per month",
+    price: "On request",
+    period: "ask us for terms",
     body: "For teams running several engagements at once.",
     features: [
       "Everything in Individual",
       "Private talent pool and saved squads",
-      "Approval chains and budget guards",
-      "Delivery analytics and QA gates",
-      "3% platform fee on completed work",
+      "Approval chains for spend",
     ],
-    cta: "Start with Business",
+    cta: "Talk to us",
     highlighted: true,
   },
   {
     name: "Enterprise",
-    price: "Custom",
-    period: "annual",
+    price: "On request",
+    period: "negotiated",
     body: "For workforce, vendor and procurement scale.",
     features: [
       "Everything in Business",
-      "Vendor and procurement workflows",
-      "SSO, audit trails and data controls",
-      "Dedicated delivery assurance",
+      "Procurement workflows",
       "Negotiated commercial terms",
     ],
     cta: "Talk to us",
