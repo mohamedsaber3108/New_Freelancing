@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .notify_views import UnreadCountsView, UnsubscribeView
 from .views import (
     AIMemoryView,
     CalendarView,
@@ -28,6 +29,7 @@ from .views import (
     ProfileSettingsView,
     SupportView,
     SystemStatusView,
+    ThreadMessageView,
     ThreadView,
     TicketOpenView,
 )
@@ -36,6 +38,17 @@ urlpatterns = [
     # platform shared layer
     path("platform/conversations", ConversationsView.as_view(), name="platform-conversations"),
     path("platform/thread/<uuid:thread_id>", ThreadView.as_view(), name="platform-thread"),
+    path(
+        "platform/thread/<uuid:thread_id>/messages/<uuid:message_id>",
+        ThreadMessageView.as_view(),
+        name="platform-thread-message",
+    ),
+    path("platform/unread", UnreadCountsView.as_view(), name="platform-unread"),
+    path(
+        "notifications/unsubscribe/<str:token>",
+        UnsubscribeView.as_view(),
+        name="notifications-unsubscribe",
+    ),
     path("platform/notifications", NotificationsView.as_view(), name="platform-notifications"),
     path(
         "platform/notification-update",

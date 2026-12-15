@@ -101,8 +101,11 @@ import type {
 import type {
   AIMemorySettings,
   CalendarData,
+  ChatMessage,
   Conversation,
   ConversationThread,
+  MissedEvents,
+  UnreadCounts,
   DataRoom,
   DocumentsData,
   FinanceOverview,
@@ -426,7 +429,23 @@ export const orgService = {
 
 export const platformService = {
   conversations: () => apiList<Conversation>("/platform/conversations"),
-  thread: (id: string) => apiRequest<ConversationThread>(`/platform/thread/${id}`),
+  thread: (id: string, query?: { before?: number; limit?: number }) =>
+    apiRequest<ConversationThread>(`/platform/thread/${id}`, query ? { query } : {}),
+  postMessage: (id: string, payload: { body: string; replyTo?: string; attachments?: string[] }) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}`, { method: "POST", body: payload }),
+  editMessage: (id: string, messageId: string, body: string) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}/messages/${messageId}`, {
+      method: "PATCH",
+      body: { body },
+    }),
+  deleteMessage: (id: string, messageId: string) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}/messages/${messageId}`, { method: "DELETE" }),
+  /** What a reconnecting client missed in one conversation (Spec 07). */
+  missed: (conversation: string, afterSeq: number, since?: string) =>
+    apiRequest<MissedEvents>("/realtime/missed", {
+      query: { conversation, after_seq: afterSeq, ...(since ? { since } : {}) },
+    }),
+  unread: () => apiRequest<UnreadCounts>("/platform/unread"),
   notifications: () => apiList<PlatformNotification>("/platform/notifications"),
   updateNotification: (payload: { id: string; read?: boolean; archived?: boolean }) =>
     apiRequest<PlatformNotification>("/platform/notification-update", { method: "POST", body: payload }),

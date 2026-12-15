@@ -109,7 +109,7 @@ async function rawFetch<T>(
 }
 
 /** Attempt a one-time refresh-token rotation. Returns the new access token or null. */
-async function tryRefresh(): Promise<string | null> {
+export async function tryRefresh(): Promise<string | null> {
   const store = useAuthStore.getState();
   const refreshToken = store.refreshToken;
   if (!refreshToken) return null;

@@ -39,4 +39,11 @@ urlpatterns = [
     path("api/v1/", include("apps.legal.urls")),
     path("api/v1/", include("apps.staffapi.urls")),
     path("api/v1/", include("apps.growth.urls")),
+    path("api/v1/", include("apps.files.urls")),
+    path("api/v1/", include("apps.realtime.urls")),
 ]
+
+# Email provider bounce and complaint webhooks. Mounted only when a webhook secret is set, so
+# the endpoints do not exist (rather than accept anyone) on a host that did not configure them.
+if settings.ANYMAIL.get("WEBHOOK_SECRET"):
+    urlpatterns.append(path("api/v1/webhooks/email/", include("anymail.urls")))

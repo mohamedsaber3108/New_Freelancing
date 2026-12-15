@@ -17,6 +17,7 @@
     "test:seo": "node --test scripts/seo.test.mjs",
     "test:design": "node --test scripts/eslint-design-rules.test.mjs",
     "test:i18n": "node --experimental-strip-types --test scripts/i18n-parity.test.mjs scripts/query-defaults.test.mjs",
+    "test:realtime": "node --experimental-strip-types --test scripts/realtime.test.mjs",
     "format": "prettier --write .",
     "e2e:install": "playwright install chromium",
     "e2e": "playwright test",

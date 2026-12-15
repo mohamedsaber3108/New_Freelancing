@@ -46,6 +46,19 @@ CACHES = {
 }
 CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", default=False, cast=bool)
 
+# The in-process channel layer cannot reach other processes, so production always uses Redis:
+# REALTIME_REDIS_URL if set (compose sets DB 3), else the cache Redis.
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [REALTIME_REDIS_URL or REDIS_URL],  # noqa: F405
+            "capacity": 1000,
+            "expiry": 30,
+        },
+    }
+}
+
 # ── Security hardening ───────────────────────────────────────────────────
 SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
 SESSION_COOKIE_SECURE = True

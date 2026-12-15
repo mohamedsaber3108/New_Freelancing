@@ -1115,6 +1115,17 @@ export function platformHandler(
     case "thread": {
       const thread = threads[id ?? ""];
       if (!thread) throw new Error("not_found");
+      if (typeof body["body"] === "string") {
+        // A send (POST): the mock keeps no history, it just answers with the new message.
+        return {
+          id: `mock-${Date.now()}`,
+          author: "You",
+          authorRole: "member",
+          at: new Date().toISOString(),
+          body: body["body"],
+          mine: true,
+        };
+      }
       return thread;
     }
     case "notifications":

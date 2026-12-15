@@ -15,7 +15,14 @@ from __future__ import annotations
 
 from . import registry
 
-SUBSCRIPTIONS: dict[str, list[str]] = {}
+SUBSCRIPTIONS: dict[str, list[str]] = {
+    # Spec 07: chat events become WebSocket pushes; a new notification is fanned out per channel.
+    "message.created": ["realtime.push"],
+    "message.updated": ["realtime.push"],
+    "message.deleted": ["realtime.push"],
+    "message.read": ["realtime.push"],
+    "notification.created": ["notify.fan_out"],
+}
 
 
 def subscribers(event_type: str) -> list[str]:
