@@ -147,7 +147,7 @@ class TeamRequestStatus(models.TextChoices):
 
 
 class TeamRequest(BaseModel):
-    """A squad for one solution. No contract is created here (see PR: Spec 08 is not in the base)."""
+    """A squad for one solution. No contract here: the Spec 08 service is not in the base."""
 
     client = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="team_requests"
