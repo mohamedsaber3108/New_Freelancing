@@ -154,3 +154,13 @@ test("the AI disclosure badge carries the mandatory label", () => {
   assert.match(out, /data-testid="ai-disclosure"/);
   assert.match(out, /Drafted with AI/);
 });
+
+test("no route file has a raw table: data lists use the shared DataTable", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = `${root}src/routes`;
+  const raw = readdirSync(dir).filter((f) => /<table|<Table\b/.test(readFileSync(`${dir}/${f}`, "utf8")));
+  assert.deepEqual(raw, []);
+  for (const f of ["discover.shortlist.tsx", "freelancer.earnings.tsx", "freelancer.invoices.tsx"]) {
+    assert.match(readFileSync(`${dir}/${f}`, "utf8"), /<DataTable/);
+  }
+});
