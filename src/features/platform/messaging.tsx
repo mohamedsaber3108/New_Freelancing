@@ -23,6 +23,7 @@ import {
 } from "@/hooks/use-platform";
 import { useConversationTopic, useMarkRead, useRealtimeStatus, useTyping } from "@/hooks/use-realtime";
 import { VirtualThread } from "@/features/platform/virtual-thread";
+import { CallPanel } from "@/features/calls/call-panel";
 import { OfferCard, SendOfferForm } from "@/features/workspace/offer-card";
 import { useI18n } from "@/i18n/provider";
 import { fileLink } from "@/services/files";
@@ -440,6 +441,7 @@ function ThreadPanel({
               <p className="text-xs text-muted-foreground">Linked to {data.conversation.project}</p>
             ) : null}
             <SendOfferForm conversationId={id} />
+            <CallPanel conversationId={id} />
             {status === "closed" || status === "connecting" ? (
               <p role="status" className="text-xs text-muted-foreground">
                 {tr("Reconnecting…")}

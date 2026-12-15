@@ -1,31 +1,38 @@
-# Uppy (task 10) and LiveKit (task 11): what is built, what needs npm
+# Uppy (task 10) and LiveKit (task 11): what is built on the client
 
 ## Uppy
 
-Built (server): `POST /files/uploads` returns presigned multipart parts, plus the three calls Uppy's
-`@uppy/aws-s3` plugin needs when it asks for one part at a time: `POST /files/uploads/<id>/parts/sign`,
-`GET /files/uploads/<id>/parts` and `POST /files/uploads/<id>/abort` (see `docs/files.md`).
+Built: `src/components/files/uppy-uploader.tsx` opens the Uppy Dashboard (`@uppy/core`,
+`@uppy/dashboard`, `@uppy/locales`, English and Arabic, RTL aware). It is used in three places:
 
-Built (client, no package): `src/services/uppy-s3-adapter.ts` has the five functions the plugin
-takes (`createMultipartUpload`, `signPart`, `listParts`, `abortMultipartUpload`,
-`completeMultipartUpload`) written against that API and tested with `scripts/uppy-adapter.test.mjs`.
-`src/services/files.ts` (fetch and XHR, no package) is what the message composer and the
-deliverable form (`milestones-tab.tsx`) use today.
+| Place | Scope | File |
+|---|---|---|
+| Milestone submit form (deliverables) | `deliverable`, `contextId` = project id | `src/features/workspace/milestones-tab.tsx` |
+| Message composer | `message`, `contextId` = conversation id | `src/features/platform/messaging.tsx` |
+| New portfolio piece | `portfolio` | `src/routes/freelancer.portfolio.tsx` |
 
-**Needs npm** (not installed in this wave): `@uppy/core`, `@uppy/dashboard`, `@uppy/aws-s3`. Then:
-`uppy.use(AwsS3, { shouldUseMultipart: true, ...makeUppyS3Adapter(apiRequest) })`, put the
-Dashboard in the deliverable form, the portfolio editor and the composer, and keep every visible
-string in `phrases.ts`. The adapter refuses the local backend (no parts there), so keep `files.ts`
-as the fallback when `FILES_BACKEND=local`.
+The bytes go through `uploadFile` in `src/services/files.ts`, which already speaks the apps/files API
+for both backends: S3 multipart with presigned parts (3 parts at a time), or the local PUT, then
+`/complete`. Limits per scope (`src/lib/uppy-config.ts`) match the server policy; the server stays the
+authority. The Uppy code loads when the picker mounts, not with the page.
 
-## LiveKit (server side built, off by default)
+Spec vs code: Uppy 6's `@uppy/aws-s3` no longer takes `createMultipartUpload`/`signPart` callbacks
+(it signs requests itself, with `signRequest` or Companion). `src/services/uppy-s3-adapter.ts` was
+written for the older callback API, so the plugin is not installed and the adapter is unused by the
+app (its test still runs). Delete both once nobody wants the plugin route.
 
-Built: `apps/realtime/calls.py`, `call_views.py`, `models.py` (`CallRoom`, `CallConsent`), see
-`docs/calls.md` for the API, settings, flow and what was not verified against a real LiveKit
-project. Tokens are JWTs signed with PyJWT, so no LiveKit package is needed on the server.
+Not done: the portfolio form only keeps the uploaded file names in the page; there is no endpoint
+that attaches a portfolio file to a portfolio item yet (needs a server change). Resume after a closed
+tab (Golden Retriever) is not enabled.
 
-**Needs npm**: `livekit-client` and `@livekit/components-react` for the call button in the
-conversation header, the sheet with `<VideoConference>`, the consent prompt and the recap card.
-The client calls `POST /calls/rooms`, `POST /calls/rooms/<id>/token`, `POST .../consent`,
-`POST .../recording/start` and `POST .../end`, and reads the recap from `GET /calls/rooms/<id>` or
-the project workspace (`calls`).
+## LiveKit (flag off)
+
+Built: `src/features/calls/call-panel.tsx` in the conversation header. It renders nothing unless the
+build sets `VITE_CALLS_ENABLED=true`, and the server answers 404 unless `CALLS_ENABLED` is on too.
+Flow: `POST /calls/rooms` `{conversationId}`, `POST .../consent` `{recording}`, `POST .../token`,
+then `livekit-client` connects (loaded only on join), publishes microphone and camera, shows remote
+tracks, and Leave disconnects and calls `POST .../end`. Mute and camera toggles are included.
+
+Not done: the recap card and a consent prompt for members already in the room (the checkbox only
+covers the person starting or joining); no `@livekit/components-react`. Recording consent copy is
+legal text: counsel to approve. Nothing was run against a real LiveKit server.
