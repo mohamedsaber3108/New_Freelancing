@@ -44,15 +44,16 @@ export function ThemeToggle() {
 
 export function LocaleToggle() {
   const { locale, setLocale, t } = useI18n();
+  const next = locale === "en" ? "العربية" : "English";
   return (
     <Button
       variant="ghost"
       size="sm"
       onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-      aria-label={t("common.language")}
+      aria-label={`${t("common.language")}: ${next}`}
     >
       <Languages className="size-4" aria-hidden />
-      {locale === "en" ? "العربية" : "English"}
+      {next}
     </Button>
   );
 }

@@ -160,7 +160,12 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="min-h-9 min-w-9" aria-label="Account menu">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="min-h-9 min-w-9"
+          aria-label={`${tr("Account menu")}: ${name.slice(0, 2).toUpperCase()}`}
+        >
           <Avatar className="size-8">
             <AvatarFallback className="bg-primary text-xs text-primary-foreground">
               {name.slice(0, 2).toUpperCase()}

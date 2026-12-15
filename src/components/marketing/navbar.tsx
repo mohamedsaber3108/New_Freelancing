@@ -17,7 +17,6 @@ export function BrandMark({ className, tone = "auto" }: { className?: string; to
   return (
     <Link
       to="/"
-      aria-label={t("brand.name")}
       className={cn("focus-ring inline-flex items-center rounded-md", className)}
     >
       <UsamLogo tone={tone} title={t("brand.name")} className="h-7" />
