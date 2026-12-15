@@ -123,8 +123,17 @@ if METRICS_ENABLED:
     MIDDLEWARE = (
         ["django_prometheus.middleware.PrometheusBeforeMiddleware"]
         + MIDDLEWARE
-        + ["django_prometheus.middleware.PrometheusAfterMiddleware"]
+        + [
+            "apps.core.telemetry.QueryCountMiddleware",
+            "django_prometheus.middleware.PrometheusAfterMiddleware",
+        ]
     )
+
+# SLO targets (spec 13 req 3.4). Values from 00_ANALYSIS/06 section 5.1: API read and write
+# availability 99.9% and read p95 under 250 ms. Change them here; the burn-rate alert and the
+# dashboard read them from the `usam_slo_*` gauges, not from a number written in a file.
+SLO_AVAILABILITY_TARGET = config("SLO_AVAILABILITY_TARGET", default=0.999, cast=float)
+SLO_API_READ_P95_SECONDS = config("SLO_API_READ_P95_SECONDS", default=0.25, cast=float)
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
