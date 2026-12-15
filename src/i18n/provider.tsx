@@ -1,8 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import { messages, type Locale, type MessageKey } from "./messages";
-import { phrasesAr } from "./phrases";
 import { usePreferencesStore } from "@/stores/preferences-store";
 
 type I18nValue = {
@@ -21,10 +20,33 @@ type I18nValue = {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
+/**
+ * The Arabic source-string dictionary (phrases.ts, about 60 KB) is loaded only when the locale is
+ * Arabic, so English pages do not download it (spec 14 task 7). Until it arrives `tr()` returns the
+ * English text, as it does for a phrase that has no translation.
+ */
+let arabicPhrases: Record<string, string> | null = null;
+let arabicLoad: Promise<Record<string, string>> | null = null;
+
+export function loadArabicPhrases(): Promise<Record<string, string>> {
+  arabicLoad ??= import("./phrases").then((mod) => (arabicPhrases = mod.phrasesAr));
+  return arabicLoad;
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const locale = usePreferencesStore((s) => s.locale);
   const setLocale = usePreferencesStore((s) => s.setLocale);
   const dir = locale === "ar" ? "rtl" : "ltr";
+  const [phrases, setPhrases] = useState(arabicPhrases);
+
+  useEffect(() => {
+    if (locale !== "ar" || phrases) return;
+    let live = true;
+    void loadArabicPhrases().then((loaded) => live && setPhrases(loaded));
+    return () => {
+      live = false;
+    };
+  }, [locale, phrases]);
 
   // A shared or hreflang link (?lang=ar or ?lang=en) opens the page in that language.
   useEffect(() => {
@@ -48,11 +70,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const tr = useCallback(
     (english: string | undefined) => {
       if (!english) return english ?? "";
-      if (locale !== "ar") return english;
+      if (locale !== "ar" || !phrases) return english;
       const normalized = english.replace(/\s+/g, " ").trim();
-      return phrasesAr[english] ?? phrasesAr[normalized] ?? english;
+      return phrases[english] ?? phrases[normalized] ?? english;
     },
-    [locale],
+    [locale, phrases],
   );
 
   const value = useMemo<I18nValue>(

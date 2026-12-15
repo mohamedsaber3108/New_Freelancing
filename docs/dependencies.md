@@ -94,6 +94,7 @@ The range is what `package.json` allows; the installed version is in `package-lo
 | @radix-ui/react-toggle | ^1.1.10 | Accessible toggle primitive (Radix UI). | MIT |
 | @radix-ui/react-toggle-group | ^1.1.11 | Accessible toggle group primitive (Radix UI). | MIT |
 | @radix-ui/react-tooltip | ^1.2.8 | Accessible tooltip primitive (Radix UI). | MIT |
+| @resvg/resvg-js | ^2.6.2 | Server only: draws the generated Open Graph card (SVG from satori) to a 1200x630 PNG, `src/server/og-image.ts` (Spec 15 task 1). 2.6.2 published 2024-03-26; the newer 2.7.0 builds are alphas. Prebuilt native binary per platform (optional dependencies, about 2.5 MB for the one installed); not in the browser bundle. Alternative: @vercel/og (wraps the same two libraries plus a wasm build). | MPL-2.0 |
 | @tailwindcss/vite | ^4.2.1 | Tailwind CSS plugin for the Vite build. | MIT |
 | @tanstack/react-query | ^5.101.1 | Server-state cache, retries and polling for API calls. | MIT |
 | @tanstack/react-router | 1.170.18 | File-based, type-safe routing. | MIT |
@@ -118,6 +119,7 @@ The range is what `package.json` allows; the installed version is in `package-lo
 | react-hook-form | ^7.71.2 | Form state and validation. | MIT |
 | react-resizable-panels | ^4.6.5 | Resizable split panels. | MIT |
 | recharts | ^3.11.3 | Charts. | MIT |
+| satori | ^0.64.3 | Server only: lays out the Open Graph card (HTML/CSS-like tree to SVG) with the vendored Readex Pro fonts (`src/server/og-fonts/`, OFL-1.1, licence in `OFL.txt`). 0.64.3 published 2026-12-01 (0.65.0 of 2026-12-13 is under 7 days old). Loaded with a dynamic import only when a card is rendered; not in the browser bundle. Alternative: hand-written SVG (no text wrapping or Arabic shaping). | MPL-2.0 |
 | sonner | ^2.0.7 | Toast notifications. | MIT |
 | tailwind-merge | ^3.5.0 | Resolves conflicting Tailwind classes. | MIT |
 | tailwindcss | ^4.2.1 | Utility CSS framework and design tokens. | MIT |

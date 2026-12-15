@@ -3,11 +3,12 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { CTABanner, PageHero, Section, meta } from "@/components/marketing/page-kit";
 import { NotFoundState } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
-import { blogPosts } from "@/features/marketing/content";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
+  // Loaded with the route, so the marketing content module is not part of every page's main chunk.
+  loader: async ({ params }) => {
+    const { blogPosts } = await import("@/features/marketing/content");
     const post = blogPosts.find((item) => item.slug === params.slug);
     if (!post) throw notFound();
     return { post };

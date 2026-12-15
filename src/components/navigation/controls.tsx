@@ -3,14 +3,10 @@ import {
   Bell,
   Building,
   ChevronsUpDown,
-  Languages,
   LogOut,
-  Monitor,
-  Moon,
   Search,
   Settings,
   ShieldCheck,
-  Sun,
   UserRound,
 } from "lucide-react";
 
@@ -33,50 +29,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotifications } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { useAuthStore } from "@/stores/auth-store";
-import { usePreferencesStore, type ThemeMode } from "@/stores/preferences-store";
+import { usePreferencesStore } from "@/stores/preferences-store";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
 
-export function ThemeToggle() {
-  const { t } = useI18n();
-  const theme = usePreferencesStore((s) => s.theme);
-  const setTheme = usePreferencesStore((s) => s.setTheme);
-  const icons: Record<ThemeMode, typeof Sun> = { light: Sun, dark: Moon, system: Monitor };
-  const Icon = icons[theme];
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("common.theme")} className="min-h-9 min-w-9">
-          <Icon className="size-4" aria-hidden />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t("common.theme")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as ThemeMode)}>
-          <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-export function LocaleToggle() {
-  const { locale, setLocale, t } = useI18n();
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => setLocale(locale === "en" ? "ar" : "en")}
-      aria-label={t("common.language")}
-    >
-      <Languages className="size-4" aria-hidden />
-      {locale === "en" ? "العربية" : "English"}
-    </Button>
-  );
-}
+export { LocaleToggle, ThemeToggle } from "./toggles";
 
 export function CommandTrigger() {
   const setCommandOpen = usePreferencesStore((s) => s.setCommandOpen);
@@ -182,18 +139,13 @@ export function WorkspaceSwitcher() {
       <DropdownMenuContent align="start" className="w-56">
         <DropdownMenuLabel>Switch workspace / role</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {(
-          [
-            "individual_client",
-            "freelancer",
-            "business_owner",
-            "enterprise_admin",
-          ] as Role[]
-        ).map((role) => (
-          <DropdownMenuItem key={role} onSelect={() => switchRole(role)}>
-            {roleLabels[role]}
-          </DropdownMenuItem>
-        ))}
+        {(["individual_client", "freelancer", "business_owner", "enterprise_admin"] as Role[]).map(
+          (role) => (
+            <DropdownMenuItem key={role} onSelect={() => switchRole(role)}>
+              {roleLabels[role]}
+            </DropdownMenuItem>
+          ),
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -219,7 +171,9 @@ export function UserMenu() {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="space-y-0.5">
           <p className="text-sm font-medium">{name}</p>
-          <p className="text-xs font-normal text-muted-foreground">{user?.email ?? tr("Not signed in")}</p>
+          <p className="text-xs font-normal text-muted-foreground">
+            {user?.email ?? tr("Not signed in")}
+          </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

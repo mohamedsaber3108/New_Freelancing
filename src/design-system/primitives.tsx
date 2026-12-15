@@ -12,17 +12,11 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { LazyTooltip } from "@/components/ui/lazy-tooltip";
 import { typography, type TypographyToken } from "@/design-system/tokens";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
-import type {
-  Availability,
-  EngagementType,
-  Money,
-  ProviderType,
-  VerificationLevel,
-} from "@/types";
+import type { Availability, EngagementType, Money, ProviderType, VerificationLevel } from "@/types";
 
 /* ---------------------------------- text --------------------------------- */
 
@@ -156,15 +150,12 @@ export function VerificationBadge({ level }: { level: VerificationLevel }) {
     );
   }
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Badge variant="outline" className="gap-1 border-info/30 bg-info/10 text-info">
-          <BadgeCheck className="size-3" aria-hidden />
-          {verificationCopy[level]}
-        </Badge>
-      </TooltipTrigger>
-      <TooltipContent>Checked by the platform trust layer</TooltipContent>
-    </Tooltip>
+    <LazyTooltip content="Checked by the platform trust layer">
+      <Badge variant="outline" className="gap-1 border-info/30 bg-info/10 text-info">
+        <BadgeCheck className="size-3" aria-hidden />
+        {verificationCopy[level]}
+      </Badge>
+    </LazyTooltip>
   );
 }
 
@@ -282,7 +273,8 @@ export function PriceDisplay({
 }
 
 export function MatchScore({ score, size = "md" }: { score: number; size?: "sm" | "md" }) {
-  const tone = score >= 85 ? "text-success" : score >= 70 ? "text-warning" : "text-muted-foreground";
+  const tone =
+    score >= 85 ? "text-success" : score >= 70 ? "text-warning" : "text-muted-foreground";
   return (
     <div className="flex items-center gap-2">
       <div

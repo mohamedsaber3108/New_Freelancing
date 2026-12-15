@@ -1,18 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/provider";
 import { isApiError } from "@/services/api-client";
 import { registerStepUpPrompt, stepUpText, type StepUpPrompt } from "@/services/step-up";
+
+// The dialog loads when a step-up is first asked for, not with every page (spec 14 task 7).
+const StepUpForm = lazy(() =>
+  import("./step-up-form").then((mod) => ({ default: mod.StepUpForm })),
+);
 
 type Open = { submit: (password: string) => Promise<string>; done: (token: string | null) => void };
 
@@ -66,43 +61,18 @@ export function StepUpDialog() {
     }
   };
 
+  if (!open) return null;
   return (
-    <Dialog open={open !== null} onOpenChange={(next) => (next ? undefined : close(null))}>
-      <DialogContent>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t.title}</DialogTitle>
-            <DialogDescription>{t.description}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <label htmlFor="step-up-password" className="text-sm font-medium">
-              {t.password}
-            </label>
-            <Input
-              id="step-up-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "step-up-error" : undefined}
-            />
-            {error ? (
-              <p id="step-up-error" role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            ) : null}
-          </div>
-          <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" onClick={() => close(null)}>
-              {t.cancel}
-            </Button>
-            <Button type="submit" disabled={busy || !password}>
-              {busy ? t.checking : t.confirm}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <Suspense fallback={null}>
+      <StepUpForm
+        text={t}
+        password={password}
+        onPassword={setPassword}
+        error={error}
+        busy={busy}
+        onSubmit={onSubmit}
+        onClose={close}
+      />
+    </Suspense>
   );
 }
