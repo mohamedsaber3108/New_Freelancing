@@ -2239,7 +2239,11 @@ export interface paths {
         };
         get: operations["api_v1_freelancer_invoices_retrieve"];
         put?: never;
-        post?: never;
+        /**
+         * @description Invoice a client who is not on the platform. Makes a payment link for the amount (the
+         *     same link the client pays on a public page, no account needed) and the invoice for it.
+         */
+        post: operations["api_v1_freelancer_invoices_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7946,6 +7950,7 @@ export interface components {
             sms?: boolean;
             push?: boolean;
             partner?: boolean;
+            whatsapp?: boolean;
             suppressed?: boolean;
         };
         MatchFeedbackRequestRequest: {
@@ -8048,6 +8053,17 @@ export interface components {
          * @enum {string}
          */
         NameEnum: "brief_ready" | "route_chosen";
+        OffPlatformInvoiceRequestRequest: {
+            clientName: string;
+            /** Format: email */
+            clientEmail?: string;
+            title: string;
+            description?: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: date */
+            dueDate?: string;
+        };
         OfferInputRequest: {
             title: string;
             scope: string;
@@ -8755,10 +8771,11 @@ export interface components {
          *     * `marketing_email` - Marketing email
          *     * `marketing_sms` - Marketing SMS
          *     * `marketing_push` - Marketing push
+         *     * `marketing_whatsapp` - Marketing WhatsApp
          *     * `ai_processing` - AI processing
          * @enum {string}
          */
-        PurposeEnum: "terms" | "privacy_notice" | "cookie_functional" | "cookie_analytics" | "cookie_marketing" | "marketing_email" | "marketing_sms" | "marketing_push" | "ai_processing";
+        PurposeEnum: "terms" | "privacy_notice" | "cookie_functional" | "cookie_analytics" | "cookie_marketing" | "marketing_email" | "marketing_sms" | "marketing_push" | "marketing_whatsapp" | "ai_processing";
         QuoteRequestRequest: {
             /** Format: double */
             base: number;
@@ -9546,6 +9563,7 @@ export interface components {
             push: boolean;
             sms?: boolean;
             partner?: boolean;
+            whatsapp?: boolean;
         };
         /** @description Matches the frontend `User` type. */
         User: {
@@ -9642,7 +9660,7 @@ export interface components {
             comments: string;
         };
         _CompleteInRequest: {
-            actualMinutes: number;
+            actualMinutes?: number | null;
             notes?: string[];
         };
         /**
@@ -10943,7 +10961,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["_CompleteInRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["_CompleteInRequest"];
@@ -12960,6 +12978,30 @@ export interface operations {
         responses: {
             /** @description Invoice list */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_v1_freelancer_invoices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OffPlatformInvoiceRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OffPlatformInvoiceRequestRequest"];
+                "multipart/form-data": components["schemas"]["OffPlatformInvoiceRequestRequest"];
+            };
+        };
+        responses: {
+            /** @description Invoice and its payment link */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

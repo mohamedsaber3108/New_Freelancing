@@ -233,6 +233,7 @@ def settle_link_intent(intent: PaymentIntent) -> PaymentIntent:
     link.status = PaymentLinkStatus.PAID
     link.paid_at = timezone.now()
     link.save(update_fields=["status", "paid_at", "updated_at"])
+    link.invoices.filter(status="sent").update(status="paid", updated_at=timezone.now())
     emit("payment_link.paid", "payment_link", str(link.uuid), {"amount": str(link.amount)})
     return intent
 

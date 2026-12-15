@@ -67,6 +67,7 @@ def _rule_row(rule: LifecycleRule) -> dict:
         "trigger": rule.trigger,
         "delayHours": rule.delay_hours,
         "channel": rule.channel,
+        "whatsappTemplate": rule.whatsapp_template,
         "contentSource": rule.content_source,
         "maxPerUser": rule.max_per_user,
         "weeklyCap": rule.weekly_cap,

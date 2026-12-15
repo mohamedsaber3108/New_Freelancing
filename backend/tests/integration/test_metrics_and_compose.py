@@ -172,9 +172,20 @@ def test_k6_scripts_guard_the_target_and_share_thresholds():
     common = (load / "common.js").read_text()
     assert "staging" in common and "Refusing" in common
     assert "p(95)<800" in common
-    for name in ("search.js", "auth.js", "flows.js"):
+    for name in ("search.js", "auth.js", "flows.js", "register.js"):
         text = (load / name).read_text()
         assert "baseUrl()" in text, name
     flows = (load / "flows.js").read_text()
     for needle in ("proposals", "engagement/fund", "platform/thread"):
         assert needle in flows
+
+
+def test_register_scenario_stays_under_the_throttle_and_the_release_runs_it_on_staging():
+    register = (ROOT / "deploy" / "load" / "register.js").read_text()
+    assert "/api/v1/auth/register" in register and "acceptTerms: true" in register
+    assert "sleep(13)" in register  # 4.6 a minute, under THROTTLE_AUTH_REGISTER 5/min
+    deploy = (ROOT / "DEPLOY.md").read_text()
+    step = deploy[deploy.index("## Step 3b") : deploy.index("## Step 4.")]
+    assert "STAGING" in step and "register" in step and "deploy/load" in step
+    assert "Do not run them against production" in step
+    assert deploy.index("## Step 3b") < deploy.index("## Step 4.")  # before the deploy itself

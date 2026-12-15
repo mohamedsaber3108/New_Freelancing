@@ -82,12 +82,24 @@ def send(user, notification) -> tuple[str, str]:
     template = TEMPLATES.get(notification.type)
     if template is None:
         return "skipped", "This event type does not use WhatsApp."
+    return _post(user, template, notification.title)
+
+
+def _number_of(user) -> str:
     pref = getattr(user, "notification_preference", None)
-    number = getattr(pref, "whatsapp_number", "") if pref else ""
+    return getattr(pref, "whatsapp_number", "") if pref else ""
+
+
+def _post(user, template: str, text: str) -> tuple[str, str]:
+    """The one HTTP call, shared by account alerts and lifecycle messages. The caller has already
+    checked the switch, the keys, the template and consent."""
+    token = settings.WHATSAPP_ACCESS_TOKEN
+    phone_id = settings.WHATSAPP_PHONE_NUMBER_ID
+    number = _number_of(user)
     if not valid_number(number):
         return "skipped", "No valid WhatsApp number on file."
     url = f"{settings.WHATSAPP_API_BASE}/{settings.WHATSAPP_API_VERSION}/{phone_id}/messages"
-    body = build_payload(number, template, getattr(user, "locale", "en"), notification.title)
+    body = build_payload(number, template, getattr(user, "locale", "en"), text)
     try:
         resp = httpx.post(
             url,
@@ -103,3 +115,27 @@ def send(user, notification) -> tuple[str, str]:
         logger.warning("whatsapp refused a message: HTTP %s", resp.status_code)
         return "failed", f"WhatsApp refused the message (HTTP {resp.status_code})."
     return "sent", "Template message accepted by the WhatsApp Cloud API."
+
+
+def send_marketing(user, template: str, text: str) -> tuple[str, str]:
+    """A lifecycle (marketing) message on an approved template (spec 15 req 5).
+
+    Stricter than account alerts: it needs LIFECYCLE_WHATSAPP_ENABLED on top of WHATSAPP_ENABLED,
+    the user's own marketing opt-in for WhatsApp (not suppressed), a valid number, and a template
+    name that Meta approved for marketing. Same return values as `send`."""
+    if not (settings.WHATSAPP_ENABLED and settings.LIFECYCLE_WHATSAPP_ENABLED):
+        return "skipped", "WhatsApp lifecycle messages are switched off."
+    if not settings.WHATSAPP_ACCESS_TOKEN or not settings.WHATSAPP_PHONE_NUMBER_ID:
+        return "skipped", "WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID is missing."
+    if not template:
+        return "skipped", "The rule has no approved template name."
+    if not marketing_consent(user):
+        return "skipped", "The user has not opted in to WhatsApp marketing."
+    return _post(user, template, text)
+
+
+def marketing_consent(user) -> bool:
+    from apps.legal.models import MarketingPreference
+
+    pref = MarketingPreference.objects.filter(user=user).first()
+    return bool(pref and pref.whatsapp and not pref.suppressed)

@@ -12,3 +12,10 @@ class CoreConfig(AppConfig):
         from .catalog_cache import connect_signals
 
         connect_signals()  # a catalog save clears the public list cache
+
+        from django.conf import settings
+
+        if settings.METRICS_ENABLED:  # task time per queue, written to Redis (telemetry.py)
+            from .telemetry import connect_celery_signals
+
+            connect_celery_signals()

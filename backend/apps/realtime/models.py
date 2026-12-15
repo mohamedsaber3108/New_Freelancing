@@ -37,6 +37,22 @@ class CallRoom(BaseModel):
         on_delete=models.CASCADE,
         related_name="call_rooms",
     )
+    # Two more places a call can belong to: a paid consultation (billed on the measured minutes,
+    # spec 11 task 5) and a confirmed interview (spec 11 task 8). Exactly one context is set.
+    consultation = models.ForeignKey(
+        "buying.ConsultationBooking",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="call_rooms",
+    )
+    interview = models.ForeignKey(
+        "engagement.InterviewSchedule",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="call_rooms",
+    )
     livekit_room = models.CharField(max_length=80, unique=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
@@ -58,8 +74,30 @@ class CallRoom(BaseModel):
         constraints = [
             models.CheckConstraint(
                 condition=(
-                    models.Q(conversation__isnull=False, project__isnull=True)
-                    | models.Q(conversation__isnull=True, project__isnull=False)
+                    models.Q(
+                        conversation__isnull=False,
+                        project__isnull=True,
+                        consultation__isnull=True,
+                        interview__isnull=True,
+                    )
+                    | models.Q(
+                        conversation__isnull=True,
+                        project__isnull=False,
+                        consultation__isnull=True,
+                        interview__isnull=True,
+                    )
+                    | models.Q(
+                        conversation__isnull=True,
+                        project__isnull=True,
+                        consultation__isnull=False,
+                        interview__isnull=True,
+                    )
+                    | models.Q(
+                        conversation__isnull=True,
+                        project__isnull=True,
+                        consultation__isnull=True,
+                        interview__isnull=False,
+                    )
                 ),
                 name="call_room_one_context",
             )

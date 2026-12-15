@@ -131,6 +131,9 @@ class ConsultationBooking(BaseModel):
     questions = models.JSONField(default=dict, blank=True)
     # After the call
     actual_minutes = models.PositiveIntegerField(null=True, blank=True)
+    # "call" when the minutes were measured by the spec 07 call, "typed" when the provider entered
+    # them (a consultation held outside the app).
+    minutes_source = models.CharField(max_length=8, blank=True, default="")
     billed_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     refund_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     notes = models.JSONField(default=list, blank=True)  # the expert's own notes

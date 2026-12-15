@@ -60,17 +60,45 @@ class FeeSchedule(BaseModel):
     note = models.CharField(max_length=255, blank=True, default="")
     currency = models.CharField(max_length=3, default=base_currency)
     is_active = models.BooleanField(default=True)
+    # "" is the default schedule. "individual" and "business" rows carry the fee for a buyer on
+    # that plan (spec 06 req 4: Individual 5%, Business 3%). A plan row only supplies its own
+    # `platform_fee_pct`; every other rule still comes from the default row.
+    plan = models.CharField(max_length=16, blank=True, default="", db_index=True)
 
     class Meta:
         db_table = "finance_fee_schedule"
         ordering = ["-created_at"]
 
     @classmethod
-    def active(cls) -> "FeeSchedule":
-        fs = cls.objects.filter(is_active=True).order_by("-created_at").first()
+    def active(cls, plan: str = "") -> "FeeSchedule":
+        fs = cls.objects.filter(is_active=True, plan=plan).order_by("-created_at").first()
         if fs:
             return fs
+        if plan:
+            return cls.active()
         return cls(name="default")  # unsaved sensible default
+
+    @classmethod
+    def for_user(cls, user) -> "FeeSchedule":
+        """The default schedule with the platform fee of the buyer's plan."""
+        base = cls.active()
+        row = cls.objects.filter(
+            is_active=True, plan=plan_for(user)
+        ).order_by("-created_at").first()  # fmt: skip
+        if row is None:
+            return base
+        base.platform_fee_pct = row.platform_fee_pct
+        return base
+
+
+_BUSINESS_ROLES = ("business_owner", "business_member", "enterprise_admin")
+
+
+def plan_for(user) -> str:
+    """The buyer's plan: `business` for business and enterprise accounts, else `individual`.
+    Anonymous visitors see the individual price."""
+    role = getattr(user, "role", "") if getattr(user, "is_authenticated", False) else ""
+    return "business" if role in _BUSINESS_ROLES else "individual"
 
 
 # ── Ledger (double-entry) ─────────────────────────────────────────────────────
@@ -463,6 +491,11 @@ class Invoice(BaseModel):
     entity = models.CharField(max_length=24, default="usam")
     sequence = models.PositiveIntegerField(null=True, blank=True)
     lines = models.JSONField(default=list, blank=True)
+    # An invoice a freelancer wrote for a client who is not on the platform (spec 10 task 9).
+    # It is paid through this payment link.
+    payment_link = models.ForeignKey(
+        "PaymentLink", on_delete=models.SET_NULL, null=True, blank=True, related_name="invoices"
+    )
 
     class Meta:
         db_table = "finance_invoice"

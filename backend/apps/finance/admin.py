@@ -55,7 +55,14 @@ class PayoutDestinationChangeAdmin(admin.ModelAdmin):
 
 @admin.register(FeeSchedule)
 class FeeScheduleAdmin(admin.ModelAdmin):
-    list_display = ("name", "platform_fee_pct", "tax_pct", "rush_surcharge_pct", "is_active")
+    list_display = (
+        "name",
+        "plan",
+        "platform_fee_pct",
+        "tax_pct",
+        "rush_surcharge_pct",
+        "is_active",
+    )
 
 
 @admin.register(LedgerAccount)

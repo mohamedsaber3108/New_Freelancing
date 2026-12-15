@@ -94,3 +94,26 @@ turning the flag on. Add a row to `PROCESSOR_REGISTER.md` first. Templates to re
 
 Only chat messages call `notify` (behind `MESSAGE_NOTIFICATIONS_ENABLED`, default off). The
 payment, milestone and dispute events above must call `notify` from their own specs.
+
+## WhatsApp lifecycle messages (spec 15 task 7)
+
+Marketing messages from the lifecycle rules (finish your profile, continue your request, fund your
+contract) can go out on WhatsApp. It is **off by default** and stricter than the account alerts above:
+
+- `LIFECYCLE_WHATSAPP_ENABLED=true` and `WHATSAPP_ENABLED=true`, with `WHATSAPP_ACCESS_TOKEN` and
+  `WHATSAPP_PHONE_NUMBER_ID` in the environment.
+- The user opted in to **WhatsApp marketing** (`PUT /api/v1/legal/marketing-preferences` with
+  `"whatsapp": true`; recorded as the consent purpose `marketing_whatsapp`) and is not suppressed.
+  The per-category WhatsApp flag for account alerts is not marketing consent and does not count.
+  Withdrawing every marketing channel sets the hard suppression flag. The opt-in is read again at
+  the moment of sending.
+- The user saved a valid number (`whatsappNumber` in notification preferences).
+- The rule's channel is `whatsapp` and its `whatsapp_template` is the name of a **marketing**
+  template Meta approved. The message body is the template's one variable. A rule with no template
+  name sends nothing. Staff set the template name in the admin (Growth, Lifecycle rules).
+- A network error, 429 or 5xx leaves the message queued and the next hourly scan retries it. A
+  refusal (4xx: bad number, unapproved template) cancels the message.
+
+Needs the owner (BLOCKED-OWNER): a WhatsApp Business account, the approved marketing templates in
+English and Arabic, and the decision to switch it on. Nothing here was run against Meta; the tests
+use a fake HTTP call. Opt-out by replying STOP is not handled: users withdraw in their settings.

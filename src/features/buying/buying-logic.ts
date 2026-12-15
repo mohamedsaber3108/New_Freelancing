@@ -36,7 +36,9 @@ export function estimateState(e: EstimateView): "open" | "priced" | "not_enough"
   return "other";
 }
 
+/** Empty minutes are fine: a call held in the app is measured by the server. Typed minutes are the fallback. */
 export function canCompleteConsultation(minutes: string): boolean {
+  if (minutes.trim() === "") return true;
   const n = Number(minutes);
   return Number.isInteger(n) && n >= 1 && n <= 480;
 }

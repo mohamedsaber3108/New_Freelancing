@@ -33,7 +33,7 @@ that is outside any security advisory range, then run the full backend test suit
 | django-unfold | 0.110.1 | Admin theme. Newer 0.111+ needs Python 3.13, so 0.110.1 is the newest for 3.12. |
 | django-storages | 1.14.4 | Object storage abstraction (S3-ready, local fallback). |
 | stripe | 11.4.1 | Stripe SDK, used only when `PAYMENT_GATEWAY=stripe`. |
-| httpx | 0.28.1 | HTTP client for the LLM provider (`AI_PROVIDER=llm`) and the Paymob adapter (`PAYMENT_GATEWAY=paymob`). No new package for spec 06. PDF invoices: no PDF library is installed, so invoices are printable HTML (see `apps/finance/invoices.py`). |
+| httpx | 0.28.1 | HTTP client for the LLM provider (`AI_PROVIDER=llm`) and the Paymob adapter (`PAYMENT_GATEWAY=paymob`). No new package for spec 06. Invoices and contracts are also written as PDFs (see the PDF rows below). |
 
 ## production.txt (adds to base)
 
@@ -177,3 +177,15 @@ Django 5.2.20 and redis 5.2.1.
 
 Spec 02 task 2.3 to 2.5 moved recharts 2 to 3, lucide-react 0.x to 1.x and zod 3 to 4. `@tanstack/zod-adapter`
 was removed: it supports zod 3 only, and the router now takes the zod 4 schema directly.
+
+## PDF with real text (spec 08 task 5, spec 06 task 10)
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| reportlab | 5.1.0 | Writes the contract and invoice PDFs with an embedded font subset and a text map, so the text can be selected and searched. `invariant` mode keeps the bytes the same for the same input (the stored SHA-256 stays reproducible). Released 2026-10-22. 5.1.1 and later need Pillow 13, outside our `<13` range. | BSD-3-Clause | WeasyPrint (needs Pango and Cairo system libraries) | Pure Python plus Pillow. About 3 MB. |
+| arabic-reshaper | 3.1.0 | Joins Arabic letters into their connected forms before drawing. Released 2026-11-02. | MIT | none lighter | Pure Python. |
+| python-bidi | 0.6.12 | Puts mixed Arabic and Latin lines in visual order. Released 2026-10-20. | MIT | none lighter | Compiled wheel, small. |
+
+Font: `backend/assets/fonts/NotoNaskhArabic.ttf` (Noto Naskh Arabic, SIL Open Font License 1.1, text in
+`OFL.txt` beside it). Set `PDF_FONT_PATH` to use another Arabic-capable TrueType font. The Arabic font has no Latin
+letters, so Latin text and digits in an Arabic document are drawn with Helvetica.

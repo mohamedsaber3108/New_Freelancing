@@ -164,8 +164,10 @@ def _booking_json(b: ConsultationBooking) -> dict:
         "metering": b.metering,
         "paymentRequired": b.status == "pending_payment",
         "billed": str(b.billed_amount) if b.billed_amount is not None else None,
-        # No call link: this base has no video. The UI says so instead of showing a fake link.
+        # The call room is opened through /calls/rooms (consultationRef) when calls are on.
         "meetingUrl": "",
+        "minutesUsed": b.actual_minutes,
+        "minutesSource": b.minutes_source or None,
         "joinInstructions": "",
         "agenda": [],
         "refund": str(b.refund_amount) if b.refund_amount is not None else None,
@@ -330,7 +332,7 @@ class ConsultationRecapTextView(APIView):
 
 
 class _CompleteIn(drf.Serializer):
-    actualMinutes = drf.IntegerField(min_value=1, max_value=480)
+    actualMinutes = drf.IntegerField(min_value=1, max_value=480, required=False, allow_null=True)
     notes = drf.ListField(
         child=drf.CharField(max_length=500, allow_blank=True), max_length=30, default=list
     )
@@ -344,7 +346,10 @@ class CompleteConsultationView(APIView):
         s = _CompleteIn(data=request.data)
         s.is_valid(raise_exception=True)
         b = services.complete(
-            request.user, reference, s.validated_data["actualMinutes"], s.validated_data["notes"]
+            request.user,
+            reference,
+            s.validated_data.get("actualMinutes"),
+            s.validated_data["notes"],
         )
         return Response(_booking_json(b))
 

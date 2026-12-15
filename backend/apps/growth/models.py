@@ -119,9 +119,9 @@ class LifecycleTrigger(models.TextChoices):
 class LifecycleChannel(models.TextChoices):
     IN_APP = "in_app", "In-app notification"
     EMAIL = "email", "Email (needs marketing opt-in)"
-    # Stub: nothing is ever created or sent on this channel (BLOCKED-OWNER: a WhatsApp Business
-    # account, a Meta-approved marketing template and the user's WhatsApp opt-in).
-    WHATSAPP = "whatsapp", "WhatsApp (not available yet)"
+    # Needs LIFECYCLE_WHATSAPP_ENABLED, the user's WhatsApp marketing opt-in, a number and the
+    # rule's approved template (BLOCKED-OWNER: a WhatsApp Business account and approved templates).
+    WHATSAPP = "whatsapp", "WhatsApp (needs marketing opt-in, a number and an approved template)"
 
 
 class ContentSource(models.TextChoices):
@@ -146,6 +146,9 @@ class LifecycleRule(BaseModel):
     # Frequency caps: per rule and user, and per user across all rules in 7 days.
     max_per_user = models.PositiveIntegerField(default=1)
     weekly_cap = models.PositiveIntegerField(default=2)
+    # WhatsApp channel only: the name of the marketing template Meta approved (the message body
+    # goes in as its one variable). Empty means nothing is sent on WhatsApp for this rule.
+    whatsapp_template = models.CharField(max_length=64, blank=True, default="")
     # Off until staff turn it on. Nothing is produced for a disabled rule.
     enabled = models.BooleanField(default=False, db_index=True)
 

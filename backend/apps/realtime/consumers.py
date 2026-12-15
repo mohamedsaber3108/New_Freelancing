@@ -28,9 +28,12 @@ import asyncio
 import time
 import uuid as uuid_lib
 
+from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.conf import settings
+
+from apps.core import telemetry
 
 from . import services
 from .auth import authenticate_token
@@ -54,6 +57,7 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
         self._expired_sent = False
         self._frames: list[float] = []
         await self.accept()
+        await sync_to_async(telemetry.ws_connected, thread_sensitive=False)(self.channel_name)
         self._deadline = asyncio.create_task(self._auth_deadline())
 
     async def _auth_deadline(self):
@@ -65,6 +69,7 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
         task = getattr(self, "_deadline", None)
         if task:
             task.cancel()
+        await sync_to_async(telemetry.ws_disconnected, thread_sensitive=False)(self.channel_name)
         if self.user is not None:
             for conv in list(self.subscribed):
                 await self._broadcast_presence(conv, online=False)

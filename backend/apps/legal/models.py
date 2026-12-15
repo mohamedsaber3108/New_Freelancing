@@ -207,6 +207,7 @@ class ConsentPurpose(models.TextChoices):
     MARKETING_EMAIL = "marketing_email", "Marketing email"
     MARKETING_SMS = "marketing_sms", "Marketing SMS"
     MARKETING_PUSH = "marketing_push", "Marketing push"
+    MARKETING_WHATSAPP = "marketing_whatsapp", "Marketing WhatsApp"
     AI_PROCESSING = "ai_processing", "AI processing"
 
 
@@ -292,6 +293,9 @@ class MarketingPreference(BaseModel):
     sms = models.BooleanField(default=False)
     push = models.BooleanField(default=False)
     partner = models.BooleanField(default=False)
+    # Marketing messages on WhatsApp (spec 15 req 5). Separate from the per-category WhatsApp flag
+    # for account alerts in the notification preferences: this one covers lifecycle messages only.
+    whatsapp = models.BooleanField(default=False)
     # Hard suppression: once set, channels stay off until the user explicitly re-opts in.
     suppressed = models.BooleanField(default=False, db_index=True)
     suppressed_at = models.DateTimeField(null=True, blank=True)

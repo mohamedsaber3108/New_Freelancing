@@ -109,6 +109,14 @@ FLAGS: tuple[FlagDef, ...] = (
         "قناة واتساب",
     ),
     FlagDef(
+        "growth.lifecycle_whatsapp",
+        "env",
+        "LIFECYCLE_WHATSAPP_ENABLED",
+        "growth",
+        "WhatsApp lifecycle messages",
+        "رسائل واتساب التسويقية",
+    ),
+    FlagDef(
         "security.staff_mfa",
         "env",
         "STAFF_MFA_REQUIRED",

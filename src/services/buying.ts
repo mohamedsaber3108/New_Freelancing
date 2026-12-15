@@ -28,6 +28,8 @@ export type Consultation = {
   paymentRequired: boolean;
   billed: string | null;
   refund: string | null;
+  minutesUsed?: number | null;
+  minutesSource?: "call" | "typed" | null;
 };
 
 export type SquadAssignment = {
@@ -84,7 +86,8 @@ export const buyingService = {
       "/consultations/mine",
     ),
   cancelConsultation: (reference: string) => post<Consultation>(`/consultations/${reference}/cancel`),
-  completeConsultation: (reference: string, actualMinutes: number, notes: string[]) =>
+  payConsultation: (reference: string) => post<Consultation>(`/consultations/${reference}/pay`),
+  completeConsultation: (reference: string, actualMinutes: number | undefined, notes: string[]) =>
     post<Consultation>(`/consultations/${reference}/complete`, { actualMinutes, notes }),
   publishSlot: (expertId: string, start: string, end: string) =>
     post<{ id: string }>("/consultations/slots", { expertId, start, end }),

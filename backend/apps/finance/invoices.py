@@ -76,6 +76,35 @@ def issue_fee_invoice(
     )
 
 
+@transaction.atomic
+def issue_offplatform_invoice(owner, link, *, client_name: str, due_at: date | None) -> Invoice:
+    """An invoice from a freelancer to a client outside the platform, paid through `link`.
+
+    Numbers run per freelancer (`FL<id>-<year>-<seq>`), gap-free, so they are the freelancer's own
+    series and not the platform's. The owner holds the invoice (`recipient_user`) so the existing
+    HTML and PDF endpoints serve it. Marked paid when the link is paid (funding.settle_link_intent).
+    """
+    entity = f"FL{owner.uuid.hex[:12]}"
+    seq, number = next_number(entity)
+    who = f"{client_name} <{link.client_email}>" if link.client_email else client_name
+    return Invoice.objects.create(
+        number=number,
+        sequence=seq,
+        entity=entity,
+        kind="payment_link",
+        recipient_user=owner,
+        payment_link=link,
+        client=who[:200],
+        project=link.title,
+        amount=link.amount,
+        currency=link.currency,
+        issued_at=date.today(),
+        due_at=due_at,
+        status="sent",
+        lines=[{"key": "service", "amount": str(link.amount)}],
+    )
+
+
 # ── Printable view ───────────────────────────────────────────────────────────
 _TEXT = {
     "en": {
@@ -85,6 +114,7 @@ _TEXT = {
         "client": "Billed to",
         "project": "Project",
         "platform_fee": "Platform fee",
+        "service": "Service",
         "tax": "Tax",
         "total": "Total",
         "status": "Status",
@@ -97,6 +127,7 @@ _TEXT = {
         "client": "الفاتورة إلى",
         "project": "المشروع",
         "platform_fee": "رسوم المنصة",
+        "service": "الخدمة",
         "tax": "الضريبة",
         "total": "الإجمالي",
         "status": "الحالة",

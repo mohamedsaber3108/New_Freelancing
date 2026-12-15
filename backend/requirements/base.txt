@@ -72,3 +72,7 @@ daphne==4.2.3                                   # ASGI server for the asgi servi
 django-anymail==15.3                            # SES email backend + bounce/complaint webhooks
 django-prometheus==2.5.0                         # /metrics for Prometheus; loaded only when METRICS_ENABLED (spec 13)
 prometheus-client==0.26.0                        # metrics registry used by django-prometheus
+# --- PDFs with real text (Spec 08 task 5, Spec 06 task 10). See docs/dependencies.md ---
+reportlab==5.1.0                                # PDF writer, embeds the Arabic font subset (5.1.1+ needs Pillow 13, we pin <13)
+arabic-reshaper==3.1.0                          # joins Arabic letters before drawing
+python-bidi==0.6.12                             # right-to-left ordering of mixed lines

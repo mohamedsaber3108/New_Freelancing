@@ -13,6 +13,11 @@ ENV NITRO_PRESET=node-server \
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 
+# Release name for the browser error reports (src/lib/sentry.ts, vite.config.ts read it).
+# Passed from docker-compose.yml (GIT_SHA); "unknown" when the build is run by hand.
+ARG VITE_GIT_SHA=unknown
+ENV VITE_GIT_SHA=${VITE_GIT_SHA}
+
 # Build the SSR bundle.
 COPY . .
 RUN npm run build
