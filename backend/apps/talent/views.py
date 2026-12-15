@@ -163,7 +163,7 @@ class FreelancerPortfolioImportView(APIView):
 
     def post(self, request):
         from django.conf import settings
-        from rest_framework.exceptions import NotFound, ValidationError
+        from rest_framework.exceptions import APIException, NotFound, ValidationError
 
         from . import importers
 
@@ -191,7 +191,10 @@ class FreelancerPortfolioImportView(APIView):
                 )
             return Response(importers.preview(url))
         except importers.ImportRefused as exc:
-            return Response({"detail": str(exc), "code": exc.code}, status=422)
+            err = APIException(detail=str(exc))
+            err.status_code = 422
+            err.default_code = f"IMPORT_{exc.code.upper()}"  # stable code for the client
+            raise err from None
 
 
 @extend_schema(tags=["talent"], responses={200: CaseStudyFreelancerSerializer(many=True)})

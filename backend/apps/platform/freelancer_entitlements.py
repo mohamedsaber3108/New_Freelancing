@@ -29,7 +29,7 @@ _LIVE_STATUSES = ("active", "ending")  # `ending` = cancelled, paid until the pe
 
 class ProposalQuotaReached(APIException):
     status_code = status.HTTP_403_FORBIDDEN
-    default_code = "proposal_quota_reached"
+    default_code = "PROPOSAL_QUOTA_REACHED"
     default_detail = "You have used your free proposals for this month."
 
 

@@ -148,7 +148,9 @@ def match_new(payload: dict) -> dict:
         if not created:
             continue
         matched += 1
-        if s.alert_mode == "instant" and score >= STRONG_SCORE:
+        # Instant only for a strong match from someone who can take work (not unavailable).
+        free = facts[2] in ("available", "limited")
+        if s.alert_mode == "instant" and score >= STRONG_SCORE and free:
             notify_mod.notify(
                 s.user,
                 "opportunity.strong_match",
