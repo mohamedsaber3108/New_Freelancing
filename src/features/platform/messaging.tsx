@@ -1,9 +1,10 @@
 /** Messaging: inbox, search, filters, thread, AI summary, suggested replies, scheduling. */
 import { Archive, AtSign, CalendarClock, Mic, Paperclip, Reply, Search, Send, Sparkles } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { AsyncState, CardSkeleton, EmptyState } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
+import { UppyUploader } from "@/components/files/uppy-uploader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -22,9 +23,10 @@ import {
 } from "@/hooks/use-platform";
 import { useConversationTopic, useMarkRead, useRealtimeStatus, useTyping } from "@/hooks/use-realtime";
 import { VirtualThread } from "@/features/platform/virtual-thread";
+import { CallPanel } from "@/features/calls/call-panel";
 import { OfferCard, SendOfferForm } from "@/features/workspace/offer-card";
 import { useI18n } from "@/i18n/provider";
-import { fileLink, uploadFile } from "@/services/files";
+import { fileLink } from "@/services/files";
 import type { ChatMessage } from "@/types/platform";
 
 type Filter = "all" | "unread" | "mentions" | "attachments" | "archived";
@@ -393,8 +395,6 @@ function ThreadPanel({
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState(false);
-  const [progress, setProgress] = useState<number | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
 
   useConversationTopic(id);
   useMarkRead(id, thread.data?.messages);
@@ -423,20 +423,6 @@ function ThreadPanel({
     }
   };
 
-  const attach = async (file: File) => {
-    setError(null);
-    setProgress(0);
-    try {
-      const stored = await uploadFile(file, { scope: "message", contextId: id, onProgress: setProgress });
-      await submit([stored.id]);
-    } catch {
-      setError(tr("Could not upload the file. Try again."));
-    } finally {
-      setProgress(null);
-      if (fileInput.current) fileInput.current.value = "";
-    }
-  };
-
   return (
     <AsyncState query={thread} skeleton={<CardSkeleton rows={8} />}>
       {(data) => (
@@ -455,6 +441,7 @@ function ThreadPanel({
               <p className="text-xs text-muted-foreground">Linked to {data.conversation.project}</p>
             ) : null}
             <SendOfferForm conversationId={id} />
+            <CallPanel conversationId={id} />
             {status === "closed" || status === "connecting" ? (
               <p role="status" className="text-xs text-muted-foreground">
                 {tr("Reconnecting…")}
@@ -557,36 +544,18 @@ function ThreadPanel({
                 {error}
               </p>
             ) : null}
-            {progress !== null ? (
-              <p role="status" className="text-xs text-muted-foreground">
-                {tr("Uploading")} {Math.round(progress * 100)}%
-              </p>
-            ) : null}
             <div className="flex flex-wrap items-center gap-2">
               <Button disabled={send.isPending} onClick={() => void submit()}>
                 <Send className="size-4" aria-hidden />
                 Send
               </Button>
-              <input
-                ref={fileInput}
-                type="file"
-                className="sr-only"
-                tabIndex={-1}
-                aria-label={tr("Attach a file")}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) void attach(file);
-                }}
+              <UppyUploader
+                scope="message"
+                contextId={id}
+                label={tr("Attach a file")}
+                disabled={send.isPending}
+                onUploaded={(done) => void submit(done.map((f) => f.id))}
               />
-              <Button
-                variant="outline"
-                type="button"
-                disabled={progress !== null}
-                onClick={() => fileInput.current?.click()}
-              >
-                <Paperclip className="size-4" aria-hidden />
-                Attach
-              </Button>
               <Button variant="outline" type="button">
                 <Mic className="size-4" aria-hidden />
                 Record voice note

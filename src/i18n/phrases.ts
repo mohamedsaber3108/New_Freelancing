@@ -1242,4 +1242,15 @@ export const phrasesAr: Record<string, string> = {
     "سجل واحد للكفاءات الداخلية والمستقلين والموردين.",
   "The slot is held for you. Payment for consultations is not open yet, so nothing was charged and no call link exists yet.":
     "الموعد محجوز لك. الدفع للاستشارات غير متاح بعد، لذلك لم يُخصم أي مبلغ ولا يوجد رابط للمكالمة حتى الآن.",
+  "Upload images": "رفع الصور",
+  "Start video call": "بدء مكالمة فيديو",
+  "Allow this call to be recorded": "السماح بتسجيل هذه المكالمة",
+  "Join call": "الانضمام إلى المكالمة",
+  "Leave call": "مغادرة المكالمة",
+  "Video call": "مكالمة فيديو",
+  "Mute": "كتم الصوت",
+  "Unmute": "إلغاء الكتم",
+  "Camera on": "تشغيل الكاميرا",
+  "Camera off": "إيقاف الكاميرا",
+  "Could not start the call. Try again.": "تعذّر بدء المكالمة. حاول مرة أخرى.",
 };

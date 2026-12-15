@@ -3,6 +3,7 @@ import { useEffect } from "react";
 
 import { ErrorState } from "@/components/states/state-views";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
+import { captureRouteError } from "@/lib/sentry";
 
 /**
  * Router `defaultErrorComponent`: shown inside the page frame when a route throws while rendering
@@ -13,6 +14,7 @@ export function RouteErrorBoundary({ error, reset }: { error: Error; reset: () =
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_route_error_component" });
+    captureRouteError(error, { boundary: "tanstack_route_error_component" });
   }, [error]);
 
   return (

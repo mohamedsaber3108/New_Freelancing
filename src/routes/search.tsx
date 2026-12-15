@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 
 import { CTABanner, meta } from "@/components/marketing/page-kit";
@@ -8,12 +7,12 @@ import { PublicShell } from "@/layouts/public-shell";
 import type { SearchMode } from "@/types/discovery";
 
 const searchSchema = z.object({
-  q: fallback(z.string(), "").default(""),
-  mode: fallback(z.string(), "talent").default("talent"),
+  q: z.string().default("").catch(""),
+  mode: z.string().default("talent").catch("talent"),
 });
 
 export const Route = createFileRoute("/search")({
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: searchSchema,
   head: () =>
     meta(
       "Search — talent, services, solutions, teams and experts in one place",

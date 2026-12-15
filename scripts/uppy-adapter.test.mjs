@@ -56,8 +56,9 @@ test("complete sends number and etag pairs; abort posts to the abort route", asy
   assert.equal(calls[1].method, "POST");
 });
 
-test("the deliverable form and the chat composer both upload through the files service", () => {
+test("the deliverable form and the chat composer upload through the Uppy picker, which uses the files service", () => {
   const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-  assert.match(read("../src/features/workspace/milestones-tab.tsx"), /uploadFile\(f, \{ scope: "deliverable"/);
-  assert.match(read("../src/features/platform/messaging.tsx"), /scope: "message"/);
+  assert.match(read("../src/features/workspace/milestones-tab.tsx"), /<UppyUploader\s+scope="deliverable"/);
+  assert.match(read("../src/features/platform/messaging.tsx"), /<UppyUploader\s+scope="message"/);
+  assert.match(read("../src/components/files/uppy-uploader.tsx"), /uploadFile\(/);
 });

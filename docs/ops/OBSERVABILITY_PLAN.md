@@ -99,3 +99,12 @@ k6 run -e BASE_URL=http://localhost:8000 deploy/load/catalog.js
 
 Thresholds in the script: p95 under 800 ms, error rate under 1%. Record results as
 markdown under `docs/perf/` with the date, commit sha and host size.
+
+## Frontend error reports (built, off until a DSN is set)
+
+`src/lib/sentry.ts` starts `@sentry/react` only when `VITE_SENTRY_DSN` is set at build time (loaded
+with a dynamic import; a build without it carries no SDK code). `release` is the build's git sha
+(`VITE_GIT_SHA`, else `GIT_SHA`, else `git rev-parse HEAD`), the same value the backend reports.
+Errors reach Sentry from the route error boundary (`src/components/states/route-error.tsx`).
+No user object, no personal data (`sendDefaultPii` false), no tracing. BLOCKED-OWNER: a Sentry project
+and its DSN; a processor register row; the scrubbing rules in the Sentry project settings.

@@ -1,0 +1,30 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "env PORT=4173 HOST=127.0.0.1 node .output/server/index.mjs",
+      "startServerReadyPattern": "Listening",
+      "startServerReadyTimeout": 60000,
+      "url": [
+        "http://127.0.0.1:4173/",
+        "http://127.0.0.1:4173/pricing",
+        "http://127.0.0.1:4173/how-it-works",
+        "http://127.0.0.1:4173/talent",
+        "http://127.0.0.1:4173/services"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "perf",
+        "formFactor": "mobile",
+        "chromeFlags": "--no-sandbox --headless=new"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500, "aggregationMethod": "median" }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1, "aggregationMethod": "median" }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 204800 }]
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+  }
+}
