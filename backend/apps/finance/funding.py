@@ -41,6 +41,12 @@ class BillingPhoneRequired(APIException):
     default_code = "BILLING_PHONE_REQUIRED"
 
 
+class CurrencyNotSupported(APIException):
+    status_code = 422
+    default_detail = "This payment provider cannot take that currency yet. Nothing was charged."
+    default_code = "PAYMENT_CURRENCY_NOT_SUPPORTED"
+
+
 class PaymentProviderUnavailable(APIException):
     status_code = 503
     default_detail = "The payment provider is not available right now. Nothing was charged."
@@ -60,15 +66,17 @@ def billing_from(user, payload: dict) -> dict:
 
 def charge(intent: PaymentIntent, billing: dict) -> PaymentIntent:
     """Send the intent to the configured gateway. A provider failure never marks it paid."""
-    from .paymob import PaymobBillingDataMissing, PaymobError
+    from .paymob import PaymobBillingDataMissing, PaymobCurrencyNotEnabled, PaymobError
 
-    gateway = gateways.get_gateway()
+    gateway = gateways.get_gateway(gateways.configured_provider(intent.currency))
     try:
         if gateway.name == "paymob":
             return gateway.charge(intent, billing)
         return gateway.charge(intent)
     except PaymobBillingDataMissing:
         raise BillingPhoneRequired() from None
+    except PaymobCurrencyNotEnabled as exc:
+        raise CurrencyNotSupported(str(exc)) from None
     except PaymobError as exc:
         logger.warning("paymob charge failed: %s", exc)
         raise PaymentProviderUnavailable() from None

@@ -725,6 +725,7 @@ export const phrasesAr: Record<string, string> = {
   "Uploading": "جارٍ الرفع",
   "Replying to": "رد على",
   "Load older messages": "تحميل رسائل أقدم",
+  "Thread": "المحادثة",
   "This message was deleted": "تم حذف هذه الرسالة",
   "Delete this message?": "حذف هذه الرسالة؟",
   "Write something before sending.": "اكتب شيئًا قبل الإرسال.",

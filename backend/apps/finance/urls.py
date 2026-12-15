@@ -11,11 +11,13 @@ from .governance_views import (
 )
 from .link_views import (
     InvoiceHtmlView,
+    InvoicePdfView,
     PaymentLinkPayView,
     PaymentLinkPublicView,
     PaymentLinkStatusView,
     PaymentLinksView,
     StatementCsvView,
+    StatementPdfView,
 )
 from .org_invoice import ConsolidatedInvoiceView
 from .payment_views import (
@@ -152,5 +154,7 @@ urlpatterns = [
         name="payment-link-pay",
     ),
     path("finance/invoices/<uuid:invoice_id>/html", InvoiceHtmlView.as_view(), name="invoice-html"),
+    path("finance/invoices/<uuid:invoice_id>/pdf", InvoicePdfView.as_view(), name="invoice-pdf"),
     path("finance/statements", StatementCsvView.as_view(), name="statement-csv"),
+    path("finance/statements/pdf", StatementPdfView.as_view(), name="statement-pdf"),
 ]

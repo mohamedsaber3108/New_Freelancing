@@ -9,7 +9,7 @@ A PaymentGateway settles a PaymentIntent behind a stable interface.
   configuration/transport error it degrades safely (raises a clear error to the caller rather
   than silently succeeding — money must never be faked).
 
-Selection is env-driven; callers use get_gateway() with no argument.
+Selection: a PaymentProviderConfig row for the currency, else the PAYMENT_GATEWAY setting.
 """
 
 from __future__ import annotations
@@ -178,12 +178,37 @@ def _paymob() -> PaymentGateway:
     return PaymobGateway()
 
 
-def get_gateway(name: str | None = None) -> PaymentGateway:
+def configured_provider(currency: str) -> str | None:
+    """The provider an operator turned on for this currency in PaymentProviderConfig, if any.
+
+    A row counts only when it is active, marked configured, has its credentials present and lists
+    the currency. With no such row the caller falls back to the PAYMENT_GATEWAY setting, so a
+    fresh install behaves exactly as before. Rows are read in provider order, so the answer is
+    stable when two providers list the same currency.
     """
-    Return the configured gateway. When `name` is omitted, use PAYMENT_GATEWAY (default 'mock').
-    Falls back to mock for unknown names so the platform never breaks on misconfiguration.
+    from .models import PaymentProviderConfig
+
+    wanted = (currency or "").upper()
+    rows = PaymentProviderConfig.objects.filter(
+        is_active=True, status="configured", credentials_present=True
+    )
+    for row in rows:
+        if row.provider in ("mock", "stripe", "paymob") and wanted in [
+            str(c).upper() for c in (row.supported_currencies or [])
+        ]:
+            return row.provider
+    return None
+
+
+def get_gateway(name: str | None = None, currency: str | None = None) -> PaymentGateway:
     """
-    selected = name or getattr(settings, "PAYMENT_GATEWAY", "mock") or "mock"
+    Return the gateway to use. Order: an explicit `name`; then, when `currency` is given, the
+    provider an operator configured for it in PaymentProviderConfig; then PAYMENT_GATEWAY
+    (default 'mock'). Falls back to mock for unknown names so the platform never breaks on
+    misconfiguration.
+    """
+    selected = name or (configured_provider(currency) if currency else None)
+    selected = selected or getattr(settings, "PAYMENT_GATEWAY", "mock") or "mock"
     if selected == "paymob":
         return _paymob()
     return _GATEWAYS.get(selected, _GATEWAYS["mock"])

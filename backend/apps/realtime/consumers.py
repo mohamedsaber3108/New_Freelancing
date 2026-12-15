@@ -50,6 +50,7 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
         self.user = None
         self.token_exp = 0
         self.subscribed: set[str] = set()
+        self._checked: dict[str, float] = {}  # conversation -> last time membership was confirmed
         self._expired_sent = False
         self._frames: list[float] = []
         await self.accept()
@@ -229,11 +230,27 @@ class UserConsumer(AsyncJsonWebsocketConsumer):
             return
         if event.get("type") == "typing" and event.get("user_id") == str(self.user.uuid):
             return  # no echo of your own typing
-        if not await self._member(conv):
+        if not await self._still_member(conv):
             self.subscribed.discard(conv)
+            self._checked.pop(conv, None)
             await self.channel_layer.group_discard(services.conv_group(conv), self.channel_name)
             return
         await self.send_json(event)
+
+    async def _still_member(self, conv: str) -> bool:
+        """Membership check for one delivery. With REALTIME_MEMBER_RECHECK_S = 0 (the default) it
+        asks the database every time, so a removed member stops at once. A positive value trusts
+        the last answer for that many seconds: far fewer queries on a busy thread (the first
+        bottleneck found by the local load run, docs/realtime.md), at the price of a removed
+        member receiving events for up to that long."""
+        window = settings.REALTIME_MEMBER_RECHECK_S
+        now = time.monotonic()
+        if window > 0 and now - self._checked.get(conv, -window) < window:
+            return True
+        ok = await self._member(conv)
+        if ok:
+            self._checked[conv] = now
+        return ok
 
     # ── helpers ─────────────────────────────────────────────────────────────────
     async def _group_event(self, conv: str, event: dict):

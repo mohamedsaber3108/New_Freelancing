@@ -64,16 +64,67 @@ and provider; staff are in the conversation; or the conversation has one member.
 - Push latency is the outbox publish plus one Celery hop on `default`. Measure it with the load
   test below before relying on the 300 ms target.
 
-## Load test (not run)
+## Load test
 
 `scripts/loadtest/ws_load.py` opens N sockets and sends M messages per second, then prints
-p50/p95/p99 time from HTTP send to WebSocket receive. Needs staging credentials and a
-conversation shared by the test users. See the header of the script. Spec target: 500 sockets,
-50 messages per second, p95 under 300 ms. It refuses to run without `--staging-confirmed` and
-refuses the production host name.
+p50/p95/p99 time from HTTP send to WebSocket receive. Needs a conversation shared by the test
+users. See the header of the script. Spec target: 500 sockets, 50 messages per second, p95 under
+300 ms. It refuses to run without `--staging-confirmed` and refuses the production host name.
 
-Results on the spec target: not recorded (no staging run in this PR). A local smoke run only
-proved the script and the stack work together: one daphne process, SQLite, in-memory layer and
-eager Celery, 20 sockets, 10 messages per second for 5 s gave p50 38 ms, p95 55 ms, p99 290 ms,
-960 of 980 deliveries and 1 failed POST. That is not the target configuration (Redis layer,
-Celery worker hop, Postgres), so it says nothing about the 300 ms goal.
+**Staging run: BLOCKED-OWNER.** It needs a staging host with the real stack (Redis channel layer,
+a Celery worker, Postgres), test users and permission to raise the `thread_post` throttle there.
+No result exists for the spec target.
+
+### Local run (2026-12-15), what was measured
+
+Setup: one daphne process, SQLite file, in-memory channel layer (capacity 100), eager Celery, one
+conversation with 4 members, `config.settings.loadtest_local`, driven by `ws_load.py` from the same
+host. Prepare with `scripts/loadtest/local_setup.py`. The host was shared and busy (load average
+13 to 16 on 8 cores, 3 to 6 GB available memory throughout; daphne used 150 to 300 MB), so every
+latency below is worse than an idle machine would give. Sockets used: up to 500. Memory never went
+under 3 GB available while a run was going.
+
+| Run | Recheck | Sockets | Msg/s | Sent / failed | Delivered of expected | p50 | p95 | p99 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0 s (default) | 100 | 2 | 40 / 0 | 318 of 4000 | 12.6 s | 19.9 s | 21.9 s |
+| 2 | 60 s | 100 | 2 | 40 / 0 | 4000 of 4000 | 49 ms | 96 ms | 341 ms |
+| 3 | 60 s | 250 | 5 | 92 / 8 | 18470 of 23000 | 196 ms | 635 ms | 4.1 s |
+| 4 | 60 s | 250 | 10 | 127 / 73 | 18958 of 31750 | 3.0 s | 7.0 s | 8.1 s |
+| 5 | 60 s | 500 | 10 | 103 / 97 | 1722 of 36256 (352 of 500 connected) | 28 s | 42 s | 45 s |
+| 6 | 60 s | 500 | 2 | 40 / 0 | 0 of 20000 (500 connected, 120 s settle, 60 s tail) | n/a | n/a | n/a |
+
+"Recheck" is `REALTIME_MEMBER_RECHECK_S`. Failed POSTs: the daphne log of the first 10 msg/s run shows `database is locked` (SQLite). The
+log of each other run was not checked, so the cause of their failures is not confirmed. The same
+100 socket setup was also run once at 10 msg/s for 20 s before the table runs: 157 sent, 43 failed,
+36 deliveries, p50 19 s.
+
+What this shows, and what it does not:
+
+- **Not met, not proven either way.** The spec target (500 sockets, 50 msg/s, p95 under 300 ms)
+  was not reached in this setup: 500 sockets never got a delivery in run 6, and 250 sockets at
+  10 msg/s took seconds. This setup is single process and single threaded for database work, with
+  SQLite, so it is a floor for what the code can do, not a measure of staging.
+- **First bottleneck, fixed behind a setting.** `conv_event` asked the database "is this user still
+  a member" once per socket per event. At 100 sockets and 2 msg/s that is 200 queries a second on
+  one thread, and it fell 12 s behind (run 1). `REALTIME_MEMBER_RECHECK_S=60` asks once per
+  minute per socket and the same load ran at p95 96 ms with every delivery arriving (run 2). The
+  price: a member removed from a conversation keeps receiving its events for up to that many
+  seconds. The default stays 0 (check every time) so nothing changes until the owner chooses;
+  `tests/test_realtime_recheck.py` covers both behaviours. A removal event that tells the socket
+  to drop the conversation would give both speed and an immediate stop: not built.
+- **Second bottleneck, not fixed.** Every subscribe sends a presence event to every subscribed
+  socket, so joining N sockets costs N squared deliveries. With 500 sockets that is 250,000
+  deliveries and the in-memory layer's per-channel capacity of 100 fills, so later messages are
+  dropped (run 6). Options: presence only for a conversation's first and last socket, or a
+  presence count instead of an event per join.
+- The in-memory layer, SQLite and one process are all different from staging. Redis, Postgres and
+  several workers will change the numbers in both directions. Repeat on staging before using any of
+  these figures.
+
+Commands: from `backend/`, `LOADTEST_DB=/tmp/lt.sqlite3 DJANGO_SETTINGS_MODULE=config.settings.loadtest_local
+python ../scripts/loadtest/local_setup.py --users 4 --tokens-file /tmp/lt-tokens.txt`, then start
+`daphne -b 127.0.0.1 -p 8765 config.asgi:application` with the same two variables (and
+`REALTIME_MEMBER_RECHECK_S=60` for runs 2 to 6), then
+`python scripts/loadtest/ws_load.py --base http://127.0.0.1:8765 --conversation <uuid>
+--tokens-file /tmp/lt-tokens.txt --sockets 250 --rate 5 --duration 20 --settle 30 --tail 20
+--staging-confirmed`.

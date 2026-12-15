@@ -22,6 +22,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.core.pdf import PdfUnavailable
+
 from . import commerce, funding, invoices
 from .models import (
     FeeSchedule,
@@ -205,6 +207,52 @@ class InvoiceHtmlView(APIView):
         resp["Content-Security-Policy"] = (
             "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
         )
+        return resp
+
+
+@extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Invoice PDF")})
+class InvoicePdfView(APIView):
+    """The invoice as a PDF, for its recipient only. ?lang=ar|en."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, invoice_id):
+        inv = Invoice.objects.filter(uuid=invoice_id, recipient_user=request.user).first()
+        if inv is None:
+            raise NotFound("Invoice not found.")
+        lang = request.query_params.get("lang", "en")
+        try:
+            data = invoices.invoice_pdf(inv, lang)
+        except PdfUnavailable:
+            raise APIException("PDF output is not available on this server.") from None
+        resp = HttpResponse(data, content_type="application/pdf")
+        resp["Content-Disposition"] = f'attachment; filename="{inv.number}.pdf"'
+        return resp
+
+
+@extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Statement PDF")})
+class StatementPdfView(APIView):
+    """Monthly statement as a PDF for the caller's own invoices."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        today = date.today()
+        try:
+            year = int(request.query_params.get("year", today.year))
+            month = int(request.query_params.get("month", today.month))
+            if not 1 <= month <= 12:
+                raise ValueError
+        except ValueError:
+            raise ValidationError("year and month must be numbers.") from None
+        try:
+            data = invoices.statement_pdf(
+                request.user, year, month, request.query_params.get("lang", "en")
+            )
+        except PdfUnavailable:
+            raise APIException("PDF output is not available on this server.") from None
+        resp = HttpResponse(data, content_type="application/pdf")
+        resp["Content-Disposition"] = f'attachment; filename="statement-{year}-{month:02d}.pdf"'
         return resp
 
 

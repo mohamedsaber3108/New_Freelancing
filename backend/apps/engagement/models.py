@@ -501,6 +501,9 @@ class ContractRecord(BaseModel):
     content = models.JSONField(default=list, blank=True)
     content_sha256 = models.CharField(max_length=64, blank=True, default="")
     legal_review_required = models.BooleanField(default=True)
+    # The service was sold with a replacement guarantee (Spec 08 req 8.3): if the client ends the
+    # contract, the replacement shortlist gets the shorter REPLACEMENT_GUARANTEE_SLA_HOURS.
+    replacement_guarantee = models.BooleanField(default=False)
     ended_at = models.DateTimeField(null=True, blank=True)
     end_reason = models.CharField(max_length=500, blank=True, default="")
 
@@ -755,6 +758,9 @@ class Signature(BaseModel):
     ip = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=300, blank=True, default="")
     step_up_ref = models.CharField(max_length=64, blank=True, default="")  # sha256 of the proof
+    # SHA-256 of the English agreement PDF as it was when this person signed (no signature block).
+    # Empty when the host could not render a PDF at that moment.
+    document_sha256 = models.CharField(max_length=64, blank=True, default="")
     content_sha256 = models.CharField(max_length=64)
 
     class Meta:

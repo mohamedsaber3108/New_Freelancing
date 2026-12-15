@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WebSocket load test for /ws/ (Spec 07 task 12). Standard library only. NOT RUN in this PR.
+WebSocket load test for /ws/ (Spec 07 task 12). Standard library only. Staging run: BLOCKED-OWNER. A local run is in docs/realtime.md.
 
 Target (spec): 500 concurrent sockets, 50 messages per second, p95 delivery under 300 ms.
 
@@ -174,7 +174,7 @@ async def main(args) -> dict:
         tasks.append(asyncio.create_task(s.run()))
         if len(tasks) % 50 == 0:
             await asyncio.sleep(1)
-    await asyncio.sleep(3)
+    await asyncio.sleep(args.settle)  # let the join storm (presence events) drain first
     connected = sum(1 for s in sockets if s.ok)
 
     loop = asyncio.get_running_loop()
@@ -191,7 +191,7 @@ async def main(args) -> dict:
         )
         await asyncio.sleep(max(0.0, start + (n + 1) / args.rate - time.perf_counter()))
     codes = await asyncio.gather(*pending)
-    await asyncio.sleep(3)  # let the last pushes arrive
+    await asyncio.sleep(args.tail)  # let the last pushes arrive
     for s in sockets:
         if s.writer:
             s.writer.close()
@@ -221,6 +221,8 @@ def parse_args(argv=None):
     p.add_argument("--sockets", type=int, default=500)
     p.add_argument("--rate", type=float, default=50.0, help="messages per second")
     p.add_argument("--duration", type=int, default=60, help="seconds")
+    p.add_argument("--settle", type=float, default=3.0, help="seconds to wait after the ramp")
+    p.add_argument("--tail", type=float, default=3.0, help="seconds to wait after the last post")
     p.add_argument("--staging-confirmed", action="store_true")
     args = p.parse_args(argv)
     host = urlparse(args.base).hostname or ""

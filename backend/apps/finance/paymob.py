@@ -73,6 +73,10 @@ class PaymobNotConfigured(PaymobError):
     """A required key or id is missing."""
 
 
+class PaymobCurrencyNotEnabled(PaymobError):
+    """The payment is in a currency the Paymob account is not set up for."""
+
+
 class PaymobBillingDataMissing(PaymobError):
     """Paymob needs a real phone number for the buyer."""
 
@@ -172,6 +176,11 @@ class PaymobGateway(PaymentGateway):
     # ── intention ──
     def create_intention(self, intent: PaymentIntent, billing: dict | None = None) -> dict:
         billing = billing or {}
+        enabled = [c.upper() for c in getattr(settings, "PAYMOB_CURRENCIES", ["EGP"])]
+        if (intent.currency or "").upper() not in enabled:
+            raise PaymobCurrencyNotEnabled(
+                f"Paymob is not enabled for {intent.currency}; enabled: {', '.join(enabled)}."
+            )
         phone = (billing.get("phone_number") or "").strip()
         if not phone:
             raise PaymobBillingDataMissing("A mobile number is required to pay.")
