@@ -1,0 +1,42 @@
+"""Spec 04 task 6: the PostgreSQL-only search tests must run in CI, not be skipped."""
+
+import importlib
+import sys
+from pathlib import Path
+
+import pytest
+from django.core.exceptions import ImproperlyConfigured
+
+REPO = Path(__file__).resolve().parents[2]
+CI = REPO / ".github" / "workflows" / "backend-ci.yml"
+POSTGRES_TESTS = (
+    "tests/test_search_engine.py::test_postgres_hybrid_retrieval_end_to_end",
+    "tests/test_search_gaps.py::test_postgres_facets_equal_the_python_counts",
+)
+
+
+@pytest.mark.parametrize("url", ["", "sqlite:///x.db"])
+def test_postgres_test_settings_refuse_to_load_without_a_postgres_url(monkeypatch, url):
+    monkeypatch.setenv("DATABASE_URL", url)
+    sys.modules.pop("config.settings.test_postgres", None)
+    with pytest.raises(ImproperlyConfigured):
+        importlib.import_module("config.settings.test_postgres")
+
+
+def test_postgres_test_settings_use_the_database_url(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@db.example:5432/n")
+    sys.modules.pop("config.settings.test_postgres", None)
+    mod = importlib.import_module("config.settings.test_postgres")
+    db = mod.DATABASES["default"]
+    assert "postgresql" in db["ENGINE"] and db["NAME"] == "n" and db["HOST"] == "db.example"
+    sys.modules.pop("config.settings.test_postgres", None)
+
+
+def test_the_ci_workflow_runs_both_postgres_tests_with_the_postgres_settings():
+    text = CI.read_text(encoding="utf-8")
+    assert "--ds=config.settings.test_postgres" in text
+    for test_id in POSTGRES_TESTS:
+        assert test_id in text, f"{test_id} is not run by the PostgreSQL step"
+        path, name = test_id.split("::")
+        assert f"def {name}(" in (REPO / "backend" / path).read_text(encoding="utf-8")
+    assert "image: postgres:" in text and "DATABASE_URL: postgres://" in text
