@@ -320,6 +320,30 @@ def test_invoice_pdf_endpoint_is_recipient_only_and_statement_pdf_lists_my_invoi
     assert auth(user).get("/api/v1/finance/statements/pdf?month=13").status_code == 400
 
 
+def _body(response) -> dict:
+    body = response.json()
+    return body.get("data", body) if isinstance(body, dict) else body
+
+
+# ── Task 12: the balances the pages show come from the ledger ───────────────
+def test_earnings_summary_shows_the_ledger_balance_after_a_release():
+    client = UserFactory()
+    provider_user, provider = make_provider()
+    _, ms = make_project(client, provider, ("100.00",), fee="0.00")
+    ledger.post_release(
+        "R-API", client_user=client, provider_user=provider_user, gross=Decimal("100.00"),
+        fee=Decimal("10.00"), currency="EGP",
+    )  # fmt: skip
+    data = _body(auth(provider_user).get("/api/v1/freelancer/earnings/summary"))
+    egp = next(c for c in data["currencies"] if c["currency"] == "EGP")
+    assert Decimal(str(egp["available"])) == ledger.account_balance(
+        "provider_earnings", user=provider_user
+    ) == Decimal("90.00")
+    assert Decimal(str(egp["fees"])) == Decimal("10.00")
+    other = _body(auth(UserFactory()).get("/api/v1/freelancer/earnings/summary"))
+    assert not any(Decimal(str(c["available"])) for c in other["currencies"])
+
+
 # ── Task 1: randomized ledger property test over every posting kind ─────────
 @pytest.mark.parametrize("seed", range(8))
 def test_every_posting_balances_and_forbidden_negatives_are_refused(seed):
