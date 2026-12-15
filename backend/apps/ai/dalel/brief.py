@@ -6,7 +6,7 @@ import json
 
 from apps.discovery import extraction
 
-from ..schema import Bool, Enum, Field, Int, List, Num, Obj, Str
+from ..schema import Bool, Enum, Int, List, Num, Obj, Schema, Str
 from .base import define
 
 _BRIEF_FIELDS = {
@@ -226,4 +226,4 @@ CLARIFY = define(
     confident=lambda payload, baseline: not baseline.get("missing"),
 )
 
-__all__ = ["EXTRACT", "CLARIFY", "merge_brief", "Field"]
+__all__ = ["EXTRACT", "CLARIFY", "merge_brief", "Schema"]

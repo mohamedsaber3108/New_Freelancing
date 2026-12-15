@@ -31,7 +31,7 @@ from . import adapters, budget, cache, routing, tracing
 from .adapters import AdapterError, AdapterRequest
 from .models import AICall
 from .redact import redact
-from .schema import Field, SchemaError, to_json_schema, validate
+from .schema import Schema, SchemaError, to_json_schema, validate
 
 logger = logging.getLogger("usam")
 
@@ -176,7 +176,7 @@ def structured(
     *,
     system: str,
     user: str,
-    schema: Field,
+    schema: Schema,
     baseline: dict,
     cache_input=None,
     confident: bool = False,
@@ -235,7 +235,7 @@ def batch_supported(engine: str) -> bool:
     return bool(adapter.supports_batch and adapter.available())
 
 
-def batch_send(spec: CallSpec, *, system: str, users: dict[str, str], schema: Field, baselines):
+def batch_send(spec: CallSpec, *, system: str, users: dict[str, str], schema: Schema, baselines):
     """Send one provider batch: custom_id -> redacted user message. Returns the batch id, or
     None when nothing was sent (not supported, no pricing, budget, provider error). The estimated
     batch cost is reserved and committed at once (shortcut: no true-up when the answer is read)."""
