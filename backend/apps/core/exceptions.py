@@ -98,7 +98,8 @@ def envelope_exception_handler(exc, context):
 
     response.data = {
         "success": False,
-        "data": None,
+        # An exception may carry machine-readable context (e.g. the id of an approval request).
+        "data": getattr(exc, "extra", None),
         "message": message,
         "errors": field_errors,
         "code": code,

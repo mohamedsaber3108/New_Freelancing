@@ -63,6 +63,7 @@ class TestExtraction:
         assert brief["_intent"] is not None
 
 
+@pytest.mark.django_db
 class TestSolutionRouter:
     def test_route_returns_options_with_recommended(self):
         brief = {"_intent": Intent.BUILD, "skills": ["React"], "budgetMax": 30000}
@@ -79,13 +80,17 @@ class TestSolutionRouter:
                 "estimatedConfidence",
                 "why",
                 "tradeoffs",
+                "priceBand",
                 "estimatedCost",
                 "estimatedWeeks",
                 "bestWhen",
                 "recommended",
             }
-            assert len(o["estimatedCost"]) == 2
-            assert len(o["estimatedWeeks"]) == 2
+            # Spec 11: the range comes from real catalog rows, or it is None. With an empty
+            # catalog (this test) there is no number at all.
+            assert o["estimatedCost"] is None
+            assert o["estimatedWeeks"] is None
+            assert o["priceBand"] is None
 
     def test_consultation_intent_recommends_consultation(self):
         options = router.route({"_intent": Intent.GET_CONSULTATION})

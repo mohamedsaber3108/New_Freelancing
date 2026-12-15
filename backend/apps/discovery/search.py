@@ -87,6 +87,11 @@ def parse_filters(raw) -> dict:
             or not all(isinstance(v, str) and len(v) <= 40 for v in val)
         ):
             raise ValidationError({key: "Must be a list of at most 10 short strings."})
+    # Quick Services (Spec 11 req 2.2): only services with a package delivered within N days.
+    if raw.get("maxDeliveryDays") not in (None, ""):
+        out["maxDeliveryDays"] = int(_number(raw["maxDeliveryDays"], "maxDeliveryDays", 1, 90))
+    else:
+        out.pop("maxDeliveryDays", None)
     location = raw.get("location")
     if location in (None, ""):
         out.pop("location", None)
@@ -172,6 +177,14 @@ def search(
         items = [i for i in items if i["rating"] >= filters["minRating"]]
     if filters.get("maxPrice"):
         items = [i for i in items if not i["price"] or i["price"]["amount"] <= filters["maxPrice"]]
+    if filters.get("maxDeliveryDays") and mode == "services":
+        limit = filters["maxDeliveryDays"]
+        items = [
+            i
+            for i in items
+            if (i.get("service") or {}).get("fastestDeliveryDays")
+            and i["service"]["fastestDeliveryDays"] <= limit
+        ]
 
     # Sorting
     sort = filters.get("sort", "match")

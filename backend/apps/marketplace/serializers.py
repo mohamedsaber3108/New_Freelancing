@@ -441,7 +441,10 @@ class ExpertProfileSerializer(serializers.ModelSerializer):
         ]
 
     def get_availability(self, obj):
-        return []  # scheduling engine (M6) provides real slots
+        # Free, future slots the expert published (Spec 11, apps.buying).
+        from apps.buying.services import availability_for
+
+        return availability_for(obj)
 
     def get_reviews(self, obj):
         return []

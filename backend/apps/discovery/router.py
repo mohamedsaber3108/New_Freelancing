@@ -8,6 +8,7 @@ paths with fit scores, explanations, tradeoffs, and cost/time bands. Returns the
 
 from __future__ import annotations
 
+from . import bands
 from .models import Intent
 
 # Intent → primary + alternative paths (RoutePathId values).
@@ -30,50 +31,36 @@ _PATH_META = {
     "consultation": (
         "Book a consultation",
         "Get expert guidance before committing to delivery.",
-        (150, 600),
-        (1, 1),
         "You need clarity or a diagnosis first.",
     ),
     "service": (
         "Buy a productized service",
         "A fixed-scope deliverable with clear packages.",
-        (300, 5000),
-        (1, 4),
         "Your need maps to a well-defined deliverable.",
     ),
     "talent": (
         "Hire a specialist",
         "One expert owns the work end to end.",
-        (1500, 20000),
-        (2, 12),
         "The work fits one skilled professional.",
     ),
     "team": (
         "Assemble a team",
         "Multiple specialists coordinated around your goal.",
-        (12000, 80000),
-        (4, 20),
         "The work spans several disciplines.",
     ),
     "agency": (
         "Engage an agency",
         "An organization delivers with its own process.",
-        (15000, 120000),
-        (4, 24),
         "You want a vendor to own delivery.",
     ),
     "managed_outcome": (
         "Managed outcome",
         "USAM coordinates the team, QA and delivery to a result.",
-        (20000, 150000),
-        (6, 26),
         "You want a result, not to manage people.",
     ),
     "continuation": (
         "Continue existing work",
         "Bring your project in and continue or rescue it.",
-        (2000, 40000),
-        (2, 16),
         "You already have work to build on.",
     ),
 }
@@ -86,7 +73,8 @@ def route(brief: dict) -> list[dict]:
 
     options: list[dict] = []
     for i, path in enumerate(paths):
-        title, summary, cost, weeks, best_when = _PATH_META[path]
+        title, summary, best_when = _PATH_META[path]
+        band = bands.band_for(path)
         # Fit: primary path highest, then adjusted by how much the brief actually tells us.
         # A brief with no skills and no budget must not look like a "92% fit" (audit FRL-001).
         fit = 90 - i * 12
@@ -94,7 +82,7 @@ def route(brief: dict) -> list[dict]:
             fit -= 12
         if not budget_max:
             fit -= 6
-        elif cost[0] > budget_max:
+        elif band and band["low"] > budget_max:
             fit -= 15  # path likely over budget
         fit = max(35, min(98, fit))
         # The number is a path position adjusted by missing inputs, not a match percentage.
@@ -110,8 +98,10 @@ def route(brief: dict) -> list[dict]:
                 "estimatedConfidence": level,
                 "why": _why_for(path, brief),
                 "tradeoffs": _tradeoffs_for(path),
-                "estimatedCost": list(cost),
-                "estimatedWeeks": list(weeks),
+                # Real catalog data or nothing (Spec 11): never a typed-in range.
+                "priceBand": band,
+                "estimatedCost": [band["low"], band["high"]] if band else None,
+                "estimatedWeeks": band["weeks"] if band else None,
                 "bestWhen": best_when,
                 "recommended": i == 0,
             }

@@ -1024,4 +1024,181 @@ export const phrasesAr: Record<string, string> = {
   "You have room for new work": "لديك مجال لعمل جديد",
   "Budget meets your minimum": "الميزانية تفي بحدك الأدنى",
   "Written in a language you speak": "مكتوب بلغة تتحدثها",
+  // ── Client and business experience (Spec 11) ───────────────────────────
+  "A summary of the invoices already issued this month. Each invoice keeps its own number.":
+    "ملخص للفواتير الصادرة هذا الشهر. تحتفظ كل فاتورة برقمها الخاص.",
+  "Add a budget to get an alert at 80% and a stop at 100%.":
+    "أضف ميزانية لتصلك تنبيهات عند 80% ويتوقف الصرف عند 100%.",
+  "Add budget":
+    "أضف ميزانية",
+  "Add rule":
+    "أضف قاعدة",
+  "Add to pool":
+    "أضف إلى المجموعة",
+  "Admin":
+    "المسؤول",
+  "Alert at":
+    "تنبيه عند",
+  "Amount from":
+    "المبلغ ابتداءً من",
+  "Approval rules":
+    "قواعد الموافقة",
+  "Approve":
+    "وافق",
+  "Approved by":
+    "يوافق عليه",
+  "Approved":
+    "تمت الموافقة",
+  "Budgets":
+    "الميزانيات",
+  "Create an organization or accept an invitation to use this page.":
+    "أنشئ مؤسسة أو اقبل دعوة لاستخدام هذه الصفحة.",
+  "Decided by":
+    "قرّر",
+  "Every payment goes ahead without approval.":
+    "كل دفعة تتم دون موافقة.",
+  "Export CSV":
+    "تصدير CSV",
+  "In your pool":
+    "في مجموعتك",
+  "Limit reached":
+    "بلغ الحد",
+  "Money spent":
+    "المبالغ المصروفة",
+  "Monthly amount":
+    "المبلغ الشهري",
+  "Monthly invoice summary":
+    "ملخص الفواتير الشهري",
+  "Near the limit":
+    "قريب من الحد",
+  "No budgets":
+    "لا توجد ميزانيات",
+  "No hard stop":
+    "بدون إيقاف",
+  "No invoices this month":
+    "لا توجد فواتير هذا الشهر",
+  "No organization yet":
+    "لا توجد مؤسسة بعد",
+  "No providers found":
+    "لم يتم العثور على مقدمي خدمات",
+  "No requests":
+    "لا توجد طلبات",
+  "No rules":
+    "لا توجد قواعد",
+  "Note":
+    "ملاحظة",
+  "Nothing is waiting for a decision.":
+    "لا شيء ينتظر قرارًا.",
+  "Nothing spent yet.":
+    "لم يُصرف شيء بعد.",
+  "Owner":
+    "المالك",
+  "Reject":
+    "ارفض",
+  "Remove from pool":
+    "احذف من المجموعة",
+  "Requests":
+    "الطلبات",
+  "Search providers":
+    "ابحث عن مقدمي الخدمات",
+  "Spend by team is not shown: projects are not linked to teams yet.":
+    "لا يظهر الصرف حسب الفريق لأن المشاريع غير مرتبطة بالفرق بعد.",
+  "Stops at":
+    "يتوقف عند",
+  "Total":
+    "الإجمالي",
+  "Turn off":
+    "أوقف",
+  "Waiting for a decision":
+    "بانتظار القرار",
+  "Within budget":
+    "ضمن الميزانية",
+  "Your role cannot decide this request, or it was already decided.":
+    "دورك لا يسمح باتخاذ قرار في هذا الطلب، أو أن القرار اتُّخذ بالفعل.",
+  "Any delivery time":
+    "أي مدة تسليم",
+  "Delivery time":
+    "مدة التسليم",
+  "Quick Services":
+    "الخدمات السريعة",
+  "Within 24 hours":
+    "خلال 24 ساعة",
+  "Within 48 hours":
+    "خلال 48 ساعة",
+  "Delivery in 24 hours":
+    "تسليم خلال 24 ساعة",
+  "Delivery in 48 hours":
+    "تسليم خلال 48 ساعة",
+  "Fastest delivery":
+    "أسرع تسليم",
+  "days":
+    "أيام",
+  "Middle half of prices":
+    "النصف الأوسط من الأسعار",
+  "Not enough priced work on USAM yet to show a range for this path. You get real prices from providers in the next steps.":
+    "لا توجد بعد أعمال مسعّرة كافية على أُسام لعرض نطاق سعري لهذا المسار. ستحصل على أسعار حقيقية من مقدمي الخدمات في الخطوات التالية.",
+  "Sample size":
+    "حجم العينة",
+  "Typical duration":
+    "المدة المعتادة",
+  "Typical price on USAM":
+    "السعر المعتاد على أُسام",
+  "Available on request":
+    "متاح عند الطلب",
+  "For example: your identity provider, number of users, and a date you need it by.":
+    "مثلًا: مزوّد الهوية لديكم، وعدد المستخدمين، والموعد الذي تحتاجونه فيه.",
+  "Request sent. You can follow it in Support.":
+    "تم إرسال الطلب. يمكنك متابعته من صفحة الدعم.",
+  "Request this":
+    "اطلب هذه الخدمة",
+  "This is not switched on in USAM yet. We set it up with your team when you ask for it, so there is nothing to configure on this page.":
+    "هذه الخاصية غير مفعّلة في أُسام بعد. نجهّزها مع فريقك عند الطلب، لذلك لا يوجد ما يمكن ضبطه في هذه الصفحة.",
+  "What do you need?":
+    "ماذا تحتاج؟",
+  "Approvals":
+    "الموافقات",
+  "Payments above a limit wait here until a person with the right role decides.":
+    "تنتظر هنا الدفعات التي تتجاوز الحد حتى يقرر شخص يملك الدور المناسب.",
+  "Spend":
+    "الصرف",
+  "Budgets, money spent and the monthly invoice summary, from funded milestones.":
+    "الميزانيات والمبالغ المصروفة وملخص الفواتير الشهري، من المراحل المموّلة.",
+  "Private talent pool":
+    "مجموعة الكفاءات الخاصة",
+  "Providers your organization prefers. Search shows them first.":
+    "مقدمو الخدمات المفضلون لدى مؤسستك. يظهرون أولًا في البحث.",
+  "By month":
+    "حسب الشهر",
+  "By provider":
+    "حسب مقدم الخدمة",
+  "By category":
+    "حسب الفئة",
+  "By project":
+    "حسب المشروع",
+  "Prices of active expert consultations on USAM":
+    "أسعار استشارات الخبراء النشطين على أُسام",
+  "Package prices of published services on USAM":
+    "أسعار باقات الخدمات المنشورة على أُسام",
+  "Price bands of published solutions on USAM":
+    "النطاقات السعرية للحلول المنشورة على أُسام",
+  "Sprint prices of active teams on USAM":
+    "أسعار الدورات للفرق النشطة على أُسام",
+  "Single sign-on":
+    "الدخول الموحّد",
+  "SAML and OIDC sign-in for your workforce.":
+    "تسجيل دخول عبر SAML وOIDC لفريق عملك.",
+  "SCIM provisioning":
+    "إدارة الحسابات عبر SCIM",
+  "Create and remove user accounts from your identity provider.":
+    "إنشاء حسابات المستخدمين وحذفها من مزوّد الهوية لديكم.",
+  "Compliance":
+    "الامتثال",
+  "Compliance reviews and documents for your workforce.":
+    "مراجعات الامتثال ووثائقه لفريق عملك.",
+  "Workforce":
+    "القوى العاملة",
+  "One register for internal talent, freelancers and vendors.":
+    "سجل واحد للكفاءات الداخلية والمستقلين والموردين.",
+  "The slot is held for you. Payment for consultations is not open yet, so nothing was charged and no call link exists yet.":
+    "الموعد محجوز لك. الدفع للاستشارات غير متاح بعد، لذلك لم يُخصم أي مبلغ ولا يوجد رابط للمكالمة حتى الآن.",
 };

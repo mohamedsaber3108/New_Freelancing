@@ -10,19 +10,59 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MAX_COMPARE_ITEMS, useDiscoveryStore } from "@/stores/discovery-store";
-import type { ComparePoints } from "@/types/discovery";
+import type { ComparePoints, DiscoveryItem } from "@/types/discovery";
 
-const rows: { key: keyof ComparePoints; label: string }[] = [
+/**
+ * Compare v2 (Spec 11 req 3.1): price, rating, availability, relevant work and the match reasons
+ * come from the item's own fields. Text rows (evidence, outcome, risk...) only show when the card
+ * carries them. A missing value shows a dash, never a guess.
+ */
+type Row = { key: string; label: string; value: (item: DiscoveryItem) => string };
+
+const money = (item: DiscoveryItem) =>
+  item.price ? `${item.price.amount} ${item.price.currency}${item.priceSuffix}` : "";
+
+const BASE_ROWS: Row[] = [
+  { key: "price", label: "Price", value: (i) => money(i) || i.compare?.price || "" },
+  {
+    key: "rating",
+    label: "Rating",
+    value: (i) => (i.reviewCount ? `${i.rating.toFixed(1)} (${i.reviewCount})` : ""),
+  },
+  {
+    key: "availability",
+    label: "Availability",
+    value: (i) => i.compare?.availability || String(i.facets?.availability ?? ""),
+  },
+  {
+    key: "work",
+    label: "Relevant work",
+    value: (i) =>
+      i.talent?.completedProjects ? String(i.talent.completedProjects) : i.compare?.evidence || "",
+  },
+  {
+    key: "reasons",
+    label: "Why it matches",
+    value: (i) => i.matchReasons.map((r) => r.label).join(" · "),
+  },
+];
+
+const TEXT_ROWS: { key: keyof ComparePoints; label: string }[] = [
   { key: "skills", label: "Skills" },
-  { key: "evidence", label: "Evidence" },
   { key: "experience", label: "Experience" },
   { key: "outcome", label: "Outcome" },
-  { key: "reviews", label: "Reviews" },
-  { key: "price", label: "Price" },
-  { key: "availability", label: "Availability" },
   { key: "risk", label: "Risk" },
   { key: "timeline", label: "Timeline" },
 ];
+
+function rowsFor(items: DiscoveryItem[]): Row[] {
+  const text = TEXT_ROWS.filter((r) => items.some((i) => i.compare?.[r.key])).map((r) => ({
+    key: r.key,
+    label: r.label,
+    value: (i: DiscoveryItem) => i.compare?.[r.key] ?? "",
+  }));
+  return [...BASE_ROWS, ...text];
+}
 
 export function CompareTray() {
   const compare = useDiscoveryStore((s) => s.compare);
@@ -94,14 +134,14 @@ export function CompareTray() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {rowsFor(compare).map((row) => (
                   <tr key={row.key} className="border-t border-border align-top">
                     <th scope="row" className="p-2 text-start text-xs font-medium text-muted-foreground">
                       {row.label}
                     </th>
                     {compare.map((item) => (
                       <td key={item.id} className="p-2 text-xs text-foreground">
-                        {item.compare[row.key]}
+                        {row.value(item) || "—"}
                       </td>
                     ))}
                   </tr>

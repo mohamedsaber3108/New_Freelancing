@@ -29,6 +29,24 @@ from . import commerce, funding, paymob, refunds, webhooks
 from .models import MilestoneRefundAgreement, PaymentIntent, PayoutDestination
 
 
+def _govern_org_funding(user, ms) -> None:
+    """Organization policies and budgets (Spec 11 req 4). Runs before any money moves.
+
+    A milestone that already has an open payment was checked when that payment started, so a
+    retry of the same call is not asked for approval a second time."""
+    from apps.organizations import business
+
+    from .models import OPEN_INTENT_STATUSES
+
+    if ms.project.organization_id is None:
+        return
+    if PaymentIntent.objects.filter(
+        milestone_uuid=ms.uuid, status__in=OPEN_INTENT_STATUSES
+    ).exists():
+        return
+    business.enforce_funding(user, ms.project, ms.amount, ms.currency, str(ms.uuid))
+
+
 def _milestone_for(user, milestone_id):
     """A milestone in a project the user can see, or 404."""
     from apps.engagement.models import Milestone
@@ -116,6 +134,7 @@ class MilestoneFundView(APIView):
         ms = _milestone_for(request.user, data.get("milestoneId"))
         if not can_accept_milestone(request.user, ms.project):
             raise PermissionDenied("Only the client can fund this milestone.")
+        _govern_org_funding(request.user, ms)
         billing = funding.billing_from(request.user, data)
         result = funding.fund_milestone(
             ms, request.user, method=str(data.get("method") or "card"), billing=billing

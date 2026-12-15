@@ -40,6 +40,14 @@ export const OVERRIDES = {
   "/session-expired": ["hidden", "Error page"],
   "/checkout/success": ["hidden", "Reached only after checkout"],
   "/verify-email/sent": ["hidden", "Reached only after sign-up"],
+  // Spec 11 req 5: no backend for the feature itself. The page says "Available on request" and its
+  // only action (a support request) is served by the backend.
+  "/enterprise/sso": ["real", "On request: SSO not built; page offers a support request"],
+  "/enterprise/scim": ["real", "On request: SCIM not built; page offers a support request"],
+  "/enterprise/compliance": ["real", "On request: compliance not built; page offers a support request"],
+  "/enterprise/workforce": ["real", "On request: workforce register not built; page offers a support request"],
+  // Booking and recap are served; paying for a consultation is not built yet (booking waits).
+  "/experts/$expertId/book": ["partial", "Booking served; consultation payment not built, booking stays unpaid"],
 };
 
 const read = (p) => readFileSync(p, "utf8");

@@ -13,7 +13,7 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AiRefined } from "@/components/ai/ai-refined";
 import { CardSkeleton, ErrorState } from "@/components/states/state-views";
@@ -43,6 +43,7 @@ import {
   type ExtractedBrief,
   type IntakeChannel,
   type RoutePathId,
+  type RoutingOption,
 } from "@/types/engagement";
 
 import { Bullets, KeyValue, money } from "./journey-kit";
@@ -110,8 +111,11 @@ export function DiscoveryIntake() {
 
   const active = CHANNELS.find((c) => c.id === channel) ?? CHANNELS[0]!;
 
-  const submit = () => {
-    const text = value.trim();
+  const setSeed = useEngagementStore((state) => state.setSeed);
+  const setClaimKey = useEngagementStore((state) => state.setClaimKey);
+
+  const submit = (raw: string = value) => {
+    const text = raw.trim();
     if (!text) return;
     addTurn({ id: `u_${Date.now()}`, role: "user", content: text, at: new Date().toISOString() });
     setValue("");
@@ -122,10 +126,22 @@ export function DiscoveryIntake() {
           addTurn(result.turn);
           setBrief(result.brief);
           setAiRun(result.ai?.runId ? { id: result.ai.runId, baseline: result.brief } : null);
+          // Logged out: the server kept the session; keep its key so sign-up can claim it.
+          if (result.session?.claimKey) setClaimKey(result.session.claimKey);
         },
       },
     );
   };
+
+  // Text typed in the home hero starts the session right away (Spec 11 req 1.1).
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !seed.trim() || turns.length) return;
+    started.current = true;
+    setSeed("");
+    submit(seed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on arrival with a seed
+  }, []);
 
   const attach = (kind: IntakeChannel, file: File | null) => {
     if (!file) return;
@@ -300,7 +316,7 @@ export function DiscoveryIntake() {
               {recording ? "Stop and transcribe" : "Record"}
             </Button>
           ) : null}
-          <Button onClick={submit} disabled={!value.trim() || analyze.isPending} className="ms-auto">
+          <Button onClick={() => submit()} disabled={!value.trim() || analyze.isPending} className="ms-auto">
             <Send className="size-4 rtl:-scale-x-100" aria-hidden />
             {brief ? "Re-analyse" : "Analyse with AI"}
           </Button>
@@ -603,18 +619,7 @@ export function SolutionRouter() {
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <KeyValue
-                  label="Indicative cost"
-                  value={`${money(option.estimatedCost[0])} – ${money(option.estimatedCost[1])}`}
-                />
-                <KeyValue
-                  label="Typical duration"
-                  value={
-                    option.estimatedWeeks[0] === option.estimatedWeeks[1]
-                      ? `${option.estimatedWeeks[0]} week`
-                      : `${option.estimatedWeeks[0]}–${option.estimatedWeeks[1]} weeks`
-                  }
-                />
+                <PriceBandValue option={option} />
               </div>
               <div>
                 <Text token="label">Why this fits</Text>
@@ -757,5 +762,37 @@ export function SolutionArchitect() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Range from real catalog rows with its sample size, or a plain message: never a typed number. */
+function PriceBandValue({ option }: { option: RoutingOption }) {
+  const { tr, formatNumber } = useI18n();
+  const band = option.priceBand;
+  if (!band || !option.estimatedCost) {
+    return (
+      <p className="text-sm text-muted-foreground sm:col-span-2">
+        {tr("Not enough priced work on USAM yet to show a range for this path. You get real prices from providers in the next steps.")}
+      </p>
+    );
+  }
+  const weeks = option.estimatedWeeks;
+  return (
+    <>
+      <KeyValue
+        label={tr("Typical price on USAM")}
+        value={`${money(band.low, band.currency)} – ${money(band.high, band.currency)}`}
+      />
+      {weeks ? (
+        <KeyValue
+          label={tr("Typical duration")}
+          value={`${formatNumber(weeks[0])}–${formatNumber(weeks[1])} ${tr("weeks")}`}
+        />
+      ) : null}
+      <p className="text-xs text-muted-foreground sm:col-span-2">
+        {tr(band.basis)} · {tr("Sample size")}: {formatNumber(band.sampleSize)} ·{" "}
+        {tr("Middle half of prices")}
+      </p>
+    </>
   );
 }
