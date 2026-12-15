@@ -42,3 +42,26 @@ def test_ci_sample_of_ten_is_stable():
     a = score.evaluate("moderation.screen", sample=10)
     b = score.evaluate("moderation.screen", sample=10)
     assert a["cases"] == 10 and a == b
+
+
+def test_gate_allows_one_point_and_no_more():
+    assert score.passes_gate(0.90, 0.91) is True  # exactly one point under
+    assert score.passes_gate(0.899, 0.91) is False
+    assert score.passes_gate(0.95, 0.91) is True
+    assert score.passes_gate(None, 0.91) is True and score.passes_gate(0.5, None) is True
+
+
+def test_against_option_fails_when_an_engine_drops_more_than_a_point(tmp_path, capsys):
+    import json
+
+    from django.core.management import call_command
+
+    prev = tmp_path / "prev.json"
+    ok = {"engine": "moderation.screen", "baseline_score": 0.98}
+    prev.write_text(json.dumps({"engines": [ok]}))
+    call_command("ai_evals", "--engine", "moderation.screen", "--against", str(prev))
+    assert "under the compared version" not in capsys.readouterr().out
+    prev.write_text(json.dumps({"engines": [{**ok, "baseline_score": 1.0}]}))
+    with pytest.raises(SystemExit):
+        call_command("ai_evals", "--engine", "moderation.screen", "--against", str(prev))
+    assert "more than 1 point under the compared version" in capsys.readouterr().out

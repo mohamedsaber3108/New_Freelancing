@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Panel } from "@/design-system/primitives";
 import { useProviderInvites, useRespondToInvite } from "@/hooks/use-recruiter";
 import { useI18n } from "@/i18n/provider";
+import { formatTimeLeft } from "@/lib/shortlist-time";
 import type { ProviderInvite } from "@/services/recruiter";
-
-import { formatTimeLeft } from "../discovery/shortlist-status";
 
 function InviteRow({ invite }: { invite: ProviderInvite }) {
   const { tr, locale } = useI18n();
