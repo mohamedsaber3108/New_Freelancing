@@ -10,6 +10,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils.text import slugify
 from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import F
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import filters as drf_filters
 from rest_framework import serializers as drf
@@ -107,7 +108,7 @@ class ServiceOfferingView(APIView):
         )
         if svc is None:
             raise NotFound("Service not found.")
-        Service.objects.filter(pk=svc.pk).update(views=svc.views + 1)
+        Service.objects.filter(pk=svc.pk).update(views=F("views") + 1)
         return Response(ServiceOfferingSerializer(svc, context={"request": request}).data)
 
 
