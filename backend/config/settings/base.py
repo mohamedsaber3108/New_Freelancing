@@ -205,6 +205,7 @@ REST_FRAMEWORK = {
         "staff_read": config("THROTTLE_STAFF_READ", default="120/min"),
         "staff_write": config("THROTTLE_STAFF_WRITE", default="30/min"),
         "ai_proposal": "20/min",
+        "ai_run": "30/min",
         "thread_post": "30/min",
         # Discovery search (each request scans rows in Python).
         "search": "30/min",
@@ -357,6 +358,18 @@ AI_API_KEY = config("AI_API_KEY", default="")
 AI_BASE_URL = config("AI_BASE_URL", default="https://api.openai.com/v1")  # OpenAI-compatible
 AI_MODEL = config("AI_MODEL", default="gpt-4o-mini")
 AI_TIMEOUT_SECONDS = config("AI_TIMEOUT_SECONDS", default=12, cast=int)
+# AI gateway (Spec 05). Every Dalel engine is seeded deterministic and OFF: a model is called only
+# after staff set an AIEngineConfig row (adapter, model, enabled) and an AIPricing row for it.
+ANTHROPIC_API_KEY = config("ANTHROPIC_API_KEY", default="")  # env only, never in code
+# USD budgets; calls over a limit get the deterministic answer ("budget_exceeded").
+AI_BUDGETS_USD = {
+    "user_daily": config("AI_BUDGET_USER_DAILY_USD", default=0.5, cast=float),
+    "org_monthly": config("AI_BUDGET_ORG_MONTHLY_USD", default=25.0, cast=float),
+    "engine_daily": config("AI_BUDGET_ENGINE_DAILY_USD", default=10.0, cast=float),
+    "global_monthly": config("AI_BUDGET_GLOBAL_MONTHLY_USD", default=300.0, cast=float),
+}
+# Forward call metadata (never raw text) to Langfuse. Needs the `langfuse` package; off by default.
+LANGFUSE_ENABLED = config("LANGFUSE_ENABLED", default=False, cast=bool)
 
 # ── Email ────────────────────────────────────────────────────────────────
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")

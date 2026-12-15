@@ -606,4 +606,12 @@ export const phrasesAr: Record<string, string> = {
   "Staff accounts must set up two-step verification first.":
     "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
   "Set it up": "إعداده",
+
+  // ── AI refinement (Spec 05) ──────────────────────────────────────────────
+  "Drafted with AI": "صيغ بالذكاء الاصطناعي",
+  "Refining with AI…": "جارٍ التحسين بالذكاء الاصطناعي…",
+  "Revert to the original": "الرجوع إلى النص الأصلي",
+  "Use the AI version": "استخدام نسخة الذكاء الاصطناعي",
+  "Questions that would sharpen your brief": "أسئلة تساعد على توضيح طلبك",
+  "What we assumed": "ما افترضناه",
 };

@@ -18,6 +18,8 @@ from rest_framework.settings import api_settings
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.ai.dalel import runtime as ai_runtime
+from apps.ai.dalel.brief import CLARIFY as ai_clarify
 from apps.core import audit
 from apps.core.events import emit
 
@@ -121,7 +123,10 @@ class AnalyzeView(APIView):
             "suggestions": brief["clarifications"][:3],
         }
         # _intent is kept internal; the frontend brief shape has no intent field.
-        return Response({"brief": brief, "turn": turn})
+        # The brief above is the deterministic reading. `ai` says whether a model refinement
+        # was queued (Spec 05): poll GET /ai/runs/{runId}. No model runs in this request.
+        ai = ai_runtime.submit("brief.extract", {"text": text}, actor=request.user, baseline=brief)
+        return Response({"brief": brief, "turn": turn, "ai": ai})
 
 
 @extend_schema(
@@ -143,6 +148,22 @@ class ReplyView(APIView):
             "at": _now_iso(),
             "suggestions": ["Show me options", "Find matches", "Adjust budget"],
         }
+        # With the current brief and the answer, also return the re-read brief (deterministic)
+        # and queue the model refinement (brief.clarify). Without a brief the reply is unchanged.
+        data = request.data or {}
+        brief = data.get("brief")
+        if isinstance(brief, dict) and isinstance(data.get("text"), str):
+            payload = {
+                "brief": brief,
+                "answers": [
+                    {"question": str(data.get("question", ""))[:300], "answer": data["text"][:4000]}
+                ],
+            }
+            updated = ai_clarify.baseline(payload, request.user)
+            turn["brief"] = updated
+            turn["ai"] = ai_runtime.submit(
+                "brief.clarify", payload, actor=request.user, baseline=updated
+            )
         return Response(turn)
 
 
