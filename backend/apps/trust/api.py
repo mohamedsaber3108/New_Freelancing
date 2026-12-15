@@ -205,6 +205,14 @@ class DisputeListView(_Base):
 
 
 @extend_schema(tags=["trust"], responses=_OK)
+class DisputableMilestonesView(_Base):
+    """Funded milestones of the caller's contracts with no open dispute: what they may dispute."""
+
+    def get(self, request):
+        return Response(_list(disputes.disputable_milestones(request.user)))
+
+
+@extend_schema(tags=["trust"], responses=_OK)
 class DisputeOpenView(_Base):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "dispute_open"

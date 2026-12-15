@@ -59,6 +59,11 @@ urlpatterns = [
     ),
     path("trust/disputes", api.DisputeListView.as_view(), name="trust-disputes"),
     path("trust/disputes/open", api.DisputeOpenView.as_view(), name="trust-dispute-open"),
+    path(
+        "trust/disputes/eligible",
+        api.DisputableMilestonesView.as_view(),
+        name="trust-disputes-eligible",
+    ),
     path("trust/disputes/<uuid:uuid>", api.DisputeDetailView.as_view(), name="trust-dispute"),
     path(
         "trust/disputes/<uuid:uuid>/evidence",

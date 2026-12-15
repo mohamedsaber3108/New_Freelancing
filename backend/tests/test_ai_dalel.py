@@ -578,7 +578,8 @@ def test_staff_overview_needs_permission_and_reports_real_numbers():
     assert body["totals"]["failure_rate"] == round(1 / 3, 4)
     by_engine = {r["engine"]: r for r in body["by_engine"]}
     assert by_engine["route.explain"]["calls"] == 2 and len(body["by_day"]) == 1
-    assert len(body["engines"]) == 10 and not any(e["enabled"] for e in body["engines"])
+    # 11: Spec 09 added vetting.score (seeded disabled, like the others).
+    assert len(body["engines"]) == 11 and not any(e["enabled"] for e in body["engines"])
     assert {e["engine"] for e in body["evals"]} == set(routing.ENGINE_NAMES)
 
 

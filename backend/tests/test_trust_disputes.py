@@ -434,3 +434,33 @@ def test_review_ring_and_masked_contact_rules():
         )
     )
     assert {"review_ring", "masked_contact_attempts"} <= rules
+
+
+def test_eligible_milestones_are_the_callers_funded_ones():
+    client, provider_user, _, m = _setup()
+    rows = auth(client).get(API + "trust/disputes/eligible").json()["data"]["results"]
+    assert [r["id"] for r in rows] == [str(m.uuid)]
+    assert auth(UserFactory()).get(API + "trust/disputes/eligible").json()["data"]["results"] == []
+    _open(client, m)
+    assert auth(provider_user).get(API + "trust/disputes/eligible").json()["data"]["results"] == []
+
+
+def test_summary_uses_workflow_evidence_with_sides():
+    from apps.ai.dalel.dispute import DISPUTE, payload_from_dispute
+
+    client, provider_user, _, m = _setup()
+    d = _open(client, m)
+    disputes.add_evidence(client, d.uuid, text="The logo was missing.")
+    disputes.add_evidence(provider_user, d.uuid, text="Logo sent on day 3.")
+    payload = payload_from_dispute(Dispute.objects.get(pk=d.pk))
+    assert {e["side"] for e in payload["evidence"]} == {"client", "provider"}
+    base = DISPUTE.baseline(payload, None)
+    assert base["client_position"]["supported"] == ["Not what we agreed."]
+    assert len(base["timeline"]) == 2
+
+
+def test_trust_profile_hides_score_below_minimum_and_lists_badges():
+    provider_user, provider = make_provider(slug="tp")
+    data = auth(provider_user).get(API + "platform/trust").json()["data"]
+    assert data["dss"]["visible"] is False and data["score"] == 0
+    assert data["badges"] == []

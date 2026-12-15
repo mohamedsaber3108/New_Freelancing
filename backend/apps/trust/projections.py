@@ -44,9 +44,13 @@ def trust_profile(user) -> dict:
             [("Skill evidence submitted", bool(provider))],
         ),
     ]
+    from . import levels
+
     return {
         "score": score,
         "tier": tier,
+        "dss": dss.view(snapshot),
+        "badges": levels.badges_view(provider) if provider else [],
         "explanation": (
             "Your Delivery Success Score is shown after 3 completed contracts. "
             "Until then you are listed as New talent."

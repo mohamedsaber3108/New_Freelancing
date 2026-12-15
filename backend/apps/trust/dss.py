@@ -1,6 +1,7 @@
 """
-Delivery Success Score (Spec 09 task 2). The formula is public: docs/dss-formula.md and the help
-page `/help/delivery-success-score` print FORMULA_TEXT and WEIGHTS from this module.
+Delivery Success Score (Spec 09 task 2). The formula is public: the help page
+`/help/delivery-success-score` reads FORMULA_TEXT, WEIGHTS and K from this module through
+GET /api/v1/trust/help/dss, so the page and the code cannot disagree.
 
     raw = 0.30 * first_pass_acceptance + 0.20 * on_time + 0.20 * (1 - weighted_dispute_rate)
           + 0.15 * rehire_rate + 0.15 * review_criteria

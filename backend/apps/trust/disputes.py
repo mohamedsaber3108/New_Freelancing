@@ -131,6 +131,30 @@ def parties(d: Dispute):
     return [p.client_user, p.provider.owner_user if p.provider else None] if p else []
 
 
+def disputable_milestones(user) -> list[dict]:
+    from django.db.models import Q
+
+    rows = (
+        Milestone.objects.filter(
+            Q(project__client_user=user) | Q(project__provider__owner_user=user),
+            payment="funded",
+        )
+        .exclude(state="disputed")
+        .select_related("project")
+        .order_by("project__name", "position")[:100]
+    )
+    return [
+        {
+            "id": str(m.uuid),
+            "name": m.name,
+            "project": m.project.name,
+            "amount": str(m.amount),
+            "currency": m.currency,
+        }
+        for m in rows
+    ]
+
+
 # ── open ───────────────────────────────────────────────────────────────────────
 @transaction.atomic
 def open_dispute(user, milestone_uuid, reason_code: str, reason: str) -> Dispute:

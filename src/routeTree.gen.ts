@@ -53,6 +53,7 @@ import { Route as ServerErrorRouteImport } from './routes/server-error'
 import { Route as SessionExpiredRouteImport } from './routes/session-expired'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SkillTestsRouteImport } from './routes/skill-tests'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TrustRouteImport } from './routes/trust'
@@ -160,6 +161,7 @@ import { Route as FreelancerReputationRouteImport } from './routes/freelancer.re
 import { Route as FreelancerRetainersRouteImport } from './routes/freelancer.retainers'
 import { Route as FreelancerSettingsRouteImport } from './routes/freelancer.settings'
 import { Route as FreelancerSkillsRouteImport } from './routes/freelancer.skills'
+import { Route as HelpDeliverySuccessScoreRouteImport } from './routes/help_.delivery-success-score'
 import { Route as LegalIndexRouteImport } from './routes/legal.index'
 import { Route as LegalAcceptableUseRouteImport } from './routes/legal.acceptable-use'
 import { Route as LegalAiDataUseRouteImport } from './routes/legal.ai-data-use'
@@ -433,6 +435,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkillTestsRoute = SkillTestsRouteImport.update({
+  id: '/skill-tests',
+  path: '/skill-tests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatusRoute = StatusRouteImport.update({
@@ -972,6 +979,12 @@ const FreelancerSkillsRoute = FreelancerSkillsRouteImport.update({
   path: '/skills',
   getParentRoute: () => FreelancerRoute,
 } as any)
+const HelpDeliverySuccessScoreRoute =
+  HelpDeliverySuccessScoreRouteImport.update({
+    id: '/help_/delivery-success-score',
+    path: '/help/delivery-success-score',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LegalIndexRoute = LegalIndexRouteImport.update({
   id: '/legal/',
   path: '/legal/',
@@ -1292,6 +1305,7 @@ export interface FileRoutesByFullPath {
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skill-tests': typeof SkillTestsRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1388,6 +1402,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
   '/legal/business-terms': typeof LegalBusinessTermsRoute
@@ -1493,6 +1508,7 @@ export interface FileRoutesByTo {
   '/server-error': typeof ServerErrorRoute
   '/session-expired': typeof SessionExpiredRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skill-tests': typeof SkillTestsRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1589,6 +1605,7 @@ export interface FileRoutesByTo {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
   '/legal/business-terms': typeof LegalBusinessTermsRoute
@@ -1701,6 +1718,7 @@ export interface FileRoutesById {
   '/session-expired': typeof SessionExpiredRoute
   '/settings': typeof SettingsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skill-tests': typeof SkillTestsRoute
   '/status': typeof StatusRoute
   '/support': typeof SupportRoute
   '/trust': typeof TrustRoute
@@ -1797,6 +1815,7 @@ export interface FileRoutesById {
   '/freelancer/retainers': typeof FreelancerRetainersRoute
   '/freelancer/settings': typeof FreelancerSettingsRoute
   '/freelancer/skills': typeof FreelancerSkillsRoute
+  '/help_/delivery-success-score': typeof HelpDeliverySuccessScoreRoute
   '/legal/acceptable-use': typeof LegalAcceptableUseRoute
   '/legal/ai-data-use': typeof LegalAiDataUseRoute
   '/legal/business-terms': typeof LegalBusinessTermsRoute
@@ -1910,6 +1929,7 @@ export interface FileRouteTypes {
     | '/session-expired'
     | '/settings'
     | '/sitemap.xml'
+    | '/skill-tests'
     | '/status'
     | '/support'
     | '/trust'
@@ -2006,6 +2026,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
     | '/legal/business-terms'
@@ -2111,6 +2132,7 @@ export interface FileRouteTypes {
     | '/server-error'
     | '/session-expired'
     | '/sitemap.xml'
+    | '/skill-tests'
     | '/status'
     | '/support'
     | '/trust'
@@ -2207,6 +2229,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
     | '/legal/business-terms'
@@ -2318,6 +2341,7 @@ export interface FileRouteTypes {
     | '/session-expired'
     | '/settings'
     | '/sitemap.xml'
+    | '/skill-tests'
     | '/status'
     | '/support'
     | '/trust'
@@ -2414,6 +2438,7 @@ export interface FileRouteTypes {
     | '/freelancer/retainers'
     | '/freelancer/settings'
     | '/freelancer/skills'
+    | '/help_/delivery-success-score'
     | '/legal/acceptable-use'
     | '/legal/ai-data-use'
     | '/legal/business-terms'
@@ -2526,6 +2551,7 @@ export interface RootRouteChildren {
   SessionExpiredRoute: typeof SessionExpiredRoute
   SettingsRoute: typeof SettingsRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SkillTestsRoute: typeof SkillTestsRoute
   StatusRoute: typeof StatusRoute
   SupportRoute: typeof SupportRoute
   TrustRoute: typeof TrustRoute
@@ -2548,6 +2574,7 @@ export interface RootRouteChildren {
   FinancePaymentsRoute: typeof FinancePaymentsRoute
   FinancePayoutsRoute: typeof FinancePayoutsRoute
   FinanceRefundsRoute: typeof FinanceRefundsRoute
+  HelpDeliverySuccessScoreRoute: typeof HelpDeliverySuccessScoreRoute
   LegalAcceptableUseRoute: typeof LegalAcceptableUseRoute
   LegalAiDataUseRoute: typeof LegalAiDataUseRoute
   LegalBusinessTermsRoute: typeof LegalBusinessTermsRoute
@@ -2898,6 +2925,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/skill-tests': {
+      id: '/skill-tests'
+      path: '/skill-tests'
+      fullPath: '/skill-tests'
+      preLoaderRoute: typeof SkillTestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/status': {
@@ -3649,6 +3683,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancerSkillsRouteImport
       parentRoute: typeof FreelancerRoute
     }
+    '/help_/delivery-success-score': {
+      id: '/help_/delivery-success-score'
+      path: '/help/delivery-success-score'
+      fullPath: '/help/delivery-success-score'
+      preLoaderRoute: typeof HelpDeliverySuccessScoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/legal/': {
       id: '/legal/'
       path: '/legal'
@@ -4330,6 +4371,7 @@ const rootRouteChildren: RootRouteChildren = {
   SessionExpiredRoute: SessionExpiredRoute,
   SettingsRoute: SettingsRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SkillTestsRoute: SkillTestsRoute,
   StatusRoute: StatusRoute,
   SupportRoute: SupportRoute,
   TrustRoute: TrustRoute,
@@ -4352,6 +4394,7 @@ const rootRouteChildren: RootRouteChildren = {
   FinancePaymentsRoute: FinancePaymentsRoute,
   FinancePayoutsRoute: FinancePayoutsRoute,
   FinanceRefundsRoute: FinanceRefundsRoute,
+  HelpDeliverySuccessScoreRoute: HelpDeliverySuccessScoreRoute,
   LegalAcceptableUseRoute: LegalAcceptableUseRoute,
   LegalAiDataUseRoute: LegalAiDataUseRoute,
   LegalBusinessTermsRoute: LegalBusinessTermsRoute,

@@ -5,6 +5,7 @@ import { AsyncState, CardSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel, Text } from "@/design-system/primitives";
+import { VerificationDecisions } from "@/features/trust/verification-decisions";
 import { AppShell } from "@/layouts/app-shell";
 import { useSubmitVerification, useVerifications } from "@/hooks/use-auth";
 import type { VerificationStatus } from "@/types/auth";
@@ -77,6 +78,9 @@ function VerificationPage() {
           </div>
         )}
       </AsyncState>
+      <div className="mt-6">
+        <VerificationDecisions />
+      </div>
     </AppShell>
   );
 }
