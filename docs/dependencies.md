@@ -97,28 +97,32 @@ The range is what `package.json` allows; the installed version is in `package-lo
 | @tanstack/react-router | 1.170.18 | File-based, type-safe routing. | MIT |
 | @tanstack/react-start | 1.168.32 | Full-stack app framework around the router (SSR build). | MIT |
 | @tanstack/router-plugin | 1.168.23 | Generates the route tree at build time. | MIT |
-| @tanstack/zod-adapter | ^1.167.0 | Validates route search params with zod. | MIT |
 | class-variance-authority | ^0.7.1 | Variant classes for UI components. | Apache-2.0 |
 | clsx | ^2.1.1 | Joins class names conditionally. | MIT |
 | cmdk | ^1.1.1 | Command palette component. | MIT |
 | date-fns | ^4.1.0 | Date formatting and maths. | MIT |
 | embla-carousel-react | ^8.6.0 | Carousel component. | MIT |
 | input-otp | ^1.4.2 | One-time-code input. | MIT |
-| lucide-react | ^0.575.0 | Icon set. | ISC |
+| @sentry/react | ^11.24.0 | Browser error reports, started only when VITE_SENTRY_DSN is set; loaded with a dynamic import (Spec 13 task 6). | MIT |
+| @uppy/core | ^6.3.2 | File picker core (Spec 07 task 10); uploads go through our own uploader to the apps/files API. | MIT |
+| @uppy/dashboard | ^6.0.3 | The picker window with previews and progress (Spec 07 task 10). Pinned to a thumbnail-generator 6.0.2 override: 6.0.3 was under 7 days old. | MIT |
+| @uppy/locales | ^5.3.2 | Arabic and English strings for the picker (Spec 07 task 10). | MIT |
+| livekit-client | ^2.26.2 | Browser side of video calls, loaded only when someone joins; calls are off by default (Spec 07 task 11). | Apache-2.0 |
+| lucide-react | ^1.88.0 | Icon set. | ISC |
 | motion | ^13.2.0 | Animation. | MIT |
 | react | ~19.2.0 | UI library. | MIT |
 | react-day-picker | ^9.14.0 | Date picker calendar. | MIT |
 | react-dom | ~19.2.0 | React renderer for the browser and server. | MIT |
 | react-hook-form | ^7.71.2 | Form state and validation. | MIT |
 | react-resizable-panels | ^4.6.5 | Resizable split panels. | MIT |
-| recharts | ^2.15.4 | Charts. | MIT |
+| recharts | ^3.11.3 | Charts. | MIT |
 | sonner | ^2.0.7 | Toast notifications. | MIT |
 | tailwind-merge | ^3.5.0 | Resolves conflicting Tailwind classes. | MIT |
 | tailwindcss | ^4.2.1 | Utility CSS framework and design tokens. | MIT |
 | tw-animate-css | ^1.3.4 | Animation utilities for Tailwind. | MIT |
 | vaul | ^1.1.2 | Drawer / bottom-sheet component. | MIT |
 | vite-tsconfig-paths | ^6.0.2 | Lets Vite use the tsconfig path aliases. | MIT |
-| zod | ^3.25.76 | Runtime schema validation for forms and API data. | MIT |
+| zod | ^4.6.7 | Runtime schema validation for forms and API data. | MIT |
 | zustand | ^5.0.15 | Small client-side state stores. | MIT |
 
 # Dependencies added by programme specs
@@ -162,3 +166,14 @@ Django 5.2.20 and redis 5.2.1.
 |---|---|---|---|---|---|
 | django-prometheus | 2.5.0 (2026-05-26) | `/metrics` endpoint and request middleware. Loaded only when `METRICS_ENABLED=true`; the route answers 404 otherwise and is internal-only (see `apps/core/metrics.py`). | Apache-2.0 | Hand-written exporter on prometheus-client | Small per-request timing; nothing when off |
 | prometheus-client | 0.26.0 (2026-07-24) | Metrics registry used by django-prometheus. | Apache-2.0 | none needed | Few MB RAM |
+
+## Frontend development tools (Spec 02, 07, 14; `devDependencies`, never shipped to users)
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| knip | ^6.53.0 | Finds unused files and dependencies; a CI step (`npm run knip`, config `knip.jsonc`). | ISC | depcheck (less complete) | none, build time only |
+| openapi-typescript | ^7.13.0 | Turns the backend OpenAPI schema into `src/types/api.gen.ts` (`npm run gen:api`). | MIT | Hand-written types (drift) | none, types only |
+| @lhci/cli | ^0.16.1 | Lighthouse CI with the spec 14 budgets (`npm run lhci`, `lighthouserc.json`). Pulls Lighthouse and puppeteer-core; needs Chrome. | Apache-2.0 | Manual Lighthouse runs | none, CI only |
+
+Spec 02 task 2.3 to 2.5 moved recharts 2 to 3, lucide-react 0.x to 1.x and zod 3 to 4. `@tanstack/zod-adapter`
+was removed: it supports zod 3 only, and the router now takes the zod 4 schema directly.

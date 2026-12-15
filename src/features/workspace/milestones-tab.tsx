@@ -1,6 +1,7 @@
 /** Milestones of one project: provider submits work, client accepts, asks for changes or disputes. */
 import { useState } from "react";
 
+import { UppyUploader, type UploadedFile } from "@/components/files/uppy-uploader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,6 @@ import { useEngagementMutation, useMilestoneDetail } from "@/hooks/use-engagemen
 import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type Submission, type Workspace } from "@/services/engagement";
-import { uploadFile } from "@/services/files";
 
 import { DISPUTE_CODES, canOpenDispute, disputeReady, type DisputeCode } from "./dispute-form";
 
@@ -36,7 +36,7 @@ function Qa({ s, w }: { s: Submission; w: WsText }) {
 }
 
 function SubmitForm({ ms, projectId, w }: { ms: Ms; projectId: string; w: WsText }) {
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<UploadedFile[]>([]);
   const [links, setLinks] = useState("");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<{ text: string; done: boolean }[]>([]);
@@ -52,11 +52,8 @@ function SubmitForm({ ms, projectId, w }: { ms: Ms; projectId: string; w: WsText
     setBusy(true);
     setFailed(false);
     try {
-      const uploaded = await Promise.all(
-        files.map((f) => uploadFile(f, { scope: "deliverable", contextId: projectId })),
-      );
       await submit.mutateAsync({
-        files: uploaded.map((u) => u.id),
+        files: files.map((f) => f.id),
         links: links.split("\n").map((l) => l.trim()).filter(Boolean),
         notes,
         checklist: items,
@@ -75,15 +72,16 @@ function SubmitForm({ ms, projectId, w }: { ms: Ms; projectId: string; w: WsText
   return (
     <div className="space-y-3 rounded-md border border-border p-3">
       <h5 className="text-sm font-semibold">{w.submitWork}</h5>
-      <label className="block text-sm">
+      <div className="block text-sm">
         <span className="text-xs text-muted-foreground">{w.files}</span>
-        <input
-          type="file"
-          multiple
-          className="mt-1 block w-full text-sm"
-          onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+        <UppyUploader
+          scope="deliverable"
+          contextId={projectId}
+          label={w.chooseFiles}
+          onUploaded={(done) => setFiles((current) => [...current, ...done])}
         />
-      </label>
+        {files.length ? <span className="mt-1 block text-sm">{files.map((f) => f.name).join(", ")}</span> : null}
+      </div>
       <label className="block text-sm">
         <span className="text-xs text-muted-foreground">{w.links}</span>
         <Textarea value={links} rows={2} onChange={(e) => setLinks(e.target.value)} />
