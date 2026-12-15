@@ -144,3 +144,9 @@ test("example case studies contain no digits and the metrics deviation is docume
   assert.match(readFileSync("docs/route-matrix.md", "utf8"), /\/public\/homepage-metrics/);
   assert.ok(!/eyebrow="Live view"/.test(readFileSync("src/routes/how-it-works.tsx", "utf8")));
 });
+
+test("the axe sweep result is recorded with a date and counts", () => {
+  const doc = readFileSync("docs/a11y-results.md", "utf8");
+  assert.match(doc, /Run date: \d{4}-\d{2}-\d{2}/);
+  assert.match(doc, /\| Total \| \| 96 \| 96 \| 0 \|/);
+});
