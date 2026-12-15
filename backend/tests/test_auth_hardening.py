@@ -110,9 +110,12 @@ def test_refund_execute_without_step_up_is_403_with_code_and_with_it_passes(user
     proof = client.post("/api/v1/auth/step-up", {"password": PW}, format="json")
     assert proof.status_code == 200
     token = proof.json()["data"]["stepUpToken"]
-    ok = client.post(url, {}, format="json", HTTP_X_STEP_UP_TOKEN=token)
-    assert ok.status_code == 200
-    assert ok.json()["data"]["status"] == "refunded"
+    # Spec 12: step-up alone no longer moves money. It opens a request for a second approver.
+    ok = client.post(url, {"reason": "customer asked"}, format="json", HTTP_X_STEP_UP_TOKEN=token)
+    assert ok.status_code == 202
+    assert ok.json()["data"]["approval"] == "pending"
+    case.refresh_from_db()
+    assert case.status == "approved"
 
 
 @pytest.mark.security

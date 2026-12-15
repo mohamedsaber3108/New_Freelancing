@@ -17,6 +17,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.core import audit
+from apps.core.staff_actions import sensitive
 from apps.staffapi.permissions import IsStaffWithPermission
 
 from . import analytics, lifecycle
@@ -99,6 +100,9 @@ class StaffLifecycleRuleToggleView(_StaffWrite):
     @extend_schema(
         tags=["staff"], request=RuleToggleSerializer, responses={200: OpenApiTypes.OBJECT}
     )
+    @sensitive(
+        "config.manage", action="growth.lifecycle.rule_toggled", resource_type="lifecycle_rule"
+    )
     def post(self, request, uuid):
         data = RuleToggleSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -109,12 +113,12 @@ class StaffLifecycleRuleToggleView(_StaffWrite):
             before = {"enabled": rule.enabled}
             rule.enabled = data.validated_data["enabled"]
             rule.save(update_fields=["enabled", "updated_at"])
-            audit.record(
-                "growth.lifecycle.rule_toggled", resource_type="lifecycle_rule",
-                resource_id=str(rule.uuid), before=before, after={"enabled": rule.enabled},
-                reason=data.validated_data["reason"], actor=request.user,
-                ip=request.META.get("REMOTE_ADDR") or None,
-            )  # fmt: skip
+            request.staff_action.change(
+                resource_type="lifecycle_rule",
+                resource_id=rule.uuid,
+                before=before,
+                after={"enabled": rule.enabled},
+            )
         return Response(_rule_row(rule))
 
 
@@ -122,6 +126,13 @@ class StaffLifecycleDraftApproveView(_StaffWrite):
     """POST /staff/growth/lifecycle-messages/<uuid>/approve: release one AI draft."""
 
     @extend_schema(tags=["staff"], request=None, responses={200: OpenApiTypes.OBJECT})
+    @sensitive(
+        "config.manage",
+        action="staff.growth.lifecycle.approve",
+        resource_type="lifecycle_message",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, uuid):
         message = LifecycleMessage.objects.filter(uuid=uuid).first()
         if message is None:
