@@ -399,9 +399,13 @@ def complete_milestone_chain(milestone, *, user=None, measured="") -> dict:
     project = milestone.project
     qa = run_qa(milestone)
     acceptance = accept_milestone(milestone, user=user)
-    # accept_milestone works on a locked copy, so reload the caller's objects.
-    milestone.refresh_from_db()
-    project.refresh_from_db()
+    # accept_milestone locks and updates a copy. Re-read the row instead of calling
+    # refresh_from_db(): django-fsm-2 toggles the protected flag on the shared field object,
+    # which races when two requests accept at the same time.
+    from apps.engagement.models import Milestone
+
+    milestone = Milestone.objects.select_related("project").get(pk=milestone.pk)
+    project = milestone.project
     ov = None
     proof = None
     reputation = None
