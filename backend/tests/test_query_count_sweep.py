@@ -846,11 +846,6 @@ KNOWN_N_PLUS_ONE = {
     "/api/v1/interviews": "one realtime_call_room query per interview",
     "/api/v1/legal/documents": "one legal_policy_version query per document",
     "/api/v1/memberships": "one accounts_user query per membership",
-    "/api/v1/org/projects": "one engagement_project_risk query per project",
-    "/api/v1/platform/reviews": "one engagement_project_outcome query per project",
-    "/api/v1/staff/moderation/content": "one content_moderation_decision query per review",
-    "/api/v1/trust/disputes": "evidence and proposal queries, one each per dispute",
-    "/api/v1/trust/verification-status": "one trust_verification_decision query per case",
 }
 
 
