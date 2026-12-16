@@ -17,4 +17,6 @@ def scan(payload: dict) -> dict:
     from . import services
 
     f = services.run_scan(payload["file_uuid"])
+    if f.scan_status == "pending":  # the scanner reported an error; raise so the engine retries
+        raise RuntimeError(f"scan not completed: {f.scan_detail}")
     return {"scan_status": f.scan_status}
