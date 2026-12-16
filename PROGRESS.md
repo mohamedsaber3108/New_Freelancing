@@ -1,12 +1,12 @@
 # PROGRESS: USAM Freelancing
 
-Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integration-final`; [PR 71](https://github.com/mohamedsaber3108/New_Freelancing/pull/71), [PR 72](https://github.com/mohamedsaber3108/New_Freelancing/pull/72) and [PR 73](https://github.com/mohamedsaber3108/New_Freelancing/pull/73) are merged into the release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). Nothing is merged to `main`; the last known live SHA is `698f0ce` (not re-checked this turn).
+Last update: 2026-12-16 21:00 UTC. All work is on `freelancing/integration-wave6`. The release PR into `main` is [PR 75](https://github.com/mohamedsaber3108/New_Freelancing/pull/75). `main` is still `698f0ce` and nothing is deployed.
 
 ## Morning summary
 
 - 180 of 184 code tasks are complete (98%). Four are blocked by external runs. No code task is in progress.
-- Three spec-01 merge tasks are code-complete but stay open until PR 66 lands on `main`. Fully closed including those merges: 177 of 184 (96%).
-- Final code is in PR 66; PR 71, PR 72 and PR 73 are merged. PR 66 is green on head d1bc9114bf2b2bd2043c9331f4cc3898256f4192. The owner merges PR 66 to `main` and deploys.
+- Three spec-01 merge tasks are code-complete but stay open until PR 75 lands on `main`.
+- Correction: PR 66 targets `freelancing/integration-wave5`, not `main`. The only PR that releases to `main` is PR 75 (`integration-wave6` into `main`).
 - Verified locally on the final branch: 1983 backend tests passed; 393 frontend/node tests passed; 102 query-count tests passed with no N+1 xfails; 824 axe checks passed on desktop and mobile in English and Arabic.
 - Also verified: the real embedding model downloaded and returned 384-dimension vectors on CPU with torch 2.15.0+cpu; ClamAV scanner behavior with a fake clamd; enterprise pages show On request; every staff write endpoint has the sensitive guard.
 - Nothing was deployed and AWS was not touched. `DEPLOY.md` has the copy-paste steps and the manual items.
@@ -33,7 +33,7 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 | C8 | Empty analytics pages | ✅ (PR 32) |
 | C9 | Deploy commands | ✅ `DEPLOY.md` and `docs/master-transformation/06_DEPLOY_AND_ROLLBACK.md` |
 | C10 | USAM Kiro Pack, 15 specs | ✅ code complete except the four external-run rows below |
-| C11 | Everything live | ⛔ needs you: merge PR 66 to `main` and run `DEPLOY.md` |
+| C11 | Everything live | ⛔ needs you: merge PR 75 to `main` and run `DEPLOY.md` |
 
 ## Work in progress
 
@@ -43,8 +43,9 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 | 8 | OG images, SSR catalog meta, Lighthouse budgets, axe desktop/mobile | ✅ |
 | 8 | Proposal panel and risk-flag UI tests (PR 68) | ✅ |
 | 8 | Pydantic schemas and realtime presence fix (PR 69) | ✅ code; staging load run is owner-blocked |
+| Audit 2 (2026-12-16) | spec 08/4 applied to live milestones; booking page no longer says payment is closed; stale docs fixed; PR-base mistake corrected | ✅ |
 | Final audit | ClamAV scanner, 10 N+1 fixes, 824-route axe sweep, real embedding model, enterprise honesty, staff guard | ✅ |
-| Final | PR 71, 72 and 73 merged into integration-wave6; PR 66 into `main` | 🟡 owner merge and deploy only |
+| Final | PR 75 (`integration-wave6` into `main`) | 🟡 owner merge and deploy only |
 
 ## Checklist (spec task lines, last audit)
 
@@ -53,7 +54,7 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 
 | Task | Status | Gap |
 |---|---|---|
-| 1 | ✅ | Code and CI are complete. Release merge to `main` is still pending (PR 71 -> PR 66). |
+| 1 | ✅ | Code and CI are complete. Release merge to `main` is still pending (PR 75). |
 | 1.1 | ✅ | Code and CI are complete. Release merge to `main` is still pending. |
 | 1.2 | ✅ | Code and CI are complete. Release merge to `main` is still pending. |
 | 2 | ✅ |  |
@@ -200,7 +201,7 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 | 1 | ✅ | Proposal panel tests cover status actions, shortlist, accept, decline with reason, expiry and compare. |
 | 2 | ✅ |  |
 | 3 | ✅ |  |
-| 4 | ✅ |  |
+| 4 | ✅ | Fixed 2026-12-16 (it was wrongly marked done before): a signed version now changes the live milestones, with safety rules and 7 tests. See docs/contracts-workspace.md. |
 | 5 | ✅ |  |
 | 6 | ✅ |  |
 | 7 | ✅ |  |
@@ -314,8 +315,8 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 |---|---|---|
 | AWS snapshot of every volume | before any deploy | create in EC2 console |
 | Elastic IP + DNS A record | site stays up after stop/start | allocate, associate, set `freelancing-platform` A record, TTL 300 |
-| TLS certificate | HTTPS | Renew before any deploy. The certificate expires 2026-12-17; run the check in DEPLOY.md Step 1. |
-| Merge PR 66 into `main` | going live | PR 71, 72 and 73 are already merged. PR 66 checks are green on d1bc9114; merge it to main, then follow DEPLOY.md |
+| TLS certificate | HTTPS | Read live on 2026-12-16: valid until 2027-03-05. Re-run the check in DEPLOY.md Step 1 before deploying. |
+| Merge PR 75 into `main` | going live | PR 75 is the only PR that targets `main`. Merge it when its checks are green, then follow DEPLOY.md |
 | Deploy key on the server `~/.ssh/freelancing_deploy` | server git checkout | read-only GitHub deploy key |
 | `MFA_ENCRYPTION_KEY` | staff two-step | generate on the server with the guarded command in DEPLOY.md Step 7, then enrol each staff user |
 | Payment provider and merchant account (Paymob) | spec 06, `PAYMENT_GATEWAY` | decision + sandbox keys; stays `mock` until then |
@@ -348,7 +349,7 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 
 | Decision | Why | Undo |
 |---|---|---|
-| Integration branches (PR 40, 46, 52, 66, 70, 71) instead of 25 separate merges | conflicts solved once, tested together | do not merge old spec PRs one by one now; use release PR 66 |
+| Integration branches (PR 40, 46, 52, 66, 70, 71) instead of 25 separate merges | conflicts solved once, tested together | do not merge old spec PRs one by one now; use release PR 75 |
 | Django 5.2.20 LTS (not 6.x) | 5.1 left support; 6.x needs more changes | pin back in requirements |
 | db image uses `pgvector/pgvector:pg16` | required by spec 04 for vector search; same Postgres major | restore `postgres:16-alpine` and the pre-migration snapshot (see `deploy/RUNBOOK.md`) |
 | Every new provider and feature flag OFF by default | nothing changes for users until you switch it on | admin console Flags screen |

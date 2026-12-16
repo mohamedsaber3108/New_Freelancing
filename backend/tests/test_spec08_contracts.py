@@ -310,7 +310,7 @@ def test_new_version_from_an_approved_change_request_supersedes_the_old_one(owne
     api(owner).post(f"/api/v1/contracts/{c.uuid}/sign", **stepped(owner))
     api(provider_user).post(f"/api/v1/contracts/{c.uuid}/sign", **stepped(provider_user))
     c.refresh_from_db()
-    project, _ = project_for(owner, provider, contract=c)
+    project, _ = project_for(owner, provider, contract=c, funded=False)
     cr = ChangeRequest.objects.create(project=project, title="More pages", status="pending")
     body = {
         "changeRequestId": str(cr.uuid),
@@ -347,6 +347,8 @@ def test_new_version_from_an_approved_change_request_supersedes_the_old_one(owne
         api(provider_user).post(f"/api/v1/contracts/{v2.uuid}/sign", **stepped(provider_user))
     c.refresh_from_db(), project.refresh_from_db()
     assert c.status == "superseded" and project.contract_id == v2.pk
+    live = project.milestones.get()  # the version is applied to the live milestone
+    assert (live.name, live.amount) == ("Delivery", 1800) and project.budget_amount == 1800
 
 
 # ── funding hook ─────────────────────────────────────────────────────────────────
