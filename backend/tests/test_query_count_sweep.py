@@ -838,15 +838,8 @@ def _check_growth(role, make, url_of):
     assert six == one, f"{url}: {one} queries for {rows_one} rows, {six} for {rows_six}"
 
 
-# Real N+1s this sweep found: one extra query per row. Each is an xfail that must fail (strict), so
-# fixing the endpoint turns the test red until its line is removed from here.
-KNOWN_N_PLUS_ONE = {
-    "/api/v1/org/projects": "one engagement_project_risk query per project",
-    "/api/v1/platform/reviews": "one engagement_project_outcome query per project",
-    "/api/v1/staff/moderation/content": "one content_moderation_decision query per review",
-    "/api/v1/trust/disputes": "evidence and proposal queries, one each per dispute",
-    "/api/v1/trust/verification-status": "one trust_verification_decision query per case",
-}
+# All N+1s found by the sweep have been fixed. Keep the strict xfail machinery for the next one.
+KNOWN_N_PLUS_ONE = {}
 
 
 def _growth_params(table, known=()):

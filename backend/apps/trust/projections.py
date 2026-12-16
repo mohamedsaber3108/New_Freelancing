@@ -219,7 +219,7 @@ def review_subjects(user) -> list[dict]:
         return []
     projects = (
         Project.objects.filter(Q(client_user=user) | Q(provider__owner_user=user))
-        .select_related("provider")
+        .select_related("provider", "outcome")
         .prefetch_related("milestones")
         .distinct()
     )

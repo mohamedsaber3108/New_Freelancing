@@ -52,7 +52,7 @@ def is_completed(project) -> bool:
     """Accepted, or every milestone has settled (released, refunded or split)."""
     if project.state == "accepted":
         return True
-    states = list(project.milestones.values_list("state", flat=True))
+    states = [m.state for m in project.milestones.all()]
     return bool(states) and all(s in FINAL_MILESTONE_STATES for s in states)
 
 
