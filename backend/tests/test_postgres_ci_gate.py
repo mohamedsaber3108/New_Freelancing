@@ -12,6 +12,9 @@ CI = REPO / ".github" / "workflows" / "backend-ci.yml"
 POSTGRES_TESTS = (
     "tests/test_search_engine.py::test_postgres_hybrid_retrieval_end_to_end",
     "tests/test_search_gaps.py::test_postgres_facets_equal_the_python_counts",
+    "tests/test_p0_gaps.py::test_eight_parallel_accept_requests_release_the_money_once",
+    "tests/test_staffapi_users.py::test_parallel_decisions_one_200_one_409_one_audit_row",
+    "tests/test_staffapi_users.py::test_parallel_suspends_one_200_one_409_one_audit_row",
 )
 
 
