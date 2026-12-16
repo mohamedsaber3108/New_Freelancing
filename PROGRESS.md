@@ -1,12 +1,12 @@
 # PROGRESS: USAM Freelancing
 
-Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integration-final` and [PR 71](https://github.com/mohamedsaber3108/New_Freelancing/pull/71), which feeds the release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 70 is already merged into PR 66. Nothing is merged to `main`; the last known live SHA is `698f0ce` (not re-checked this turn).
+Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integration-final`; [PR 71](https://github.com/mohamedsaber3108/New_Freelancing/pull/71) is merged into the release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). Nothing is merged to `main`; the last known live SHA is `698f0ce` (not re-checked this turn).
 
 ## Morning summary
 
 - 180 of 184 code tasks are complete (98%). Four are blocked by external runs. No code task is in progress.
 - Three spec-01 merge tasks are code-complete but stay open until PR 66 lands on `main`. Fully closed including those merges: 177 of 184 (96%).
-- Final code is in PR 71, which feeds release PR 66. The owner merges PR 71 into `freelancing/integration-wave6`, waits for PR 66 checks, then merges PR 66 to `main` and deploys.
+- Final code is in PR 66; PR 71 is merged. The owner waits for the final PR 66 checks, merges PR 66 to `main`, and deploys.
 - Verified locally on the final branch: 1983 backend tests passed; 393 frontend/node tests passed; 102 query-count tests passed with no N+1 xfails; 824 axe checks passed on desktop and mobile in English and Arabic.
 - Also verified: the real embedding model downloaded and returned 384-dimension vectors on CPU with torch 2.15.0+cpu; ClamAV scanner behavior with a fake clamd; enterprise pages show On request; every staff write endpoint has the sensitive guard.
 - Nothing was deployed and AWS was not touched. `DEPLOY.md` has the copy-paste steps and the manual items.
@@ -32,7 +32,7 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 | C8 | Empty analytics pages | ✅ (PR 32) |
 | C9 | Deploy commands | ✅ `DEPLOY.md` and `docs/master-transformation/06_DEPLOY_AND_ROLLBACK.md` |
 | C10 | USAM Kiro Pack, 15 specs | ✅ code complete except the four external-run rows below |
-| C11 | Everything live | ⛔ needs you: merge PR 71, then PR 66 to `main`, and run `DEPLOY.md` |
+| C11 | Everything live | ⛔ needs you: merge PR 66 to `main` and run `DEPLOY.md` |
 
 ## Work in progress
 
@@ -43,7 +43,7 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 | 8 | Proposal panel and risk-flag UI tests (PR 68) | ✅ |
 | 8 | Pydantic schemas and realtime presence fix (PR 69) | ✅ code; staging load run is owner-blocked |
 | Final audit | ClamAV scanner, 10 N+1 fixes, 824-route axe sweep, real embedding model, enterprise honesty, staff guard | ✅ |
-| Final | PR 71 into integration-wave6, then PR 66 into `main` | 🟡 release checks and owner merge |
+| Final | PR 71 merged into integration-wave6; PR 66 into `main` | 🟡 final release checks and owner merge |
 
 ## Checklist (spec task lines, last audit)
 
@@ -314,7 +314,7 @@ Last update: 2026-12-16 (autonomous mode). Final code is on `freelancing/integra
 | AWS snapshot of every volume | before any deploy | create in EC2 console |
 | Elastic IP + DNS A record | site stays up after stop/start | allocate, associate, set `freelancing-platform` A record, TTL 300 |
 | TLS certificate | HTTPS | Renew before any deploy. The certificate expires 2026-12-17; run the check in DEPLOY.md Step 1. |
-| Merge PR 71, then PR 66 into `main` | going live | merge PR 71 into integration-wave6, wait for all PR 66 checks, then merge PR 66 to main and follow DEPLOY.md |
+| Merge PR 66 into `main` | going live | PR 71 is already merged. Wait for all PR 66 checks, merge PR 66 to main, then follow DEPLOY.md |
 | Deploy key on the server `~/.ssh/freelancing_deploy` | server git checkout | read-only GitHub deploy key |
 | `MFA_ENCRYPTION_KEY` | staff two-step | generate on the server with the guarded command in DEPLOY.md Step 7, then enrol each staff user |
 | Payment provider and merchant account (Paymob) | spec 06, `PAYMENT_GATEWAY` | decision + sandbox keys; stays `mock` until then |
