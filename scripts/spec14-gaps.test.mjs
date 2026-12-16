@@ -142,5 +142,5 @@ test("example case studies contain no digits and the metrics deviation is docume
 test("the axe sweep result is recorded with a date and counts", () => {
   const doc = readFileSync("docs/a11y-results.md", "utf8");
   assert.match(doc, /Run date: \d{4}-\d{2}-\d{2}/);
-  assert.match(doc, /\| Total \| 204 \| 816 \|/);
+  assert.match(doc, /\| Total \| 206 \| 824 \|/);
 });
