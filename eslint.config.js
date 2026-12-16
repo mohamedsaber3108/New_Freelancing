@@ -93,12 +93,14 @@ export default tseslint.config(
   },
   {
     // Fixed brand colours and standalone HTML that cannot read CSS variables:
-    // USAM logo accent, Google "G" logo paths, recharts attribute selector, server error page HTML.
+    // USAM logo accent, Google "G" logo paths, recharts attribute selector, server error page HTML,
+    // generated Open Graph PNG (satori/resvg draw on the server, no CSS variables there).
     files: [
       "src/components/brand/usam-logo.tsx",
       "src/features/auth/form-parts.tsx",
       "src/components/ui/chart.tsx",
       "src/lib/error-page.ts",
+      "src/server/og-image.ts",
     ],
     rules: { "usam/no-raw-hex": "off" },
   },

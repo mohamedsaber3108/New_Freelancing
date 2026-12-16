@@ -23,7 +23,7 @@ never in the URL. No `auth` within `REALTIME_AUTH_TIMEOUT_S` (10 s) closes the s
 
 Client to server: `auth`, `subscribe`, `unsubscribe`, `typing`, `read`, `ping`.
 Server to client: `auth.ok`, `auth.expired`, `subscribed`, `unsubscribed`, `message.new`,
-`message.updated`, `message.deleted`, `message.read`, `typing`, `presence`, `unread`,
+`message.updated`, `message.deleted`, `message.read`, `typing`, `presence`, `presence.snapshot`, `unread`,
 `notification`, `read.ok`, `pong`, `error {code}`.
 
 Limits: 8 KB per frame (close 1009), 60 frames per 10 s (close 4429), 50 subscriptions per socket.
@@ -112,14 +112,70 @@ What this shows, and what it does not:
   seconds. The default stays 0 (check every time) so nothing changes until the owner chooses;
   `tests/test_realtime_recheck.py` covers both behaviours. A removal event that tells the socket
   to drop the conversation would give both speed and an immediate stop: not built.
-- **Second bottleneck, not fixed.** Every subscribe sends a presence event to every subscribed
-  socket, so joining N sockets costs N squared deliveries. With 500 sockets that is 250,000
-  deliveries and the in-memory layer's per-channel capacity of 100 fills, so later messages are
-  dropped (run 6). Options: presence only for a conversation's first and last socket, or a
-  presence count instead of an event per join.
+- **Second bottleneck, fixed (see "Local run after the presence fix" below).** Every subscribe sent
+  a presence event to every subscribed socket, so joining N sockets cost N squared deliveries
+  (250,000 at 500 sockets; the in-memory layer's per-channel capacity of 100 filled and later
+  messages were dropped).
 - The in-memory layer, SQLite and one process are all different from staging. Redis, Postgres and
   several workers will change the numbers in both directions. Repeat on staging before using any of
   these figures.
+
+### Presence fix (Spec 07 task 12)
+
+- A socket that subscribes gets **one** `presence.snapshot` frame
+  (`{"type": "presence.snapshot", "conversation_id", "online": [user ids], "truncated": bool}`)
+  instead of one `presence` event per member.
+- The other members hear `presence` only when a user's **first** socket joins or **last** socket
+  leaves. Counters are per (conversation, user) in the Django cache
+  (`apps/realtime/services.py: presence_join / presence_leave`), so a second tab is silent. A
+  socket never receives its own presence or typing echo.
+- Fan-out cap: a conversation with more than `REALTIME_PRESENCE_FANOUT_MAX` members (default 50)
+  gets the snapshot (first 50 members, `truncated: true`) and no join/leave events.
+- Counters expire after `REALTIME_PRESENCE_TTL_S` (default 600) and `ping` refreshes them, so a
+  crashed worker's users go offline by themselves. The cache is not transactional: a rare race can
+  leave a count off by one until it expires.
+- Tests: `backend/tests/test_realtime_presence.py` (4 tests) and the updated
+  `test_realtime_recheck.py`.
+
+### Local run after the presence fix (2026-12-15), what was measured
+
+Same setup as above (one daphne process, SQLite, in-memory layer capacity 100, eager Celery, one
+conversation, 4 members/tokens, `REALTIME_MEMBER_RECHECK_S=60`, `ws_load.py` from the same host,
+shared and busy machine). Memory available stayed between 10.8 and 14.5 GB (`free -m` "available";
+the "free" column showed 1.9 to 4.8 GB because of page cache). Every run used 20 s of posting.
+
+| Run | Sockets | Msg/s | Sent / failed | Delivered of expected | p50 | p95 | p99 |
+|---|---|---|---|---|---|---|---|
+| A | 100 | 2 | 40 / 0 | 4000 of 4000 | 44 ms | 153 ms | 435 ms |
+| B | 250 | 5 | 95 / 5 | 23250 of 23750 | 317 ms | 1751 ms | 1809 ms |
+| C | 500 | 2 | 40 / 0 | 0 of 20000 (settle 60 s, tail 30 s) | n/a | n/a | n/a |
+| D | 500 | 2 | 36 / 4 | 18000 of 18000 (settle 10 s, tail 10 s) | 1690 ms | 3710 ms | 3832 ms |
+| E | 500 | 2 | 39 / 1 | 19000 of 19500 (settle 90 s, tail 30 s, daphne `--ping-timeout 600`) | 3924 ms | 5045 ms | 5503 ms |
+
+What this shows:
+
+- **Presence is no longer what stops 500 sockets.** Runs D and E deliver every message that was
+  accepted to all 500 sockets (D: 36 x 500; E: 38 x 500 of 39 x 500 expected, one message
+  of the 39 that were accepted was not delivered, cause not looked into). Before, 500 sockets got
+  nothing (run 6).
+- **The spec target is still not met.** p95 was 3.7 s and 5.0 s at 500 sockets and 2 msg/s, 1.75 s
+  at 250 sockets and 5 msg/s; only 100 sockets at 2 msg/s is near it (153 ms). 50 msg/s was not
+  tried: at 2 to 5 msg/s the single-process setup is already past 300 ms. Each message costs one
+  membership query plus one send per socket on one event loop, with SQLite.
+- **Failed posts** (runs B, D, E: 5, 4, 1) are `database is locked` errors from SQLite in the daphne
+  log (9 "Internal Server Error" entries for A to D, 2 "database is locked" lines for E, which I
+  did not map one to one).
+- **Run C: sockets were closed by the server.** With default daphne settings the 500 sockets were
+  disconnected about 42 s after connecting, before the first post (daphne log: all `WSDISCONNECT`
+  lines come before the first POST of that run). Run E, with `--ping-timeout 600` and a longer
+  settle, did not lose them. The reason daphne closed them (ping timeout while the loop was busy
+  is my reading) was not confirmed. A long settle with default settings therefore measures nothing
+  at 500 sockets; use a short settle or raise the ping timeout.
+- At teardown the load script prints one `ConnectionResetError` per socket when it closes them;
+  that is noise.
+- Still one process, SQLite, in-memory layer: not staging. **Staging run: BLOCKED-OWNER** (staging
+  host, Redis layer, Celery worker, Postgres, test users, throttle raise). No result exists for
+  the spec target.
 
 Commands: from `backend/`, `LOADTEST_DB=/tmp/lt.sqlite3 DJANGO_SETTINGS_MODULE=config.settings.loadtest_local
 python ../scripts/loadtest/local_setup.py --users 4 --tokens-file /tmp/lt-tokens.txt`, then start

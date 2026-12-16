@@ -19,7 +19,7 @@ from typing import Any, Callable
 
 from apps.discovery.extraction import normalize
 
-from ..schema import Field
+from ..schema import Schema
 
 ENGINES: dict[str, "EngineDef"] = {}
 
@@ -29,7 +29,7 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 @dataclass
 class EngineDef:
     name: str
-    schema: Field
+    schema: Schema
     baseline: Callable[[dict, Any], Any]
     user_message: Callable[[dict, Any], str]
     merge: Callable[[dict, Any, dict], Any]

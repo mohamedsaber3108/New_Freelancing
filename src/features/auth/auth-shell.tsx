@@ -41,7 +41,7 @@ export function AuthShell({
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-blueprint"
         />
-        <Link to="/" aria-label="USAM" className="focus-ring relative inline-flex items-center">
+        <Link to="/" className="focus-ring relative inline-flex items-center">
           <UsamLogo className="h-8" />
         </Link>
         <div className="relative max-w-md">
@@ -74,7 +74,7 @@ export function AuthShell({
 
       <main className="flex flex-col">
         <div className="flex items-center justify-between p-4 sm:p-6">
-          <Link to="/" aria-label="USAM" className="focus-ring inline-flex items-center lg:hidden">
+          <Link to="/" className="focus-ring inline-flex items-center lg:hidden">
             <UsamLogo className="h-7" />
           </Link>
           <div className="ms-auto flex items-center gap-1">

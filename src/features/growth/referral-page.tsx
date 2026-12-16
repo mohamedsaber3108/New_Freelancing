@@ -1,7 +1,7 @@
 /** Referral screen (spec 15 task 5): the user's code and link, and how many people used it. */
 import { useQuery } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, CardSkeleton, EmptyState } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";

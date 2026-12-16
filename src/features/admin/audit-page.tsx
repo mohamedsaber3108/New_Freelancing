@@ -5,7 +5,7 @@
  */
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { DataTable } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";

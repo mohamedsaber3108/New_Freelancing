@@ -43,8 +43,11 @@ test("the search route still reads q and mode as strings with the same defaults"
 });
 
 test("the page hero is visible in the server HTML (no hidden first state)", () => {
+  // The hero is plain markup with no entrance animation (it used motion with initial={false}).
   const src = read("src/components/marketing/page-kit.tsx");
-  assert.match(src, /<motion\.div initial=\{false\} animate="visible" variants=\{stagger\(0\.08\)\}/);
+  const hero = src.slice(src.indexOf("export function PageHero"), src.indexOf("export interface FeatureItem"));
+  assert.match(hero, /<h1\b/);
+  assert.ok(!/motion|initial=|data-reveal|Reveal/.test(hero), "hero has no hidden first state");
 });
 
 test("the Lighthouse plan records measured numbers and says whether the CI job blocks", () => {

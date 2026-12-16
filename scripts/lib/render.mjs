@@ -59,8 +59,14 @@ export function cleanup() {
 /**
  * Source of a helper for virtual entries. zustand reads its server snapshot from the store's
  * initial state, so on the server a plain setState is invisible. `seed` changes both.
+ * The browser loads the Arabic dictionary on demand (src/i18n/provider.tsx); a static render
+ * cannot wait for that, so the entry loads it first and Arabic renders translate as they do on
+ * screen once it has arrived.
  */
 export const SEED_SOURCE = `
+import { loadArabicPhrases } from "@/i18n/provider";
+await loadArabicPhrases();
+
 export function seed(store, patch) {
   Object.assign(store.getInitialState(), patch);
   store.setState(patch);

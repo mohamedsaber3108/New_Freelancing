@@ -136,6 +136,9 @@ export type PageMeta = {
   ogType: "website" | "profile" | "article";
   /** Absolute URL of the provider's uploaded avatar, or "" when there is none. */
   image?: string;
+  /** Added by the route loader (catalogLoader), not by the API: the id in the URL and the language. */
+  ident?: string;
+  lang?: "en" | "ar";
   noindex: boolean;
   breadcrumbs: Crumb[];
   entity:
@@ -152,12 +155,39 @@ export type PageMeta = {
 };
 
 /**
- * The og:image for a catalog page: the entity's own image when the API sent a safe absolute URL,
- * otherwise undefined so the caller keeps the site default. No image service, nothing generated.
+ * The entity's own uploaded image when the API sent a safe absolute URL, otherwise undefined
+ * (the caller then uses the generated card, `generatedOgImage`).
  */
 export function ogImageFor(meta: Pick<PageMeta, "image">): string | undefined {
   const url = meta.image?.trim();
   return url && /^https?:\/\/[^\s"'<>]+$/.test(url) ? url : undefined;
+}
+
+/** Kinds the generated Open Graph card route (`/og/$kind/$ident`) accepts. */
+export const OG_ENTITY_KINDS = ["talent", "service", "solution", "team", "expert"] as const;
+/** List pages with a generated card: `/og/list/<name>`. */
+export const OG_LIST_PAGES = ["talent", "services", "solutions", "teams", "experts", "categories"] as const;
+
+export type OgListPage = (typeof OG_LIST_PAGES)[number];
+
+/** Safe identifier for the card route: slugs, usernames and numeric ids only. */
+export const OG_IDENT_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;
+
+/**
+ * Absolute URL of the generated 1200x630 card for an entity or list page
+ * (src/routes/og.$kind.$ident.tsx), or undefined when the identifier is not a safe slug.
+ */
+export function generatedOgImage(
+  siteUrl: string,
+  kind: string,
+  ident: string,
+  lang: "en" | "ar" = "en",
+): string | undefined {
+  const known =
+    (OG_ENTITY_KINDS as readonly string[]).includes(kind) ||
+    (kind === "list" && (OG_LIST_PAGES as readonly string[]).includes(ident));
+  if (!known || !OG_IDENT_RE.test(ident)) return undefined;
+  return `${abs(siteUrl, `/og/${kind}/${ident}`)}?lang=${lang === "ar" ? "ar" : "en"}`;
 }
 
 export type FaqItem = { q: string; a: string };

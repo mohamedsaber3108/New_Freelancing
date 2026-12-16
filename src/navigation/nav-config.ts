@@ -312,13 +312,5 @@ export const publicNav: { label: string; to: AppPath }[] = [
   { label: "For Business", to: "/for-business" },
 ].filter((i) => isLinkable(i.to)) as { label: string; to: AppPath }[];
 
-/** Role-scoped landing surface, used by protected routes after sign-in. */
-export const roleHome: Record<Role, AppPath> = {
-  guest: "/",
-  individual_client: "/client",
-  freelancer: "/freelancer",
-  business_owner: "/business",
-  business_member: "/business",
-  enterprise_admin: "/enterprise",
-  platform_admin: "/workspace",
-};
+// In its own module so the public navbar can import it without the role menus and their icons.
+export { roleHome } from "./role-home";

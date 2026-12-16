@@ -10,7 +10,7 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 
 Spec deviation (Spec 14 task 1): the spec reads homepage metrics from `/staff/metrics`. That endpoint is staff-only, so the public homepage reads `/public/homepage-metrics` instead. It returns only counts at or above the minimum sample (30) and the page hides every number below it. The example case studies carry no figures.
 
-Totals: real 184, partial 2, mock 27, hidden 11 (of 224 files).
+Totals: real 184, partial 2, mock 27, hidden 12 (of 225 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -197,6 +197,7 @@ Totals: real 184, partial 2, mock 27, hidden 11 (of 224 files).
 | `/notifications` | `src/routes/notifications.tsx` | real | All API paths served by backend |
 | `/oauth/google/callback` | `src/routes/oauth.google.callback.tsx` | hidden | OAuth redirect target, never linked |
 | `/offline` | `src/routes/offline.tsx` | hidden | Error page |
+| `/og/$kind/$ident` | `src/routes/og.$kind.$ident.tsx` | hidden | Generated Open Graph PNG for crawlers |
 | `/onboarding` | `src/routes/onboarding.tsx` | real | All API paths served by backend |
 | `/pay/$token` | `src/routes/pay.$token.tsx` | real | All API paths served by backend |
 | `/pricing` | `src/routes/pricing.tsx` | real | Static content, no API call |

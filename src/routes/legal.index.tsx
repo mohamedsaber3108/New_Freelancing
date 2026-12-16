@@ -11,7 +11,7 @@ import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/marketing/breadcrumbs";
 import { Container, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { CookieSettingsTrigger } from "@/components/consent/cookie-consent";
-import { legalDocuments } from "@/features/marketing/content";
+import { legalDocuments } from "@/features/marketing/legal-documents";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 

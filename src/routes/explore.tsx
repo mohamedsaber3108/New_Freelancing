@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import { ArrowRight, LayoutGrid, Sparkles } from "lucide-react";
 import { useState } from "react";
 
@@ -13,7 +12,6 @@ import { discoverySteps, solveWays } from "@/features/marketing/content";
 import { useServices, useSolutions, useTalent, useTeams } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
-import { fadeUp, stagger } from "@/animations/presets";
 
 export const Route = createFileRoute("/explore")({
   head: () =>
@@ -43,26 +41,21 @@ function ExplorePage() {
       >
         <div className="mt-10 max-w-3xl">
           <AIComposer key={problem} onSubmit={(value) => setProblem(value)} />
-          <motion.ul
-            initial="hidden"
-            animate="visible"
-            variants={stagger(0.05)}
-            className="mt-4 flex flex-wrap gap-2"
-          >
+          <ul className="reveal-in mt-4 flex flex-wrap gap-2">
             {[
               "I need to launch an ecommerce store",
               "Our support queue is out of control",
               "We need an MVP in eight weeks",
               "Activation is stuck at 19%",
             ].map((example) => (
-              <motion.li key={example} variants={fadeUp}>
+              <li key={example}>
                 <Button variant="outline" size="sm" onClick={() => setProblem(example)}>
                   <Sparkles className="size-3.5" aria-hidden />
                   {example}
                 </Button>
-              </motion.li>
+              </li>
             ))}
-          </motion.ul>
+          </ul>
         </div>
       </PageHero>
 
@@ -133,7 +126,11 @@ function ExplorePage() {
             />
           </TabsContent>
           <TabsContent value="teams" className="mt-6">
-            <CatalogSection query={teams} keyOf={(t) => t.id} render={(t) => <TeamCard team={t} />} />
+            <CatalogSection
+              query={teams}
+              keyOf={(t) => t.id}
+              render={(t) => <TeamCard team={t} />}
+            />
           </TabsContent>
         </Tabs>
         <div className="mt-8 flex flex-wrap gap-3">

@@ -228,6 +228,7 @@ import { Route as FreelancerServicesIndexRouteImport } from './routes/freelancer
 import { Route as FreelancerServicesNewRouteImport } from './routes/freelancer.services.new'
 import { Route as HireSkillCityRouteImport } from './routes/hire.$skill.$city'
 import { Route as OauthGoogleCallbackRouteImport } from './routes/oauth.google.callback'
+import { Route as OgKindIdentRouteImport } from './routes/og.$kind.$ident'
 import { Route as SitemapsKindPageRouteImport } from './routes/sitemaps.$kind.$page'
 import { Route as FreelancerServicesIdIndexRouteImport } from './routes/freelancer.services.$id.index'
 import { Route as FreelancerServicesIdEditRouteImport } from './routes/freelancer.services.$id.edit'
@@ -1333,6 +1334,11 @@ const OauthGoogleCallbackRoute = OauthGoogleCallbackRouteImport.update({
   path: '/oauth/google/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgKindIdentRoute = OgKindIdentRouteImport.update({
+  id: '/og/$kind/$ident',
+  path: '/og/$kind/$ident',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapsKindPageRoute = SitemapsKindPageRouteImport.update({
   id: '/sitemaps/$kind/$page',
   path: '/sitemaps/$kind/$page',
@@ -1570,6 +1576,7 @@ export interface FileRoutesByFullPath {
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/og/$kind/$ident': typeof OgKindIdentRoute
   '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects/': typeof BusinessProjectsIndexRoute
   '/business/requests/': typeof BusinessRequestsIndexRoute
@@ -1789,6 +1796,7 @@ export interface FileRoutesByTo {
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/og/$kind/$ident': typeof OgKindIdentRoute
   '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects': typeof BusinessProjectsIndexRoute
   '/business/requests': typeof BusinessRequestsIndexRoute
@@ -2015,6 +2023,7 @@ export interface FileRoutesById {
   '/freelancer/services/new': typeof FreelancerServicesNewRoute
   '/hire/$skill/$city': typeof HireSkillCityRoute
   '/oauth/google/callback': typeof OauthGoogleCallbackRoute
+  '/og/$kind/$ident': typeof OgKindIdentRoute
   '/sitemaps/$kind/$page': typeof SitemapsKindPageRoute
   '/business/projects/': typeof BusinessProjectsIndexRoute
   '/business/requests/': typeof BusinessRequestsIndexRoute
@@ -2242,6 +2251,7 @@ export interface FileRouteTypes {
     | '/freelancer/services/new'
     | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/og/$kind/$ident'
     | '/sitemaps/$kind/$page'
     | '/business/projects/'
     | '/business/requests/'
@@ -2461,6 +2471,7 @@ export interface FileRouteTypes {
     | '/freelancer/services/new'
     | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/og/$kind/$ident'
     | '/sitemaps/$kind/$page'
     | '/business/projects'
     | '/business/requests'
@@ -2686,6 +2697,7 @@ export interface FileRouteTypes {
     | '/freelancer/services/new'
     | '/hire/$skill/$city'
     | '/oauth/google/callback'
+    | '/og/$kind/$ident'
     | '/sitemaps/$kind/$page'
     | '/business/projects/'
     | '/business/requests/'
@@ -2808,6 +2820,7 @@ export interface RootRouteChildren {
   ExpertsExpertIdBookRoute: typeof ExpertsExpertIdBookRoute
   HireSkillCityRoute: typeof HireSkillCityRoute
   OauthGoogleCallbackRoute: typeof OauthGoogleCallbackRoute
+  OgKindIdentRoute: typeof OgKindIdentRoute
   SitemapsKindPageRoute: typeof SitemapsKindPageRoute
   ExpertsExpertIdIndexRoute: typeof ExpertsExpertIdIndexRoute
   ServicesForCategoryIndustryRoute: typeof ServicesForCategoryIndustryRoute
@@ -4348,6 +4361,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthGoogleCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/$kind/$ident': {
+      id: '/og/$kind/$ident'
+      path: '/og/$kind/$ident'
+      fullPath: '/og/$kind/$ident'
+      preLoaderRoute: typeof OgKindIdentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemaps/$kind/$page': {
       id: '/sitemaps/$kind/$page'
       path: '/sitemaps/$kind/$page'
@@ -4769,6 +4789,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExpertsExpertIdBookRoute: ExpertsExpertIdBookRoute,
   HireSkillCityRoute: HireSkillCityRoute,
   OauthGoogleCallbackRoute: OauthGoogleCallbackRoute,
+  OgKindIdentRoute: OgKindIdentRoute,
   SitemapsKindPageRoute: SitemapsKindPageRoute,
   ExpertsExpertIdIndexRoute: ExpertsExpertIdIndexRoute,
   ServicesForCategoryIndustryRoute: ServicesForCategoryIndustryRoute,

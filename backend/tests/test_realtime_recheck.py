@@ -63,7 +63,7 @@ def test_a_recheck_window_asks_once_then_trusts_the_answer(settings, monkeypatch
             await sync_to_async(push_conversation)(c.uuid, {"type": "message.new", "message": {}})
             await cb.receive_json_from()
         # subscribe and the presence delivery asked once each; five more deliveries asked nobody
-        assert before == 2 and len(calls) == before
+        assert before == 1 and len(calls) == before + 1
         await cb.disconnect()
 
     run(go)

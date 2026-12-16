@@ -39,4 +39,5 @@ def test_the_ci_workflow_runs_both_postgres_tests_with_the_postgres_settings():
         assert test_id in text, f"{test_id} is not run by the PostgreSQL step"
         path, name = test_id.split("::")
         assert f"def {name}(" in (REPO / "backend" / path).read_text(encoding="utf-8")
-    assert "image: postgres:" in text and "DATABASE_URL: postgres://" in text
+    assert "image: postgres:" in text or "image: pgvector/pgvector:" in text
+    assert "DATABASE_URL: postgres://" in text

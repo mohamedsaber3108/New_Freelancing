@@ -3,14 +3,13 @@
 Copy of the owner runbook. Source of truth: `docs/master-transformation/06_DEPLOY_AND_ROLLBACK.md`. The assistant never deploys; the owner runs every block.
 
 
-Date: 2026-12-12. Server: `Freelancing_Platform`, instance `i-0c164e71c11cd899b`, eu-north-1, host `ip-172-31-47-79`, user `ubuntu`. Domain: `freelancing-platform.usamif.com`.
+Date: 2026-12-15. Server: `Freelancing_Platform`, instance `i-0c164e71c11cd899b`, eu-north-1, host `ip-172-31-47-79`, user `ubuntu`. Domain: `freelancing-platform.usamif.com`.
 Nothing here was run by the assistant. Paste one block at a time. Stop when a block prints `STOP`. No block uses `exit`, so your SSH session stays open.
 Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`, volume `usam_pgdata`).
 
 ## What this release contains
 
-All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs 26 to 34, merged into one chain:
-PR 52 (wave 3) into PR 46 (wave 2) into PR 40 (wave 1) into `main`. Contents in each PR body.
+All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated into the final release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 66 contains waves 1 to 8, including PR 70. Merge PR 66 into `main` once its checks pass.
 
 Every new provider and feature is OFF by default: payments stay `mock`, AI engines stay rule-based,
 search index, embeddings, referrals, analytics forwarder, lifecycle messages, WhatsApp, fraud scan and
@@ -24,7 +23,7 @@ New on the server after this deploy:
 | nginx | new `/ws/` location for WebSockets (in `deploy/nginx.conf`) |
 | Migrations | many: new tables only plus data fixes; see Step 2b |
 | Python | Django 5.2.20 and the pinned packages in `backend/requirements/base.txt` |
-| db image | stays `postgres:16-alpine` (no change) |
+| db image | `pgvector/pgvector:pg16` (Postgres 16 + vector extension; do the collation check in Step 3c) |
 
 New `.env` names (values never in chat; all optional unless marked):
 
@@ -38,13 +37,29 @@ New `.env` names (values never in chat; all optional unless marked):
 | `API_INTERNAL_URL` | already in compose | page meta for SEO |
 | `ALLOWED_HOSTS` | yes, edit | must also contain `web` (the frontend server calls the API by that name), for example `freelancing-platform.usamif.com,web` |
 
+## Manual items only you can do
+
+| Item | What to provide |
+|---|---|
+| Payments | Paymob sandbox keys and the USD/settlement decisions; production stays on `mock` until then |
+| AI | `AI_API_KEY` / provider choice and monthly budget |
+| Legal | counsel-approved contract clauses, escrow wording and erasure rule |
+| Freelancer Pro | monthly/annual price, then `FREELANCER_PRO_ENABLED=true` |
+| Calls and messaging | LiveKit URL/key/secret; WhatsApp Business templates and token |
+| Staging | a host for the k6 and 500-socket runs; do not run the load tests on live |
+| Observability | Sentry DSNs, Grafana alert channel, PostHog host/key |
+| Referrals | reward amount and currency, then `REFERRALS_ENABLED=true` |
+| Embedding model | a build host with at least 4 GB free after dependencies; build with `PRELOAD_EMBEDDING_MODEL=true` |
+
+The full list is in `PROGRESS.md` under `Needs from me`.
+
 ## Step 0. Owner, in the AWS console and GitHub (before anything else)
 
 1. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
 2. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
 3. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
 4. Check the TLS certificate (it ended on 2026-12-17 at the last check): Step 1 has the command.
-5. GitHub, in this order: merge PR 52 into its base, then PR 46, then PR 40 into `main`. Then close PRs 26 to 39, 41 to 45 and 47 to 51 without merging (their work is inside PR 40). Close PR 28 too.
+5. GitHub: merge [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66) into `main` after every check is green. Then close PRs 26 to 65 and 67 without merging: their work is already in PR 66. PRs 68, 69 and 70 were merged into the integration branch. Close PR 28 too. Do not merge the old spec PRs one by one.
 
 ## Step 1. On the server: read only
 
@@ -129,7 +144,31 @@ Point the checkout at the commit that is live now, so the script sees the real s
 cd /home/ubuntu/usam-git && git fetch origin && LIVE=$(cat /home/ubuntu/usam/DEPLOYED_SHA 2>/dev/null); if [ -n "$LIVE" ] && git cat-file -e "$LIVE^{commit}" 2>/dev/null; then git checkout --detach "$LIVE" && echo "OK at $LIVE"; else git checkout --detach 0492079f9714d48f7c5957b04b3e88d5fef2c2ea && echo "OK at fallback 0492079 (no usable DEPLOYED_SHA)"; fi
 ```
 
-## Step 3b. Owner: pre-release load run, against STAGING only (before every release)
+## Step 3b. On the server: switch the db image and check collation (once)
+
+This release changes the db image to `pgvector/pgvector:pg16`. The old EBS snapshot and the manual backup above are your rollback. This step starts the new image on the existing volume before the app deploy. Do it in a quiet window: `REINDEX` locks writes.
+
+```bash
+cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "DB target $SHA" && git checkout --detach "$SHA" && docker compose pull db && docker compose up -d db
+```
+Expected: `usam-db-1` starts or is recreated on the same `usam_pgdata` volume. No app container is touched yet.
+
+```bash
+cd /home/ubuntu/usam-git && for i in $(seq 1 30); do if docker compose exec -T db pg_isready -U usam > /dev/null 2>&1; then echo "OK db ready"; break; fi; sleep 2; done
+```
+Expected: `OK db ready`.
+
+```bash
+cd /home/ubuntu/usam-git && docker compose exec -T db psql -U usam -d usam -tAc "SHOW lc_collate"
+```
+If the answer is `C` or `POSIX`, continue. If it is `en_US.utf8` or another locale, run this once:
+
+```bash
+cd /home/ubuntu/usam-git && docker compose exec -T db psql -U usam -d usam -c "REINDEX DATABASE usam;"
+```
+Expected: `REINDEX`. Migration `search.0001_extensions` creates `vector`, `pg_trgm` and `unaccent` in Step 4.
+
+## Step 3c. Owner: pre-release load run, against STAGING only (before every release)
 
 The k6 scripts in `deploy/load/` check the release against the targets (p95 under 800 ms, errors
 under 1%). They refuse any address that is not localhost or does not contain `staging`, so they
@@ -151,12 +190,12 @@ there, the capacity page says "not measured".
 ```bash
 cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "Deploying $SHA" && git log --oneline -8 origin/main
 ```
-Check the top line is the merge of PR 40.
+Check the top line is the final release merge (PR 66).
 
 ```bash
 cd /home/ubuntu/usam-git && SHA=$(git rev-parse origin/main) && (grep -q '^GIT_SHA=' .env && sed -i "s/^GIT_SHA=.*/GIT_SHA=$SHA/" .env || echo "GIT_SHA=$SHA" >> .env) && EXPECTED_HOSTNAME=ip-172-31-47-79 EXPECTED_COMPOSE_PROJECT=usam FORCE=1 PUBLIC_HEALTH_URL=https://freelancing-platform.usamif.com/health/ready/ deploy/deploy.sh "$SHA"
 ```
-What it does: checks host and `.env`, takes its own database snapshot (in `~/usam-deploy/backups`), builds, starts, migrates (`platform_shared 0005`), waits for `/health/ready/`, writes `~/usam-deploy/deploy.log`. It prints `Deploy OK` on success. It will print `Schema change: yes`. The first build after this release takes longer (new Python packages).
+What it does: checks host and `.env`, takes its own database snapshot (in `~/usam-deploy/backups`), builds, starts, applies all pending migrations (including `search.0001_extensions`), waits for `/health/ready/`, and writes `~/usam-deploy/deploy.log`. It prints `Deploy OK` on success. It will print `Schema change: yes`. The first build after this release takes longer (new Python packages).
 The build takes several minutes and needs free disk. If it prints `FAILED`, go to Rollback.
 
 ## Step 5. Check it worked
@@ -269,4 +308,6 @@ sudo docker start usam-web-1 usam-worker-1 usam-beat-1 usam-frontend-1 usam-ngin
 | That the deploy key exists on the server | Only the server can show it |
 | `deploy/deploy.sh` on the real host | Only tested offline (`deploy/tests/test-deploy.sh`), not run today |
 | Postgres migration `platform_shared 0005` | Tested on SQLite only. It adds one table, no data change |
-| Browser, RTL and e2e checks of the new screens | Not run |
+| Live pgvector collation/REINDEX and extension migration | CI uses the pgvector image; the live volume, collation and reindex were not tested on the server |
+| Real payment, AI, LiveKit and WhatsApp providers | Need owner accounts/keys; adapters and flags are tested with mocks |
+| Browser, RTL and e2e checks of the new screens | 192 axe checks and 390 node tests passed. A full click-through against the real backend was not run; Paymob sandbox and staging load runs remain blocked |
