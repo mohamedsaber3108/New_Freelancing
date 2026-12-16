@@ -6,9 +6,10 @@ The client already paid the platform fee and tax inside the order total (`Order.
 fee is the same share of the order's fee. This keeps one fee per order. Charging the provider a
 second commission on top would bill the fee twice.
 
-shortcut: spec 06 asks for "fee by plan (Individual 5%, Business 3%)". No plan model or plan
-percentage exists in code, and the owner has not answered the fee question (Q6), so no plan table
-is invented here. Fees come from the order, which comes from the active FeeSchedule.
+Fee by plan (spec 06 req 4): `FeeSchedule` plan rows "individual" (5%) and "business" (3%) are
+seeded with the spec's own values, marked "from spec, owner may change". Quotes, checkout and
+hourly billing read the buyer's plan through `FeeSchedule.for_user`; the order then carries the
+fee, so release here only splits what the order already holds.
 """
 
 from __future__ import annotations

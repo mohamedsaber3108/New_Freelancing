@@ -123,8 +123,17 @@ if METRICS_ENABLED:
     MIDDLEWARE = (
         ["django_prometheus.middleware.PrometheusBeforeMiddleware"]
         + MIDDLEWARE
-        + ["django_prometheus.middleware.PrometheusAfterMiddleware"]
+        + [
+            "apps.core.telemetry.QueryCountMiddleware",
+            "django_prometheus.middleware.PrometheusAfterMiddleware",
+        ]
     )
+
+# SLO targets (spec 13 req 3.4). Values from 00_ANALYSIS/06 section 5.1: API read and write
+# availability 99.9% and read p95 under 250 ms. Change them here; the burn-rate alert and the
+# dashboard read them from the `usam_slo_*` gauges, not from a number written in a file.
+SLO_AVAILABILITY_TARGET = config("SLO_AVAILABILITY_TARGET", default=0.999, cast=float)
+SLO_API_READ_P95_SECONDS = config("SLO_API_READ_P95_SECONDS", default=0.25, cast=float)
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -491,7 +500,6 @@ PAYMENT_PROVIDER = config("PAYMENT_PROVIDER", default="none")
 SERVICE_APPROVAL_REQUIRED = config("SERVICE_APPROVAL_REQUIRED", default=True, cast=bool)
 # SV-01: review time target. Staff queue shows reviewDueAt = submitted + this many hours.
 SERVICE_REVIEW_TARGET_HOURS = config("SERVICE_REVIEW_TARGET_HOURS", default=48, cast=int)
-AI_PROVIDER = config("AI_PROVIDER", default="none")
 
 # ── Real-time (Spec 07) ──────────────────────────────────────────────────
 # Channel layer. Empty URL = in-process layer (dev, tests, one process). Set REALTIME_REDIS_URL
@@ -512,6 +520,10 @@ REALTIME_AUTH_TIMEOUT_S = config("REALTIME_AUTH_TIMEOUT_S", default=10, cast=int
 # Seconds a socket trusts its last "still a member" answer before asking the database again.
 # 0 = ask for every delivery (a removed member stops at once). See docs/realtime.md load run.
 REALTIME_MEMBER_RECHECK_S = config("REALTIME_MEMBER_RECHECK_S", default=0, cast=int)
+# Presence: a conversation with more members than this gets a snapshot on subscribe but no
+# per-join / per-leave events (caps the fan-out per group). Counters expire after the TTL.
+REALTIME_PRESENCE_FANOUT_MAX = config("REALTIME_PRESENCE_FANOUT_MAX", default=50, cast=int)
+REALTIME_PRESENCE_TTL_S = config("REALTIME_PRESENCE_TTL_S", default=600, cast=int)
 # Edits are allowed this long after sending (Spec 07 req 2.1).
 MESSAGE_EDIT_WINDOW_MIN = config("MESSAGE_EDIT_WINDOW_MIN", default=15, cast=int)
 
@@ -536,6 +548,9 @@ WHATSAPP_PHONE_NUMBER_ID = config("WHATSAPP_PHONE_NUMBER_ID", default="")
 WHATSAPP_API_BASE = config("WHATSAPP_API_BASE", default="https://graph.facebook.com")
 WHATSAPP_API_VERSION = config("WHATSAPP_API_VERSION", default="v21.0")
 WHATSAPP_TIMEOUT_SECONDS = config("WHATSAPP_TIMEOUT_SECONDS", default=10, cast=int)
+# Lifecycle (marketing) messages on WhatsApp, spec 15 req 5. A second switch on top of
+# WHATSAPP_ENABLED, off by default: marketing needs the user's opt-in and Meta-approved templates.
+LIFECYCLE_WHATSAPP_ENABLED = config("LIFECYCLE_WHATSAPP_ENABLED", default=False, cast=bool)
 
 # ── Calls (Spec 07 task 11) ──────────────────────────────────────────────
 # Video calls through LiveKit. Off by default. The keys come from the environment only. With the
@@ -563,6 +578,10 @@ FILES_S3_REGION = config("FILES_S3_REGION", default="eu-west-1")
 FILES_DOWNLOAD_TTL_S = config("FILES_DOWNLOAD_TTL_S", default=300, cast=int)
 # Scan engine: "noop" (marks files clean after the MIME and extension checks) or a dotted path.
 FILES_SCANNER = config("FILES_SCANNER", default="apps.files.scanning.NoopScanner")
+# clamd endpoint, used only when FILES_SCANNER=apps.files.scanning.ClamScanner.
+CLAMAV_HOST = config("CLAMAV_HOST", default="clamav")
+CLAMAV_PORT = config("CLAMAV_PORT", default=3310, cast=int)
+CLAMAV_TIMEOUT_S = config("CLAMAV_TIMEOUT_S", default=10, cast=int)
 
 # ── Unfold admin theme — USAM Deep Teal (NOT purple) ─────────────────────
 UNFOLD = {

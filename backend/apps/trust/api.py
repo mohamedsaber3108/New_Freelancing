@@ -200,7 +200,10 @@ class DisputeListView(_Base):
     def get(self, request):
         rows = [
             disputes.party_view(request.user, d)
-            for d in disputes.visible_disputes(request.user).order_by("-created_at")[:50]
+            for d in disputes.visible_disputes(request.user)
+            .select_related("project__provider")
+            .prefetch_related("evidence_items", "proposals")
+            .order_by("-created_at")[:50]
         ]
         return Response(_list(rows))
 

@@ -6,19 +6,12 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
@@ -66,20 +59,18 @@ export function AdminFlagsPage() {
         }
       >
         {(rows) => (
-          <Table data-testid="admin-flags-table">
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("admin.ctl.flags.col.flag")}</TableHead>
-                <TableHead scope="col">{t("admin.ctl.flags.col.group")}</TableHead>
-                <TableHead scope="col">{t("admin.ctl.flags.col.value")}</TableHead>
-                <TableHead scope="col">{t("admin.ctl.flags.col.source")}</TableHead>
-                <TableHead scope="col">{t("admin.ctl.fin.col.actions")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((r) => (
-                <TableRow key={r.key}>
-                  <TableCell>
+          <DataTable
+            bare
+            testId="admin-flags-table"
+            caption={t("admin.ctl.flags.title")}
+            rows={rows}
+            rowId={(r) => String(r.key)}
+            columns={[
+              {
+                id: "c0",
+                header: t("admin.ctl.flags.col.flag"),
+                cell: (r) => (
+                  <>
                     <bdi dir="auto">{locale === "ar" ? r.labelAr : r.labelEn}</bdi>
                     <div className="text-xs text-muted-foreground">
                       <bdi dir="ltr">{r.key}</bdi>
@@ -90,14 +81,30 @@ export function AdminFlagsPage() {
                         </>
                       ) : null}
                     </div>
-                  </TableCell>
-                  <TableCell>{codeLabel(t, "admin.ctl.flags.group", r.group)}</TableCell>
-                  <TableCell>
+                  </>
+                ),
+              },
+              {
+                id: "c1",
+                header: t("admin.ctl.flags.col.group"),
+                cell: (r) => <>{codeLabel(t, "admin.ctl.flags.group", r.group)}</>,
+              },
+              {
+                id: "c2",
+                header: t("admin.ctl.flags.col.value"),
+                cell: (r) => (
+                  <>
                     <Badge variant={r.value ? "default" : "secondary"}>
                       <bdi dir="ltr">{shown(r, on, off)}</bdi>
                     </Badge>
-                  </TableCell>
-                  <TableCell>
+                  </>
+                ),
+              },
+              {
+                id: "c3",
+                header: t("admin.ctl.flags.col.source"),
+                cell: (r) => (
+                  <>
                     {r.kind === "env"
                       ? t("admin.ctl.flags.src.env")
                       : r.kind === "ai_engine"
@@ -105,8 +112,14 @@ export function AdminFlagsPage() {
                         : r.override === null
                           ? t("admin.ctl.flags.src.default")
                           : t("admin.ctl.flags.src.override")}
-                  </TableCell>
-                  <TableCell>
+                  </>
+                ),
+              },
+              {
+                id: "c4",
+                header: t("admin.ctl.fin.col.actions"),
+                cell: (r) => (
+                  <>
                     {r.editable ? (
                       <div className="flex flex-wrap gap-2">
                         <Button
@@ -135,11 +148,11 @@ export function AdminFlagsPage() {
                         )}
                       </span>
                     )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  </>
+                ),
+              },
+            ]}
+          />
         )}
       </AsyncState>
       <ReasonDialog

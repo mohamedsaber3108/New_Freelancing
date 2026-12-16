@@ -50,3 +50,4 @@ preview.log
 node-server.log
 npm-*.log
 tsc1.log
+.tmp-render

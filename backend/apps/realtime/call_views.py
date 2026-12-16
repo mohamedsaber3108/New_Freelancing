@@ -49,6 +49,8 @@ class CallRoomsView(_CallView):
             request.user,
             conversation_id=str(d.get("conversationId", "")),
             project_id=str(d.get("projectId", "")),
+            consultation_ref=str(d.get("consultationRef", "")),
+            interview_id=str(d.get("interviewId", "")),
         )
         return Response(calls.state(room), status=201)
 

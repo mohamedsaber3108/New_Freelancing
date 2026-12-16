@@ -238,8 +238,28 @@ def meter(booking: ConsultationBooking, actual_minutes: int) -> tuple[Decimal, D
     return billed, (booking.price - billed).quantize(CENT)
 
 
+def call_minutes(booking: ConsultationBooking) -> int:
+    """Minutes measured by the consultation's call (spec 07), or 0 when no call was held.
+
+    A call still open is ended first, so the provider finishing the booking closes it. The
+    measurement is whole minutes rounded up and capped at CALL_MAX_MINUTES. Several rooms for one
+    booking (a dropped call, a second try) add up."""
+    from apps.realtime import calls
+
+    total = 0
+    for room in booking.call_rooms.all():
+        if room.status == "open" and room.started_at is not None:
+            room = calls.end_room(room, by=booking.expert.provider.owner_user)
+        total += room.billable_minutes or 0
+    return total
+
+
 @transaction.atomic
-def complete(user, reference: str, actual_minutes: int, notes: list[str]) -> ConsultationBooking:
+def complete(
+    user, reference: str, actual_minutes: int | None, notes: list[str]
+) -> ConsultationBooking:
+    """Finish a paid consultation. Per-minute billing takes the minutes the call measured; the
+    typed `actual_minutes` is only the fallback for a consultation held outside the app."""
     b = (
         ConsultationBooking.objects.select_for_update()
         .select_related("expert", "expert__provider", "consultation_type")
@@ -250,10 +270,16 @@ def complete(user, reference: str, actual_minutes: int, notes: list[str]) -> Con
         raise NotFound("Consultation not found.")
     if b.status != BookingStatus.CONFIRMED:
         raise ValidationError({"detail": "Only a paid, confirmed consultation can be completed."})
+    measured = call_minutes(b)
+    if measured:
+        actual_minutes = measured  # the call's own clock wins over anything typed
+    elif actual_minutes is None:
+        raise ValidationError({"actualMinutes": "No call was held. Enter the minutes used."})
     if not 1 <= actual_minutes <= 480:
         raise ValidationError({"actualMinutes": "Use 1 to 480."})
     clean = [str(n).strip()[:500] for n in notes if str(n).strip()][:30]
     b.actual_minutes = actual_minutes
+    b.minutes_source = "call" if measured else "typed"
     b.billed_amount, b.refund_amount = meter(b, actual_minutes)
     b.notes = clean
     b.status = BookingStatus.COMPLETED

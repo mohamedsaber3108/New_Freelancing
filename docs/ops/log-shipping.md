@@ -1,7 +1,25 @@
 # Log shipping (Spec 13 task 5)
 
 Status: **off by default.** The app writes JSON lines to stdout. Nothing leaves the server unless
-you run a collector and point it at the output. No collector is installed by this repository.
+you start the collector. The repository ships one: Vector (reads the app containers) and Loki
+(stores the lines), both under the compose profile `observability`.
+
+## Start it (the shipped collector)
+
+1. In `.env` set `GRAFANA_ADMIN_PASSWORD` (see `deploy/observability/README.md`). Optional:
+   `LOG_RETENTION_DAYS=14` (this is the default; spec 13 requirement 3.2 asks for 14 days).
+2. `docker compose --profile observability up -d`
+3. In Grafana (SSH tunnel to `127.0.0.1:3001`) open Explore, pick the `Loki` data source, and
+   query `{app="usam", service="web"}`. Fields from the access line (`route`, `status`,
+   `latency_ms`, `user_hash`, `request_id`) are inside each JSON line: use `| json`.
+
+Files: `deploy/observability/vector.toml` (what is read and how it is parsed),
+`deploy/observability/loki.yml` (storage and retention), the `vector` and `loki` services in
+`docker-compose.yml`. Retention is enforced by the Loki compactor: lines older than
+`LOG_RETENTION_DAYS` are deleted; change the value and run
+`docker compose --profile observability up -d loki` to apply it. Logs are stored on the `lokidata`
+volume of this host; they do not leave it. The shipped collector is the answer to "where are logs
+kept"; sending them to CloudWatch instead is the Option A below with a different sink.
 
 ## What every request logs
 
@@ -56,8 +74,9 @@ labels.app = "usam"
 2. Add a logrotate rule (daily, keep 14, `copytruncate` not needed: the handler reopens).
 3. Point the agent at the file with a JSON parser.
 
-## Needs the owner (BLOCKED-OWNER)
+## Needs the owner
 
-The log store itself (Loki, Elasticsearch, a hosted service), its address, its credentials and the
-retention period. Nothing here chooses or pays for one. Keep the retention inside the privacy
-policy period: `user_hash` is a pseudonym, not anonymous data.
+Nothing blocks the shipped collector: it stores logs on the server's own disk (about 1 to 2 GB for
+14 days at low traffic; check `docker system df` after a week). Only a hosted store (CloudWatch
+Logs, Grafana Cloud) needs the owner's account and credentials. Keep the retention inside the
+privacy policy period: `user_hash` is a pseudonym, not anonymous data.

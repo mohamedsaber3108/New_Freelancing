@@ -1,6 +1,8 @@
 """
-Interview scheduling (Spec 11 task 8, Req 3.2). There is no video room: a time slot, a calendar
-entry for both people, and a link field that either side may fill with any https address.
+Interview scheduling (Spec 11 task 8, Req 3.2). A time slot, a calendar entry for both people,
+and a place to meet. With calls switched on (CALLS_ENABLED, spec 07) confirming an interview opens
+a call room through the spec 07 room endpoint's service, and both people join it with the normal
+room token. With calls off, the link field (any https address) is the only meeting place.
 
 Flow: the client proposes 1 to 3 slots -> the provider confirms one (or declines) -> both get a
 calendar entry -> either side may cancel. Slots must be in the future, 15 to 120 minutes long, and
@@ -105,9 +107,27 @@ def _view(i: InterviewSchedule, user) -> dict:
         "chosenStart": i.chosen_start.isoformat() if i.chosen_start else None,
         "chosenEnd": i.chosen_end.isoformat() if i.chosen_end else None,
         "link": i.meeting_link,
+        "callRoomId": _room_id(i),
         "note": i.note,
         "createdAt": i.created_at.isoformat(),
     }
+
+
+def _room_id(i: InterviewSchedule) -> str | None:
+    # In Python so the prefetch in mine() is used instead of one query per interview.
+    room = max(i.call_rooms.all(), key=lambda r: r.created_at, default=None)
+    return str(room.uuid) if room else None
+
+
+def _open_call_room(i: InterviewSchedule, user) -> None:
+    """Calls on: make the interview's room now, so both people find it when the time comes."""
+    from django.conf import settings
+
+    if not settings.CALLS_ENABLED:
+        return
+    from apps.realtime import calls
+
+    calls.open_room(user, interview_id=str(i.uuid))
 
 
 def mine(user) -> list[dict]:
@@ -116,6 +136,7 @@ def mine(user) -> list[dict]:
     rows = (
         InterviewSchedule.objects.filter(Q(client=user) | Q(provider__owner_user=user))
         .select_related("provider", "client")
+        .prefetch_related("call_rooms")
         .order_by("-created_at")[:50]
     )
     return [_view(i, user) for i in rows]
@@ -214,6 +235,7 @@ def confirm(user, uuid, slot_index, link="") -> dict:
         i.meeting_link = clean_link(link)
     i.save()
     _calendar(i)
+    _open_call_room(i, user)
     notify_both(
         i.client, "interview.confirmed", i.uuid,
         ("Interview confirmed", f"{i.provider.name} accepted a time."),
@@ -248,6 +270,10 @@ def cancel(user, uuid) -> dict:
     i.status = InterviewStatus.CANCELLED
     i.save(update_fields=["status", "updated_at"])
     _drop_calendar(i)
+    from apps.realtime import calls
+
+    for room in i.call_rooms.filter(status="open"):
+        calls.end_room(room, by=user)
     other = i.provider.owner_user if i.client_id == user.pk else i.client
     notify_both(
         other, "interview.cancelled", i.uuid,

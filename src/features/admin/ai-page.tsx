@@ -8,14 +8,7 @@ import type { ReactNode } from "react";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
@@ -88,38 +81,20 @@ function UsageTable({
   return (
     <section className="grid gap-2" aria-label={title}>
       <h2 className="text-lg font-semibold">{title}</h2>
-      <Table data-testid={testId}>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">{keyLabel}</TableHead>
-            <TableHead scope="col">{t("admin.ai.col.calls")}</TableHead>
-            <TableHead scope="col">{t("admin.ai.col.cost")}</TableHead>
-            <TableHead scope="col">{t("admin.ai.col.cache")}</TableHead>
-            <TableHead scope="col">{t("admin.ai.col.failures")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map(({ key, row }) => (
-            <TableRow key={key}>
-              <TableCell>
-                <bdi dir="ltr">{key || "-"}</bdi>
-              </TableCell>
-              <TableCell>
-                <bdi>{f.formatNumber(row.calls)}</bdi>
-              </TableCell>
-              <TableCell>
-                <bdi>{f.usd(row.cost_usd)}</bdi>
-              </TableCell>
-              <TableCell>
-                <bdi>{f.pct(row.cache_hit_rate, none)}</bdi>
-              </TableCell>
-              <TableCell>
-                <bdi>{f.pct(row.failure_rate, none)}</bdi>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <DataTable
+        bare
+        testId={testId}
+        caption={title}
+        rows={rows}
+        rowId={(r) => r.key || "-"}
+        columns={[
+          { id: "key", header: keyLabel, cell: (r) => <bdi dir="ltr">{r.key || "-"}</bdi> },
+          { id: "calls", header: t("admin.ai.col.calls"), cell: (r) => <bdi>{f.formatNumber(r.row.calls)}</bdi> },
+          { id: "cost", header: t("admin.ai.col.cost"), cell: (r) => <bdi>{f.usd(r.row.cost_usd)}</bdi> },
+          { id: "cache", header: t("admin.ai.col.cache"), cell: (r) => <bdi>{f.pct(r.row.cache_hit_rate, none)}</bdi> },
+          { id: "failures", header: t("admin.ai.col.failures"), cell: (r) => <bdi>{f.pct(r.row.failure_rate, none)}</bdi> },
+        ]}
+      />
     </section>
   );
 }
@@ -141,26 +116,14 @@ function Simple({
     <section className="grid gap-2" aria-label={title}>
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="text-sm text-muted-foreground">{lead}</p>
-      <Table data-testid={testId}>
-        <TableHeader>
-          <TableRow>
-            {heads.map((h) => (
-              <TableHead key={h} scope="col">
-                {h}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((cells, i) => (
-            <TableRow key={i}>
-              {cells.map((c, j) => (
-                <TableCell key={j}>{c}</TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <DataTable
+        bare
+        testId={testId}
+        caption={title}
+        rows={rows.map((cells, i) => ({ id: String(i), cells }))}
+        rowId={(r) => r.id}
+        columns={heads.map((h, j): DataTableColumn<{ id: string; cells: ReactNode[] }> => ({ id: String(j), header: h, cell: (r) => r.cells[j] }))}
+      />
     </section>
   );
 }

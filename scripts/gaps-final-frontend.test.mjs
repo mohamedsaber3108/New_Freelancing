@@ -162,13 +162,8 @@ test("plain-string money goes through one shared formatter", () => {
 });
 
 // ── spec 14 task 6: the axe sweep covers public routes ──────────────────────
-test("every route in the public axe sweep is a real route file", () => {
-  const files = readdirSync("src/routes");
-  const exists = (p) => {
-    const name = p === "/" ? "index" : p.slice(1).replace(/\//g, ".");
-    return files.some((f) => f === `${name}.tsx` || f === `${name}.index.tsx`);
-  };
-  for (const p of PUBLIC_SWEEP) assert.ok(exists(p), p);
+test("the public axe sweep is wired into the locale spec", () => {
+  // Route coverage against docs/route-matrix.md is checked in scripts/a11y-routes.test.mjs.
   assert.ok(PUBLIC_SWEEP.length >= 25);
   assert.match(read("e2e/a11y-locales.spec.ts"), /PUBLIC_SWEEP/);
 });
@@ -193,7 +188,11 @@ test("FAQPage is used only where the same questions are shown, and no rating mar
     );
   const files = walk("src").filter((f) => /\.tsx?$/.test(f) && f !== "src/components/seo/json-ld.ts");
   const users = files.filter((f) => /faqPageJsonLd\(/.test(stripComments(read(f))));
-  assert.deepEqual(users, ["src/routes/pricing.tsx"]);
+  // The second user is the /hire/$skill/$city FAQ block: it writes the markup next to the visible
+  // questions and returns early (no markup) when none render (checked in components-render.test.mjs).
+  assert.deepEqual(users, ["src/components/seo/landing-extras.tsx", "src/routes/pricing.tsx"]);
+  const extras = stripComments(read("src/components/seo/landing-extras.tsx"));
+  assert.ok(extras.indexOf("items.length === 0") < extras.indexOf("faqPageJsonLd("));
   const page = read("src/routes/pricing.tsx");
   assert.match(page, /faqPageJsonLd\(pricingFaqs\)/);
   assert.match(page, /pricingFaqs\.map/);

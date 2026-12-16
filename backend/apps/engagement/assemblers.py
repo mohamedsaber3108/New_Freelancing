@@ -28,7 +28,7 @@ def ai_pm(project) -> dict:
         for m in project.milestones.all()
         if m.due and m.due < date.today() and m.acceptance != "accepted"
     ]
-    blocked = [r.title for r in project.risks.filter(severity="high")]
+    blocked = [r.title for r in project.risks.all() if r.severity == "high"]
     return {
         "summary": project.summary or f"{project.name} is {project.get_health_display().lower()}.",
         "changed": [],

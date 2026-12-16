@@ -6,7 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
@@ -20,14 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/hooks/use-session";
 import { adminMessages, useAdminT, type AdminMessageKey } from "@/i18n/admin";
@@ -489,44 +482,70 @@ export function AdminUsersPage() {
         <ListFrame<StaffUserRow> query={query}>
           {(rows, count) => (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("admin.col.email")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.name")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.role")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.status")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.joined")}</TableHead>
-                    <TableHead scope="col">
-                      <span className="sr-only">{t("admin.col.actions")}</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((u) => (
-                    <TableRow key={u.uuid}>
-                      <TableCell>
-                        <bdi dir="auto">{u.email}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi dir="auto">{`${u.first_name} ${u.last_name}`.trim()}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi>{u.role}</bdi>
-                      </TableCell>
-                      <TableCell>{codeLabel(t, "admin.status", u.status)}</TableCell>
-                      <TableCell>
-                        <bdi>{formatDate(u.date_joined)}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <Button variant="outline" size="sm" onClick={() => setOpen(u.uuid)}>
-                          {t("admin.user.open")}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                bare
+                caption={t("admin.col.email")}
+                rows={rows}
+                rowId={(u) => String(u.uuid)}
+                columns={[
+                {
+                  id: "c0",
+                  header: t("admin.col.email"),
+                  cell: (u) => (
+                    <>
+                      <bdi dir="auto">{u.email}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c1",
+                  header: t("admin.col.name"),
+                  cell: (u) => (
+                    <>
+                      <bdi dir="auto">{`${u.first_name} ${u.last_name}`.trim()}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c2",
+                  header: t("admin.col.role"),
+                  cell: (u) => (
+                    <>
+                      <bdi>{u.role}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c3",
+                  header: t("admin.col.status"),
+                  cell: (u) => (
+                    <>
+                      {codeLabel(t, "admin.status", u.status)}
+                    </>
+                  ),
+                },
+                {
+                  id: "c4",
+                  header: t("admin.col.joined"),
+                  cell: (u) => (
+                    <>
+                      <bdi>{formatDate(u.date_joined)}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c5",
+                  header: t("admin.col.actions"),
+                  cell: (u) => (
+                    <>
+                      <Button variant="outline" size="sm" onClick={() => setOpen(u.uuid)}>
+                        {t("admin.user.open")}
+                      </Button>
+                    </>
+                  ),
+                },
+                ]}
+              />
               <Pager page={page} count={count} onPage={setPage} />
             </>
           )}
@@ -565,38 +584,59 @@ export function AdminOrganizationsPage() {
         <ListFrame<StaffOrganizationRow> query={query}>
           {(rows, count) => (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("admin.col.org")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.type")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.country")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.members")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.status")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((o) => (
-                    <TableRow key={o.uuid}>
-                      <TableCell>
-                        <bdi dir="auto">{o.name}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi>{o.org_type}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi dir="auto">{o.country}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi>{formatNumber(o.member_count)}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        {t(o.is_active ? "admin.status.active" : "admin.status.inactive")}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                bare
+                caption={t("admin.col.org")}
+                rows={rows}
+                rowId={(o) => String(o.uuid)}
+                columns={[
+                {
+                  id: "c0",
+                  header: t("admin.col.org"),
+                  cell: (o) => (
+                    <>
+                      <bdi dir="auto">{o.name}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c1",
+                  header: t("admin.col.type"),
+                  cell: (o) => (
+                    <>
+                      <bdi>{o.org_type}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c2",
+                  header: t("admin.col.country"),
+                  cell: (o) => (
+                    <>
+                      <bdi dir="auto">{o.country}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c3",
+                  header: t("admin.col.members"),
+                  cell: (o) => (
+                    <>
+                      <bdi>{formatNumber(o.member_count)}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c4",
+                  header: t("admin.col.status"),
+                  cell: (o) => (
+                    <>
+                      {t(o.is_active ? "admin.status.active" : "admin.status.inactive")}
+                    </>
+                  ),
+                },
+                ]}
+              />
               <Pager page={page} count={count} onPage={setPage} />
             </>
           )}
@@ -738,36 +778,52 @@ export function AdminVerificationPage() {
         >
           {(rows, count) => (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("admin.col.user")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.tier")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.submitted")}</TableHead>
-                    <TableHead scope="col">
-                      <span className="sr-only">{t("admin.col.actions")}</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((r) => (
-                    <TableRow key={r.uuid}>
-                      <TableCell>
-                        <bdi dir="auto">{r.user_email}</bdi>
-                      </TableCell>
-                      <TableCell>{codeLabel(t, "admin.tier", r.tier)}</TableCell>
-                      <TableCell>
-                        <bdi>{formatDate(r.created_at)}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <Button variant="outline" size="sm" onClick={() => setOpen(r)}>
-                          {t("admin.verification.view")}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                bare
+                caption={t("admin.verification.title")}
+                rows={rows}
+                rowId={(r) => String(r.uuid)}
+                columns={[
+                {
+                  id: "c0",
+                  header: t("admin.col.user"),
+                  cell: (r) => (
+                    <>
+                      <bdi dir="auto">{r.user_email}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c1",
+                  header: t("admin.col.tier"),
+                  cell: (r) => (
+                    <>
+                      {codeLabel(t, "admin.tier", r.tier)}
+                    </>
+                  ),
+                },
+                {
+                  id: "c2",
+                  header: t("admin.col.submitted"),
+                  cell: (r) => (
+                    <>
+                      <bdi>{formatDate(r.created_at)}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c3",
+                  header: t("admin.col.actions"),
+                  cell: (r) => (
+                    <>
+                      <Button variant="outline" size="sm" onClick={() => setOpen(r)}>
+                        {t("admin.verification.view")}
+                      </Button>
+                    </>
+                  ),
+                },
+                ]}
+              />
               <Pager page={page} count={count} onPage={setPage} />
             </>
           )}

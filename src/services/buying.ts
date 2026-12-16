@@ -28,6 +28,8 @@ export type Consultation = {
   paymentRequired: boolean;
   billed: string | null;
   refund: string | null;
+  minutesUsed?: number | null;
+  minutesSource?: "call" | "typed" | null;
 };
 
 export type SquadAssignment = {
@@ -67,6 +69,8 @@ export type Interview = {
   chosenEnd: string | null;
   link: string;
   note: string;
+  /** Set when the server opened a call room for this interview (calls on, interview confirmed). */
+  callRoomId?: string | null;
 };
 
 const post = <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: "POST", body });
@@ -84,7 +88,8 @@ export const buyingService = {
       "/consultations/mine",
     ),
   cancelConsultation: (reference: string) => post<Consultation>(`/consultations/${reference}/cancel`),
-  completeConsultation: (reference: string, actualMinutes: number, notes: string[]) =>
+  payConsultation: (reference: string) => post<Consultation>(`/consultations/${reference}/pay`),
+  completeConsultation: (reference: string, actualMinutes: number | undefined, notes: string[]) =>
     post<Consultation>(`/consultations/${reference}/complete`, { actualMinutes, notes }),
   publishSlot: (expertId: string, start: string, end: string) =>
     post<{ id: string }>("/consultations/slots", { expertId, start, end }),

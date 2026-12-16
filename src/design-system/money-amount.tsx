@@ -1,5 +1,5 @@
 import { useI18n } from "@/i18n/provider";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { LazyTooltip } from "@/components/ui/lazy-tooltip";
 import { cn } from "@/lib/utils";
 import { formatBreakdown, formatMoney, type MoneyBreakdownLine } from "./money-format";
 
@@ -31,13 +31,8 @@ export function MoneyAmount({
   }
   const lines = formatBreakdown(breakdown, currency, locale, maximumFractionDigits);
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <bdi tabIndex={0} className={cn("tabular-nums cursor-help underline decoration-dotted underline-offset-4", className)}>
-          {text}
-        </bdi>
-      </TooltipTrigger>
-      <TooltipContent>
+    <LazyTooltip
+      content={
         <dl className="space-y-1">
           {lines.map((l) => (
             <div key={l.label} className="flex justify-between gap-4">
@@ -48,8 +43,18 @@ export function MoneyAmount({
             </div>
           ))}
         </dl>
-      </TooltipContent>
-    </Tooltip>
+      }
+    >
+      <bdi
+        tabIndex={0}
+        className={cn(
+          "tabular-nums cursor-help underline decoration-dotted underline-offset-4",
+          className,
+        )}
+      >
+        {text}
+      </bdi>
+    </LazyTooltip>
   );
 }
 
@@ -60,7 +65,10 @@ const SYMBOL_CURRENCY: Record<string, string> = { $: "USD", "€": "EUR", "£": 
  * Returns null for anything else so the caller shows the server text unchanged.
  * shortcut: remove when the API returns numeric amount + ISO currency (see PR "Needs another spec").
  */
-export function parseServerMoney(value: string, fallbackCurrency?: string): { amount: number; currency: string } | null {
+export function parseServerMoney(
+  value: string,
+  fallbackCurrency?: string,
+): { amount: number; currency: string } | null {
   const m = /^([$€£])?([0-9]{1,3}(?:,[0-9]{3})*|[0-9]+)$/.exec(value.trim());
   if (!m) return null;
   const currency = m[1] ? SYMBOL_CURRENCY[m[1]] : fallbackCurrency;
@@ -69,8 +77,23 @@ export function parseServerMoney(value: string, fallbackCurrency?: string): { am
 }
 
 /** MoneyAmount for a server string; falls back to the raw text when it cannot be read safely. */
-export function ServerMoney({ value, currency, className }: { value: string; currency?: string; className?: string }) {
+export function ServerMoney({
+  value,
+  currency,
+  className,
+}: {
+  value: string;
+  currency?: string;
+  className?: string;
+}) {
   const parsed = parseServerMoney(value, currency);
   if (!parsed) return <bdi className={cn("tabular-nums", className)}>{value}</bdi>;
-  return <MoneyAmount amount={parsed.amount} currency={parsed.currency} maximumFractionDigits={0} {...(className ? { className } : {})} />;
+  return (
+    <MoneyAmount
+      amount={parsed.amount}
+      currency={parsed.currency}
+      maximumFractionDigits={0}
+      {...(className ? { className } : {})}
+    />
+  );
 }

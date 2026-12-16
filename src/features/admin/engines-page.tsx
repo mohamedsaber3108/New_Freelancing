@@ -6,19 +6,12 @@
  */
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
@@ -45,56 +38,60 @@ function EngineTable({ rows }: { rows: StaffEngine[] }) {
     maximumFractionDigits: 1,
   });
   return (
-    <Table data-testid="admin-engines-table">
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">{t("admin.engines.col.engine")}</TableHead>
-          <TableHead scope="col">{t("admin.engines.col.queue")}</TableHead>
-          <TableHead scope="col">{t("admin.engines.col.last")}</TableHead>
-          <TableHead scope="col">{t("admin.engines.col.success")}</TableHead>
-          <TableHead scope="col">{t("admin.engines.col.p95")}</TableHead>
-          <TableHead scope="col">{t("admin.engines.col.dead")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((e) => (
-          <TableRow key={e.name}>
-            <TableCell>
-              <bdi dir="ltr">
-                <code>{e.name}</code>
-              </bdi>
-            </TableCell>
-            <TableCell>{codeLabel(t, "admin.engines.queue", e.queue)}</TableCell>
-            <TableCell>
-              <bdi>{e.last_run_at ? formatDate(e.last_run_at) : t("admin.engines.never")}</bdi>
-            </TableCell>
-            <TableCell>
-              <bdi>
-                {e.success_rate_24h === null
-                  ? t("admin.engines.nodata")
-                  : percent.format(e.success_rate_24h)}
-              </bdi>
-            </TableCell>
-            <TableCell>
-              <bdi>
-                {e.p95_duration_ms === null
-                  ? t("admin.engines.nodata")
-                  : `${formatNumber(e.p95_duration_ms)} ${t("admin.engines.ms")}`}
-              </bdi>
-            </TableCell>
-            <TableCell>
-              {e.dead_letter_count > 0 ? (
-                <Badge variant="destructive">
-                  <bdi>{formatNumber(e.dead_letter_count)}</bdi>
-                </Badge>
-              ) : (
-                <bdi>{formatNumber(0)}</bdi>
-              )}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      bare
+      testId="admin-engines-table"
+      caption={t("admin.engines.title")}
+      rows={rows}
+      rowId={(e) => e.name}
+      columns={[
+        {
+          id: "engine",
+          header: t("admin.engines.col.engine"),
+          cell: (e) => (
+            <bdi dir="ltr">
+              <code>{e.name}</code>
+            </bdi>
+          ),
+        },
+        { id: "queue", header: t("admin.engines.col.queue"), cell: (e) => codeLabel(t, "admin.engines.queue", e.queue) },
+        {
+          id: "last",
+          header: t("admin.engines.col.last"),
+          cell: (e) => <bdi>{e.last_run_at ? formatDate(e.last_run_at) : t("admin.engines.never")}</bdi>,
+        },
+        {
+          id: "success",
+          header: t("admin.engines.col.success"),
+          cell: (e) => (
+            <bdi>{e.success_rate_24h === null ? t("admin.engines.nodata") : percent.format(e.success_rate_24h)}</bdi>
+          ),
+        },
+        {
+          id: "p95",
+          header: t("admin.engines.col.p95"),
+          cell: (e) => (
+            <bdi>
+              {e.p95_duration_ms === null
+                ? t("admin.engines.nodata")
+                : `${formatNumber(e.p95_duration_ms)} ${t("admin.engines.ms")}`}
+            </bdi>
+          ),
+        },
+        {
+          id: "dead",
+          header: t("admin.engines.col.dead"),
+          cell: (e) =>
+            e.dead_letter_count > 0 ? (
+              <Badge variant="destructive">
+                <bdi>{formatNumber(e.dead_letter_count)}</bdi>
+              </Badge>
+            ) : (
+              <bdi>{formatNumber(0)}</bdi>
+            ),
+        },
+      ]}
+    />
   );
 }
 
@@ -140,46 +137,45 @@ function FailedRuns() {
       >
         {(rows, count) => (
           <>
-            <Table data-testid="admin-engine-runs-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("admin.engines.col.engine")}</TableHead>
-                  <TableHead scope="col">{t("admin.engines.runs.col.status")}</TableHead>
-                  <TableHead scope="col">{t("admin.engines.runs.col.attempts")}</TableHead>
-                  <TableHead scope="col">{t("admin.engines.runs.col.error")}</TableHead>
-                  <TableHead scope="col">{t("admin.engines.runs.col.when")}</TableHead>
-                  <TableHead scope="col">
-                    <span className="sr-only">{t("admin.col.actions")}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.uuid}>
-                    <TableCell>
-                      <bdi dir="ltr">
-                        <code>{r.engine}</code>
-                      </bdi>
-                    </TableCell>
-                    <TableCell>{codeLabel(t, "admin.engines.run.status", r.status)}</TableCell>
-                    <TableCell>
-                      <bdi>{formatNumber(r.attempts)}</bdi>
-                    </TableCell>
-                    <TableCell className="max-w-xs truncate" title={r.error}>
+            <DataTable
+              bare
+              testId="admin-engine-runs-table"
+              caption={t("admin.engines.runs.title")}
+              rows={rows}
+              rowId={(r) => r.uuid}
+              columns={[
+                {
+                  id: "engine",
+                  header: t("admin.engines.col.engine"),
+                  cell: (r) => (
+                    <bdi dir="ltr">
+                      <code>{r.engine}</code>
+                    </bdi>
+                  ),
+                },
+                { id: "status", header: t("admin.engines.runs.col.status"), cell: (r) => codeLabel(t, "admin.engines.run.status", r.status) },
+                { id: "attempts", header: t("admin.engines.runs.col.attempts"), cell: (r) => <bdi>{formatNumber(r.attempts)}</bdi> },
+                {
+                  id: "error",
+                  header: t("admin.engines.runs.col.error"),
+                  cell: (r) => (
+                    <span className="block max-w-xs truncate" title={r.error}>
                       <bdi dir="auto">{r.error}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi>{formatDate(r.finished_at ?? r.created_at)}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="outline" size="sm" onClick={() => setRetrying(r)}>
-                        {t("admin.engines.retry")}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    </span>
+                  ),
+                },
+                { id: "when", header: t("admin.engines.runs.col.when"), cell: (r) => <bdi>{formatDate(r.finished_at ?? r.created_at)}</bdi> },
+                {
+                  id: "actions",
+                  header: t("admin.col.actions"),
+                  cell: (r) => (
+                    <Button variant="outline" size="sm" onClick={() => setRetrying(r)}>
+                      {t("admin.engines.retry")}
+                    </Button>
+                  ),
+                },
+              ]}
+            />
             <Pager page={page} count={count} onPage={setPage} />
           </>
         )}

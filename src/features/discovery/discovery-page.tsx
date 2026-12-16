@@ -1,9 +1,6 @@
-import { useMemo, useState } from "react";
-import { motion } from "motion/react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Sparkles, Wand2 } from "lucide-react";
 
-import { stagger } from "@/animations/presets";
-import { useMotionVariants } from "@/animations/use-reduced-motion";
 import { Container, Section } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton, PartialDataBanner } from "@/components/states/state-views";
 import { Panel, Text } from "@/design-system/primitives";
@@ -14,13 +11,40 @@ import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { DiscoveryFilters, ResultView, SearchMode } from "@/types/discovery";
 
-import { CompareTray } from "./compare-tray";
 import { SemanticFallbackBanner } from "./fallback-banner";
 import { countActiveFilters, type MultiFilterKey } from "./filter-config";
-import { DiscoveryFilterDrawer, DiscoveryFilterSidebar } from "./filter-panel";
 import { DiscoveryResultCard } from "./result-card";
 import { DiscoverySearchBar } from "./search-bar";
 import { ShowMore } from "./show-more";
+import { useDiscoveryStore } from "@/stores/discovery-store";
+
+// Loaded only when shown (spec 14 task 7): the filter sidebar on wide screens, the filter drawer
+// when it is first opened, the compare tray once something is added to it. A phone that never
+// opens the filters does not download the checkbox, slider and drawer code.
+const DiscoveryFilterSidebar = lazy(() =>
+  import("./filter-panel").then((mod) => ({ default: mod.DiscoveryFilterSidebar })),
+);
+const DiscoveryFilterDrawer = lazy(() =>
+  import("./filter-panel").then((mod) => ({ default: mod.DiscoveryFilterDrawer })),
+);
+const CompareTray = lazy(() =>
+  import("./compare-tray").then((mod) => ({ default: mod.CompareTray })),
+);
+
+const WIDE = "(min-width: 1024px)";
+
+/** True once the viewport is at least `lg` (after mount; false on the server). */
+function useWideScreen() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia(WIDE);
+    const update = () => setWide(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return wide;
+}
 
 export function DiscoveryExperience({
   mode,
@@ -43,10 +67,12 @@ export function DiscoveryExperience({
   });
   const [view, setView] = useState<ResultView>("grid");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerUsed, setDrawerUsed] = useState(false);
+  const wide = useWideScreen();
+  const comparing = useDiscoveryStore((s) => s.compare.length > 0);
 
   const query = useDiscoverySearch(filters);
   const activeCount = useMemo(() => countActiveFilters(filters), [filters]);
-  const gridVariants = useMotionVariants(stagger());
 
   const toggleMulti = (key: MultiFilterKey, value: string) =>
     setFilters((prev) => {
@@ -102,7 +128,10 @@ export function DiscoveryExperience({
             }
             onSortChange={(value) => setFilters((prev) => ({ ...prev, sort: value }))}
             onViewChange={setView}
-            onOpenFilters={() => setDrawerOpen(true)}
+            onOpenFilters={() => {
+              setDrawerUsed(true);
+              setDrawerOpen(true);
+            }}
           />
 
           {filters.mode === "services" ? (
@@ -113,12 +142,23 @@ export function DiscoveryExperience({
           ) : null}
 
           <div className="mt-6 flex gap-8">
-            <DiscoveryFilterSidebar {...filterProps} />
-            <DiscoveryFilterDrawer
-              {...filterProps}
-              open={drawerOpen}
-              onOpenChange={setDrawerOpen}
-            />
+            {wide ? (
+              <Suspense fallback={<div className="hidden w-72 shrink-0 lg:block" />}>
+                <DiscoveryFilterSidebar {...filterProps} />
+              </Suspense>
+            ) : (
+              // Keeps the column width on wide screens until the sidebar is mounted.
+              <div className="hidden w-72 shrink-0 lg:block" />
+            )}
+            {drawerUsed ? (
+              <Suspense fallback={null}>
+                <DiscoveryFilterDrawer
+                  {...filterProps}
+                  open={drawerOpen}
+                  onOpenChange={setDrawerOpen}
+                />
+              </Suspense>
+            ) : null}
 
             <div className="min-w-0 flex-1 space-y-4">
               {query.isFetching && !query.isPending ? (
@@ -150,11 +190,9 @@ export function DiscoveryExperience({
                     {data.mode_fallback ? <SemanticFallbackBanner /> : null}
 
                     {data.items.length > 0 ? (
-                      <motion.div
-                        initial="hidden"
-                        animate="visible"
-                        variants={gridVariants}
+                      <div
                         className={cn(
+                          "reveal-in",
                           "grid gap-4",
                           view === "grid" && "sm:grid-cols-2 2xl:grid-cols-3",
                           view === "list" && "grid-cols-1",
@@ -164,7 +202,7 @@ export function DiscoveryExperience({
                         {data.items.map((item) => (
                           <DiscoveryResultCard key={item.id} item={item} view={view} />
                         ))}
-                      </motion.div>
+                      </div>
                     ) : null}
 
                     <ShowMore
@@ -231,7 +269,11 @@ export function DiscoveryExperience({
           </div>
         </Container>
       </Section>
-      <CompareTray />
+      {comparing ? (
+        <Suspense fallback={null}>
+          <CompareTray />
+        </Suspense>
+      ) : null}
     </>
   );
 }
@@ -251,7 +293,11 @@ function QuickDeliveryFilter({
     { days: 2, label: tr("Within 48 hours") },
   ];
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={tr("Delivery time")}>
+    <div
+      className="mt-4 flex flex-wrap items-center gap-2"
+      role="group"
+      aria-label={tr("Delivery time")}
+    >
       <span className="text-sm text-muted-foreground">{tr("Quick Services")}:</span>
       {options.map((o) => (
         <Button

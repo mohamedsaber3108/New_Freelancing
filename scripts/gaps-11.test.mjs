@@ -73,7 +73,8 @@ test("consultation metering options match the server and the booking sends the c
 
 test("finishing a session needs 1 to 480 whole minutes; notes are trimmed, one per line, capped", () => {
   assert.equal(b.canCompleteConsultation("45"), true);
-  for (const m of ["0", "481", "", "4.5", "x"]) assert.equal(b.canCompleteConsultation(m), false, m);
+  assert.equal(b.canCompleteConsultation(""), true); // empty: the call measures it
+  for (const m of ["0", "481", "4.5", "x"]) assert.equal(b.canCompleteConsultation(m), false, m);
   assert.deepEqual(b.splitNotes(" one \n\n two\n"), ["one", "two"]);
   assert.equal(b.splitNotes(Array.from({ length: 40 }, (_, i) => `n${i}`).join("\n")).length, 30);
   assert.equal(b.splitNotes("y".repeat(900))[0].length, 500);
@@ -88,12 +89,15 @@ test("a slot must be in the future, end after it starts and last at most 8 hours
   assert.equal(b.canPublishSlot("", "", now), false);
 });
 
-test("consultation pages: both languages say payment is not switched on, and the recap is linked", () => {
+test("consultation pages: a pay button calls the pay endpoint, the text no longer says payment is off, and the recap is linked", () => {
   const page = read("src/features/buying/consultations-page.tsx");
   assert.match(page, /conWaitingPay/);
+  assert.match(page, /payConsultation/);
+  assert.match(read("src/services/buying.ts"), /consultations\/\$\{reference\}\/pay/);
+  for (const l of ["en", "ar"]) assert.doesNotMatch(buyingText[l].conWaitingPay, /not switched on|غير مفعّل/);
+  assert.ok(buyingText.en.conPay && buyingText.ar.conPay);
   assert.match(page, /consultation-outcome/);
   assert.ok(exists("src/routes/client.consultations.tsx") && exists("src/routes/freelancer.consultations.tsx"));
-  assert.match(buyingText.en.conWaitingPay, /not switched on/);
   assert.match(read("backend/apps/buying/urls.py"), /consultations\/mine/);
 });
 
@@ -160,7 +164,7 @@ test("interview buttons follow role and status", () => {
 });
 
 test("interview page links open in a new tab without the opener", () => {
-  assert.match(read("src/features/buying/interviews-page.tsx"), /rel="noopener noreferrer"/);
+  assert.match(read("src/features/buying/interview-row.tsx"), /rel="noopener noreferrer"/);
 });
 
 test("rehire and retainer show only to the client of an accepted project", () => {

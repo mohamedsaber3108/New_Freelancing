@@ -37,15 +37,13 @@ is the operator switch for test environments only.
 ## PDF, hourly billing, continuity
 
 - **PDF.** When both sign, `contracts.ensure_pdfs` makes an English and an Arabic PDF with
-  `apps/core/pdf.py` (Pillow, no new package) and stores them as platform files (`document` scope,
-  readable by the two parties). The SHA-256 of each PDF file is in `documents` and in the contract
-  JSON (`pdf`). Each signature also records `document_sha256`: the hash of the English agreement
-  PDF without the signature block, which both parties saw. `GET /contracts/<id>/pdf?lang=en|ar`
-  returns a short-lived download link and the hash. English PDFs have selectable text; Arabic
-  pages are drawn as page images (right to left, joined letters, but not selectable). Arabic needs
-  a font on the host: the image installs `fonts-dejavu-core` and `libraqm0`; set `PDF_FONT_PATH`
-  to use another. With no font signing still works, the `documents` list stays empty and the
-  `/pdf` route answers 503. `GET /contracts/<id>/document` (printable HTML) stays.
+  `apps/core/pdf.py` (reportlab, real selectable text, vendored Noto Naskh Arabic for the Arabic
+  copy) and stores them as platform files (`document` scope, readable by the two parties). The
+  SHA-256 of each PDF file is in `documents` and in the contract JSON (`pdf`). Each signature also
+  records `document_sha256`: the hash of the English agreement PDF without the signature block,
+  which both parties saw. `GET /contracts/<id>/pdf?lang=en|ar` returns a short-lived download
+  link and the hash. If a PDF cannot be made, signing still works, the `documents` list stays
+  empty and the `/pdf` route answers 503. `GET /contracts/<id>/document` (printable HTML) stays.
 - **Hourly billing.** Approval sets `billing_status = pending`; the `engagement.bill_timesheet`
   engine (queue `critical`) takes the amount from the client's funded balance with one balanced
   release posting (`timesheet:<uuid>`, fee and tax from the active `FeeSchedule`). A short balance
@@ -60,11 +58,20 @@ is the operator switch for test environments only.
   `fundsHeld` (funded milestones not settled). Ending a contract does not move money: the client is
   told, and the refund or release goes through Spec 06 and 09.
 
+## New versions and live milestones
+
+When both sign version n+1, `contracts.apply_to_live_milestones` changes the live milestones of the
+projects that used version n (matched by position). Settled milestones (released, refunded, accepted)
+never change. A funded milestone keeps its amount (the escrow holds it) but may be renamed: to add
+money, the new version adds a milestone. Unfunded milestones may change name, amount and due date.
+Extra milestones are created unfunded. Live milestones missing from the version are removed only when
+unfunded, untouched and without submissions. The same checks run when the version is drafted
+(`new_version` refuses with 409) and again at signing. The project budget is the sum of the new
+amounts. A due date moves only when the version changed that milestone's days.
+
 ## Not done
 
-- Applying a new contract version to live milestones.
-- Drag and drop uses the browser's own events (with select and button alternatives). dnd-kit needs
-  npm and is not installed.
+- Hourly contracts have no milestone list, so versions of them change terms only.
 
 ## Engines (queues in `engines.py`)
 

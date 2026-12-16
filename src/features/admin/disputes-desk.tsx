@@ -11,21 +11,14 @@
 import { Timeline } from "@/components/ui/timeline";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdminT } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
@@ -89,46 +82,81 @@ function Queue({ selected, onSelect }: { selected: string | null; onSelect: (id:
     >
       {(rows, count) => (
         <>
-          <Table data-testid="admin-disputes-table">
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("admin.disputes.col.project")}</TableHead>
-                <TableHead scope="col">{t("admin.disputes.col.stage")}</TableHead>
-                <TableHead scope="col">{t("admin.disputes.col.reason")}</TableHead>
-                <TableHead scope="col">{t("admin.disputes.col.amount")}</TableHead>
-                <TableHead scope="col">{t("admin.disputes.col.sla")}</TableHead>
-                <TableHead scope="col">{t("admin.disputes.col.opened")}</TableHead>
-                <TableHead scope="col">
-                  <span className="sr-only">{t("admin.col.actions")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((d) => (
-                <TableRow key={d.uuid} data-state={selected === d.uuid ? "selected" : undefined}>
-                  <TableCell>
-                    <bdi dir="auto">{d.project_label}</bdi>
-                  </TableCell>
-                  <TableCell>{codeLabel(t, "admin.disputes.status", d.status)}</TableCell>
-                  <TableCell>{codeLabel(t, "admin.disputes.reasonCode", d.reason_code)}</TableCell>
-                  <TableCell>
-                    <bdi dir="ltr">{d.amount}</bdi>
-                  </TableCell>
-                  <TableCell>
-                    <SlaBadge sla={d.sla} />
-                  </TableCell>
-                  <TableCell>
-                    <bdi>{formatDate(d.created_at)}</bdi>
-                  </TableCell>
-                  <TableCell>
-                    <Button variant="outline" size="sm" onClick={() => onSelect(d.uuid)}>
-                      {t("admin.disputes.open")}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            bare
+            testId="admin-disputes-table"
+            caption={t("admin.disputes.title")}
+            rows={rows}
+            rowId={(d) => String(d.uuid)}
+          rowClassName={(d) => (selected === d.uuid ? "bg-muted" : undefined)}
+            columns={[
+            {
+              id: "c0",
+              header: t("admin.disputes.col.project"),
+              cell: (d) => (
+                <>
+                  <bdi dir="auto">{d.project_label}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c1",
+              header: t("admin.disputes.col.stage"),
+              cell: (d) => (
+                <>
+                  {codeLabel(t, "admin.disputes.status", d.status)}
+                </>
+              ),
+            },
+            {
+              id: "c2",
+              header: t("admin.disputes.col.reason"),
+              cell: (d) => (
+                <>
+                  {codeLabel(t, "admin.disputes.reasonCode", d.reason_code)}
+                </>
+              ),
+            },
+            {
+              id: "c3",
+              header: t("admin.disputes.col.amount"),
+              cell: (d) => (
+                <>
+                  <bdi dir="ltr">{d.amount}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c4",
+              header: t("admin.disputes.col.sla"),
+              cell: (d) => (
+                <>
+                  <SlaBadge sla={d.sla} />
+                </>
+              ),
+            },
+            {
+              id: "c5",
+              header: t("admin.disputes.col.opened"),
+              cell: (d) => (
+                <>
+                  <bdi>{formatDate(d.created_at)}</bdi>
+                </>
+              ),
+            },
+            {
+              id: "c6",
+              header: t("admin.col.actions"),
+              cell: (d) => (
+                <>
+                  <Button variant="outline" size="sm" onClick={() => onSelect(d.uuid)}>
+                    {t("admin.disputes.open")}
+                  </Button>
+                </>
+              ),
+            },
+            ]}
+          />
           <Pager page={page} count={count} onPage={setPage} />
         </>
       )}

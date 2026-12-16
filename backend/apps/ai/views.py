@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.core.staff_actions import sensitive
 from apps.staffapi.permissions import IsStaffWithPermission
 
 from . import engines
@@ -264,6 +265,13 @@ class StaffDisputeSummaryView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "ai_run"
 
+    @sensitive(
+        "dispute.manage",
+        action="staff.ai.dispute_summary",
+        resource_type="dispute",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request):
         from rest_framework.exceptions import NotFound
 

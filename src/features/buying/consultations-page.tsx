@@ -1,9 +1,9 @@
 /**
  * Consultations (Spec 11 task 5): the sessions I booked, the sessions booked with me, the written
  * recap, how each was metered and billed, and for experts: publish a time slot and finish a call
- * (actual minutes and notes; per-minute sessions are billed for the minutes used and the rest is
- * refunded). Paying for a consultation is not switched on, so a booking stays "waiting for
- * payment" and the page says so instead of showing a made-up confirmation.
+ * (notes; per-minute sessions are billed for the minutes the call measured, or typed minutes when no
+ * call ran, and the rest is refunded). A booking stays "waiting for payment" until the client pays
+ * it with the pay button, which calls the pay endpoint; the amount is the server's price.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -30,8 +30,10 @@ function Row({ c, expert }: { c: Consultation; expert: boolean }) {
   const [notes, setNotes] = useState("");
   const refresh = () => void client.invalidateQueries({ queryKey: ["buying", "consultations"] });
   const cancel = useMutation({ mutationFn: () => buyingService.cancelConsultation(c.reference), onSuccess: refresh });
+  const pay = useMutation({ mutationFn: () => buyingService.payConsultation(c.reference), onSuccess: refresh });
   const complete = useMutation({
-    mutationFn: () => buyingService.completeConsultation(c.reference, Number(minutes), splitNotes(notes)),
+    mutationFn: () =>
+      buyingService.completeConsultation(c.reference, minutes.trim() === "" ? undefined : Number(minutes), splitNotes(notes)),
     onSuccess: refresh,
   });
   const money = (v: string) => formatMoney(Number(v), c.price.currency);
@@ -46,6 +48,7 @@ function Row({ c, expert }: { c: Consultation; expert: boolean }) {
         <bdi>{money(c.price.amount)}</bdi>
       </p>
       {c.status === "pending_payment" ? <p role="status">{b.conWaitingPay}</p> : null}
+      {c.minutesSource === "call" ? <p>{b.conMeasured}</p> : null}
       {c.billed !== null ? (
         <p>
           {b.conBilled}: <bdi>{money(c.billed)}</bdi>
@@ -63,6 +66,11 @@ function Row({ c, expert }: { c: Consultation; expert: boolean }) {
             <Link to="/consultation-outcome/$reference" params={{ reference: c.reference }}>
               {b.conRecap}
             </Link>
+          </Button>
+        ) : null}
+        {!expert && c.status === "pending_payment" ? (
+          <Button size="sm" disabled={pay.isPending} onClick={() => pay.mutate()}>
+            {b.conPay}
           </Button>
         ) : null}
         {!expert && (c.status === "pending_payment" || c.status === "confirmed") ? (
@@ -95,9 +103,9 @@ function Row({ c, expert }: { c: Consultation; expert: boolean }) {
           </div>
         </form>
       ) : null}
-      {(cancel.error ?? complete.error) ? (
+      {(cancel.error ?? complete.error ?? pay.error) ? (
         <p role="alert" className="text-destructive">
-          {toApiError(cancel.error ?? complete.error).message || b.failed}
+          {toApiError(cancel.error ?? complete.error ?? pay.error).message || b.failed}
         </p>
       ) : null}
     </Panel>

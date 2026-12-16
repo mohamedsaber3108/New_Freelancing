@@ -33,7 +33,7 @@ that is outside any security advisory range, then run the full backend test suit
 | django-unfold | 0.110.1 | Admin theme. Newer 0.111+ needs Python 3.13, so 0.110.1 is the newest for 3.12. |
 | django-storages | 1.14.4 | Object storage abstraction (S3-ready, local fallback). |
 | stripe | 11.4.1 | Stripe SDK, used only when `PAYMENT_GATEWAY=stripe`. |
-| httpx | 0.28.1 | HTTP client for the LLM provider (`AI_PROVIDER=llm`) and the Paymob adapter (`PAYMENT_GATEWAY=paymob`). No new package for spec 06. PDF invoices: no PDF library is installed, so invoices are printable HTML (see `apps/finance/invoices.py`). |
+| httpx | 0.28.1 | HTTP client for the LLM provider (`AI_PROVIDER=llm`) and the Paymob adapter (`PAYMENT_GATEWAY=paymob`). No new package for spec 06. Invoices and contracts are also written as PDFs (see the PDF rows below). |
 
 ## production.txt (adds to base)
 
@@ -63,6 +63,8 @@ The range is what `package.json` allows; the installed version is in `package-lo
 
 | Package | Range | Purpose | Licence |
 |---|---|---|---|
+| @dnd-kit/core | 6.3.1 | Task board drag and drop with pointer and keyboard sensors (Spec 08 task 7). Published 2024-12-05. Alternative: native HTML drag and drop (no keyboard path). Brings @dnd-kit/utilities 3.2.2 and @dnd-kit/accessibility 3.1.1 (MIT). | MIT |
+| @dnd-kit/sortable | 10.0.0 | Sortable lists for the task board columns. Published 2024-12-04. | MIT |
 | @fontsource/inter-tight | ^5.3.0 | Latin UI font, served from our own files (no remote font host). | OFL-1.1 |
 | @fontsource/readex-pro | ^5.3.0 | Arabic UI font, served from our own files. | OFL-1.1 |
 | @hookform/resolvers | ^5.2.2 | Connects zod schemas to react-hook-form. | MIT |
@@ -92,6 +94,7 @@ The range is what `package.json` allows; the installed version is in `package-lo
 | @radix-ui/react-toggle | ^1.1.10 | Accessible toggle primitive (Radix UI). | MIT |
 | @radix-ui/react-toggle-group | ^1.1.11 | Accessible toggle group primitive (Radix UI). | MIT |
 | @radix-ui/react-tooltip | ^1.2.8 | Accessible tooltip primitive (Radix UI). | MIT |
+| @resvg/resvg-js | ^2.6.2 | Server only: draws the generated Open Graph card (SVG from satori) to a 1200x630 PNG, `src/server/og-image.ts` (Spec 15 task 1). 2.6.2 published 2024-03-26; the newer 2.7.0 builds are alphas. Prebuilt native binary per platform (optional dependencies, about 2.5 MB for the one installed); not in the browser bundle. Alternative: @vercel/og (wraps the same two libraries plus a wasm build). | MPL-2.0 |
 | @tailwindcss/vite | ^4.2.1 | Tailwind CSS plugin for the Vite build. | MIT |
 | @tanstack/react-query | ^5.101.1 | Server-state cache, retries and polling for API calls. | MIT |
 | @tanstack/react-router | 1.170.18 | File-based, type-safe routing. | MIT |
@@ -116,6 +119,7 @@ The range is what `package.json` allows; the installed version is in `package-lo
 | react-hook-form | ^7.71.2 | Form state and validation. | MIT |
 | react-resizable-panels | ^4.6.5 | Resizable split panels. | MIT |
 | recharts | ^3.11.3 | Charts. | MIT |
+| satori | ^0.64.3 | Server only: lays out the Open Graph card (HTML/CSS-like tree to SVG) with the vendored Readex Pro fonts (`src/server/og-fonts/`, OFL-1.1, licence in `OFL.txt`). 0.64.3 published 2026-12-01 (0.65.0 of 2026-12-13 is under 7 days old). Loaded with a dynamic import only when a card is rendered; not in the browser bundle. Alternative: hand-written SVG (no text wrapping or Arabic shaping). | MPL-2.0 |
 | sonner | ^2.0.7 | Toast notifications. | MIT |
 | tailwind-merge | ^3.5.0 | Resolves conflicting Tailwind classes. | MIT |
 | tailwindcss | ^4.2.1 | Utility CSS framework and design tokens. | MIT |
@@ -177,3 +181,15 @@ Django 5.2.20 and redis 5.2.1.
 
 Spec 02 task 2.3 to 2.5 moved recharts 2 to 3, lucide-react 0.x to 1.x and zod 3 to 4. `@tanstack/zod-adapter`
 was removed: it supports zod 3 only, and the router now takes the zod 4 schema directly.
+
+## PDF with real text (spec 08 task 5, spec 06 task 10)
+
+| Package | Version | Purpose | Licence | Alternative | Runtime cost |
+|---|---|---|---|---|---|
+| reportlab | 5.1.0 | Writes the contract and invoice PDFs with an embedded font subset and a text map, so the text can be selected and searched. `invariant` mode keeps the bytes the same for the same input (the stored SHA-256 stays reproducible). Released 2026-10-22. 5.1.1 and later need Pillow 13, outside our `<13` range. | BSD-3-Clause | WeasyPrint (needs Pango and Cairo system libraries) | Pure Python plus Pillow. About 3 MB. |
+| arabic-reshaper | 3.1.0 | Joins Arabic letters into their connected forms before drawing. Released 2026-11-02. | MIT | none lighter | Pure Python. |
+| python-bidi | 0.6.12 | Puts mixed Arabic and Latin lines in visual order. Released 2026-10-20. | MIT | none lighter | Compiled wheel, small. |
+
+Font: `backend/assets/fonts/NotoNaskhArabic.ttf` (Noto Naskh Arabic, SIL Open Font License 1.1, text in
+`OFL.txt` beside it). Set `PDF_FONT_PATH` to use another Arabic-capable TrueType font. The Arabic font has no Latin
+letters, so Latin text and digits in an Arabic document are drawn with Helvetica.

@@ -36,7 +36,9 @@ export function estimateState(e: EstimateView): "open" | "priced" | "not_enough"
   return "other";
 }
 
+/** Empty minutes are fine: a call held in the app is measured by the server. Typed minutes are the fallback. */
 export function canCompleteConsultation(minutes: string): boolean {
+  if (minutes.trim() === "") return true;
   const n = Number(minutes);
   return Number.isInteger(n) && n >= 1 && n <= 480;
 }
@@ -99,6 +101,21 @@ export function interviewActions(i: { status: string; myRole: string }): string[
   if (i.status === "proposed") return i.myRole === "provider" ? ["pick", "decline", "cancel"] : ["cancel", "link"];
   if (i.status === "confirmed") return ["cancel", "link"];
   return [];
+}
+
+/**
+ * What the "Join" control does for one interview (Spec 11 task 8 / Spec 07 calls).
+ * call = open the call panel on the interview's room; link = open the pasted https link; null = hide.
+ * `callsOn` is the build flag (VITE_CALLS_ENABLED). Only a confirmed interview can be joined.
+ */
+export function interviewJoin(
+  i: { status: string; link: string; callRoomId?: string | null },
+  callsOn: boolean,
+): "call" | "link" | null {
+  if (i.status !== "confirmed") return null;
+  if (callsOn && i.callRoomId) return "call";
+  if (i.link.trim() !== "" && isHttps(i.link)) return "link";
+  return null;
 }
 
 export function canRehire(c: { myRole: string | null; completedProject?: boolean | undefined }): boolean {

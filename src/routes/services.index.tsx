@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { CTABanner, meta } from "@/components/marketing/page-kit";
+import { CTABanner } from "@/components/marketing/page-kit";
+import { listRoute } from "@/components/seo/catalog-head";
 import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/services/")({
-  head: () => meta("Services — fixed-scope work with a defined outcome", "Compare productised services with packages, delivery time, verification and proof, ranked against the outcome you need.", { path: "/services" }),
+  ...listRoute("services"),
   component: Page,
 });
 

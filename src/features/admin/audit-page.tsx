@@ -5,16 +5,9 @@
  */
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,41 +104,63 @@ export function AdminAuditPage() {
       <ListFrame query={query}>
         {(rows, count) => (
           <>
-            <Table data-testid="admin-audit-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("admin.ctl.fin.col.when")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.audit.col.actor")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.audit.f.action")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.audit.col.resource")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.audit.col.reason")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.uuid}>
-                    <TableCell>
-                      <bdi>{formatDate(r.created_at)}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi dir="ltr">{r.actor_id ? r.actor_id.slice(0, 8) : r.actor_type}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi dir="ltr">{r.action}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi dir="ltr">
-                        {r.resource_type}
-                        {r.resource_id ? ` ${r.resource_id.slice(0, 8)}` : ""}
-                      </bdi>
-                    </TableCell>
-                    <TableCell>
-                      <bdi dir="auto">{r.reason}</bdi>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              bare
+              testId="admin-audit-table"
+              caption={t("admin.ctl.audit.title")}
+              rows={rows}
+              rowId={(r) => String(r.uuid)}
+              columns={[
+              {
+                id: "c0",
+                header: t("admin.ctl.fin.col.when"),
+                cell: (r) => (
+                  <>
+                    <bdi>{formatDate(r.created_at)}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c1",
+                header: t("admin.ctl.audit.col.actor"),
+                cell: (r) => (
+                  <>
+                    <bdi dir="ltr">{r.actor_id ? r.actor_id.slice(0, 8) : r.actor_type}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c2",
+                header: t("admin.ctl.audit.f.action"),
+                cell: (r) => (
+                  <>
+                    <bdi dir="ltr">{r.action}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c3",
+                header: t("admin.ctl.audit.col.resource"),
+                cell: (r) => (
+                  <>
+                    <bdi dir="ltr">
+                      {r.resource_type}
+                      {r.resource_id ? ` ${r.resource_id.slice(0, 8)}` : ""}
+                    </bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c4",
+                header: t("admin.ctl.audit.col.reason"),
+                cell: (r) => (
+                  <>
+                    <bdi dir="auto">{r.reason}</bdi>
+                  </>
+                ),
+              },
+              ]}
+            />
             <Pager page={page} count={count} onPage={setPage} />
           </>
         )}

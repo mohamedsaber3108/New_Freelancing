@@ -6,7 +6,7 @@
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, InlineLoading } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
@@ -20,14 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdminT, type AdminMessageKey } from "@/i18n/admin";
 import { useI18n } from "@/i18n/provider";
@@ -259,40 +252,64 @@ export function AdminContentPage() {
       <ListFrame<HelpArticleRow> query={query}>
         {(rows, count) => (
           <>
-            <Table data-testid="admin-articles-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("admin.ctl.cms.f.title_en")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.cms.f.category")}</TableHead>
-                  <TableHead scope="col">{t("admin.col.status")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.cms.source")}</TableHead>
-                  <TableHead scope="col">{t("admin.ctl.fin.col.when")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.uuid}>
-                    <TableCell>
-                      <Button variant="link" className="h-auto p-0" onClick={() => setOpen(r.uuid)}>
-                        <bdi dir="auto">{r.title_en}</bdi>
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      <bdi dir="ltr">{r.category}</bdi>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={r.status === "published" ? "default" : "secondary"}>
-                        {codeLabel(t, "admin.ctl.cms.status", r.status)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{codeLabel(t, "admin.ctl.cms.source", r.source)}</TableCell>
-                    <TableCell>
-                      <bdi>{formatDate(r.updated_at)}</bdi>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              bare
+              testId="admin-articles-table"
+              caption={t("admin.ctl.cms.title")}
+              rows={rows}
+              rowId={(r) => String(r.uuid)}
+              columns={[
+              {
+                id: "c0",
+                header: t("admin.ctl.cms.f.title_en"),
+                cell: (r) => (
+                  <>
+                    <Button variant="link" className="h-auto p-0" onClick={() => setOpen(r.uuid)}>
+                      <bdi dir="auto">{r.title_en}</bdi>
+                    </Button>
+                  </>
+                ),
+              },
+              {
+                id: "c1",
+                header: t("admin.ctl.cms.f.category"),
+                cell: (r) => (
+                  <>
+                    <bdi dir="ltr">{r.category}</bdi>
+                  </>
+                ),
+              },
+              {
+                id: "c2",
+                header: t("admin.col.status"),
+                cell: (r) => (
+                  <>
+                    <Badge variant={r.status === "published" ? "default" : "secondary"}>
+                      {codeLabel(t, "admin.ctl.cms.status", r.status)}
+                    </Badge>
+                  </>
+                ),
+              },
+              {
+                id: "c3",
+                header: t("admin.ctl.cms.source"),
+                cell: (r) => (
+                  <>
+                    {codeLabel(t, "admin.ctl.cms.source", r.source)}
+                  </>
+                ),
+              },
+              {
+                id: "c4",
+                header: t("admin.ctl.fin.col.when"),
+                cell: (r) => (
+                  <>
+                    <bdi>{formatDate(r.updated_at)}</bdi>
+                  </>
+                ),
+              },
+              ]}
+            />
             <Pager page={page} count={count} onPage={setPage} />
           </>
         )}

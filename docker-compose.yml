@@ -3,11 +3,11 @@
 # Usage:  docker compose up -d --build     (site on http://<host>/  via nginx :80)
 services:
   db:
-    # Kept on the live image for the first release, so the deploy needs no collation check or
-    # REINDEX. pg_trgm and unaccent ship with this image; vector search stays off (migration
-    # search.0001 warns and continues without pgvector). Switching to pgvector/pgvector:pg16
-    # later is a separate, planned step: deploy/RUNBOOK.md "Moving the live db ...".
-    image: postgres:16-alpine
+    # pgvector provides the `vector` type for semantic search (spec 04). It keeps Postgres 16:
+    # an existing pgdata volume mounts unchanged. Before the first start on a live server, read
+    # deploy/RUNBOOK.md "Moving the live db": take a snapshot and check the collation (REINDEX
+    # may be needed after the glibc switch).
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: usam
       POSTGRES_USER: usam
@@ -173,6 +173,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      # The browser bundle reports errors with release = this commit (spec 13 task 6). Set GIT_SHA
+      # in .env, the same value the backend gets; deploy.sh exports it.
+      args:
+        VITE_GIT_SHA: ${GIT_SHA:-unknown}
     # SSR server calls the API same-origin (/api/v1) via nginx; nothing to publish directly.
     expose:
       - "3000"
@@ -271,6 +275,32 @@ services:
     depends_on:
       - prometheus
 
+  # Logs (spec 13 task 5): vector reads the app containers and sends JSON lines to loki.
+  # Retention comes from LOG_RETENTION_DAYS in .env (default 14). Grafana reads loki as a datasource.
+  loki:
+    profiles: ["observability"]
+    image: grafana/loki:3.5.0
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yml", "-config.expand-env=true"]
+    environment:
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-14}
+    volumes:
+      - ./deploy/observability/loki.yml:/etc/loki/loki.yml:ro
+      - lokidata:/loki
+    mem_limit: 256m
+
+  vector:
+    profiles: ["observability"]
+    image: timberio/vector:0.47.0-alpine
+    restart: unless-stopped
+    command: ["--config", "/etc/vector/vector.toml"]
+    volumes:
+      - ./deploy/observability/vector.toml:/etc/vector/vector.toml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 128m
+    depends_on:
+      - loki
+
   pgbouncer:
     profiles: ["pooling"]
     image: edoburu/pgbouncer:v1.26.0-p0
@@ -291,10 +321,31 @@ services:
       db:
         condition: service_healthy
 
+  # Optional antivirus (Spec 07 task 9). Start with `--profile clamav`, then set
+  # FILES_SCANNER=apps.files.scanning.ClamScanner. Needs about 1.5 GB RAM; the first start
+  # downloads signatures and takes a few minutes before clamd answers.
+  clamav:
+    profiles: ["clamav"]
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    expose:
+      - "3310"
+    volumes:
+      - clamdata:/var/lib/clamav
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
 volumes:
+  clamdata:
   pgdata:
   staticfiles:
   media:
   certbot_www:
   promdata:
   grafanadata:
+  lokidata:

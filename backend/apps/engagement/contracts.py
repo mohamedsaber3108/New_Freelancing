@@ -11,9 +11,8 @@ Signing is refused while any clause is unapproved, unless the operator sets
 CONTRACT_ALLOW_UNREVIEWED_SIGNING (default off).
 
 PDF: when a contract becomes active, `ensure_pdfs` renders an English and an Arabic PDF with
-apps.core.pdf (Pillow, no extra package) and stores them through apps.files. The SHA-256 of each
-PDF file is kept in `documents`. shortcut: Arabic pages are drawn as page images, so their text
-cannot be selected; move to a PDF library with font embedding when one is approved.
+apps.core.pdf (reportlab, real selectable text, vendored Noto Naskh Arabic for the Arabic copy) and
+stores them through apps.files. The SHA-256 of each PDF file is kept in `documents`.
 """
 
 from __future__ import annotations
@@ -550,8 +549,16 @@ def _activate(c: ContractRecord) -> None:
         c.finance_contract = fc
     c.save()
     if c.parent_id:
+        # Spec 08 task 4: the new version changes the live milestones before the project is
+        # relinked. A refusal here rolls the signature back (the whole signing is one transaction).
+        applied = apply_to_live_milestones(c)
         ContractRecord.objects.filter(pk=c.parent_id, status="active").update(status="superseded")
         Project.objects.filter(contract_id=c.parent_id).update(contract=c)
+        if any(applied.values()):
+            audit.record(
+                "contract.version_applied", resource_type="contract", resource_id=str(c.uuid),
+                after={"version": c.version, **applied},
+            )  # fmt: skip
     audit.record(
         "contract.activated", resource_type="contract", resource_id=str(c.uuid),
         after={"version": c.version},
@@ -567,6 +574,90 @@ def _activate(c: ContractRecord) -> None:
             u, "contract.active", c.uuid,
             ("Contract signed by both parties", c.title), ("وقّع الطرفان العقد", c.title),
         )  # fmt: skip
+
+
+def _is_settled(m: Milestone) -> bool:
+    return m.payment in ("released", "refunded") or m.acceptance == "accepted"
+
+
+@transaction.atomic
+def apply_to_live_milestones(c: ContractRecord, *, dry_run: bool = False) -> dict:
+    """Make the live milestones of the parent's projects match version `c` (Spec 08 task 4).
+
+    Milestones are matched by position. Rules, so that money and history are never rewritten:
+    - a settled milestone (released, refunded or accepted) must stay as it is;
+    - a funded milestone keeps its amount (the escrow holds it); its name and due date may change.
+      To add money, the new version adds another milestone;
+    - an unfunded milestone may change name, amount and due date;
+    - extra milestones in the version are created unfunded;
+    - live milestones missing from the version are removed only when unfunded, untouched and
+      without submissions. Otherwise the version is refused.
+    `dry_run=True` runs every check and writes nothing. Hourly contracts have no milestone list.
+    Returns {"updated": n, "created": n, "removed": n}.
+    """
+    out = {"updated": 0, "created": 0, "removed": 0}
+    if not c.parent_id or c.billing_mode == "hourly":
+        return out
+    today = date.today()
+    wanted = [
+        (m["name"], Decimal(str(m["amount"])), m.get("days") or 0) for m in (c.milestones or [])
+    ]
+    before = [m.get("days") or 0 for m in (c.parent.milestones if c.parent_id else [])]
+    projects = Project.objects.select_for_update().filter(contract_id=c.parent_id)
+    for project in projects:
+        live = list(project.milestones.select_for_update().order_by("position", "created_at"))
+        for i, (name, amount, days) in enumerate(wanted):
+            due = today + timedelta(days=days) if days else None
+            if i >= len(live):
+                out["created"] += 1
+                if not dry_run:
+                    Milestone.objects.create(
+                        project=project, name=name, amount=amount, currency=c.currency,
+                        due=due, payment="unfunded", acceptance="pending", position=i,
+                    )  # fmt: skip
+                continue
+            m = live[i]
+            if _is_settled(m) and (m.name != name or m.amount != amount):
+                raise ContractRefused(
+                    f"Milestone {i + 1} is already paid or accepted, so it cannot change. "
+                    "Add a new milestone instead."
+                )
+            if _is_settled(m):
+                continue
+            if m.payment == "funded" and m.amount != amount:
+                raise ContractRefused(
+                    f"Milestone {i + 1} is funded, so its amount cannot change. "
+                    "Add a new milestone for the extra amount."
+                )
+            # The due date moves only when the version changed this milestone's days. Otherwise
+            # "days from signing" would push every unchanged milestone later.
+            days_changed = bool(days) and (i >= len(before) or before[i] != days)
+            if (m.name, m.amount) != (name, amount) or days_changed:
+                out["updated"] += 1
+                if not dry_run:
+                    m.name, m.amount = name, amount
+                    fields = ["name", "amount", "updated_at"]
+                    if days_changed:
+                        m.due = due
+                        fields.append("due")
+                    m.save(update_fields=fields)
+        for m in live[len(wanted) :]:
+            removable = (
+                m.payment == "unfunded" and m.acceptance == "pending" and m.progress == 0
+                and not m.submissions.exists()
+            )  # fmt: skip
+            if not removable:
+                raise ContractRefused(
+                    f"Milestone '{m.name}' has money or work on it, so the new version cannot "
+                    "remove it."
+                )
+            out["removed"] += 1
+            if not dry_run:
+                m.delete()
+        if not dry_run:
+            project.budget_amount = sum((a for _, a, _ in wanted), ZERO)
+            project.save(update_fields=["budget_amount", "updated_at"])
+    return out
 
 
 # ── versions through change requests ─────────────────────────────────────────────
@@ -615,6 +706,9 @@ def new_version(contract: ContractRecord, user, change: ChangeRequest, *, milest
         new.content = assemble_with(old, new)
         new.legal_review_required = any(c["legal_review_required"] for c in new.content)
         new.save()
+        # Refuse now, not at signing, a version that cannot be applied to the live milestones.
+        # Raising rolls back the draft created above.
+        apply_to_live_milestones(new, dry_run=True)
         audit.record(
             "contract.version_drafted", resource_type="contract", resource_id=str(new.uuid),
             after={"version": new.version, "change_request": str(change.uuid)}, actor=user,

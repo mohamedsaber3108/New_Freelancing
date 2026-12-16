@@ -4,13 +4,15 @@ import { useState } from "react";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
 import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel, StatCard } from "@/design-system/primitives";
 import { DownloadIcon, downloadText } from "@/features/freelancer/growth";
 import { FreelancerShell, Section } from "@/features/freelancer/kit";
+import { PayoutDestinationsView } from "@/features/freelancer/payout-destinations";
 import { useEarningsSummary } from "@/hooks/use-freelancer";
 import { useI18n } from "@/i18n/provider";
-import { toApiError } from "@/services/api-client";
+import { IS_MOCK_TRANSPORT, toApiError } from "@/services/api-client";
 import { freelancerService } from "@/services";
 
 export const Route = createFileRoute("/freelancer/earnings")({
@@ -81,44 +83,54 @@ function EarningsPage() {
               title={tr("Year by year")}
               description={tr("Earned is after platform fees. Use the CSV for your tax records.")}
             >
-              <Panel className="overflow-x-auto">
-                <table className="w-full min-w-[40rem] text-sm">
-                  <thead>
-                    <tr className="border-b border-border text-xs uppercase tracking-[0.08em] text-muted-foreground">
-                      <th scope="col" className="py-2 text-start">{tr("Year")}</th>
-                      <th scope="col" className="py-2 text-end">{tr("Gross")}</th>
-                      <th scope="col" className="py-2 text-end">{tr("Platform fees")}</th>
-                      <th scope="col" className="py-2 text-end">{tr("Earned")}</th>
-                      <th scope="col" className="py-2 text-end">{tr("Paid out")}</th>
-                      <th scope="col" className="py-2 text-end">{tr("CSV")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {data.years.map((row) => (
-                      <tr key={`${row.year}-${row.currency}`}>
-                        <td className="py-3 font-medium">
-                          <bdi>{row.year}</bdi> · {row.currency}
-                        </td>
-                        <td className="py-3 text-end"><MoneyAmount amount={row.gross} currency={row.currency} /></td>
-                        <td className="py-3 text-end"><MoneyAmount amount={row.fees} currency={row.currency} /></td>
-                        <td className="py-3 text-end font-medium"><MoneyAmount amount={row.earned} currency={row.currency} /></td>
-                        <td className="py-3 text-end"><MoneyAmount amount={row.paidOut} currency={row.currency} /></td>
-                        <td className="py-3 text-end">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={busyYear === row.year}
-                            onClick={() => void exportYear(row.year)}
-                          >
-                            <DownloadIcon />
-                            {busyYear === row.year ? tr("Preparing…") : tr("Export")}
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </Panel>
+              <DataTable
+                rows={data.years}
+                rowId={(row) => `${row.year}-${row.currency}`}
+                caption={tr("Year by year")}
+                searchPlaceholder={tr("Search")}
+                columns={[
+                  {
+                    id: "year",
+                    header: tr("Year"),
+                    value: (row) => `${row.year} ${row.currency}`,
+                    cell: (row) => (
+                      <span className="font-medium">
+                        <bdi>{row.year}</bdi> · {row.currency}
+                      </span>
+                    ),
+                  },
+                  { id: "gross", header: tr("Gross"), className: "text-end", value: (row) => row.gross, cell: (row) => <MoneyAmount amount={row.gross} currency={row.currency} /> },
+                  { id: "fees", header: tr("Platform fees"), className: "text-end", value: (row) => row.fees, cell: (row) => <MoneyAmount amount={row.fees} currency={row.currency} /> },
+                  {
+                    id: "earned",
+                    header: tr("Earned"),
+                    className: "text-end",
+                    value: (row) => row.earned,
+                    cell: (row) => (
+                      <span className="font-medium">
+                        <MoneyAmount amount={row.earned} currency={row.currency} />
+                      </span>
+                    ),
+                  },
+                  { id: "paidOut", header: tr("Paid out"), className: "text-end", value: (row) => row.paidOut, cell: (row) => <MoneyAmount amount={row.paidOut} currency={row.currency} /> },
+                  {
+                    id: "csv",
+                    header: tr("CSV"),
+                    className: "text-end",
+                    cell: (row) => (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busyYear === row.year}
+                        onClick={() => void exportYear(row.year)}
+                      >
+                        <DownloadIcon />
+                        {busyYear === row.year ? tr("Preparing…") : tr("Export")}
+                      </Button>
+                    ),
+                  },
+                ]}
+              />
               {failed ? (
                 <p role="alert" className="mt-2 text-sm text-error">
                   {failed}
@@ -132,6 +144,12 @@ function EarningsPage() {
           </div>
         )}
       </AsyncState>
+      {/* Outside the balances: a new freelancer with no earnings yet still needs to add an account. */}
+      {IS_MOCK_TRANSPORT ? null : (
+        <div className="mt-8">
+          <PayoutDestinationsView />
+        </div>
+      )}
     </FreelancerShell>
   );
 }

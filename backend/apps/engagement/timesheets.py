@@ -274,7 +274,7 @@ def bill(timesheet_pk) -> str:
             ts.billing_status = "none"
             ts.save(update_fields=["billing_status", "updated_at"])
             return ts.billing_status
-        schedule = FeeSchedule.active()
+        schedule = FeeSchedule.for_user(c.owner_user)
         cent = Decimal("0.01")
         fee = (ts.amount * schedule.platform_fee_pct / 100).quantize(cent, ROUND_HALF_UP)
         tax = (ts.amount * schedule.tax_pct / 100).quantize(cent, ROUND_HALF_UP)

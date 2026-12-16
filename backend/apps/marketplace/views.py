@@ -176,7 +176,9 @@ class FreelancerServicesView(APIView):
     def get(self, request):
         provider = _caller_provider(request.user)
         qs = (
-            Service.objects.filter(provider=provider).prefetch_related("packages", "addons")
+            Service.objects.filter(provider=provider).prefetch_related(
+                "packages", "addons", "moderation"
+            )
             if provider
             else Service.objects.none()
         )

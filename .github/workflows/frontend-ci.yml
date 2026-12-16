@@ -57,8 +57,9 @@ jobs:
         env:
           VITE_USE_REAL_API: "true"
 
-      # No unit-test runner exists in package.json yet, so there is no test step.
-      # The Playwright specs run in e2e-ci.yml.
+      # Every scripts/*.test.mjs file (node:test). The Playwright specs run in e2e-ci.yml.
+      - name: Unit tests
+        run: npm run test:unit
 
       # shortcut: report only. The baseline has 5 critical and 3 high findings (tanstack start,
       # seroval, source-map-js, zod). Remove continue-on-error once a dependency PR clears them.
@@ -96,9 +97,8 @@ jobs:
           SECRET_KEY: ci-secret-key-not-for-production
 
   # Spec 14 task 7: Lighthouse CI on five public routes of a production build served locally.
-  # shortcut: report only (continue-on-error). The first local run failed every budget (see
-  # docs/lighthouse-plan.md), so the gate blocks only after the baseline is fixed. Remove
-  # continue-on-error then.
+  # Blocking: the final measured run passes the LCP, CLS and script-size budgets.
+  # Results and before/after numbers are in docs/lighthouse-plan.md.
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -122,7 +122,6 @@ jobs:
           NITRO_PRESET: node-server
 
       - name: Lighthouse CI
-        continue-on-error: true
         run: npm run lhci
 
       - name: Upload Lighthouse reports

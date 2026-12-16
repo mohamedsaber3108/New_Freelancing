@@ -298,6 +298,8 @@ def test_adding_a_destination_needs_step_up_and_starts_in_cooldown():
     listed = auth(user).get("/api/v1/finance/payout-destinations").json()["data"]["results"]
     assert listed[0]["mask"] == "•••• 4321" and "reference" not in listed[0]
     assert "acct-ref-1" not in str(listed)
+    # The list tells the screen when the hold ends, so it need not guess the number of hours.
+    assert listed[0]["cooldownUntil"] and listed[0]["active"] is False
     # Another user sees none of it.
     assert (
         auth(UserFactory()).get("/api/v1/finance/payout-destinations").json()["data"]["results"]

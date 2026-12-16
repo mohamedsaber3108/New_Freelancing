@@ -16,7 +16,18 @@ from apps.ai.adapters import AdapterError, AdapterRequest
 from apps.ai.adapters.anthropic_adapter import AnthropicAdapter
 from apps.ai.models import AIBudgetUsage, AICall, AIEngineConfig, AIPricing
 from apps.ai.redact import redact, redact_obj
-from apps.ai.schema import Enum, Int, List, Num, Obj, SchemaError, Str, to_json_schema, validate
+from apps.ai.schema import (
+    Bool,
+    Enum,
+    Int,
+    List,
+    Num,
+    Obj,
+    SchemaError,
+    Str,
+    to_json_schema,
+    validate,
+)
 from tests.ai_helpers import FakeAdapter
 from tests.factories import UserFactory
 
@@ -105,6 +116,60 @@ def test_schema_enum_list_int_and_json_schema():
             validate(s, bad)
     js = to_json_schema(s)
     assert js["required"] == ["k", "n", "xs"] and js["additionalProperties"] is False
+
+
+def test_engine_schemas_are_pydantic_v2_models_with_a_plain_provider_schema():
+    import importlib
+    import pkgutil
+
+    from pydantic import BaseModel
+
+    import apps.ai.dalel as pkg
+    from apps.ai.dalel.base import ENGINES
+
+    for m in pkgutil.iter_modules(pkg.__path__):
+        importlib.import_module(f"apps.ai.dalel.{m.name}")
+    assert len(ENGINES) >= 10
+    allowed = {"type", "properties", "required", "items", "enum", "anyOf", "additionalProperties"}
+
+    for name, engine in ENGINES.items():
+        assert issubclass(engine.schema, BaseModel), name
+        stack = [to_json_schema(engine.schema)]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                assert set(node) - {"properties"} <= allowed, (name, set(node))
+                stack.extend(node.get("properties", {}).values())
+                for key in ("items", "additionalProperties"):
+                    if isinstance(node.get(key), dict):
+                        stack.append(node[key])
+                stack.extend(node.get("anyOf", []))
+
+
+def test_schema_nullable_nested_optional_and_key_names_that_shadow_model_attributes():
+    s = Obj(
+        {
+            "schema": Str(),  # would shadow BaseModel.schema without the alias
+            "json": Int(nullable=True),
+            "inner": Obj({"flag": Bool()}),
+            "maybe": Str(required=False),
+        }
+    )
+    ok = validate(s, {"schema": " a ", "json": None, "inner": {"flag": True, "z": 1}})
+    assert ok == {"schema": "a", "json": None, "inner": {"flag": True}}  # unset optional is omitted
+    for bad in (
+        {"schema": "a", "json": 1, "inner": {"flag": 1}},  # 1 is not a boolean
+        {"schema": None, "json": 1, "inner": {"flag": True}},  # null in a non-null slot
+        {"schema": "a", "json": True, "inner": {"flag": True}},  # a boolean is not an int
+        {"schema": "a", "json": 1, "inner": "x"},
+        {"schema": "a", "json": 1},  # missing required
+        "not an object",
+    ):
+        with pytest.raises(SchemaError):
+            validate(s, bad)
+    js = to_json_schema(s)
+    assert js["properties"]["json"] == {"anyOf": [{"type": "integer"}, {"type": "null"}]}
+    assert js["required"] == ["schema", "json", "inner"]
 
 
 # ── redaction ──────────────────────────────────────────────────────────────────

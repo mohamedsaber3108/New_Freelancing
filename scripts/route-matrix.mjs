@@ -32,6 +32,7 @@ export const OVERRIDES = {
   "/__root": ["hidden", "Root layout, not a page"],
   "/oauth/google/callback": ["hidden", "OAuth redirect target, never linked"],
   "/sitemap.xml": ["hidden", "Generated XML file"],
+  "/og/$kind/$ident": ["hidden", "Generated Open Graph PNG for crawlers"],
   "/forbidden": ["hidden", "Error page"],
   "/maintenance": ["hidden", "Error page"],
   "/offline": ["hidden", "Error page"],
@@ -47,7 +48,7 @@ export const OVERRIDES = {
   "/enterprise/compliance": ["real", "On request: compliance not built; page offers a support request"],
   "/enterprise/workforce": ["real", "On request: workforce register not built; page offers a support request"],
   // Booking and recap are served; paying for a consultation is not built yet (booking waits).
-  "/experts/$expertId/book": ["partial", "Booking served; consultation payment not built, booking stays unpaid"],
+  "/experts/$expertId/book": ["partial", "Booking served; the client pays from /client/consultations"],
 };
 
 const read = (p) => readFileSync(p, "utf8");
@@ -202,6 +203,8 @@ function renderMd(rows) {
     "- partial: some of its API paths are served by the backend, some are not.",
     "- mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.",
     "- hidden: technical or transitional page, never linked from navigation.",
+    "",
+    "Spec deviation (Spec 14 task 1): the spec reads homepage metrics from `/staff/metrics`. That endpoint is staff-only, so the public homepage reads `/public/homepage-metrics` instead. It returns only counts at or above the minimum sample (30) and the page hides every number below it. The example case studies carry no figures.",
     "",
     `Totals: real ${count("real")}, partial ${count("partial")}, mock ${count("mock")}, hidden ${count("hidden")} (of ${rows.length} files).`,
     "",

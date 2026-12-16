@@ -492,7 +492,9 @@ class StaffConfigView(StaffWriteView):
                 {"detail": "Send at least one setting."}, status=http.HTTP_400_BAD_REQUEST
             )
         with transaction.atomic():
-            current = FeeSchedule.objects.select_for_update().filter(is_active=True).first()
+            current = (
+                FeeSchedule.objects.select_for_update().filter(is_active=True, plan="").first()
+            )
             base = current or FeeSchedule(name="default")
             before = _fee_values(base)
             values = {k: getattr(base, k) for k in FEE_LIMITS} | clean

@@ -16,55 +16,9 @@ import type {
   WorkMode,
 } from "@/types/discovery";
 
+import { industryPool, languagePool, places, skillPool } from "@/features/discovery/filter-options";
+
 const usd = (amount: number): Money => ({ amount, currency: "USD" });
-
-const skillPool = [
-  "React",
-  "Next.js",
-  "Django",
-  "Node.js",
-  "Data engineering",
-  "dbt",
-  "Experimentation",
-  "Lifecycle marketing",
-  "Brand identity",
-  "Design systems",
-  "UX research",
-  "SEO",
-  "Paid media",
-  "Shopify",
-  "Automation",
-  "LLM engineering",
-  "Security",
-  "Cloud infrastructure",
-  "Financial modelling",
-  "Copywriting",
-];
-
-const industryPool = [
-  "E-commerce",
-  "Fintech",
-  "Healthcare",
-  "Education",
-  "Logistics",
-  "Real estate",
-  "Media",
-  "Public sector",
-  "SaaS",
-];
-
-const languagePool = ["English", "Arabic", "French", "German", "Spanish"];
-
-const places = [
-  { location: "Cairo, EG", country: "Egypt", timezone: "GMT+3" },
-  { location: "Riyadh, SA", country: "Saudi Arabia", timezone: "GMT+3" },
-  { location: "Dubai, AE", country: "United Arab Emirates", timezone: "GMT+4" },
-  { location: "Amman, JO", country: "Jordan", timezone: "GMT+3" },
-  { location: "Berlin, DE", country: "Germany", timezone: "GMT+1" },
-  { location: "London, UK", country: "United Kingdom", timezone: "GMT+0" },
-  { location: "Lisbon, PT", country: "Portugal", timezone: "GMT+0" },
-  { location: "Austin, US", country: "United States", timezone: "GMT-6" },
-];
 
 const availabilities: Availability[] = ["available", "limited", "booked", "available"];
 const verifications: VerificationLevel[] = ["identity", "business", "enterprise", "email"];
@@ -492,14 +446,6 @@ const datasets: Record<string, DiscoveryItem[]> = {
 };
 
 export const allDiscoveryItems = Object.values(datasets).flat();
-
-export const discoveryFilterOptions = {
-  skills: skillPool,
-  industries: industryPool,
-  languages: languagePool,
-  countries: places.map((p) => p.country),
-  timezones: Array.from(new Set(places.map((p) => p.timezone))),
-};
 
 function matchesQuery(item: DiscoveryItem, query: string) {
   const haystack = [

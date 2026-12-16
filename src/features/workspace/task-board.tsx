@@ -1,9 +1,27 @@
 /**
- * Task board. Cards move by native HTML drag and drop (no extra package) and by buttons, so the
- * board works with a keyboard and a screen reader: "Move to <column>", "Move up", "Move down".
+ * Task board. Cards move with dnd-kit (pointer and keyboard sensors, screen reader announcements
+ * in the page language) and with buttons: "Move to <column>", "Move up", "Move down".
  * Every move is one PATCH with the column and the position.
  */
+import {
+  closestCorners,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { useState } from "react";
+
+import { resolveDrop } from "./board-drop";
 
 import { AsyncState, CardSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
@@ -15,6 +33,11 @@ import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type Board, type Task } from "@/services/engagement";
 
 type Column = Board["columns"][number];
+
+function taskTitle(board: Board, id: string | number) {
+  for (const c of board.columns) for (const t of c.cards) if (t.id === String(id)) return t.title;
+  return "";
+}
 
 function assigneeLabel(w: WsText, a: Task["assignee"]) {
   return a === "client" ? w.assigneeClient : a === "provider" ? w.assigneeProvider : w.assigneeNone;
@@ -43,16 +66,39 @@ function Card({
   onDelete: () => void;
   onLink: (milestoneId: string | null) => void;
 }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: task.id });
   return (
     <li
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/plain", task.id);
-        e.dataTransfer.effectAllowed = "move";
+      ref={setNodeRef}
+      style={{
+        transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+        transition,
       }}
-      className="space-y-2 rounded-md border border-border bg-background p-3 text-sm shadow-sm"
+      className={`space-y-2 rounded-md border border-border bg-background p-3 text-sm shadow-sm ${
+        isDragging ? "opacity-60" : ""
+      }`}
     >
-      <p className="font-medium">{task.title}</p>
+      <div className="flex items-start gap-2">
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          aria-label={`${w.dragHandle}: ${task.title}`}
+          className="cursor-grab touch-none rounded px-1 text-muted-foreground focus-visible:outline focus-visible:outline-2"
+          {...attributes}
+          {...listeners}
+        >
+          ⠿
+        </button>
+        <p className="font-medium">{task.title}</p>
+      </div>
       <p className="text-xs text-muted-foreground">
         {w.assignee}: {assigneeLabel(w, task.assignee)}
         {task.due ? ` · ${w.due} ${task.due}` : ""}
@@ -88,10 +134,22 @@ function Card({
             ))}
           </select>
         </label>
-        <Button size="sm" variant="outline" disabled={index === 0} onClick={() => onMove(col.id, index - 1)} aria-label={`${w.moveUp}: ${task.title}`}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={index === 0}
+          onClick={() => onMove(col.id, index - 1)}
+          aria-label={`${w.moveUp}: ${task.title}`}
+        >
           ↑
         </Button>
-        <Button size="sm" variant="outline" disabled={index === count - 1} onClick={() => onMove(col.id, index + 1)} aria-label={`${w.moveDown}: ${task.title}`}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={index === count - 1}
+          onClick={() => onMove(col.id, index + 1)}
+          aria-label={`${w.moveDown}: ${task.title}`}
+        >
           ↓
         </Button>
         <Button size="sm" variant="ghost" onClick={onDelete}>
@@ -99,6 +157,15 @@ function Card({
         </Button>
       </div>
     </li>
+  );
+}
+
+function ColumnPanel({ col, children }: { col: Column; children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({ id: col.id });
+  return (
+    <Panel ref={setNodeRef} className={`space-y-2 ${isOver ? "ring-2 ring-primary" : ""}`}>
+      {children}
+    </Panel>
   );
 }
 
@@ -113,13 +180,17 @@ export function TaskBoard({
   const w = wsFor(locale);
   const board = useBoard(projectId);
   const [title, setTitle] = useState("");
-  const [overCol, setOverCol] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const add = useEngagementMutation((b: { title: string; columnId?: string }) =>
     engagementService.addTask(projectId, b),
   );
   const patch = usePatchTask(projectId);
   const del = useEngagementMutation((id: string) => engagementService.deleteTask(projectId, id));
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   const move = (id: string, columnId: string, position: number) =>
     patch.mutate({ id, body: { columnId, position } }, { onSuccess: () => setStatus(w.moved) });
@@ -153,46 +224,61 @@ export function TaskBoard({
       ) : null}
       <AsyncState query={board} skeleton={<CardSkeleton rows={3} />}>
         {(data) => (
-          <div className="grid gap-3 md:grid-cols-3">
-            {data.columns.map((col) => (
-              <Panel
-                key={col.id}
-                className={`space-y-2 ${overCol === col.id ? "ring-2 ring-primary" : ""}`}
-                onDragOver={(e: React.DragEvent) => {
-                  e.preventDefault();
-                  setOverCol(col.id);
-                }}
-                onDragLeave={() => setOverCol(null)}
-                onDrop={(e: React.DragEvent) => {
-                  e.preventDefault();
-                  setOverCol(null);
-                  const id = e.dataTransfer.getData("text/plain");
-                  if (id) move(id, col.id, col.cards.length);
-                }}
-              >
-                <h4 className="text-sm font-semibold">
-                  {col.name} <span className="text-muted-foreground">({col.cards.length})</span>
-                </h4>
-                <ul className="space-y-2" aria-label={col.name}>
-                  {col.cards.map((t, i) => (
-                    <Card
-                      key={t.id}
-                      task={t}
-                      col={col}
-                      columns={data.columns}
-                      index={i}
-                      count={col.cards.length}
-                      milestones={milestones}
-                      w={w}
-                      onMove={(columnId, pos) => move(t.id, columnId, pos)}
-                      onDelete={() => del.mutate(t.id)}
-                      onLink={(milestoneId) => patch.mutate({ id: t.id, body: { milestoneId } })}
-                    />
-                  ))}
-                </ul>
-              </Panel>
-            ))}
-          </div>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCorners}
+            accessibility={{
+              screenReaderInstructions: { draggable: w.dragInstructions },
+              announcements: {
+                onDragStart: ({ active }) => `${w.dragHandle}: ${taskTitle(data, active.id)}`,
+                onDragOver: () => undefined,
+                onDragEnd: () => w.moved,
+                onDragCancel: () => undefined,
+              },
+            }}
+            onDragEnd={(e: DragEndEvent) => {
+              const target = resolveDrop(
+                data.columns,
+                String(e.active.id),
+                e.over ? String(e.over.id) : null,
+              );
+              if (target) move(String(e.active.id), target.columnId, target.position);
+            }}
+          >
+            <div className="grid gap-3 md:grid-cols-3">
+              {data.columns.map((col) => (
+                <ColumnPanel key={col.id} col={col}>
+                  <h4 className="text-sm font-semibold">
+                    {col.name} <span className="text-muted-foreground">({col.cards.length})</span>
+                  </h4>
+                  <SortableContext
+                    items={col.cards.map((t) => t.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <ul className="min-h-12 space-y-2" aria-label={col.name}>
+                      {col.cards.map((t, i) => (
+                        <Card
+                          key={t.id}
+                          task={t}
+                          col={col}
+                          columns={data.columns}
+                          index={i}
+                          count={col.cards.length}
+                          milestones={milestones}
+                          w={w}
+                          onMove={(columnId, pos) => move(t.id, columnId, pos)}
+                          onDelete={() => del.mutate(t.id)}
+                          onLink={(milestoneId) =>
+                            patch.mutate({ id: t.id, body: { milestoneId } })
+                          }
+                        />
+                      ))}
+                    </ul>
+                  </SortableContext>
+                </ColumnPanel>
+              ))}
+            </div>
+          </DndContext>
         )}
       </AsyncState>
     </div>

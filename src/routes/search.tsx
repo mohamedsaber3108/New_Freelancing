@@ -1,18 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 
 import { CTABanner, meta } from "@/components/marketing/page-kit";
+import { validateSearchParams } from "@/features/discovery/search-params";
 import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 import type { SearchMode } from "@/types/discovery";
 
-const searchSchema = z.object({
-  q: z.string().default("").catch(""),
-  mode: z.string().default("talent").catch("talent"),
-});
-
 export const Route = createFileRoute("/search")({
-  validateSearch: searchSchema,
+  validateSearch: validateSearchParams,
   head: () =>
     meta(
       "Search — talent, services, solutions, teams and experts in one place",
@@ -24,7 +19,7 @@ export const Route = createFileRoute("/search")({
 const modes: SearchMode[] = ["talent", "services", "solutions", "teams", "experts"];
 
 function SearchPage() {
-  const { q, mode } = Route.useSearch();
+  const { q = "", mode = "talent" } = Route.useSearch();
   const safeMode = modes.includes(mode as SearchMode) ? (mode as SearchMode) : "talent";
 
   return (

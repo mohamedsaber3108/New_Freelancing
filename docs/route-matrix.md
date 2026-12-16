@@ -8,7 +8,9 @@ Navigation hides `mock` routes when the app talks to the real API (see `src/navi
 - mock: it calls API paths and the backend serves none of them; data exists only in the mock adapter.
 - hidden: technical or transitional page, never linked from navigation.
 
-Totals: real 184, partial 2, mock 27, hidden 11 (of 224 files).
+Spec deviation (Spec 14 task 1): the spec reads homepage metrics from `/staff/metrics`. That endpoint is staff-only, so the public homepage reads `/public/homepage-metrics` instead. It returns only counts at or above the minimum sample (30) and the page hides every number below it. The example case studies carry no figures.
+
+Totals: real 189, partial 2, mock 22, hidden 12 (of 225 files).
 
 | Route | File | Status | Reason |
 | --- | --- | --- | --- |
@@ -103,23 +105,23 @@ Totals: real 184, partial 2, mock 27, hidden 11 (of 224 files).
 | `/discover/proposal` | `src/routes/discover.proposal.tsx` | real | All API paths served by backend |
 | `/discover/shortlist` | `src/routes/discover.shortlist.tsx` | real | All API paths served by backend |
 | `/documents` | `src/routes/documents.tsx` | real | All API paths served by backend |
-| `/enterprise/analytics` | `src/routes/enterprise.analytics.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
-| `/enterprise/assignments` | `src/routes/enterprise.assignments.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/enterprise/analytics` | `src/routes/enterprise.analytics.tsx` | real | All API paths served by backend |
+| `/enterprise/assignments` | `src/routes/enterprise.assignments.tsx` | real | All API paths served by backend |
 | `/enterprise/compliance` | `src/routes/enterprise.compliance.tsx` | real | On request: compliance not built; page offers a support request |
 | `/enterprise` | `src/routes/enterprise.index.tsx` | real | Static content, no API call |
 | `/enterprise/integrations` | `src/routes/enterprise.integrations.tsx` | real | All API paths served by backend |
 | `/enterprise/members` | `src/routes/enterprise.members.tsx` | real | All API paths served by backend |
 | `/enterprise/procurement` | `src/routes/enterprise.procurement.tsx` | real | All API paths served by backend |
-| `/enterprise/requests` | `src/routes/enterprise.requests.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/enterprise/requests` | `src/routes/enterprise.requests.tsx` | real | All API paths served by backend |
 | `/enterprise/scim` | `src/routes/enterprise.scim.tsx` | real | On request: SCIM not built; page offers a support request |
-| `/enterprise/settings` | `src/routes/enterprise.settings.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/enterprise/settings` | `src/routes/enterprise.settings.tsx` | real | All API paths served by backend |
 | `/enterprise/spend` | `src/routes/enterprise.spend.tsx` | real | All API paths served by backend |
 | `/enterprise/sso` | `src/routes/enterprise.sso.tsx` | real | On request: SSO not built; page offers a support request |
 | `/enterprise/talent-pools` | `src/routes/enterprise.talent-pools.tsx` | real | All API paths served by backend |
 | `/enterprise` | `src/routes/enterprise.tsx` | real | Static content, no API call |
-| `/enterprise/vendors` | `src/routes/enterprise.vendors.tsx` | mock | Backend serves none of (or answers with an empty shell): /org/sections/${persona}/${key} |
+| `/enterprise/vendors` | `src/routes/enterprise.vendors.tsx` | real | All API paths served by backend |
 | `/enterprise/workforce` | `src/routes/enterprise.workforce.tsx` | real | On request: workforce register not built; page offers a support request |
-| `/experts/$expertId/book` | `src/routes/experts.$expertId.book.tsx` | partial | Booking served; consultation payment not built, booking stays unpaid |
+| `/experts/$expertId/book` | `src/routes/experts.$expertId.book.tsx` | partial | Booking served; the client pays from /client/consultations |
 | `/experts/$expertId` | `src/routes/experts.$expertId.index.tsx` | real | All API paths served by backend |
 | `/experts` | `src/routes/experts.index.tsx` | real | All API paths served by backend |
 | `/explore` | `src/routes/explore.tsx` | real | All API paths served by backend |
@@ -195,6 +197,7 @@ Totals: real 184, partial 2, mock 27, hidden 11 (of 224 files).
 | `/notifications` | `src/routes/notifications.tsx` | real | All API paths served by backend |
 | `/oauth/google/callback` | `src/routes/oauth.google.callback.tsx` | hidden | OAuth redirect target, never linked |
 | `/offline` | `src/routes/offline.tsx` | hidden | Error page |
+| `/og/$kind/$ident` | `src/routes/og.$kind.$ident.tsx` | hidden | Generated Open Graph PNG for crawlers |
 | `/onboarding` | `src/routes/onboarding.tsx` | real | All API paths served by backend |
 | `/pay/$token` | `src/routes/pay.$token.tsx` | real | All API paths served by backend |
 | `/pricing` | `src/routes/pricing.tsx` | real | Static content, no API call |

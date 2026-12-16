@@ -26,6 +26,32 @@ the page falls back to its generic title and description.
 Language is `?lang=ar|en`. hreflang links point at those URLs, and the app opens the page in that
 language when the parameter is present.
 
+## Open Graph images
+
+Every catalog page has a 1200x630 PNG card as `og:image`:
+
+- Detail pages: the provider's uploaded avatar when there is one, otherwise
+  `/og/<kind>/<id>?lang=ar|en` (kinds: talent, service, solution, team, expert). The card shows the
+  page title and description from the same meta feed, so a hidden or private entity gets 404.
+- List pages (`/talent`, `/services`, `/solutions`, `/teams`, `/experts`, `/categories`):
+  `/og/list/<page>?lang=`. Their head is built on the server from `?lang=ar|en` too (title,
+  description, canonical, hreflang), from `src/components/seo/list-meta.ts`.
+
+Rendering: `src/server/og-image.ts` lays the card out with satori and draws it with
+@resvg/resvg-js, using Readex Pro (Arabic and Latin, SIL OFL 1.1, files and licence in
+`src/server/og-fonts/`). Arabic cards are right-aligned. PNGs are cached on local disk:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `OG_CACHE_DIR` | `<os tmp>/usam-og` | Folder for the PNG files |
+| `OG_CACHE_MAX_MB` | 200 | Size cap; the oldest files are deleted first |
+| (fixed) | 24 h | A file older than this is rendered again |
+
+The cache key includes the title and description, so an edited profile gets a new card at once.
+The response is `Cache-Control: public, max-age=86400`. @resvg/resvg-js is a native addon, so the
+renderer exists only in the node-server build (`NITRO_PRESET=node-server`, used by
+`Dockerfile.frontend`); other build targets answer 503 on `/og/*`.
+
 ## Sitemaps
 
 `/sitemap.xml` (index) and `/sitemaps/<kind>/<page>` are proxied from `/api/v1/seo/sitemap.xml` and
@@ -48,8 +74,7 @@ with the referred user) never pay out by themselves; staff review them in Django
 
 Server events come from outbox events: `discovery.requested` (intake started), `proposal.sent`,
 `order.funded`, `milestone.accepted`. The browser may report `brief_ready` and `route_chosen` to
-`POST /growth/analytics/events`. "Contract signed" is not tracked: the finance `Contract` row has no
-owner, so an event could not be tied to a user.
+`POST /growth/analytics/events`. The staff funnel also includes the `contract_signed` step, derived from signed contracts.
 
 ## Lifecycle messaging
 

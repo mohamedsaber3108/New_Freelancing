@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Panel, Text } from "@/design-system/primitives";
 import { Section } from "@/features/org/kit";
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
+import { WhatsAppOptIn } from "@/features/platform/whatsapp-optin";
 import {
   useNotificationPreferences,
   useNotifications,
@@ -230,6 +231,7 @@ export function NotificationPreferencesPanel() {
                 </label>
               </Panel>
             </div>
+            <WhatsAppOptIn />
             {save.isError ? (
               <p className="text-sm text-destructive">
                 We could not save that. Try again in a moment.

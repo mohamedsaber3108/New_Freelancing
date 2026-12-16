@@ -1,5 +1,6 @@
 """Spec 15 task 7: lifecycle e-mail is sent through the Spec 07 notification layer, with the
-signed unsubscribe link that withdraws the marketing opt-in. WhatsApp stays a stub."""
+signed unsubscribe link that withdraws the marketing opt-in. WhatsApp is off by default (its
+own tests are in test_growth_whatsapp.py)."""
 
 import re
 from datetime import timedelta

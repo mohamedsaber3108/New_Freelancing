@@ -11,6 +11,8 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
+from django.db import models
+
 from . import ledger
 from .models import Credit, Invoice, Order, PaymentIntent, Payout, Refund, Wallet, base_currency
 
@@ -250,5 +252,14 @@ def _invoice_full(i: Invoice) -> dict:
     }
 
 
+invoice_full = _invoice_full
+
+
 def freelancer_invoices(user) -> list[dict]:
-    return [_invoice_full(i) for i in _invoice_qs(user)]
+    """Invoices on the freelancer's orders, plus those they wrote for off-platform clients."""
+    if not (user and user.is_authenticated):
+        return []
+    mine = Invoice.objects.filter(
+        models.Q(order__user=user) | models.Q(kind="payment_link", recipient_user=user)
+    )
+    return [_invoice_full(i) for i in mine]

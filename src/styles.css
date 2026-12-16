@@ -15,6 +15,28 @@
 @import "@fontsource/readex-pro/arabic-600.css";
 @import "@fontsource/readex-pro/arabic-700.css";
 
+/* Metric-matched fallbacks for Inter Tight (spec 14 task 7, CLS): text set in the fallback takes
+   the same width and line height, so the swap to the web font does not move the page. Values from
+   the Inter Tight 400 file against Arial (capsize metrics; Liberation Sans and Helvetica share
+   them) and DejaVu Sans (Linux without Arial): size-adjust = average letter width ratio,
+   overrides = Inter Tight ascent/descent divided by size-adjust. */
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 98.2%;
+  ascent-override: 98.65%;
+  descent-override: 24.56%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Tight Fallback DejaVu";
+  src: local("DejaVu Sans");
+  size-adjust: 84.46%;
+  ascent-override: 114.7%;
+  descent-override: 28.56%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -110,9 +132,12 @@
 :root {
   --radius: 0.5rem;
 
-  --font-latin: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
-  --font-display-latin: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
-  --font-ar: "Readex Pro", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-latin: "Inter Tight", "Inter Tight Fallback", "Inter Tight Fallback DejaVu", ui-sans-serif,
+    system-ui, sans-serif;
+  --font-display-latin: "Inter Tight", "Inter Tight Fallback", "Inter Tight Fallback DejaVu",
+    ui-sans-serif, system-ui, sans-serif;
+  --font-ar: "Readex Pro", "Inter Tight", "Inter Tight Fallback", "Inter Tight Fallback DejaVu",
+    ui-sans-serif, system-ui, sans-serif;
 
   /* Brand — Deep Teal editorial system */
   --teal-900: #0a3836;
@@ -341,6 +366,58 @@
 .admin-page-in {
   animation: admin-page-in var(--usam-motion-duration-page-fade-admin, 150ms)
     var(--usam-motion-easing-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* Cookie banner rendered on the server (cookie-consent.tsx): hidden before hydration when the
+   inline script in __root.tsx found a stored, current decision. */
+html[data-cookie-decided] [data-cookie-banner="ssr"] {
+  display: none;
+}
+
+/* Public-page reveal without a JS animation library (src/components/motion/reveal.tsx).
+   `[data-reveal]` is set only after hydration and only on blocks below the fold, so server HTML
+   is always visible. `.reveal-in` plays the same entrance on mount. Children rise in with the kit
+   stagger; reduced motion: the global block above shortens it to ~0. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--usam-motion-distance-slide, 16px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-reveal="hidden"] > * {
+  opacity: 0;
+}
+
+[data-reveal="shown"] > *,
+.reveal-in > * {
+  animation: reveal-rise var(--usam-motion-duration-page-fade, 250ms)
+    var(--usam-motion-easing-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+[data-reveal="shown"] > :nth-child(2),
+.reveal-in > :nth-child(2) {
+  animation-delay: calc(var(--usam-motion-duration-stagger, 40ms) * 1);
+}
+[data-reveal="shown"] > :nth-child(3),
+.reveal-in > :nth-child(3) {
+  animation-delay: calc(var(--usam-motion-duration-stagger, 40ms) * 2);
+}
+[data-reveal="shown"] > :nth-child(4),
+.reveal-in > :nth-child(4) {
+  animation-delay: calc(var(--usam-motion-duration-stagger, 40ms) * 3);
+}
+[data-reveal="shown"] > :nth-child(5),
+.reveal-in > :nth-child(5) {
+  animation-delay: calc(var(--usam-motion-duration-stagger, 40ms) * 4);
+}
+[data-reveal="shown"] > :nth-child(n + 6),
+.reveal-in > :nth-child(n + 6) {
+  animation-delay: calc(var(--usam-motion-duration-stagger, 40ms) * 5);
 }
 
 /* Prevent accidental horizontal overflow at every breakpoint (320px up). */

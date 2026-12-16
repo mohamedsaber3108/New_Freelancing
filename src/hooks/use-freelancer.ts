@@ -320,3 +320,14 @@ export const useCreatePaymentLink = () => {
     onSuccess: () => void qc.invalidateQueries({ queryKey: freelancerKeys.paymentLinks }),
   });
 };
+
+export const useCreateOffPlatformInvoice = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: freelancerService.createOffPlatformInvoice,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: freelancerKeys.invoices });
+      void qc.invalidateQueries({ queryKey: freelancerKeys.paymentLinks });
+    },
+  });
+};
