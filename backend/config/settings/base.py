@@ -500,7 +500,6 @@ PAYMENT_PROVIDER = config("PAYMENT_PROVIDER", default="none")
 SERVICE_APPROVAL_REQUIRED = config("SERVICE_APPROVAL_REQUIRED", default=True, cast=bool)
 # SV-01: review time target. Staff queue shows reviewDueAt = submitted + this many hours.
 SERVICE_REVIEW_TARGET_HOURS = config("SERVICE_REVIEW_TARGET_HOURS", default=48, cast=int)
-AI_PROVIDER = config("AI_PROVIDER", default="none")
 
 # ── Real-time (Spec 07) ──────────────────────────────────────────────────
 # Channel layer. Empty URL = in-process layer (dev, tests, one process). Set REALTIME_REDIS_URL

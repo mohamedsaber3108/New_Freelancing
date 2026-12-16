@@ -91,18 +91,12 @@ def _handlers():
                 yield cls, method, path
 
 
-# Spec 09 owns the dispute desk: its AI summary call is not changed here.
-NOT_WRAPPED = {"apps.ai.views.StaffDisputeSummaryView"}
-
-
 def test_every_staff_write_endpoint_is_wrapped_by_sensitive():
     unwrapped = []
     count = 0
     for cls, method, path in _handlers():
         count += 1
         name = f"{cls.__module__}.{cls.__name__}"
-        if name in NOT_WRAPPED:
-            continue
         if not hasattr(getattr(cls, method), SENSITIVE_ATTR):
             unwrapped.append(f"{name}.{method} ({path})")
     assert count >= 20, "the walker found too few staff write endpoints"
