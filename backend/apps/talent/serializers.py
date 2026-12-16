@@ -283,7 +283,7 @@ class SkillRecordSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "level", "verified", "demandIndex", "ratePremiumPct", "evidence"]
 
     def get_verified(self, obj) -> bool:
-        return obj.is_verified
+        return any(e.verified for e in obj.evidence.all())
 
     def get_evidence(self, obj) -> list[str]:
         return [e.label for e in obj.evidence.all()]

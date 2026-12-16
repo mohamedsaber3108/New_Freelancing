@@ -841,11 +841,6 @@ def _check_growth(role, make, url_of):
 # Real N+1s this sweep found: one extra query per row. Each is an xfail that must fail (strict), so
 # fixing the endpoint turns the test red until its line is removed from here.
 KNOWN_N_PLUS_ONE = {
-    "/api/v1/freelancer/services": "one marketplace_moderation_decision query per service",
-    "/api/v1/freelancer/skills": "one talent_skill_evidence query per provider skill",
-    "/api/v1/interviews": "one realtime_call_room query per interview",
-    "/api/v1/legal/documents": "one legal_policy_version query per document",
-    "/api/v1/memberships": "one accounts_user query per membership",
     "/api/v1/org/projects": "one engagement_project_risk query per project",
     "/api/v1/platform/reviews": "one engagement_project_outcome query per project",
     "/api/v1/staff/moderation/content": "one content_moderation_decision query per review",
