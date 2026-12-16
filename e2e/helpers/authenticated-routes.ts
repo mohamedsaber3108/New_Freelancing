@@ -39,6 +39,7 @@ export const SWEEP: SweepRole[] = [
       "/freelancer/opportunities",
       "/freelancer/portfolio",
       "/freelancer/projects",
+      "/freelancer/projects/prj_1",
       "/freelancer/proposals",
       "/freelancer/reputation",
       "/freelancer/retainers",
@@ -123,6 +124,7 @@ export const SWEEP: SweepRole[] = [
       "/checkout",
       "/checkout/return",
       "/contracts",
+      "/contracts/CTR-2210",
       "/data-room",
       "/discover",
       "/discover/contract",
@@ -205,8 +207,4 @@ export const SWEEP: SweepRole[] = [
  */
 export const SWEEP_EXCLUSIONS: Record<string, string> = {
   "/sitemaps/$kind/$page": "Server handler that returns XML, not an HTML page",
-  "/freelancer/projects/$id":
-    "Crashes under the mock transport (project-execution store reads .length of a field the mock project lacks); needs the real API shape",
-  "/contracts/$contractId":
-    "Crashes under the mock transport (contract panel calls .some on a field the mock contract lacks); needs the real API shape",
 };
