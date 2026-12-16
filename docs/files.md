@@ -32,14 +32,30 @@ sandbox CSP.
 It blocks executables and files whose bytes do not match the extension (a PNG named `.pdf`).
 Only `clean` files can be downloaded; `pending` returns 409, `blocked` returns 403.
 
-### ClamAV plan (not built)
+### ClamAV (built, off by default)
 
-1. Add a `clamav` service to compose (image `clamav/clamav`, about 1.5 GB RAM; not possible on the
-   current host without raising the instance size) with `mem_limit`.
-2. Add `ClamScanner(Scanner)` that streams the object to `clamd` over TCP (`INSTREAM`) and returns
-   `blocked` with the signature name, or `error` when `clamd` is down (the engine retries).
-3. Set `FILES_SCANNER=apps.files.scanning.ClamScanner`. Files stay `pending` while `clamd` is down.
-4. Re-scan old files with a one-off engine run once signatures are fresh.
+`ClamScanner` runs the same magic-byte check as `NoopScanner`, then streams the whole stored file
+(local or S3) to `clamd` with `INSTREAM` over TCP. Results: `clean`; `blocked` with
+`malware: <signature>`; `error` when `clamd` is down, times out or answers badly.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `FILES_SCANNER` | `apps.files.scanning.NoopScanner` | Set to `apps.files.scanning.ClamScanner` to enable |
+| `CLAMAV_HOST` | `clamav` | clamd host |
+| `CLAMAV_PORT` | `3310` | clamd TCP port |
+| `CLAMAV_TIMEOUT_S` | `10` | Connect and per-read/write socket timeout |
+
+To enable: start compose with `--profile clamav` (service `clamav`, image `clamav/clamav`,
+`mem_limit: 2g`, needs about 1.5 GB RAM, so check the instance size first; the first start
+downloads signatures and takes a few minutes), then set `FILES_SCANNER`. While `clamd` is down
+files stay `pending` and cannot be downloaded.
+
+Limits: the timeout applies to each socket operation, not the whole scan. clamd refuses streams
+over its `StreamMaxLength` (default 100 MB in the image), which shows up as `error`; raise it in
+`clamd.conf` if uploads can be larger. An `error` result is not stored: the file stays `pending`
+with the reason in `scan_detail`, and the `files.scan` engine raises so it retries (3 times). Local
+uploads are scanned inside the request, so with `clamd` down they stay `pending` until a rescan.
+Re-scanning old files with a one-off engine run is not built.
 
 ## Known limits
 
