@@ -1258,8 +1258,9 @@ export const phrasesAr: Record<string, string> = {
     "القوى العاملة",
   "One register for internal talent, freelancers and vendors.":
     "سجل واحد للكفاءات الداخلية والمستقلين والموردين.",
-  "The slot is held for you. Payment for consultations is not open yet, so nothing was charged and no call link exists yet.":
-    "الموعد محجوز لك. الدفع للاستشارات غير متاح بعد، لذلك لم يُخصم أي مبلغ ولا يوجد رابط للمكالمة حتى الآن.",
+  "The slot is held for you. Nothing was charged yet. Pay from My consultations to confirm it and get the call link.":
+    "الموعد محجوز لك. لم يُخصم أي مبلغ بعد. ادفع من صفحة استشاراتي لتأكيده والحصول على رابط المكالمة.",
+  "My consultations": "استشاراتي",
   "Upload images": "رفع الصور",
   "Start video call": "بدء مكالمة فيديو",
   "Allow this call to be recorded": "السماح بتسجيل هذه المكالمة",

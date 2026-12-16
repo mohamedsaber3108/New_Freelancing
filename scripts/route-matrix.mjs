@@ -48,7 +48,7 @@ export const OVERRIDES = {
   "/enterprise/compliance": ["real", "On request: compliance not built; page offers a support request"],
   "/enterprise/workforce": ["real", "On request: workforce register not built; page offers a support request"],
   // Booking and recap are served; paying for a consultation is not built yet (booking waits).
-  "/experts/$expertId/book": ["partial", "Booking served; consultation payment not built, booking stays unpaid"],
+  "/experts/$expertId/book": ["partial", "Booking served; the client pays from /client/consultations"],
 };
 
 const read = (p) => readFileSync(p, "utf8");

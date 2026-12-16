@@ -1,5 +1,6 @@
 /** Book a consultation: pick a session, a time, answer pre-call questions. */
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { CalendarCheck, Check, Loader2, RefreshCw, Video } from "lucide-react";
 
 import { Panel, PriceDisplay, Text } from "@/design-system/primitives";
@@ -82,7 +83,7 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
         </dl>
         {confirmation.paymentRequired ? (
           <p className="text-sm">
-            {tr("The slot is held for you. Payment for consultations is not open yet, so nothing was charged and no call link exists yet.")}
+            {tr("The slot is held for you. Nothing was charged yet. Pay from My consultations to confirm it and get the call link.")}
           </p>
         ) : null}
         {confirmation.agenda.length ? (
@@ -108,6 +109,11 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
                 <Video className="size-4" aria-hidden />
                 Join link
               </a>
+            </Button>
+          ) : null}
+          {confirmation.paymentRequired ? (
+            <Button asChild>
+              <Link to="/client/consultations">{tr("My consultations")}</Link>
             </Button>
           ) : null}
           <Button variant="outline" onClick={() => setConfirmation(null)}>

@@ -121,7 +121,7 @@ Totals: real 189, partial 2, mock 22, hidden 12 (of 225 files).
 | `/enterprise` | `src/routes/enterprise.tsx` | real | Static content, no API call |
 | `/enterprise/vendors` | `src/routes/enterprise.vendors.tsx` | real | All API paths served by backend |
 | `/enterprise/workforce` | `src/routes/enterprise.workforce.tsx` | real | On request: workforce register not built; page offers a support request |
-| `/experts/$expertId/book` | `src/routes/experts.$expertId.book.tsx` | partial | Booking served; consultation payment not built, booking stays unpaid |
+| `/experts/$expertId/book` | `src/routes/experts.$expertId.book.tsx` | partial | Booking served; the client pays from /client/consultations |
 | `/experts/$expertId` | `src/routes/experts.$expertId.index.tsx` | real | All API paths served by backend |
 | `/experts` | `src/routes/experts.index.tsx` | real | All API paths served by backend |
 | `/explore` | `src/routes/explore.tsx` | real | All API paths served by backend |

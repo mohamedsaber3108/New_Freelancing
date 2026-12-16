@@ -1,9 +1,8 @@
 """
 Platform-fee invoices, printable HTML, monthly statements and the tax-authority hook.
 
-PDF: no PDF library is installed (checked the venv: no reportlab, weasyprint, xhtml2pdf or
-fpdf), and a new dependency is not part of this change. `render_invoice_html` returns a
-standalone, print-styled page in Arabic or English. A user prints it to PDF in the browser.
+PDF: invoices and statements are also rendered to PDF with reportlab (apps/core/pdf.py).
+`render_invoice_html` still returns a standalone, print-styled page in Arabic or English.
 `TaxInvoiceProvider` is the seam for the Egyptian Tax Authority e-invoice submission. The only
 implementation is a no-op: nothing is sent to any authority until an accountant confirms scope.
 """

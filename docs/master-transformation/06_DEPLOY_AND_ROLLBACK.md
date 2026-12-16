@@ -6,7 +6,7 @@ Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`
 
 ## What this release contains
 
-All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated into the final release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 66 contains waves 1 to 8, PR 70 and the final audit fixes in PR 71, which is now merged. Wait for PR 66 checks, then merge PR 66 into `main`.
+All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated on `freelancing/integration-wave6` and released through one PR into `main`: [PR 75](https://github.com/mohamedsaber3108/New_Freelancing/pull/75). That PR holds waves 1 to 8 and every fix up to PR 74. Merge only PR 75.
 
 Every new provider and feature is OFF by default: payments stay `mock`, AI engines stay rule-based,
 search index, embeddings, referrals, analytics forwarder, lifecycle messages, WhatsApp, fraud scan and
@@ -36,11 +36,11 @@ New `.env` names (values never in chat; all optional unless marked):
 
 ## Step 0. Owner, in the AWS console and GitHub (before anything else)
 
-1. Renew the TLS certificate first: it expires 2026-12-17. Use `deploy/EC2_DEPLOY.md` section 7, then run the check in Step 1.
+1. Check the TLS certificate (Step 1 has the command). On 2026-12-16 the live certificate was valid until 2027-03-05. If it ends within 14 days, renew it first with `deploy/EC2_DEPLOY.md` section 7.
 2. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
 3. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
 4. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
-5. GitHub: PR 71 is merged into `freelancing/integration-wave6`. Wait for every [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66) check to pass, then merge PR 66 into `main`. Close PRs 26 to 65 and 67 without merging: their work is already in PR 66. PRs 68, 69, 70 and 71 were merged into the integration branch. Do not merge the old spec PRs one by one.
+5. GitHub: wait for every check on [PR 75](https://github.com/mohamedsaber3108/New_Freelancing/pull/75) (`freelancing/integration-wave6` into `main`) to pass, then merge it. Do NOT merge PR 66 or the older integration PRs: their base is another integration branch, not `main`. After PR 75 is merged, close PRs 26 to 74 that are still open, without merging: their work is already inside PR 75.
 
 ## Step 1. On the server: read only
 
@@ -66,7 +66,7 @@ Expected: less than 80% used. At 89% the last deploy nearly filled the disk. If 
 ```bash
 echo | openssl s_client -connect freelancing-platform.usamif.com:443 -servername freelancing-platform.usamif.com 2>/dev/null | openssl x509 -noout -enddate
 ```
-Expected: a date after 2026-12-17. If it is on or before that date, renew the certificate before the deploy (certbot step in `deploy/EC2_DEPLOY.md`, section 7).
+Expected: a date at least 14 days away (it was 2027-03-05 on 2026-12-16). If sooner, renew first (certbot step in `deploy/EC2_DEPLOY.md`, section 7).
 
 ## Step 2. On the server: database backup (own copy, before the script's copy)
 
@@ -134,7 +134,7 @@ Follow the same command block in `DEPLOY.md` Step 3b. It checks out the release,
 ```bash
 cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "Deploying $SHA" && git log --oneline -8 origin/main
 ```
-Check the top line is the final release merge (PR 66).
+Check the top line is the merge of PR 75.
 
 ```bash
 cd /home/ubuntu/usam-git && SHA=$(git rev-parse origin/main) && (grep -q '^GIT_SHA=' .env && sed -i "s/^GIT_SHA=.*/GIT_SHA=$SHA/" .env || echo "GIT_SHA=$SHA" >> .env) && EXPECTED_HOSTNAME=ip-172-31-47-79 EXPECTED_COMPOSE_PROJECT=usam FORCE=1 PUBLIC_HEALTH_URL=https://freelancing-platform.usamif.com/health/ready/ deploy/deploy.sh "$SHA"
