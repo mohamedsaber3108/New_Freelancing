@@ -1,6 +1,6 @@
 # Accessibility sweep results (Spec 14 task 6)
 
-Run date: 2026-12-16 (UTC). Run on branch `freelancing/test-axe-full-sweep` (from `freelancing/integration-wave6`).
+Run date: 2026-12-16 (UTC). Final run on `freelancing/integration-final` (the release candidate).
 
 ## What was run
 
@@ -8,8 +8,9 @@ Run date: 2026-12-16 (UTC). Run on branch `freelancing/test-axe-full-sweep` (fro
   A run fails on any `serious` or `critical` violation.
 - Specs: `e2e/a11y-locales.spec.ts` (public pages) and `e2e/a11y-authenticated.spec.ts` (signed-in pages).
 - Server: `NITRO_PRESET=node-server npm run build:dev` (mock transport, no `VITE_USE_REAL_API`), then `node .output/server/index.mjs` on port 4173.
-- Browser: Chromium 1194 (`chrome-linux/chrome`), projects `desktop-chromium` and `mobile-chromium` (Pixel 7), 6 workers.
-- Command: `E2E_BASE_URL=http://127.0.0.1:4173 E2E_CHROMIUM_PATH=<chrome> npx playwright test e2e/a11y-locales.spec.ts e2e/a11y-authenticated.spec.ts --workers=6`
+- Browser: Chromium 1194 (`chrome-linux/chrome`), projects `desktop-chromium` and `mobile-chromium` (Pixel 7), 4 workers, trace off.
+- Final result: 824 passed. Signed-in routes use the mock transport, so real-backend browser flows still need a staging pass.
+- Command: `E2E_BASE_URL=http://127.0.0.1:4173 E2E_CHROMIUM_PATH=<chrome> npx playwright test e2e/a11y-locales.spec.ts e2e/a11y-authenticated.spec.ts --workers=4 --trace=off`
 
 ## Coverage
 
