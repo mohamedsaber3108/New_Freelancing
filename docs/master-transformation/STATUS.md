@@ -1,8 +1,8 @@
 # Freelancing: full task status (independent audit, 2026-12-15)
 
-> Final 2026-12-15 update: `PROGRESS.md` in the repo root supersedes the older counts below.
-> Final code: 177 of 184 tasks complete (96%), 7 blocked on owner/infra. PR 70 feeds the release PR 66.
-> Final verification: 1882 backend tests, 390 node tests, 192 axe checks, and all five Lighthouse routes pass.
+> Final 2026-12-16 update: `PROGRESS.md` in the repo root supersedes the older counts below.
+> Final code: 180 of 184 tasks complete (98%), 4 blocked on external runs. PR 71 feeds the release PR 66.
+> Final verification: 1983 backend tests, 393 node tests, 102 query-count tests with no N+1 xfails, 824 axe checks, and all five Lighthouse routes pass.
 >
 > Original audit follows for the evidence trail.
 

@@ -245,6 +245,10 @@ def run_scan(file_uuid) -> StoredFile:
         return f
     head = storage.s3_head_bytes(f.key) if f.backend == "s3" else storage.local_head_bytes(f.key)
     result = get_scanner().scan(f, head)
+    if result.status == ScanStatus.ERROR:  # scanner down: stay pending so the engine retries
+        f.scan_detail = result.detail[:300]
+        f.save(update_fields=["scan_detail", "updated_at"])
+        return f
     f.scan_status = result.status
     f.scan_detail = result.detail[:300]
     if result.mime:

@@ -9,7 +9,7 @@ Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`
 
 ## What this release contains
 
-All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated into the final release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 66 contains waves 1 to 8, including PR 70. Merge PR 66 into `main` once its checks pass.
+All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated into the final release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 66 contains waves 1 to 8, PR 70 and the final audit fixes in PR 71. Merge PR 71 into `freelancing/integration-wave6`, wait for PR 66 checks, then merge PR 66 into `main`.
 
 Every new provider and feature is OFF by default: payments stay `mock`, AI engines stay rule-based,
 search index, embeddings, referrals, analytics forwarder, lifecycle messages, WhatsApp, fraud scan and
@@ -21,9 +21,9 @@ New on the server after this deploy:
 |---|---|
 | Containers | 11: db, redis, web, asgi (new, WebSockets), worker-critical, worker-default, worker-ai, worker-bulk (replace the old single worker), beat, frontend, nginx |
 | nginx | new `/ws/` location for WebSockets (in `deploy/nginx.conf`) |
-| Migrations | many: new tables only plus data fixes; see Step 2b |
+| Migrations | new tables and indexes, a ledger unique constraint and partial unique index, FSM/data migrations, `search.0001_extensions`, and the pgvector image change. Step 2b checks ledger duplicates before migrating |
 | Python | Django 5.2.20 and the pinned packages in `backend/requirements/base.txt` |
-| db image | `pgvector/pgvector:pg16` (Postgres 16 + vector extension; do the collation check in Step 3c) |
+| db image | `pgvector/pgvector:pg16` (Postgres 16 + vector extension; do the collation check in Step 3b) |
 
 New `.env` names (values never in chat; all optional unless marked):
 
@@ -44,22 +44,24 @@ New `.env` names (values never in chat; all optional unless marked):
 | Payments | Paymob sandbox keys and the USD/settlement decisions; production stays on `mock` until then |
 | AI | `AI_API_KEY` / provider choice and monthly budget |
 | Legal | counsel-approved contract clauses, escrow wording and erasure rule |
-| Freelancer Pro | monthly/annual price, then `FREELANCER_PRO_ENABLED=true` |
-| Calls and messaging | LiveKit URL/key/secret; WhatsApp Business templates and token |
+| Fees and Pro | fee schedule numbers, Pro monthly/annual price, then `FREELANCER_PRO_ENABLED=true` |
+| Calls and messaging | LiveKit URL/key/secret; WhatsApp Business templates and token; SES domain for email |
 | Staging | a host for the k6 and 500-socket runs; do not run the load tests on live |
-| Observability | Sentry DSNs, Grafana alert channel, PostHog host/key |
+| Backups and files | S3 backup bucket/IAM/timer, upload bucket/CORS, and the ClamAV profile (2 GB RAM) if antivirus is required |
+| Observability | Sentry DSNs, Grafana alert channel, PostHog host/key, Cloudflare/uptime monitor, and the observability compose profile |
 | Referrals | reward amount and currency, then `REFERRALS_ENABLED=true` |
-| Embedding model | a build host with at least 4 GB free after dependencies; build with `PRELOAD_EMBEDDING_MODEL=true` |
+| Embedding model | model download/inference is verified; build with `PRELOAD_EMBEDDING_MODEL=true` on a host with 4 GB free |
+| Privacy retention | enable `usam-privacy-retention` only after the erasure rule is approved; it deletes data |
 
 The full list is in `PROGRESS.md` under `Needs from me`.
 
 ## Step 0. Owner, in the AWS console and GitHub (before anything else)
 
-1. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
-2. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
-3. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
-4. Check the TLS certificate (it ended on 2026-12-17 at the last check): Step 1 has the command.
-5. GitHub: merge [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66) into `main` after every check is green. Then close PRs 26 to 65 and 67 without merging: their work is already in PR 66. PRs 68, 69 and 70 were merged into the integration branch. Close PR 28 too. Do not merge the old spec PRs one by one.
+1. Renew the TLS certificate first: it expires 2026-12-17. Use `deploy/EC2_DEPLOY.md` section 7, then run the check in Step 1.
+2. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
+3. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
+4. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
+5. GitHub: merge [PR 71](https://github.com/mohamedsaber3108/New_Freelancing/pull/71) into `freelancing/integration-wave6`, then wait for every [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66) check to pass. Merge PR 66 into `main`. Close PRs 26 to 65 and 67 without merging: their work is already in PR 66. PRs 68, 69 and 70 were merged into the integration branch. Do not merge the old spec PRs one by one.
 
 ## Step 1. On the server: read only
 
@@ -151,7 +153,7 @@ This release changes the db image to `pgvector/pgvector:pg16`. The old EBS snaps
 ```bash
 cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "DB target $SHA" && git checkout --detach "$SHA" && docker compose pull db && docker compose up -d db
 ```
-Expected: `usam-db-1` starts or is recreated on the same `usam_pgdata` volume. No app container is touched yet.
+Expected: `usam-db-1` starts or is recreated on the same `usam_pgdata` volume. The running old app loses its database connection, so expect a short outage. No app container is intentionally restarted, but check `docker compose ps` and the site afterwards.
 
 ```bash
 cd /home/ubuntu/usam-git && for i in $(seq 1 30); do if docker compose exec -T db pg_isready -U usam > /dev/null 2>&1; then echo "OK db ready"; break; fi; sleep 2; done
@@ -168,7 +170,7 @@ cd /home/ubuntu/usam-git && docker compose exec -T db psql -U usam -d usam -c "R
 ```
 Expected: `REINDEX`. Migration `search.0001_extensions` creates `vector`, `pg_trgm` and `unaccent` in Step 4.
 
-## Step 3c. Owner: pre-release load run, against STAGING only (before every release)
+## Step 3c. Optional: staging load run (only when a staging host exists)
 
 The k6 scripts in `deploy/load/` check the release against the targets (p95 under 800 ms, errors
 under 1%). They refuse any address that is not localhost or does not contain `staging`, so they
@@ -235,37 +237,38 @@ Expected: `401` or `403`.
 ```bash
 curl -s -o /dev/null -w "webhook unsigned: %{http_code}\n" -X POST https://freelancing-platform.usamif.com/api/v1/webhooks/stripe -H 'Content-Type: application/json' -d '{"type":"payment_intent.succeeded","data":{"object":{"id":"x"}}}'
 ```
-Expected: `503`.
+Expected: `503` when `STRIPE_WEBHOOK_SECRET` is unset, or `400` when it is set and the signature is bad. Never `200`.
 
 Browser check (you, 5 minutes), in a private window: the home page has no "6 days / 94% / 38" strip; `/admin-mfa` opens; sign in as a freelancer, open Settings, change the headline, Save, reload: it stays; Analytics shows `No data yet` instead of `0%`; Messages opens without an error.
 
 ## Step 6. After success
 
 ```bash
-mv /home/ubuntu/usam /home/ubuntu/usam-old-tarball && echo "OK old folder renamed (kept, not deleted)"
+mkdir -p /home/ubuntu/usam-deploy && if [ -f /home/ubuntu/usam/DEPLOYED_SHA ]; then cp /home/ubuntu/usam/DEPLOYED_SHA /home/ubuntu/usam-deploy/DEPLOYED_SHA; fi && mv /home/ubuntu/usam /home/ubuntu/usam-old-tarball && echo "OK old folder renamed (kept, not deleted)"
 ```
+Before future deploys, read the live SHA from `/home/ubuntu/usam-deploy/DEPLOYED_SHA` (or the deploy log), not from the renamed folder. Also check that no backup timer or certbot renewal writes into `usam-old-tarball/certs`; point them at `usam-git`.
 From now on deploy only from `/home/ubuntu/usam-git`. Keep `usam-old-tarball` for at least 14 days.
 
 ## Step 7. Staff two-step verification (after the deploy, one person at a time)
 
-1. Generate a key on the server and add it to `.env` (do not paste it in chat):
+1. Generate a key on the server and add it to `.env` only if no key line exists (do not paste it in chat):
 ```bash
-cd /home/ubuntu/usam-git && python3 -c "import base64,os;print('MFA_ENCRYPTION_KEY='+base64.urlsafe_b64encode(os.urandom(32)).decode())" >> .env && echo "OK key added"
+cd /home/ubuntu/usam-git && if grep -q '^MFA_ENCRYPTION_KEY=' .env; then echo "MFA key line already exists; keeping it"; else python3 -c "import base64,os;print('MFA_ENCRYPTION_KEY='+base64.urlsafe_b64encode(os.urandom(32)).decode())" >> .env && echo "OK key added"; fi
 ```
-2. Recreate the web container so it reads the key:
+2. Recreate the web and realtime containers so they read the key:
 ```bash
-cd /home/ubuntu/usam-git && docker compose up -d web worker-critical worker-default worker-ai worker-bulk beat
+cd /home/ubuntu/usam-git && docker compose up -d web asgi worker-critical worker-default worker-ai worker-bulk beat
 ```
 3. For each staff user, issue a one-time setup code:
 ```bash
-cd /home/ubuntu/usam-git && docker compose exec -T web python manage.py issue_mfa_enrol_code STAFF_EMAIL_HERE
+cd /home/ubuntu/usam-git && read -r -p "Staff email: " STAFF_EMAIL && docker compose exec -T web python manage.py issue_mfa_enrol_code "$STAFF_EMAIL"
 ```
-Replace `STAFF_EMAIL_HERE` with the staff email. The user opens `/admin-mfa`, enters email, password and the code, adds the key to an authenticator app, types the 6-digit code, and saves the recovery codes.
-4. Only after every staff user has enrolled, set `STAFF_MFA_REQUIRED=true` in `.env` and run `docker compose up -d web worker-critical worker-default worker-ai worker-bulk beat` again. Before that, staff can still sign in without a code.
+The user opens `/admin-mfa`, enters email, password and the code, adds the key to an authenticator app, types the 6-digit code, and saves the recovery codes.
+4. Only after every staff user has enrolled, set `STAFF_MFA_REQUIRED=true` in `.env` and run `docker compose up -d web asgi worker-critical worker-default worker-ai worker-bulk beat` again. Before that, staff can still sign in without a code.
 
 ## Rollback
 
-Code only (this release has one new table, which old code ignores, so code rollback is safe):
+Code only (does not undo migrations or the pgvector image). Use it for an application bug with unchanged data:
 
 ```bash
 cd /home/ubuntu/usam-git && PREV=$(tail -n 5 ~/usam-deploy/deploy.log | grep -o 'previous=[0-9a-f]*' | tail -n 1 | cut -d= -f2); echo "Previous sha: $PREV"
@@ -275,6 +278,8 @@ If it prints a sha:
 ```bash
 cd /home/ubuntu/usam-git && PREV=$(tail -n 5 ~/usam-deploy/deploy.log | grep -o 'previous=[0-9a-f]*' | tail -n 1 | cut -d= -f2) && EXPECTED_HOSTNAME=ip-172-31-47-79 EXPECTED_COMPOSE_PROJECT=usam deploy/rollback.sh "$PREV"
 ```
+
+If data, indexes or the pgvector migration look wrong, do not rely on code-only rollback. Restore the database and use the pre-3b snapshot as described in `deploy/RUNBOOK.md`; that also handles the db image change.
 
 Code and data (only if data is damaged; anything written after the backup is lost; get the owner's OK first):
 
@@ -307,7 +312,8 @@ sudo docker start usam-web-1 usam-worker-1 usam-beat-1 usam-frontend-1 usam-ngin
 | The live sha and the state of `/home/ubuntu/usam` | No server access from the assistant's host |
 | That the deploy key exists on the server | Only the server can show it |
 | `deploy/deploy.sh` on the real host | Only tested offline (`deploy/tests/test-deploy.sh`), not run today |
-| Postgres migration `platform_shared 0005` | Tested on SQLite only. It adds one table, no data change |
+| Postgres migration `platform_shared 0005` | Superseded by the release migration set; CI runs all migrations on the pgvector PostgreSQL service. Live data was not tested |
 | Live pgvector collation/REINDEX and extension migration | CI uses the pgvector image; the live volume, collation and reindex were not tested on the server |
-| Real payment, AI, LiveKit and WhatsApp providers | Need owner accounts/keys; adapters and flags are tested with mocks |
-| Browser, RTL and e2e checks of the new screens | 192 axe checks and 390 node tests passed. A full click-through against the real backend was not run; Paymob sandbox and staging load runs remain blocked |
+| Real payment, AI, LiveKit, WhatsApp and ClamAV services | Need owner accounts/services; adapters and flags are tested with mocks or a fake clamd socket |
+| Docker image build | No Docker on this host. The real embedding model and CPU encoder were verified outside Docker; the ClamAV compose profile was not started |
+| Browser, RTL and e2e checks of the new screens | 824 axe checks and 393 node tests passed. A full click-through against the real backend was not run; Paymob sandbox and staging load runs remain blocked |

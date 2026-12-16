@@ -120,6 +120,9 @@ class PolicyDocument(BaseModel):
         return self.policy_type
 
     def current_version(self):
+        published = getattr(self, "published_versions", None)  # set by a Prefetch(to_attr=...)
+        if published is not None:
+            return published[0] if published else None
         return (
             self.versions.filter(status=PolicyLifecycle.PUBLISHED).order_by("-published_at").first()
         )

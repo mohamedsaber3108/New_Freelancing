@@ -3,17 +3,20 @@ Scan engine interface (Spec 07 task 9).
 
 A scanner gets the stored file and its first bytes and returns a `ScanResult`. The default
 `NoopScanner` runs no antivirus: it checks that the real content matches the extension (magic
-bytes) and records the sniffed type. A ClamAV scanner is a second class with the same method
-(see docs/files.md); select it with FILES_SCANNER=<dotted path>.
+bytes) and records the sniffed type. `ClamScanner` adds a clamd INSTREAM scan
+(see docs/files.md); select it with FILES_SCANNER=apps.files.scanning.ClamScanner.
 """
 
 from __future__ import annotations
 
+import socket
+import struct
 from dataclasses import dataclass
 
 from django.conf import settings
 from django.utils.module_loading import import_string
 
+from . import storage
 from .policy import extension
 
 # (magic bytes at offset 0, sniffed mime). WebP is checked separately (RIFF....WEBP).
@@ -75,6 +78,54 @@ class NoopScanner(Scanner):
         if ext in _ZIP_FAMILY and sniffed != "application/zip":
             return ScanResult("blocked", sniffed, "content does not match the file extension")
         return ScanResult("clean", sniffed if sniffed != "application/octet-stream" else "")
+
+
+class ClamScanner(Scanner):
+    """Magic-byte check first, then the whole stored file is streamed to clamd (INSTREAM, TCP).
+
+    `error` means clamd was unreachable or answered badly: the file stays pending for a retry.
+    """
+
+    CHUNK = 65536
+
+    def scan(self, stored, head: bytes) -> ScanResult:
+        pre = NoopScanner().scan(stored, head)
+        if pre.status != "clean":
+            return pre
+        try:
+            reply = self._instream(self._chunks(stored))
+        except (OSError, ValueError) as exc:  # socket errors and timeouts are OSError
+            return ScanResult("error", pre.mime, f"clamd unavailable: {exc}"[:300])
+        if reply.endswith("FOUND"):
+            signature = reply.split(":", 1)[-1].replace("FOUND", "").strip()
+            return ScanResult("blocked", pre.mime, f"malware: {signature}")
+        if reply.endswith("OK"):
+            return ScanResult("clean", pre.mime)
+        return ScanResult("error", pre.mime, f"clamd replied: {reply}"[:300])
+
+    @staticmethod
+    def _chunks(stored):
+        if stored.backend == "s3":
+            return storage.s3_iter_chunks(stored.key)
+        return storage.local_iter_chunks(stored.key)
+
+    def _instream(self, chunks) -> str:
+        timeout = settings.CLAMAV_TIMEOUT_S
+        with socket.create_connection((settings.CLAMAV_HOST, settings.CLAMAV_PORT), timeout) as s:
+            s.settimeout(timeout)
+            s.sendall(b"zINSTREAM\0")
+            for chunk in chunks:
+                for i in range(0, len(chunk), self.CHUNK):  # clamd caps each frame
+                    part = chunk[i : i + self.CHUNK]
+                    s.sendall(struct.pack(">I", len(part)) + part)
+            s.sendall(struct.pack(">I", 0))
+            data = b""
+            while not data.endswith(b"\0"):
+                more = s.recv(4096)
+                if not more:
+                    break
+                data += more
+        return data.rstrip(b"\0").decode("utf-8", "replace").strip()
 
 
 def get_scanner() -> Scanner:

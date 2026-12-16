@@ -250,7 +250,9 @@ export function DiscoveryIntake() {
       <Tabs value={channel} onValueChange={(next) => setChannel(next as IntakeChannel)}>
         <TabsList className="flex w-full flex-wrap justify-start">
           {CHANNELS.map((item) => (
-            <TabsTrigger key={item.id} value={item.id} className="gap-1.5">
+            // No TabsContent exists for these tabs (the form below changes with the channel), so Radix's
+            // aria-controls would point at an element that is not in the page.
+            <TabsTrigger key={item.id} value={item.id} aria-controls={undefined} className="gap-1.5">
               <item.icon className="size-3.5" aria-hidden />
               {item.label}
             </TabsTrigger>

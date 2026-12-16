@@ -114,7 +114,8 @@ def _view(i: InterviewSchedule, user) -> dict:
 
 
 def _room_id(i: InterviewSchedule) -> str | None:
-    room = i.call_rooms.order_by("-created_at").first()
+    # In Python so the prefetch in mine() is used instead of one query per interview.
+    room = max(i.call_rooms.all(), key=lambda r: r.created_at, default=None)
     return str(room.uuid) if room else None
 
 
@@ -135,6 +136,7 @@ def mine(user) -> list[dict]:
     rows = (
         InterviewSchedule.objects.filter(Q(client=user) | Q(provider__owner_user=user))
         .select_related("provider", "client")
+        .prefetch_related("call_rooms")
         .order_by("-created_at")[:50]
     )
     return [_view(i, user) for i in rows]

@@ -500,7 +500,6 @@ PAYMENT_PROVIDER = config("PAYMENT_PROVIDER", default="none")
 SERVICE_APPROVAL_REQUIRED = config("SERVICE_APPROVAL_REQUIRED", default=True, cast=bool)
 # SV-01: review time target. Staff queue shows reviewDueAt = submitted + this many hours.
 SERVICE_REVIEW_TARGET_HOURS = config("SERVICE_REVIEW_TARGET_HOURS", default=48, cast=int)
-AI_PROVIDER = config("AI_PROVIDER", default="none")
 
 # ── Real-time (Spec 07) ──────────────────────────────────────────────────
 # Channel layer. Empty URL = in-process layer (dev, tests, one process). Set REALTIME_REDIS_URL
@@ -579,6 +578,10 @@ FILES_S3_REGION = config("FILES_S3_REGION", default="eu-west-1")
 FILES_DOWNLOAD_TTL_S = config("FILES_DOWNLOAD_TTL_S", default=300, cast=int)
 # Scan engine: "noop" (marks files clean after the MIME and extension checks) or a dotted path.
 FILES_SCANNER = config("FILES_SCANNER", default="apps.files.scanning.NoopScanner")
+# clamd endpoint, used only when FILES_SCANNER=apps.files.scanning.ClamScanner.
+CLAMAV_HOST = config("CLAMAV_HOST", default="clamav")
+CLAMAV_PORT = config("CLAMAV_PORT", default=3310, cast=int)
+CLAMAV_TIMEOUT_S = config("CLAMAV_TIMEOUT_S", default=10, cast=int)
 
 # ── Unfold admin theme — USAM Deep Teal (NOT purple) ─────────────────────
 UNFOLD = {

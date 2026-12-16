@@ -74,8 +74,7 @@ with the referred user) never pay out by themselves; staff review them in Django
 
 Server events come from outbox events: `discovery.requested` (intake started), `proposal.sent`,
 `order.funded`, `milestone.accepted`. The browser may report `brief_ready` and `route_chosen` to
-`POST /growth/analytics/events`. "Contract signed" is not tracked: the finance `Contract` row has no
-owner, so an event could not be tied to a user.
+`POST /growth/analytics/events`. The staff funnel also includes the `contract_signed` step, derived from signed contracts.
 
 ## Lifecycle messaging
 

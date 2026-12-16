@@ -96,7 +96,9 @@ def _review_status(r: Review) -> str:
     return r.status  # held | submitted | rejected | hidden
 
 
-def _review_card(r: Review) -> dict:
+def _review_card(r: Review, last=...) -> dict:
+    if last is ...:
+        last = _last("review", r.uuid)
     return {
         "kind": "review",
         "id": str(r.uuid),
@@ -108,13 +110,18 @@ def _review_card(r: Review) -> dict:
         "side": r.side,
         "createdAt": r.created_at.isoformat(),
         "screen": r.moderation or _screen(r.body),
-        "lastDecision": _decision_json(_last("review", r.uuid)),
+        "lastDecision": _decision_json(last),
     }
 
 
 def _review_queue(status: str) -> list[dict]:
-    qs = Review.objects.filter(status=status).order_by("created_at")[:200]
-    return [_review_card(r) for r in qs]
+    qs = list(Review.objects.filter(status=status).order_by("created_at")[:200])
+    latest = {}  # ordered newest first, so the first row per subject is the latest decision
+    for d in ContentModerationDecision.objects.filter(
+        kind="review", subject_uuid__in=[r.uuid for r in qs]
+    ):
+        latest.setdefault(d.subject_uuid, d)
+    return [_review_card(r, latest.get(r.uuid)) for r in qs]
 
 
 # ── message ──────────────────────────────────────────────────────────────────────────

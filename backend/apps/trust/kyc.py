@@ -61,8 +61,9 @@ def get_provider() -> KycProvider:
 def status_for(user) -> list[dict]:
     """The user's own verification cases with the latest staff reason."""
     out = []
-    for case in user.verification_cases.all():
-        last = case.decisions.first()
+    for case in user.verification_cases.prefetch_related("decisions"):
+        decisions = list(case.decisions.all())  # newest first (model ordering)
+        last = decisions[0] if decisions else None
         out.append(
             {
                 "tier": case.tier,

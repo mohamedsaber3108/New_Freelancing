@@ -162,13 +162,8 @@ test("plain-string money goes through one shared formatter", () => {
 });
 
 // ── spec 14 task 6: the axe sweep covers public routes ──────────────────────
-test("every route in the public axe sweep is a real route file", () => {
-  const files = readdirSync("src/routes");
-  const exists = (p) => {
-    const name = p === "/" ? "index" : p.slice(1).replace(/\//g, ".");
-    return files.some((f) => f === `${name}.tsx` || f === `${name}.index.tsx`);
-  };
-  for (const p of PUBLIC_SWEEP) assert.ok(exists(p), p);
+test("the public axe sweep is wired into the locale spec", () => {
+  // Route coverage against docs/route-matrix.md is checked in scripts/a11y-routes.test.mjs.
   assert.ok(PUBLIC_SWEEP.length >= 25);
   assert.match(read("e2e/a11y-locales.spec.ts"), /PUBLIC_SWEEP/);
 });

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 // Needs a Node with type stripping (22.6+ with --experimental-strip-types, or 23.6+).
@@ -120,13 +120,7 @@ test("example case studies are labelled in English and Arabic", () => {
 // ── axe sweep covers real routes ────────────────────────────────────────────
 test("every route in the signed-in axe sweep is a real route file", () => {
   assert.ok(SWEEP.length >= 4);
-  for (const { paths } of SWEEP) {
-    for (const p of paths) {
-      const base = p.slice(1).replaceAll("/", ".");
-      const ok = existsSync(`src/routes/${base}.tsx`) || existsSync(`src/routes/${base}.index.tsx`);
-      assert.ok(ok, `no route file for ${p}`);
-    }
-  }
+  // Route coverage against docs/route-matrix.md is checked in scripts/a11y-routes.test.mjs.
   const spec = readFileSync("e2e/a11y-authenticated.spec.ts", "utf8");
   assert.match(spec, /expectNoSeriousA11yViolations/);
   assert.match(spec, /"en", "ar"/);
@@ -148,5 +142,5 @@ test("example case studies contain no digits and the metrics deviation is docume
 test("the axe sweep result is recorded with a date and counts", () => {
   const doc = readFileSync("docs/a11y-results.md", "utf8");
   assert.match(doc, /Run date: \d{4}-\d{2}-\d{2}/);
-  assert.match(doc, /\| Total \| \| 96 \| 96 \| 0 \|/);
+  assert.match(doc, /\| Total \| 206 \| 824 \|/);
 });

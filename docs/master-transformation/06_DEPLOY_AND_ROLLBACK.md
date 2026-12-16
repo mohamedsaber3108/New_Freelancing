@@ -6,8 +6,7 @@ Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`
 
 ## What this release contains
 
-All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs 26 to 34, merged into one chain:
-PR 52 (wave 3) into PR 46 (wave 2) into PR 40 (wave 1) into `main`. Contents in each PR body.
+All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated into the final release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 66 contains waves 1 to 8, PR 70 and the final audit fixes in PR 71. Merge PR 71 into `freelancing/integration-wave6`, wait for PR 66 checks, then merge PR 66 into `main`.
 
 Every new provider and feature is OFF by default: payments stay `mock`, AI engines stay rule-based,
 search index, embeddings, referrals, analytics forwarder, lifecycle messages, WhatsApp, fraud scan and
@@ -37,11 +36,11 @@ New `.env` names (values never in chat; all optional unless marked):
 
 ## Step 0. Owner, in the AWS console and GitHub (before anything else)
 
-1. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
-2. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
-3. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
-4. Check the TLS certificate (it ended on 2026-12-17 at the last check): Step 1 has the command.
-5. GitHub, in this order: merge PR 52 into its base, then PR 46, then PR 40 into `main`. Then close PRs 26 to 39, 41 to 45 and 47 to 51 without merging (their work is inside PR 40). Close PR 28 too.
+1. Renew the TLS certificate first: it expires 2026-12-17. Use `deploy/EC2_DEPLOY.md` section 7, then run the check in Step 1.
+2. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
+3. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
+4. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
+5. GitHub: merge [PR 71](https://github.com/mohamedsaber3108/New_Freelancing/pull/71) into `freelancing/integration-wave6`, then wait for every [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66) check to pass. Merge PR 66 into `main`. Close PRs 26 to 65 and 67 without merging: their work is already in PR 66. PRs 68, 69 and 70 were merged into the integration branch. Do not merge the old spec PRs one by one.
 
 ## Step 1. On the server: read only
 
@@ -126,12 +125,16 @@ Point the checkout at the commit that is live now, so the script sees the real s
 cd /home/ubuntu/usam-git && git fetch origin && LIVE=$(cat /home/ubuntu/usam/DEPLOYED_SHA 2>/dev/null); if [ -n "$LIVE" ] && git cat-file -e "$LIVE^{commit}" 2>/dev/null; then git checkout --detach "$LIVE" && echo "OK at $LIVE"; else git checkout --detach 0492079f9714d48f7c5957b04b3e88d5fef2c2ea && echo "OK at fallback 0492079 (no usable DEPLOYED_SHA)"; fi
 ```
 
+## Step 3b. On the server: switch the db image and check collation (once)
+
+Follow the same command block in `DEPLOY.md` Step 3b. It checks out the release, starts `pgvector/pgvector:pg16` on the existing volume, waits for `pg_isready`, and runs `REINDEX DATABASE usam;` when `lc_collate` is not `C` or `POSIX`. Do this in a quiet window after the snapshot and manual backup. Expect a short database outage while the db container is recreated.
+
 ## Step 4. On the server: deploy
 
 ```bash
 cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "Deploying $SHA" && git log --oneline -8 origin/main
 ```
-Check the top line is the merge of PR 40.
+Check the top line is the final release merge (PR 66).
 
 ```bash
 cd /home/ubuntu/usam-git && SHA=$(git rev-parse origin/main) && (grep -q '^GIT_SHA=' .env && sed -i "s/^GIT_SHA=.*/GIT_SHA=$SHA/" .env || echo "GIT_SHA=$SHA" >> .env) && EXPECTED_HOSTNAME=ip-172-31-47-79 EXPECTED_COMPOSE_PROJECT=usam FORCE=1 PUBLIC_HEALTH_URL=https://freelancing-platform.usamif.com/health/ready/ deploy/deploy.sh "$SHA"
@@ -206,7 +209,7 @@ Replace `STAFF_EMAIL_HERE` with the staff email. The user opens `/admin-mfa`, en
 
 ## Rollback
 
-Code only (this release has one new table, which old code ignores, so code rollback is safe):
+Code only (does not undo migrations or the pgvector image). Use it for an application bug with unchanged data:
 
 ```bash
 cd /home/ubuntu/usam-git && PREV=$(tail -n 5 ~/usam-deploy/deploy.log | grep -o 'previous=[0-9a-f]*' | tail -n 1 | cut -d= -f2); echo "Previous sha: $PREV"
@@ -248,5 +251,8 @@ sudo docker start usam-web-1 usam-worker-1 usam-beat-1 usam-frontend-1 usam-ngin
 | The live sha and the state of `/home/ubuntu/usam` | No server access from the assistant's host |
 | That the deploy key exists on the server | Only the server can show it |
 | `deploy/deploy.sh` on the real host | Only tested offline (`deploy/tests/test-deploy.sh`), not run today |
-| Postgres migration `platform_shared 0005` | Tested on SQLite only. It adds one table, no data change |
-| Browser, RTL and e2e checks of the new screens | Not run |
+| Postgres migration `platform_shared 0005` | Superseded by the release migration set; CI runs all migrations on the pgvector PostgreSQL service. Live data was not tested |
+| Live pgvector collation/REINDEX and extension migration | CI uses the pgvector image; the live volume, collation and reindex were not tested on the server |
+| Real payment, AI, LiveKit, WhatsApp and ClamAV services | Need owner accounts/services; adapters and flags are tested with mocks or a fake clamd socket |
+| Docker image build | No Docker on this host. The real embedding model and CPU encoder were verified outside Docker; the ClamAV compose profile was not started |
+| Browser, RTL and e2e checks of the new screens | 824 axe checks and 393 node tests passed. A full click-through against the real backend was not run; Paymob sandbox and staging load runs remain blocked |

@@ -321,7 +321,27 @@ services:
       db:
         condition: service_healthy
 
+  # Optional antivirus (Spec 07 task 9). Start with `--profile clamav`, then set
+  # FILES_SCANNER=apps.files.scanning.ClamScanner. Needs about 1.5 GB RAM; the first start
+  # downloads signatures and takes a few minutes before clamd answers.
+  clamav:
+    profiles: ["clamav"]
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    expose:
+      - "3310"
+    volumes:
+      - clamdata:/var/lib/clamav
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
 volumes:
+  clamdata:
   pgdata:
   staticfiles:
   media:

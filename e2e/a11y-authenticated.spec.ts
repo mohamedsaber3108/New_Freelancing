@@ -58,6 +58,9 @@ for (const locale of ["en", "ar"] as const) {
               .map((a) => a.finished.catch(() => null)),
           ),
         );
+        // The mock transport answers after about 420 ms inside the page (not a network request), so
+        // networkidle can pass before the data renders. Wait it out, then for the entrance motion.
+        await page.waitForTimeout(1200);
         await waitForMotionToSettle(page);
         await expectNoSeriousA11yViolations(page, `${role} ${path} (${locale})`);
       });

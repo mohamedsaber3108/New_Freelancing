@@ -1,7 +1,6 @@
 # Search embeddings: what ships, and the plan for the real model
 
-Spec 04 task 5. Status: the engine and the encoder interface are in the repo and tested. The real
-model is not installed and not downloaded. Nothing here pulls torch.
+Spec 04 task 5. Status: the engine, encoder interface, health check and build-time downloader are in the repo and tested. On 2026-12-16 the real model was downloaded and loaded on CPU with `torch==2.15.0+cpu`. The production image still has to be built with the preload flag.
 
 ## What is in the code now
 
@@ -27,15 +26,18 @@ model is not installed and not downloaded. Nothing here pulls torch.
 - `python manage.py fetch_embedding_model --path <folder>` (or `python -m apps.search.model_fetch
   <folder>`) downloads the model. It refuses to start with less than 4 GB free and says so. The
   Dockerfile runs it only with `--build-arg PRELOAD_EMBEDDING_MODEL=true`
-  (installs `requirements/embeddings.txt` first). That step is untested: no image was built.
+  (installs `requirements/embeddings.txt` first). Verified on 2026-12-16: the helper downloaded the
+  466 MB model, and `SentenceTransformerEncoder` produced two 384-dimension vectors on CPU. The
+  Docker image itself was not built (no Docker on this host).
 
-## Real model plan (BLOCKED-OWNER: not downloaded)
+## Real model plan (download path verified; production enablement pending)
 
-The build host had about 3 GB of disk free and under 1 GB of free RAM, so the model, torch and
-`sentence-transformers` were not installed or downloaded. To enable it, on a host with room (at
-least 4 GB free disk, 2 GB free RAM for the `bulk` worker): build the image with
-`PRELOAD_EMBEDDING_MODEL=true`, set `SEARCH_EMBEDDING_MODEL_PATH`, `SEARCH_EMBEDDINGS_ENABLED=true`
-and `SEARCH_EMBEDDING_ENCODER=apps.search.embeddings.SentenceTransformerEncoder`, then run
+The download and CPU inference path is verified. On 2026-12-16 the model folder was 466 MB and the
+CPU-only virtualenv was 1.6 GB (the default PyPI CUDA torch install was 6.1 GB, so `embeddings.txt`
+now pins `torch==2.15.0+cpu`). A build host still needs at least 4 GB free after dependencies and
+2 GB RAM for the `bulk` worker. To enable it: build the image with `PRELOAD_EMBEDDING_MODEL=true`,
+set `SEARCH_EMBEDDING_MODEL_PATH`, `SEARCH_EMBEDDINGS_ENABLED=true` and
+`SEARCH_EMBEDDING_ENCODER=apps.search.embeddings.SentenceTransformerEncoder`, then run
 `search.embed_documents` until `checks.embeddings` is `ok`.
 
 | Item | Value | Source |
@@ -48,16 +50,18 @@ and `SEARCH_EMBEDDING_ENCODER=apps.search.embeddings.SentenceTransformerEncoder`
 | Runtime | CPU, batch 64, one model per `bulk` worker process | Spec 04 design |
 | Library | `sentence-transformers` 6.3.0 (uploaded 2026-11-11, older than 7 days), Apache-2.0 | PyPI, GitHub LICENSE |
 
-Memory: about 0.5 GB for the weights plus torch runtime overhead. torch itself is several hundred
-MB to over 1 GB on disk for the CPU wheel. These two figures are estimates, not measured here. The
-`bulk` worker needs headroom for them, and the 4 GB-class single host needs a check before this is
-switched on. The model must be on disk before the first request: query embedding has a 150 ms
-budget, so a cold download or load would always time out.
+Memory: measured on 2026-12-16: a CPU-only virtualenv with torch and sentence-transformers was
+1.6 GB, and the model folder was 466 MB. The `bulk` worker needs headroom for the model plus the
+torch runtime. The 4 GB-class single host needs a check before this is switched on. The model must
+be on disk before the first request: query embedding has a 150 ms budget, so a cold download or
+load would always time out.
 
-Steps for a later PR:
+Steps for production enablement:
 
-1. Add `sentence-transformers==6.3.0` (re-check the 7-day rule on the day) to a separate
-   requirements file used only by the `bulk` worker image, and a row in `docs/dependencies.md`.
+1. `requirements/embeddings.txt` already pins `sentence-transformers==6.3.0` and CPU-only
+   `torch==2.15.0+cpu` from the official PyTorch index (both checked against the 7-day rule on
+   2026-12-16). Use this file only for the image that serves semantic search, and add a row in
+   `docs/dependencies.md` when the production image is built.
 2. In that image, download the model at build time (`SentenceTransformer("intfloat/multilingual-e5-small")`
    in a `RUN` step) and set `SEARCH_EMBEDDING_MODEL_PATH` to the cached folder, so the container
    never reaches the network at runtime.

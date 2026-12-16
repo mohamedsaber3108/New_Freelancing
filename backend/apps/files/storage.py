@@ -134,6 +134,11 @@ def s3_head_bytes(key: str, n: int = 8192) -> bytes:
     return body["Body"].read()
 
 
+def s3_iter_chunks(key: str, n: int = 65536):
+    body = _s3().get_object(Bucket=settings.FILES_S3_BUCKET, Key=key)
+    return body["Body"].iter_chunks(n)
+
+
 def s3_download_url(key: str, name: str, disposition: str, mime: str, ttl: int) -> str:
     safe = name.replace('"', "").replace("\r", "").replace("\n", "")
     return _s3().generate_presigned_url(
@@ -181,6 +186,12 @@ def put_bytes(key: str, data: bytes, mime: str, backend: str) -> None:
 def local_head_bytes(key: str, n: int = 8192) -> bytes:
     with open(local_path(key), "rb") as fh:
         return fh.read(n)
+
+
+def local_iter_chunks(key: str, n: int = 65536):
+    with open(local_path(key), "rb") as fh:
+        while chunk := fh.read(n):
+            yield chunk
 
 
 def local_size(key: str) -> int:
