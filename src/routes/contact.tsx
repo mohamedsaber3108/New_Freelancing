@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { z } from "zod";
 import { Building2, LifeBuoy, Mail } from "lucide-react";
 
 import { PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
@@ -10,15 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { contactSchema, type ContactValues } from "@/features/marketing/form-schemas";
 import { PublicShell } from "@/layouts/public-shell";
 
-const schema = z.object({
-  name: z.string().min(2, "Tell us who you are"),
-  email: z.string().email("Enter a valid email"),
-  company: z.string().optional(),
-  message: z.string().min(10, "A little more detail helps us route this"),
-});
-type Values = z.infer<typeof schema>;
+type Values = ContactValues;
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -33,7 +27,7 @@ function ContactPage() {
   const [sent, setSent] = useState(false);
   const [failed, setFailed] = useState(false);
   const form = useForm<Values>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(contactSchema),
     defaultValues: { name: "", email: "", company: "", message: "" },
   });
 

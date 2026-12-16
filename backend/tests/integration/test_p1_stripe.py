@@ -5,7 +5,7 @@ import types
 from decimal import Decimal
 
 import pytest
-from django.test import override_settings
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db]
@@ -63,6 +63,7 @@ def test_stripe_without_key_raises():
         gateways.get_gateway().charge(_intent())
 
 
+@override_settings(STRIPE_WEBHOOK_ALLOW_UNSIGNED=True)
 def test_stripe_async_intent_settled_by_webhook(monkeypatch):
     from apps.finance.models import PaymentIntent, PaymentStatus
 
@@ -76,11 +77,16 @@ def test_stripe_async_intent_settled_by_webhook(monkeypatch):
     )
     api = APIClient()
     # No webhook secret set -> body is trusted directly (dev mode).
-    resp = api.post(
-        "/api/v1/webhooks/stripe",
-        {"type": "payment_intent.succeeded", "data": {"object": {"id": "pi_async"}}},
-        format="json",
-    )
+    with TestCase.captureOnCommitCallbacks(execute=True):  # the engine is queued on commit
+        resp = api.post(
+            "/api/v1/webhooks/stripe",
+            {
+                "id": "evt_async",
+                "type": "payment_intent.succeeded",
+                "data": {"object": {"id": "pi_async", "amount": 5000, "currency": "usd"}},
+            },
+            format="json",
+        )
     assert resp.status_code == 200
     pi.refresh_from_db()
     assert pi.status == PaymentStatus.SUCCEEDED

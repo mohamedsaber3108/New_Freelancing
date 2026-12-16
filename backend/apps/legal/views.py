@@ -20,6 +20,7 @@ Authenticated (own records only):
 
 from __future__ import annotations
 
+from django.db.models import Prefetch
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
 from rest_framework import status
@@ -60,7 +61,15 @@ class LegalDocumentsView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        docs = PolicyDocument.objects.all()
+        docs = PolicyDocument.objects.prefetch_related(
+            Prefetch(
+                "versions",
+                queryset=PolicyVersion.objects.filter(status=PolicyLifecycle.PUBLISHED).order_by(
+                    "-published_at"
+                ),
+                to_attr="published_versions",
+            )
+        )
         data = PolicyDocumentSerializer(docs, many=True).data
         return Response({"count": len(data), "next": None, "previous": None, "results": data})
 
@@ -264,6 +273,7 @@ class MarketingPreferencesView(APIView):
                 "push": drf.BooleanField(),
                 "sms": drf.BooleanField(required=False),
                 "partner": drf.BooleanField(required=False),
+                "whatsapp": drf.BooleanField(required=False),
             },
         ),
         responses={200: MarketingPreferenceSerializer},
@@ -275,6 +285,9 @@ class MarketingPreferencesView(APIView):
             sms=bool(request.data.get("sms", False)),
             push=bool(request.data.get("push", False)),
             partner=bool(request.data.get("partner", False)),
+            whatsapp=(
+                bool(request.data["whatsapp"]) if "whatsapp" in request.data else None
+            ),  # absent: unchanged
         )
         return Response(MarketingPreferenceSerializer(pref).data)
 

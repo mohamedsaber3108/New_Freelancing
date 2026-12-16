@@ -12,6 +12,7 @@ These implement the M0 foundations required by USAM_IMPLEMENTATION_PLAN files 05
 
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 
@@ -181,3 +182,70 @@ class DeadLetterEvent(UUIDModel, TimeStampedModel):
     payload = models.JSONField(default=dict)
     error = models.TextField(blank=True, default="")
     correlation_id = models.CharField(max_length=64, blank=True, default="")
+
+
+# ── Maker / checker (Spec 12) ────────────────────────────────────────────────
+class MakerChecker(UUIDModel, TimeStampedModel):
+    """A money or high-risk staff action that needs a second, different staff approver.
+
+    The maker proposes (`pending`). A different staff user approves or rejects. Approval runs the
+    registered executor in the same transaction, so the row is `executed` only if the action
+    happened. Rows are never deleted.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        EXECUTED = "executed", "Executed"
+        REJECTED = "rejected", "Rejected"
+
+    action = models.CharField(max_length=64, db_index=True)  # e.g. refund.execute
+    resource_type = models.CharField(max_length=64, blank=True, default="")
+    resource_id = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    payload = models.JSONField(default=dict, blank=True)
+    status = models.CharField(
+        max_length=12, choices=Status.choices, default=Status.PENDING, db_index=True
+    )
+    maker = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="maker_checker_made"
+    )
+    maker_reason = models.CharField(max_length=2000, blank=True, default="")
+    checker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="maker_checker_checked",
+    )
+    checker_reason = models.CharField(max_length=2000, blank=True, default="")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    result = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(checker__isnull=True) | ~models.Q(checker=models.F("maker")),
+                name="maker_checker_differ",
+            ),
+            models.UniqueConstraint(
+                fields=["action", "resource_id"],
+                condition=models.Q(status="pending"),
+                name="maker_checker_one_pending",
+            ),
+        ]
+
+
+# ── Runtime config (Spec 12 task 6) ──────────────────────────────────────────
+class RuntimeConfig(UUIDModel, TimeStampedModel):
+    """A value staff can change without a deploy, one row per key. The code reads it through
+    `apps.core.runtime_config.get(key, default)`, so a missing row means the setting default.
+    Only keys listed in `runtime_config.KEYS` can be written, with their limits."""
+
+    key = models.CharField(max_length=80, unique=True)
+    value = models.JSONField(default=dict, blank=True)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        db_table = "core_runtime_config"

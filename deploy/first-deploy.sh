@@ -29,9 +29,10 @@ if db_running; then
   die "the '$DB_SERVICE' container is already running. This is not a first deploy. Use deploy/deploy.sh."
 fi
 
-# Fail closed on the image: exactly one postgres image must be named by the compose file.
+# Fail closed on the image: exactly one postgres image must be named by the compose file
+# (`postgres:...` or the pgvector build `pgvector/pgvector:pg16`, same Postgres major).
 # None, or more than one, means the check below would be a guess. Nothing is started.
-IMAGES="$(compose config --images 2>/dev/null | grep -iE '(^|/)postgres([:@]|$)' | sort -u || true)"
+IMAGES="$(compose config --images 2>/dev/null | grep -iE '(^|/)(postgres|pgvector)([:@]|$)' | sort -u || true)"
 [ -n "$IMAGES" ] || die "no postgres image found in the compose config, so the volume cannot be checked. Nothing was started."
 [ "$(printf '%s\n' "$IMAGES" | wc -l)" -eq 1 ] \
   || die "more than one postgres image in the compose config, refusing to guess. Nothing was started."

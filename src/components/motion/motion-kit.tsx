@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import type { HTMLMotionProps } from "motion/react";
 import { useRef, type ReactNode } from "react";
 
@@ -109,22 +109,6 @@ export function MotionCard({
     >
       {children}
     </motion.div>
-  );
-}
-
-/** Thin reading-progress bar for long marketing/story pages. */
-export function ScrollProgress({ className }: { className?: string }) {
-  const { scrollYProgress } = useScroll();
-  const width = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
-  return (
-    <motion.div
-      aria-hidden
-      style={{ scaleX: width }}
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 h-0.5 origin-[0%] bg-primary rtl:origin-[100%]",
-        className,
-      )}
-    />
   );
 }
 

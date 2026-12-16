@@ -2,6 +2,19 @@
 
 from django.urls import path
 
+from .business_views import (
+    ApprovalDecisionView,
+    ApprovalPoliciesView,
+    ApprovalPolicyDetailView,
+    ApprovalRejectView,
+    ApprovalRequestsView,
+    BudgetsView,
+    PrivatePoolEntryView,
+    PrivatePoolSearchView,
+    PrivatePoolView,
+    SpendAnalyticsView,
+    SpendCsvView,
+)
 from .management_views import (
     AcceptInvitationView,
     CreateOrganizationView,
@@ -34,4 +47,46 @@ urlpatterns = [
         SwitchWorkspaceView.as_view(),
         name="workspace-switch",
     ),
+    # Business OS (Spec 11)
+    path(
+        "organizations/<uuid:org_uuid>/approval-policies",
+        ApprovalPoliciesView.as_view(),
+        name="org-approval-policies",
+    ),
+    path(
+        "organizations/<uuid:org_uuid>/approval-policies/<uuid:policy_uuid>",
+        ApprovalPolicyDetailView.as_view(),
+        name="org-approval-policy",
+    ),
+    path(
+        "organizations/<uuid:org_uuid>/approvals",
+        ApprovalRequestsView.as_view(),
+        name="org-approvals",
+    ),
+    path(
+        "approvals/<uuid:request_uuid>/approve",
+        ApprovalDecisionView.as_view(),
+        name="approval-approve",
+    ),
+    path(
+        "approvals/<uuid:request_uuid>/reject", ApprovalRejectView.as_view(), name="approval-reject"
+    ),
+    path("organizations/<uuid:org_uuid>/budgets", BudgetsView.as_view(), name="org-budgets"),
+    path(
+        "organizations/<uuid:org_uuid>/private-pool",
+        PrivatePoolView.as_view(),
+        name="org-private-pool",
+    ),
+    path(
+        "organizations/<uuid:org_uuid>/private-pool/search",
+        PrivatePoolSearchView.as_view(),
+        name="org-private-pool-search",
+    ),
+    path(
+        "organizations/<uuid:org_uuid>/private-pool/<uuid:entry_uuid>",
+        PrivatePoolEntryView.as_view(),
+        name="org-private-pool-entry",
+    ),
+    path("organizations/<uuid:org_uuid>/spend", SpendAnalyticsView.as_view(), name="org-spend"),
+    path("organizations/<uuid:org_uuid>/spend.csv", SpendCsvView.as_view(), name="org-spend-csv"),
 ]

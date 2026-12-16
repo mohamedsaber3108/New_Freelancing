@@ -20,6 +20,7 @@ import { MobileTabBar } from "@/components/navigation/mobile-tab-bar";
 import { DalelLauncher } from "@/components/dalel/dalel-launcher";
 import { GuidanceDock } from "@/components/onboarding/guidance-dock";
 import { PageTransition } from "@/components/motion/motion-kit";
+import { useRealtimeBridge, useUnreadCounts } from "@/hooks/use-realtime";
 import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
   const { can, user, isAuthenticated } = useSession();
   const pathname = useLocation({ select: (l) => l.pathname });
+  const unread = useUnreadCounts().data?.messages ?? 0;
   const groups = isAuthenticated && user ? (roleNav[user.role] ?? workspaceNav) : workspaceNav;
 
   return (
@@ -49,7 +51,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   <span className="flex-1 text-start">
                     {item.labelKey ? t(item.labelKey) : (item.label ?? item.id)}
                   </span>
-                  {item.badge ? (
+                  {item.to === "/messages" && unread > 0 ? (
+                    <Badge className="h-5 min-w-5 justify-center px-1 text-[10px]">{unread}</Badge>
+                  ) : item.badge ? (
                     <Badge variant="secondary" className="text-[10px]">
                       {item.badge}
                     </Badge>
@@ -98,6 +102,7 @@ export function AppShell({
 }) {
   const { t } = useI18n();
   const pathname = useLocation({ select: (l) => l.pathname });
+  useRealtimeBridge(); // live messages, unread counts and notifications for every signed-in page
 
   return (
     <div className="flex min-h-dvh bg-muted/30">
@@ -106,7 +111,7 @@ export function AppShell({
       </a>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-e border-border bg-background lg:block">
         <div className="flex h-16 items-center border-b border-border px-5">
-          <Link to="/" aria-label={t("brand.name")} className="focus-ring inline-flex items-center rounded-md">
+          <Link to="/" className="focus-ring inline-flex items-center rounded-md">
             <UsamLogo className="h-7" title={t("brand.name")} />
           </Link>
         </div>
@@ -131,7 +136,7 @@ export function AppShell({
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
                 <SheetTitle className="px-5 py-4">
-                  <Link to="/" aria-label={t("brand.name")} className="focus-ring inline-flex items-center rounded-md">
+                  <Link to="/" className="focus-ring inline-flex items-center rounded-md">
                     <UsamLogo className="h-6" title={t("brand.name")} />
                   </Link>
                 </SheetTitle>
@@ -140,7 +145,6 @@ export function AppShell({
             </Sheet>
             <Link
               to="/"
-              aria-label={t("brand.name")}
               className="focus-ring inline-flex items-center rounded-md lg:hidden"
             >
               <UsamLogo className="h-6" title={t("brand.name")} />

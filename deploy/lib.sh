@@ -184,5 +184,7 @@ schema_change() {
 # Check out a commit and rebuild/restart the stack.
 apply_sha() {
   # && so that a failed checkout never builds the old tree, even when the caller uses `if`.
-  git -C "$REPO_DIR" checkout --detach "$1" && compose up -d --build
+  # --remove-orphans stops and removes containers of services that no longer exist (the old
+  # single `worker`). It never touches volumes.
+  git -C "$REPO_DIR" checkout --detach "$1" && compose up -d --build --remove-orphans
 }

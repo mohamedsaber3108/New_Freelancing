@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Panel, Text } from "@/design-system/primitives";
 import { ConfirmAction, KeyValue, OrgShell, RiskBadge, Section, StatusPill } from "@/features/org/kit";
+import { ProposalsPanel } from "@/features/org/proposals-panel";
 import { useAnswerClarification, useOrgRequest } from "@/hooks/use-org";
 import type { OrgPersona } from "@/types/org";
 
@@ -191,6 +192,8 @@ export function RequestDetail({ persona, id }: { persona: OrgPersona; id: string
                 ))}
               </div>
             </Section>
+
+            <ProposalsPanel requestId={id} />
 
             <Section title="Activity">
               <Panel>

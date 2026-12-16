@@ -46,6 +46,9 @@ export type ExtractedBrief = {
   /** 0–100 model confidence, used to nudge the confirmation step. */
   confidence: number;
   clarifications: string[];
+  /** Set only by a model-refined brief (Spec 05): what the model assumed and could not tell. */
+  aiAssumptions?: string[];
+  aiUnknowns?: string[];
 };
 
 export type RoutePathId =
@@ -57,6 +60,19 @@ export type RoutePathId =
   | "managed_outcome"
   | "continuation";
 
+export type PriceBand = {
+  low: number;
+  median: number;
+  high: number;
+  currency: string;
+  sampleSize: number;
+  basis: string;
+  weeks: [number, number] | null;
+};
+
+/** Anonymous intake session (Spec 11): claimed by the account that registers next. */
+export type IntakeSession = { id: string; claimKey: string; expiresAt: string };
+
 export type RoutingOption = {
   id: RoutePathId;
   title: string;
@@ -66,8 +82,10 @@ export type RoutingOption = {
   estimatedConfidence?: "low" | "medium" | "high";
   why: string[];
   tradeoffs: string[];
-  estimatedCost: [number, number];
-  estimatedWeeks: [number, number];
+  /** Real catalog data only (25th-75th percentile) or null when too few rows exist. */
+  estimatedCost: [number, number] | null;
+  estimatedWeeks: [number, number] | null;
+  priceBand?: PriceBand | null;
   bestWhen: string;
   recommended: boolean;
 };
@@ -234,6 +252,12 @@ export type CheckoutSummary = {
 };
 
 export type FundingResult = {
+  /** Absent on older responses and the mock adapter, which mean "funded". */
+  status?: "funded" | "processing";
+  /** Set while the payment is open; the return page polls this id. */
+  intentId?: string;
+  /** Hosted checkout of the payment provider. Null with the mock gateway. */
+  checkout?: { provider: string; url: string; clientSecret: string; publicKey: string } | null;
   projectId: string;
   reference: string;
   providerName: string;
@@ -269,3 +293,24 @@ export function budgetText(
       : `${fmt(brief.budgetMin)} – ${fmt(brief.budgetMax)}`;
   return amount + unit;
 }
+
+export type PaymentStatus = {
+  intentId: string;
+  status: "requires_payment" | "processing" | "succeeded" | "failed" | "refunded" | "needs_review";
+  reference: string;
+  amount: string;
+  currency: string;
+  milestoneId: string;
+};
+
+export type PaymentLinkView = {
+  id: string;
+  token: string;
+  title: string;
+  description: string;
+  amount: string;
+  currency: string;
+  status: "active" | "paid" | "cancelled" | "expired";
+  expiresAt: string | null;
+  provider?: string;
+};

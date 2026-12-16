@@ -164,7 +164,7 @@ def _charge(user, amount, currency, *, memo=""):
         currency=currency,
         status=PaymentStatus.PROCESSING,
     )
-    return gateways.get_gateway().charge(intent)
+    return gateways.get_gateway(gateways.configured_provider(currency)).charge(intent)
 
 
 def _run(subject_type, subject_id, amount, currency, status, detail=""):
@@ -220,8 +220,18 @@ def run_billing_cycle(today: date | None = None) -> dict:
 
 
 def process_all_payouts(*, currency="USD") -> PayoutBatch:
-    """Process payouts for every provider with an eligible balance."""
+    """Process payouts for every provider with an eligible balance.
+
+    With PAYOUT_REQUIRE_APPROVAL on, only draft a batch for a checker to approve (spec 06 task 7).
+    """
+    from django.conf import settings
+
     from apps.talent.models import Provider
+
+    if getattr(settings, "PAYOUT_REQUIRE_APPROVAL", False):
+        from .batches import build_batch
+
+        return build_batch(currency=getattr(settings, "BASE_CURRENCY", "EGP"))[0]
 
     total = ZERO
     count = 0

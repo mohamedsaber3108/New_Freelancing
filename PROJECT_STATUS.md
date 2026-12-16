@@ -94,7 +94,7 @@ base currency, full EN + AR/RTL).
 - **Deployed vs local:** production runs `0492079`; local HEAD `d2cad18` is **one docs-only commit
   ahead** (no executable difference → no redeploy needed).
 - The multi-phase "close all technically-solvable gaps" program (Phases 2, 5, 9, 13, 14, 15, 16,
-  18/19) is **complete, deployed, and verified**. See `RELEASE_COMMIT_DEPLOY_REPORT.md` §13.
+  18/19) is **complete, deployed, and verified**. See `docs/archive/RELEASE_COMMIT_DEPLOY_REPORT.md` §13.
 
 ---
 
@@ -109,7 +109,7 @@ None are technical gaps — all remaining items need real-world/legal/external i
 - Resolve policy-body placeholders `[Your site / company name]` / `[your site URL]` (currently
   served verbatim and flagged as draft).
 - Jurisdiction values left at `0 = REQUIRES LEGAL REVIEW` (deadlines/retention/breach clocks).
-- Final "escrow" vs "Payment Protection" terminology decision (see `ESCROW_TERMINOLOGY_AUDIT.md`);
+- Final "escrow" vs "Payment Protection" terminology decision (see `docs/archive/ESCROW_TERMINOLOGY_AUDIT.md`);
   remaining lower-visibility copy deferred to a single counsel-final pass.
 - Certified Arabic legal wording (EN/AR present technically; not certified).
 
@@ -169,11 +169,11 @@ None are technical gaps — all remaining items need real-world/legal/external i
 - Frontend legal: `src/components/marketing/legal-page.tsx`, `src/hooks/use-legal-document.ts`,
   `src/services/legal.ts`, `src/routes/legal.*.tsx`, `src/config/legal-placeholders.ts`.
 - E2E: `e2e/`, `playwright.config.ts`, `e2e/README.md`.
-- Reports/matrices (authoritative): `RELEASE_COMMIT_DEPLOY_REPORT.md` (§13 = latest release),
-  `LIVE_PRODUCTION_STATE_AUDIT.md`, `LIVE_WEBSITE_FEATURE_MATRIX.md`,
-  `LIVE_LEGAL_INTEGRATION_MATRIX.md`, `ESCROW_TERMINOLOGY_AUDIT.md`, `DELETION_DOMAIN_MATRIX.md`,
-  `PRIVACY_REQUEST_IMPLEMENTATION_STATUS.md`, `FINANCIAL_SECURITY_IMPLEMENTATION_STATUS.md`,
-  `USAM_FREELANCING_AUDIT.md`.
+- Reports/matrices (authoritative): `docs/archive/RELEASE_COMMIT_DEPLOY_REPORT.md` (§13 = latest release),
+  `docs/archive/LIVE_PRODUCTION_STATE_AUDIT.md`, `docs/archive/LIVE_WEBSITE_FEATURE_MATRIX.md`,
+  `docs/archive/LIVE_LEGAL_INTEGRATION_MATRIX.md`, `docs/archive/ESCROW_TERMINOLOGY_AUDIT.md`, `docs/archive/DELETION_DOMAIN_MATRIX.md`,
+  `docs/archive/PRIVACY_REQUEST_IMPLEMENTATION_STATUS.md`, `docs/archive/FINANCIAL_SECURITY_IMPLEMENTATION_STATUS.md`,
+  `docs/archive/USAM_FREELANCING_AUDIT.md`.
 
 ---
 

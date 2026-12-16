@@ -17,6 +17,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
+from django_fsm import FSMField, FSMModelMixin, transition
 
 from apps.core.models import BaseModel
 
@@ -45,19 +46,59 @@ class FeeSchedule(BaseModel):
     rush_surcharge_pct = models.DecimalField(
         max_digits=5, decimal_places=2, default=Decimal("15.00")
     )
+    # Marketplace rules the owner can edit in admin (design: "Config defaults").
+    auto_release_days = models.PositiveIntegerField(default=7)
+    warranty_percent = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
+    warranty_days = models.PositiveIntegerField(default=14)
+    payout_min_amount = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("500.00")
+    )
+    # Fee on payment links for clients outside the platform. Default 0% (spec 06 req 8.2).
+    payment_link_fee_pct = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("0.00")
+    )
+    note = models.CharField(max_length=255, blank=True, default="")
     currency = models.CharField(max_length=3, default=base_currency)
     is_active = models.BooleanField(default=True)
+    # "" is the default schedule. "individual" and "business" rows carry the fee for a buyer on
+    # that plan (spec 06 req 4: Individual 5%, Business 3%). A plan row only supplies its own
+    # `platform_fee_pct`; every other rule still comes from the default row.
+    plan = models.CharField(max_length=16, blank=True, default="", db_index=True)
 
     class Meta:
         db_table = "finance_fee_schedule"
         ordering = ["-created_at"]
 
     @classmethod
-    def active(cls) -> "FeeSchedule":
-        fs = cls.objects.filter(is_active=True).order_by("-created_at").first()
+    def active(cls, plan: str = "") -> "FeeSchedule":
+        fs = cls.objects.filter(is_active=True, plan=plan).order_by("-created_at").first()
         if fs:
             return fs
+        if plan:
+            return cls.active()
         return cls(name="default")  # unsaved sensible default
+
+    @classmethod
+    def for_user(cls, user) -> "FeeSchedule":
+        """The default schedule with the platform fee of the buyer's plan."""
+        base = cls.active()
+        row = cls.objects.filter(
+            is_active=True, plan=plan_for(user)
+        ).order_by("-created_at").first()  # fmt: skip
+        if row is None:
+            return base
+        base.platform_fee_pct = row.platform_fee_pct
+        return base
+
+
+_BUSINESS_ROLES = ("business_owner", "business_member", "enterprise_admin")
+
+
+def plan_for(user) -> str:
+    """The buyer's plan: `business` for business and enterprise accounts, else `individual`.
+    Anonymous visitors see the individual price."""
+    role = getattr(user, "role", "") if getattr(user, "is_authenticated", False) else ""
+    return "business" if role in _BUSINESS_ROLES else "individual"
 
 
 # ── Ledger (double-entry) ─────────────────────────────────────────────────────
@@ -107,8 +148,34 @@ class LedgerAccount(BaseModel):
         return credit - debit
 
 
-class LedgerTransaction(BaseModel):
+class LedgerImmutable(Exception):
+    """Ledger rows are append-only. Correct a mistake with a new, reversing transaction."""
+
+
+class _ImmutableQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise LedgerImmutable("Ledger rows cannot be updated.")
+
+    def delete(self):
+        raise LedgerImmutable("Ledger rows cannot be deleted.")
+
+
+class _ImmutableMixin:
+    """App-level guard. A PostgreSQL trigger (finance 0009) enforces the same rule in the DB."""
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise LedgerImmutable("Ledger rows cannot be updated.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise LedgerImmutable("Ledger rows cannot be deleted.")
+
+
+class LedgerTransaction(_ImmutableMixin, BaseModel):
     """A balanced set of entries (sum of debits == sum of credits)."""
+
+    objects = _ImmutableQuerySet.as_manager()
 
     reference = models.CharField(max_length=64, db_index=True)
     memo = models.CharField(max_length=255, blank=True, default="")
@@ -119,9 +186,14 @@ class LedgerTransaction(BaseModel):
     class Meta:
         db_table = "finance_ledger_transaction"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["kind", "reference"], name="uniq_ledger_kind_ref"),
+        ]
 
 
-class LedgerEntry(BaseModel):
+class LedgerEntry(_ImmutableMixin, BaseModel):
+    objects = _ImmutableQuerySet.as_manager()
+
     transaction = models.ForeignKey(
         LedgerTransaction, on_delete=models.CASCADE, related_name="entries"
     )
@@ -216,8 +288,12 @@ class OrderStatus(models.TextChoices):
     CANCELLED = "cancelled", "Cancelled"
 
 
-class Order(BaseModel):
-    """Checkout / order: the funded engagement. Escrow-backed by ledger."""
+class Order(FSMModelMixin, BaseModel):
+    """Checkout / order: the funded engagement. Escrow-backed by ledger.
+
+    `status` is a state machine (django-fsm-2, protected): change it only through the transition
+    methods. Funding goes through `commerce.settle_intent`.
+    """
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -241,14 +317,36 @@ class Order(BaseModel):
     platform_fee = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     taxes = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     total = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
-    status = models.CharField(
-        max_length=12, choices=OrderStatus.choices, default=OrderStatus.PENDING
+    status = FSMField(
+        max_length=12,
+        choices=OrderStatus.choices,
+        default=OrderStatus.PENDING,
+        protected=True,
     )
     project_id = models.CharField(max_length=64, blank=True, default="")
+    # full: one payment funds every milestone (the earlier behaviour).
+    # per_milestone: the client funds milestones one at a time.
+    funding_mode = models.CharField(max_length=16, default="full")
 
     class Meta:
         db_table = "finance_order"
         ordering = ["-created_at"]
+
+    @transition(field=status, source=OrderStatus.PENDING, target=OrderStatus.FUNDED)
+    def fund(self):
+        pass
+
+    @transition(field=status, source=OrderStatus.FUNDED, target=OrderStatus.RELEASED)
+    def release(self):
+        pass
+
+    @transition(field=status, source=OrderStatus.FUNDED, target=OrderStatus.REFUNDED)
+    def refund(self):
+        pass
+
+    @transition(field=status, source=OrderStatus.PENDING, target=OrderStatus.CANCELLED)
+    def cancel(self):
+        pass
 
 
 # ── Payment abstraction ─────────────────────────────────────────────────────
@@ -258,10 +356,20 @@ class PaymentStatus(models.TextChoices):
     SUCCEEDED = "succeeded", "Succeeded"
     FAILED = "failed", "Failed"
     REFUNDED = "refunded", "Refunded"
+    # Provider event disagrees with our record (amount/currency). A human decides; never settles.
+    NEEDS_REVIEW = "needs_review", "Needs review"
 
 
-class PaymentIntent(BaseModel):
-    """Provider-abstracted payment. A gateway settles it behind a stable interface."""
+# An order may have at most one intent in these states at a time.
+OPEN_INTENT_STATUSES = ("processing", "requires_payment", "needs_review")
+
+
+class PaymentIntent(FSMModelMixin, BaseModel):
+    """Provider-abstracted payment. A gateway settles it behind a stable interface.
+
+    `status` is a state machine (django-fsm-2, protected). `settle_intent` is the only place an
+    order or milestone becomes funded.
+    """
 
     order = models.ForeignKey(
         Order, on_delete=models.CASCADE, related_name="payment_intents", null=True, blank=True
@@ -278,14 +386,71 @@ class PaymentIntent(BaseModel):
     method = models.CharField(max_length=64, default="card")
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default=base_currency)
-    status = models.CharField(
-        max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.REQUIRES_PAYMENT
+    status = FSMField(
+        max_length=20,
+        choices=PaymentStatus.choices,
+        default=PaymentStatus.REQUIRES_PAYMENT,
+        protected=True,
     )
     gateway_ref = models.CharField(max_length=120, blank=True, default="")
+    # Set when the intent funds one milestone (not the whole order). No FK: engagement already
+    # depends on finance, so a FK here would be a migration cycle.
+    milestone_uuid = models.UUIDField(null=True, blank=True, db_index=True)
+    payment_link = models.ForeignKey(
+        "finance.PaymentLink",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payment_intents",
+    )
+    # Reference of the consultation booking this intent pays (spec 11 task 5). A plain string:
+    # buying already depends on finance, so a FK would be a migration cycle.
+    consultation_ref = models.CharField(max_length=32, blank=True, default="", db_index=True)
+    # Provider fields we need later: client_secret for the checkout, transaction id for
+    # refund/void. Never card data.
+    provider_data = models.JSONField(default=dict, blank=True)
 
     class Meta:
         db_table = "finance_payment_intent"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order"],
+                condition=models.Q(status__in=OPEN_INTENT_STATUSES),
+                name="uniq_open_intent_per_order",
+            ),
+            models.UniqueConstraint(
+                fields=["milestone_uuid"],
+                condition=models.Q(status__in=OPEN_INTENT_STATUSES),
+                name="uniq_open_intent_per_milestone",
+            ),
+        ]
+
+    _OPEN = [PaymentStatus.REQUIRES_PAYMENT, PaymentStatus.PROCESSING]
+
+    @transition(
+        field=status, source=PaymentStatus.REQUIRES_PAYMENT, target=PaymentStatus.PROCESSING
+    )
+    def mark_processing(self):
+        pass
+
+    @transition(field=status, source=_OPEN, target=PaymentStatus.SUCCEEDED)
+    def succeed(self):
+        pass
+
+    @transition(field=status, source=_OPEN, target=PaymentStatus.FAILED)
+    def fail(self):
+        pass
+
+    @transition(
+        field=status, source=[*_OPEN, PaymentStatus.SUCCEEDED], target=PaymentStatus.NEEDS_REVIEW
+    )
+    def flag_review(self):
+        pass
+
+    @transition(field=status, source=PaymentStatus.SUCCEEDED, target=PaymentStatus.REFUNDED)
+    def refund(self):
+        pass
 
 
 class Payout(BaseModel):
@@ -313,9 +478,88 @@ class Invoice(BaseModel):
     issued_at = models.DateField(null=True, blank=True)
     due_at = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=12, default="draft")  # draft|sent|paid|overdue
+    # Platform-fee invoices (spec 06 task 10). `order` invoices keep the earlier shape.
+    kind = models.CharField(max_length=16, default="order")  # order|platform_fee|payment_link
+    recipient_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="invoices_received",
+    )
+    milestone_uuid = models.UUIDField(null=True, blank=True)
+    entity = models.CharField(max_length=24, default="usam")
+    sequence = models.PositiveIntegerField(null=True, blank=True)
+    lines = models.JSONField(default=list, blank=True)
+    # An invoice a freelancer wrote for a client who is not on the platform (spec 10 task 9).
+    # It is paid through this payment link.
+    payment_link = models.ForeignKey(
+        "PaymentLink", on_delete=models.SET_NULL, null=True, blank=True, related_name="invoices"
+    )
 
     class Meta:
         db_table = "finance_invoice"
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["entity", "sequence"],
+                condition=models.Q(sequence__isnull=False),
+                name="uniq_invoice_sequence_per_entity",
+            ),
+            models.UniqueConstraint(
+                fields=["kind", "milestone_uuid", "recipient_user"],
+                condition=models.Q(milestone_uuid__isnull=False),
+                name="uniq_invoice_per_milestone_party",
+            ),
+        ]
+
+
+class InvoiceSequence(BaseModel):
+    """Gap-free invoice counter per issuing entity and year. Lock the row to take a number."""
+
+    entity = models.CharField(max_length=24)
+    year = models.PositiveIntegerField()
+    last_number = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "finance_invoice_sequence"
+        constraints = [
+            models.UniqueConstraint(fields=["entity", "year"], name="uniq_invoice_seq_entity_year")
+        ]
+
+
+class PaymentLinkStatus(models.TextChoices):
+    ACTIVE = "active", "Active"
+    PAID = "paid", "Paid"
+    CANCELLED = "cancelled", "Cancelled"
+    EXPIRED = "expired", "Expired"
+
+
+class PaymentLink(BaseModel):
+    """A payment request from a provider to a client who has no account (spec 06 req 8).
+
+    The amount and currency are fixed by the provider when the link is made. The payer cannot
+    change them. One link is paid once.
+    """
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payment_links"
+    )
+    token = models.CharField(max_length=64, unique=True)
+    title = models.CharField(max_length=200)
+    description = models.CharField(max_length=500, blank=True, default="")
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    currency = models.CharField(max_length=3, default=base_currency)
+    client_email = models.EmailField(blank=True, default="")
+    fee_pct = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
+    status = models.CharField(
+        max_length=12, choices=PaymentLinkStatus.choices, default=PaymentLinkStatus.ACTIVE
+    )
+    expires_at = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "finance_payment_link"
         ordering = ["-created_at"]
 
 
@@ -416,7 +660,7 @@ class RefundPolicyVersion(BaseModel):
         ]
 
 
-class RefundCase(BaseModel):
+class RefundCase(FSMModelMixin, BaseModel):
     """
     A refund request + its lifecycle (spec §29). Named RefundCase to avoid colliding with the
     pre-existing flat `Refund` record; this is the authoritative workflow entity.
@@ -450,13 +694,60 @@ class RefundCase(BaseModel):
         on_delete=models.PROTECT,
         related_name="refund_cases",
     )
-    status = models.CharField(max_length=20, choices=STATUS, default="requested", db_index=True)
+    # Moves through the transition methods below (protected: no direct assignment).
+    status = FSMField(
+        max_length=20, choices=STATUS, default="requested", db_index=True, protected=True
+    )
     idempotency_key = models.CharField(max_length=200, blank=True, default="", db_index=True)
     reason = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         db_table = "finance_refund_case"
         ordering = ["-created_at"]
+
+    @transition(field=status, source="requested", target="under_review")
+    def review(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="approved")
+    def approve(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="partial")
+    def approve_partial(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="rejected")
+    def reject(self):
+        pass
+
+    @transition(field=status, source=["requested", "under_review"], target="cancelled")
+    def cancel(self):
+        pass
+
+    @transition(
+        field=status, source=["approved", "partial", "waiting_provider"], target="processing"
+    )
+    def start_processing(self):
+        pass
+
+    @transition(
+        field=status, source=["approved", "partial", "processing"], target="waiting_provider"
+    )
+    def wait_for_provider(self):
+        pass
+
+    @transition(
+        field=status,
+        source=["approved", "partial", "processing", "waiting_provider"],
+        target="refunded",
+    )
+    def mark_refunded(self):
+        pass
+
+    @transition(field=status, source=["processing", "waiting_provider"], target="failed")
+    def mark_failed(self):
+        pass
 
 
 class RefundDecision(BaseModel):
@@ -787,3 +1078,21 @@ class PayoutDestinationChange(BaseModel):
 
     def __str__(self) -> str:
         return f"payout-change:{self.user_id}:{self.status}"
+
+
+class MilestoneRefundAgreement(BaseModel):
+    """A partial refund both sides agreed to (spec 06 req 5.2). It runs only after the client AND
+    the provider have both agreed. `amount` is fixed by whoever proposed it."""
+
+    milestone_uuid = models.UUIDField(db_index=True)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    proposed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="refund_proposals"
+    )
+    client_agreed_at = models.DateTimeField(null=True, blank=True)
+    provider_agreed_at = models.DateTimeField(null=True, blank=True)
+    executed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "finance_milestone_refund_agreement"
+        ordering = ["-created_at"]

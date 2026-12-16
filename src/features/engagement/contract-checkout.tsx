@@ -1,4 +1,5 @@
 /** Contract review, funding checkout and the created-project success state. */
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
@@ -8,8 +9,11 @@ import { PaymentTermsNotice } from "@/components/legal/point-of-action-notices";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCreateCheckout, useFundProject } from "@/hooks/use-platform-data";
+import { useRequireLogin } from "@/hooks/use-require-login";
+import { useI18n } from "@/i18n/provider";
 import { useEngagementStore } from "@/stores/engagement-store";
 
 import { Bullets, ConfirmAction, KeyValue, StepGate, money } from "./journey-kit";
@@ -18,6 +22,7 @@ export function ContractReview() {
   const navigate = useNavigate();
   const { contract, quote, contractAccepted, acceptContract, setCheckout } = useEngagementStore();
   const createCheckout = useCreateCheckout();
+  const requireLogin = useRequireLogin();
 
   if (!contract || !quote)
     return (
@@ -39,6 +44,7 @@ export function ContractReview() {
   ];
 
   const proceed = () => {
+    if (!requireLogin()) return;
     acceptContract(true);
     createCheckout.mutate(
       { contract, quote },
@@ -76,7 +82,7 @@ export function ContractReview() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{milestone.name}</span>
                   <span>
-                    {money(milestone.amount, contract.currency)} · {milestone.due}
+                    <MoneyAmount amount={milestone.amount} currency={contract.currency} maximumFractionDigits={0} /> · {milestone.due}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{milestone.acceptance}</p>
@@ -100,7 +106,7 @@ export function ContractReview() {
         <Panel padding="lg" className="space-y-3">
           <KeyValue label="Provider" value={contract.providerName} />
           <KeyValue label="Timeline" value={contract.timeline} />
-          <KeyValue label="Contract value" value={money(contract.total, contract.currency)} />
+          <KeyValue label="Contract value" value={<MoneyAmount amount={contract.total} currency={contract.currency} maximumFractionDigits={0} />} />
           <p className="text-xs text-muted-foreground">
             Accepting the contract does not move money. Funding is a separate, explicit step.
           </p>
@@ -115,7 +121,7 @@ export function ContractReview() {
             details={[
               { label: "Contract", value: contract.reference },
               { label: "Provider", value: contract.providerName },
-              { label: "Value", value: money(contract.total, contract.currency) },
+              { label: "Value", value: <MoneyAmount amount={contract.total} currency={contract.currency} maximumFractionDigits={0} /> },
               { label: "Timeline", value: contract.timeline },
             ]}
             acknowledgement="I have read the contract and agree to its terms on behalf of my organisation."
@@ -134,7 +140,11 @@ export function FundingCheckout() {
   const navigate = useNavigate();
   const { checkout, contract, setFunding } = useEngagementStore();
   const fund = useFundProject();
+  const requireLogin = useRequireLogin();
+  const { tr } = useI18n();
   const [method, setMethod] = useState("card");
+  const [confirming, setConfirming] = useState(false);
+  const [phone, setPhone] = useState("");
 
   if (!checkout || !contract)
     return (
@@ -146,7 +156,8 @@ export function FundingCheckout() {
       />
     );
 
-  const submit = () =>
+  const submit = () => {
+    if (!requireLogin()) return;
     fund.mutate(
       {
         checkoutId: checkout.id,
@@ -155,14 +166,27 @@ export function FundingCheckout() {
         engagement: checkout.engagement,
         amount: checkout.total,
         currency: checkout.currency,
+        ...(phone.trim() ? { phone: phone.trim() } : {}),
       },
       {
         onSuccess: (result) => {
+          // A payment provider takes the buyer to its own hosted page. We never see card data.
+          if (result.status === "processing" && result.checkout?.url) {
+            window.location.assign(result.checkout.url);
+            return;
+          }
+          // The server answers "processing" while the provider has not confirmed the payment.
+          // Nothing is funded yet, so stay here instead of showing a funded project.
+          if (result.status === "processing") {
+            setConfirming(true);
+            return;
+          }
           setFunding(result);
           void navigate({ to: "/checkout/success" });
         },
       },
     );
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -183,7 +207,7 @@ export function FundingCheckout() {
                   <span>
                     {milestone.name} <span className="text-muted-foreground">· {milestone.due}</span>
                   </span>
-                  <span className="font-medium">{money(milestone.amount, checkout.currency)}</span>
+                  <span className="font-medium"><MoneyAmount amount={milestone.amount} currency={checkout.currency} maximumFractionDigits={0} /></span>
                 </li>
               ))}
             </ul>
@@ -207,6 +231,21 @@ export function FundingCheckout() {
               </Label>
             ))}
           </RadioGroup>
+          <div className="space-y-1 pt-2">
+            <Label htmlFor="pay-phone">{tr("Mobile number")}</Label>
+            <Input
+              id="pay-phone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              dir="ltr"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {tr("Needed by the payment provider when you pay by card or wallet.")}
+            </p>
+          </div>
         </Panel>
 
         <Panel padding="lg" variant="muted" className="space-y-3">
@@ -224,20 +263,31 @@ export function FundingCheckout() {
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Subtotal</dt>
-            <dd>{money(checkout.subtotal, checkout.currency)}</dd>
+            <dd><MoneyAmount amount={checkout.subtotal} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Platform fee</dt>
-            <dd>{money(checkout.platformFee, checkout.currency)}</dd>
+            <dd><MoneyAmount amount={checkout.platformFee} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Taxes</dt>
-            <dd>{money(checkout.taxes, checkout.currency)}</dd>
+            <dd><MoneyAmount amount={checkout.taxes} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
         </dl>
         <div className="flex items-center justify-between border-t border-border pt-3 text-lg font-semibold">
           <span>Total</span>
-          <span>{money(checkout.total, checkout.currency)}</span>
+          <span>
+            <MoneyAmount
+              amount={checkout.total}
+              currency={checkout.currency}
+              maximumFractionDigits={0}
+              breakdown={[
+                { label: tr("Subtotal"), amount: checkout.subtotal },
+                { label: tr("Platform fee"), amount: checkout.platformFee },
+                { label: tr("Taxes"), amount: checkout.taxes },
+              ]}
+            />
+          </span>
         </div>
         <ConfirmAction
           trigger={
@@ -250,7 +300,7 @@ export function FundingCheckout() {
           details={[
             { label: "Provider", value: checkout.providerName },
             { label: "Contract", value: contract.reference },
-            { label: "Amount held in escrow", value: money(checkout.total, checkout.currency) },
+            { label: "Amount held in escrow", value: <MoneyAmount amount={checkout.total} currency={checkout.currency} maximumFractionDigits={0} /> },
             { label: "Payment method", value: method },
           ]}
           acknowledgement="I authorise this payment into escrow and understand the refund policy."
@@ -259,6 +309,11 @@ export function FundingCheckout() {
           error={fund.isError ? "The payment could not be authorised. No funds were taken." : null}
           onConfirm={submit}
         />
+        {confirming && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Your payment is being confirmed. The project is funded once it clears.
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">
           You will see a final confirmation before anything is charged.
         </p>
@@ -298,7 +353,7 @@ export function FundingSuccess() {
         <KeyValue label="Payment reference" value={funding.reference} />
         <KeyValue label="Provider" value={funding.providerName} />
         <KeyValue label="Engagement" value={funding.engagement} />
-        <KeyValue label="Funded" value={money(funding.fundedAmount, funding.currency)} />
+        <KeyValue label="Funded" value={<MoneyAmount amount={funding.fundedAmount} currency={funding.currency} maximumFractionDigits={0} />} />
         <KeyValue label="Kickoff" value={new Date(funding.startDate).toLocaleDateString()} />
         <KeyValue label="First milestone" value={funding.firstMilestone} />
         <KeyValue label="Next step" value={funding.nextStep} />

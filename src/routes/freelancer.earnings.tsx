@@ -1,117 +1,155 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel, StatCard } from "@/design-system/primitives";
-import { ConfirmAction, FreelancerShell, Section, StatusPill, money } from "@/features/freelancer/kit";
-import { useEarnings } from "@/hooks/use-freelancer";
+import { DownloadIcon, downloadText } from "@/features/freelancer/growth";
+import { FreelancerShell, Section } from "@/features/freelancer/kit";
+import { PayoutDestinationsView } from "@/features/freelancer/payout-destinations";
+import { useEarningsSummary } from "@/hooks/use-freelancer";
+import { useI18n } from "@/i18n/provider";
+import { IS_MOCK_TRANSPORT, toApiError } from "@/services/api-client";
+import { freelancerService } from "@/services";
 
 export const Route = createFileRoute("/freelancer/earnings")({
   head: () =>
-    meta("Earnings — USAM freelancer", "Revenue, pending, available, paid, fees, payouts, invoices and tax notes."),
+    meta(
+      "Earnings — USAM freelancer",
+      "Pending, in escrow, available, paid out and fees from your own ledger, with a yearly summary and CSV export.",
+    ),
   component: EarningsPage,
 });
 
 function EarningsPage() {
-  const earnings = useEarnings();
+  const { tr } = useI18n();
+  const summary = useEarningsSummary();
+  const [busyYear, setBusyYear] = useState<number | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const exportYear = async (year: number) => {
+    setBusyYear(year);
+    setFailed(null);
+    try {
+      const file = await freelancerService.earningsCsv(year);
+      downloadText(file.filename, file.csv);
+    } catch (error) {
+      setFailed(toApiError(error).message);
+    } finally {
+      setBusyYear(null);
+    }
+  };
+
   return (
     <FreelancerShell
       title="Earnings"
-      description="Where your money is, and when it lands."
+      description="Where your money is, read from your own ledger."
       actions={
         <Button asChild size="sm" variant="outline">
-          <Link to="/freelancer/invoices">Invoices</Link>
+          <Link to="/freelancer/invoices">{tr("Invoices")}</Link>
         </Button>
       }
     >
-      <AsyncState query={earnings} skeleton={<GridSkeleton count={4} />}>
+      <AsyncState
+        query={summary}
+        skeleton={<GridSkeleton count={4} />}
+        isEmpty={(d) => d.currencies.length === 0}
+        empty={
+          <Panel className="text-center text-sm text-muted-foreground">
+            {tr("No earnings yet. Released milestones and paid links appear here.")}
+          </Panel>
+        }
+      >
         {(data) => (
           <div className="space-y-8">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-              <StatCard label="Revenue" value={money(data.totals.revenue, data.currency)} />
-              <StatCard label="Pending" value={money(data.totals.pending, data.currency)} tone="warning" />
-              <StatCard label="Available" value={money(data.totals.available, data.currency)} tone="success" />
-              <StatCard label="Paid out" value={money(data.totals.paid, data.currency)} />
-              <StatCard label="Platform fees" value={money(data.totals.fees, data.currency)} />
-            </div>
-
-            <Section title="Month by month" description="Gross, fees and what actually reached you.">
-              <Panel className="space-y-3">
-                {data.byMonth.map((row) => {
-                  const max = Math.max(...data.byMonth.map((item) => item.gross));
-                  return (
-                    <div key={row.month} className="space-y-1">
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>{row.month}</span>
-                        <span>
-                          {money(row.gross, data.currency)} gross · {money(row.fees, data.currency)} fees ·{" "}
-                          {money(row.net, data.currency)} net
-                        </span>
-                      </div>
-                      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${(row.net / max) * 100}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </Panel>
-            </Section>
+            {data.currencies.map((block) => (
+              <Section key={block.currency} title={`${tr("Balances")} · ${block.currency}`}>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  <StatCard label={tr("Available")} value={<MoneyAmount amount={block.available} currency={block.currency} />} tone="success" />
+                  <StatCard label={tr("In escrow")} value={<MoneyAmount amount={block.inEscrow} currency={block.currency} />} />
+                  <StatCard label={tr("Held until the warranty ends")} value={<MoneyAmount amount={block.held} currency={block.currency} />} tone="warning" />
+                  <StatCard label={tr("On its way to your bank")} value={<MoneyAmount amount={block.inTransit} currency={block.currency} />} tone="warning" />
+                  <StatCard label={tr("Paid out")} value={<MoneyAmount amount={block.paidOut} currency={block.currency} />} />
+                  <StatCard label={tr("Platform fees")} value={<MoneyAmount amount={block.fees} currency={block.currency} />} />
+                  <StatCard label={tr("Earned in total")} value={<MoneyAmount amount={block.earned} currency={block.currency} />} />
+                </div>
+              </Section>
+            ))}
 
             <Section
-              title="Payouts"
-              description="Withdrawals move real money, so every one asks you to confirm first."
-              action={
-                <ConfirmAction
-                  trigger={<Button size="sm">Withdraw available balance</Button>}
-                  title="Withdraw your available balance"
-                  description="Funds leave your USAM balance and go to your payout method. This cannot be reversed once processed."
-                  details={[
-                    { label: "Amount", value: money(data.totals.available, data.currency) },
-                    { label: "Method", value: "Your default payout method" },
-                    { label: "Arrival", value: "2–3 business days" },
-                  ]}
-                  acknowledgement="I confirm I want to withdraw this amount to my payout method."
-                  confirmLabel="Withdraw funds"
-                  onConfirm={() => undefined}
-                />
-              }
+              title={tr("Year by year")}
+              description={tr("Earned is after platform fees. Use the CSV for your tax records.")}
             >
-              <Panel>
-                <ul className="divide-y divide-border">
-                  {data.payouts.map((payout) => (
-                    <li key={payout.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                      <span className="font-medium">{money(payout.amount, data.currency)}</span>
-                      <span className="text-muted-foreground">{payout.method}</span>
-                      <span className="text-muted-foreground">{payout.at}</span>
-                      <StatusPill status={payout.status} />
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            </Section>
-
-            <Section title="Invoices">
-              <Panel>
-                <ul className="divide-y divide-border">
-                  {data.invoices.map((invoice) => (
-                    <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                      <span className="font-medium">{invoice.number}</span>
-                      <span className="text-muted-foreground">{invoice.client}</span>
-                      <span>{money(invoice.amount, invoice.currency)}</span>
-                      <StatusPill status={invoice.status} />
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
+              <DataTable
+                rows={data.years}
+                rowId={(row) => `${row.year}-${row.currency}`}
+                caption={tr("Year by year")}
+                searchPlaceholder={tr("Search")}
+                columns={[
+                  {
+                    id: "year",
+                    header: tr("Year"),
+                    value: (row) => `${row.year} ${row.currency}`,
+                    cell: (row) => (
+                      <span className="font-medium">
+                        <bdi>{row.year}</bdi> · {row.currency}
+                      </span>
+                    ),
+                  },
+                  { id: "gross", header: tr("Gross"), className: "text-end", value: (row) => row.gross, cell: (row) => <MoneyAmount amount={row.gross} currency={row.currency} /> },
+                  { id: "fees", header: tr("Platform fees"), className: "text-end", value: (row) => row.fees, cell: (row) => <MoneyAmount amount={row.fees} currency={row.currency} /> },
+                  {
+                    id: "earned",
+                    header: tr("Earned"),
+                    className: "text-end",
+                    value: (row) => row.earned,
+                    cell: (row) => (
+                      <span className="font-medium">
+                        <MoneyAmount amount={row.earned} currency={row.currency} />
+                      </span>
+                    ),
+                  },
+                  { id: "paidOut", header: tr("Paid out"), className: "text-end", value: (row) => row.paidOut, cell: (row) => <MoneyAmount amount={row.paidOut} currency={row.currency} /> },
+                  {
+                    id: "csv",
+                    header: tr("CSV"),
+                    className: "text-end",
+                    cell: (row) => (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busyYear === row.year}
+                        onClick={() => void exportYear(row.year)}
+                      >
+                        <DownloadIcon />
+                        {busyYear === row.year ? tr("Preparing…") : tr("Export")}
+                      </Button>
+                    ),
+                  },
+                ]}
+              />
+              {failed ? (
+                <p role="alert" className="mt-2 text-sm text-error">
+                  {failed}
+                </p>
+              ) : null}
             </Section>
 
             <Panel variant="muted" className="text-sm text-muted-foreground">
-              {data.taxNote}
+              {tr(data.taxNote)}
             </Panel>
           </div>
         )}
       </AsyncState>
+      {/* Outside the balances: a new freelancer with no earnings yet still needs to add an account. */}
+      {IS_MOCK_TRANSPORT ? null : (
+        <div className="mt-8">
+          <PayoutDestinationsView />
+        </div>
+      )}
     </FreelancerShell>
   );
 }

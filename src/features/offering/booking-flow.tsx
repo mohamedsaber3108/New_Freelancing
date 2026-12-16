@@ -1,5 +1,6 @@
 /** Book a consultation: pick a session, a time, answer pre-call questions. */
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { CalendarCheck, Check, Loader2, RefreshCw, Video } from "lucide-react";
 
 import { Panel, PriceDisplay, Text } from "@/design-system/primitives";
@@ -10,15 +11,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateBooking } from "@/hooks/use-platform-data";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
+import { METERING } from "@/features/buying/buying-logic";
+import { buyingFor } from "@/i18n/buying";
 import type { BookingConfirmation, ExpertProfile } from "@/types/offering";
 
 export function BookingFlow({ expert }: { expert: ExpertProfile }) {
+  const { tr, locale } = useI18n();
   const firstType = expert.consultationTypes[0];
   const [typeId, setTypeId] = useState(firstType?.id ?? "");
   const [slot, setSlot] = useState<{ id: string; date: string; time: string } | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [email, setEmail] = useState("");
+  const [metering, setMetering] = useState<"per_slot" | "per_minute">("per_slot");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const booking = useCreateBooking();
@@ -49,6 +55,7 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
         time: slot.time,
         answers,
         email,
+        metering,
       });
       setConfirmation(result);
     } catch {
@@ -74,6 +81,12 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
           <Row label="When" value={`${confirmation.date} at ${confirmation.time} (${confirmation.timezone})`} />
           <Row label="Length" value={`${confirmation.durationMinutes} minutes`} />
         </dl>
+        {confirmation.paymentRequired ? (
+          <p className="text-sm">
+            {tr("The slot is held for you. Nothing was charged yet. Pay from My consultations to confirm it and get the call link.")}
+          </p>
+        ) : null}
+        {confirmation.agenda.length ? (
         <div className="space-y-2">
           <Text token="label">Agenda</Text>
           <ul className="space-y-1.5 text-sm">
@@ -85,14 +98,24 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
             ))}
           </ul>
         </div>
-        <p className="text-sm text-muted-foreground">{confirmation.joinInstructions}</p>
+        ) : null}
+        {confirmation.joinInstructions ? (
+          <p className="text-sm text-muted-foreground">{confirmation.joinInstructions}</p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
-          <Button asChild>
-            <a href={confirmation.meetingUrl} target="_blank" rel="noreferrer">
-              <Video className="size-4" aria-hidden />
-              Join link
-            </a>
-          </Button>
+          {confirmation.meetingUrl ? (
+            <Button asChild>
+              <a href={confirmation.meetingUrl} target="_blank" rel="noreferrer">
+                <Video className="size-4" aria-hidden />
+                Join link
+              </a>
+            </Button>
+          ) : null}
+          {confirmation.paymentRequired ? (
+            <Button asChild>
+              <Link to="/client/consultations">{tr("My consultations")}</Link>
+            </Button>
+          ) : null}
           <Button variant="outline" onClick={() => setConfirmation(null)}>
             Book another session
           </Button>
@@ -175,6 +198,21 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
               <FieldError message={errors[question.id]} />
             </div>
           ))}
+          <fieldset className="space-y-1.5" data-testid="booking-metering">
+            <legend className="text-sm font-medium">{buyingFor(locale).conMetering}</legend>
+            {METERING.map((m) => (
+              <label key={m} className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="booking-metering"
+                  value={m}
+                  checked={metering === m}
+                  onChange={() => setMetering(m)}
+                />
+                {m === "per_minute" ? buyingFor(locale).conPerMinute : buyingFor(locale).conPerSlot}
+              </label>
+            ))}
+          </fieldset>
           <div className="space-y-1.5">
             <Label htmlFor="booking-email">Email for the invite</Label>
             <Input

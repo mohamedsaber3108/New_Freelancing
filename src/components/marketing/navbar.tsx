@@ -1,41 +1,40 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
 import { UsamLogo, type LogoTone } from "@/components/brand/usam-logo";
-import { MegaMenu, MegaMenuMobile } from "@/components/marketing/mega-menu";
+import { MegaMenu } from "@/components/marketing/mega-menu";
 import { DalelQuickAssistant } from "@/components/dalel/quick-assistant";
-import {
-  LocaleToggle,
-  NotificationCenter,
-  ThemeToggle,
-  UserMenu,
-} from "@/components/navigation/controls";
+import { LocaleToggle, ThemeToggle } from "@/components/navigation/toggles";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
-import { roleHome } from "@/navigation/nav-config";
+import { roleHome } from "@/navigation/role-home";
 
-export function BrandMark({
-  className,
-  tone = "auto",
-}: {
-  className?: string;
-  tone?: LogoTone;
-}) {
+export function BrandMark({ className, tone = "auto" }: { className?: string; tone?: LogoTone }) {
   const { t } = useI18n();
   return (
     <Link
       to="/"
-      aria-label={t("brand.name")}
       className={cn("focus-ring inline-flex items-center rounded-md", className)}
     >
       <UsamLogo tone={tone} title={t("brand.name")} className="h-7" />
     </Link>
   );
 }
+
+// Loaded on demand (spec 14 task 7): a signed-out visitor never downloads the account menus, and
+// the mobile drawer loads on the first tap of its button.
+const NotificationCenter = lazy(() =>
+  import("@/components/navigation/controls").then((mod) => ({ default: mod.NotificationCenter })),
+);
+const UserMenu = lazy(() =>
+  import("@/components/navigation/controls").then((mod) => ({ default: mod.UserMenu })),
+);
+const MobileMenu = lazy(() =>
+  import("@/components/marketing/mobile-menu").then((mod) => ({ default: mod.MobileMenu })),
+);
 
 function useScrolled(threshold = 12) {
   const [scrolled, setScrolled] = useState(false);
@@ -78,7 +77,13 @@ export function MarketingNavbar() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Button asChild variant="ghost" size="icon" aria-label="Search" className="hidden sm:inline-flex">
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            aria-label="Search"
+            className="hidden sm:inline-flex"
+          >
             <Link to="/search">
               <Search className="size-4" aria-hidden />
             </Link>
@@ -93,11 +98,15 @@ export function MarketingNavbar() {
 
           {isAuthenticated && user ? (
             <>
-              <NotificationCenter />
+              <Suspense fallback={null}>
+                <NotificationCenter />
+              </Suspense>
               <Button asChild size="sm" className="hidden sm:inline-flex">
                 <Link to={roleHome[user.role]}>{tr("Dashboard")}</Link>
               </Button>
-              <UserMenu />
+              <Suspense fallback={null}>
+                <UserMenu />
+              </Suspense>
             </>
           ) : (
             <>
@@ -109,71 +118,32 @@ export function MarketingNavbar() {
               </Button>
             </>
           )}
-          <MobileMenu />
+          <MobileMenuButton />
         </div>
       </div>
     </header>
   );
 }
 
-function MobileMenu() {
-  const { t, tr } = useI18n();
-  const [open, setOpen] = useState(false);
-  const { isAuthenticated, user } = useSession();
-  const close = () => setOpen(false);
-
+/** The drawer's button. The drawer itself loads on the first tap and opens at once. */
+function MobileMenuButton() {
+  const [requested, setRequested] = useState(false);
+  const button = (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Open menu"
+      aria-haspopup="dialog"
+      className="min-h-11 min-w-11 lg:hidden"
+      onClick={() => setRequested(true)}
+    >
+      <Menu className="size-5" aria-hidden />
+    </Button>
+  );
+  if (!requested) return button;
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Open menu" className="min-h-11 min-w-11 lg:hidden">
-          <Menu className="size-5" aria-hidden />
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="right" className="flex w-[20rem] flex-col overflow-y-auto p-6">
-        <SheetTitle className="mb-5">{t("brand.name")}</SheetTitle>
-
-        <Button asChild className="mb-3 justify-start gap-2">
-          <Link to="/dalel" onClick={close}>
-            {tr("Ask Dalel")}
-          </Link>
-        </Button>
-        <Button asChild variant="outline" className="mb-5 justify-start gap-2">
-          <Link to="/search" onClick={close}>
-            <Search className="size-4" aria-hidden />
-            {tr("Search the platform")}
-          </Link>
-        </Button>
-
-        <MegaMenuMobile onNavigate={close} />
-
-        <div className="mt-6 grid gap-2">
-          {isAuthenticated && user ? (
-            <Button asChild>
-              <Link to={roleHome[user.role]} onClick={close}>
-                {tr("Go to dashboard")}
-              </Link>
-            </Button>
-          ) : (
-            <>
-              <Button asChild variant="outline">
-                <Link to="/login" onClick={close}>
-                  {t("nav.signin")}
-                </Link>
-              </Button>
-              <Button asChild>
-                <Link to="/register" onClick={close}>
-                  {t("nav.start")}
-                </Link>
-              </Button>
-            </>
-          )}
-        </div>
-
-        <div className="mt-6 flex items-center gap-2">
-          <LocaleToggle />
-          <ThemeToggle />
-        </div>
-      </SheetContent>
-    </Sheet>
+    <Suspense fallback={button}>
+      <MobileMenu defaultOpen />
+    </Suspense>
   );
 }

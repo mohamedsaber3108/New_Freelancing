@@ -8,7 +8,7 @@ import {
   SearchX,
   TriangleAlert,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -141,6 +141,39 @@ export function OfflineState({ onRetry }: { onRetry?: () => void }) {
   );
 }
 
+/** True while the browser reports a connection. Always true during server rendering. */
+export function useOnline(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("online", notify);
+      window.addEventListener("offline", notify);
+      return () => {
+        window.removeEventListener("online", notify);
+        window.removeEventListener("offline", notify);
+      };
+    },
+    () => navigator.onLine,
+    () => true,
+  );
+}
+
+/** Thin bar shown on every page while the browser is offline. Renders nothing when online. */
+export function OfflineBanner() {
+  const { t } = useI18n();
+  const online = useOnline();
+  if (online) return null;
+  return (
+    <div
+      role="status"
+      data-testid="offline-banner"
+      className="flex items-center justify-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-sm text-foreground"
+    >
+      <CloudOff className="size-4 shrink-0 text-warning" aria-hidden />
+      {t("state.offline.banner")}
+    </div>
+  );
+}
+
 export function PartialDataBanner({ onRetry }: { onRetry?: () => void }) {
   const { t } = useI18n();
   return (
@@ -182,6 +215,21 @@ export function GridSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <CardSkeleton key={i} />
       ))}
+    </div>
+  );
+}
+
+/** Whole-page loading placeholder: a heading block, a row of stat cards and a content card. */
+export function PageSkeleton({ cards = 3 }: { cards?: number }) {
+  const { t } = useI18n();
+  return (
+    <div role="status" aria-busy="true" aria-label={t("common.loading")} className="space-y-6">
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-1/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+      <GridSkeleton count={cards} />
+      <CardSkeleton rows={5} />
     </div>
   );
 }

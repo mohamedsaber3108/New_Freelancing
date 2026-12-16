@@ -39,9 +39,14 @@ export type Permission =
   | "compliance.manage"
   | "dispute.manage"
   | "audit.read"
+  | "config.manage"
   | "verification.review"
   | "verification.decide"
-  | "user.suspend";
+  | "user.suspend"
+  | "finance.manage"
+  | "featureflag.manage"
+  | "fraud.review"
+  | "fraud.hold";
 
 export type ProviderType =
   "freelancer" | "specialist" | "expert" | "consultant" | "team" | "agency" | "company";

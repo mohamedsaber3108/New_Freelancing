@@ -16,9 +16,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import StepUpPermission
+from apps.core.staff_actions import MakerCheckerError, sensitive
 from apps.legal.permissions import IsFinancePolicyAdmin
 
-from . import governance
+from . import governance, maker_checker
 from .models import Chargeback, RefundCase
 
 
@@ -108,13 +109,27 @@ class RefundApproveView(APIView):
 
     permission_classes = [IsAuthenticated, IsFinancePolicyAdmin]
 
+    @sensitive(
+        "finance.manage",
+        action="staff.finance.refund.evaluate",
+        resource_type="refund_case",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, refund_id: str):
         case = RefundCase.objects.filter(uuid=refund_id).first()
         if not case:
             return Response({"detail": "Not found."}, status=404)
+        before = {"status": case.status, "amountApproved": str(case.amount_approved)}
         engagement_state = request.data.get("engagementState", "in_progress")
         decision = governance.evaluate_refund(case, engagement_state)
         case.refresh_from_db()
+        request.staff_action.change(
+            resource_type="refund_case",
+            resource_id=case.uuid,
+            before=before,
+            after={"status": case.status, "amountApproved": str(case.amount_approved)},
+        )
         return Response({**_refund_dict(case), "decisionOutcome": decision.outcome})
 
 
@@ -122,32 +137,58 @@ class RefundApproveView(APIView):
 class RefundRejectView(APIView):
     permission_classes = [IsAuthenticated, IsFinancePolicyAdmin]
 
+    @sensitive(
+        "finance.manage",
+        action="staff.finance.refund.reject",
+        resource_type="refund_case",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, refund_id: str):
         case = RefundCase.objects.filter(uuid=refund_id).first()
         if not case:
             return Response({"detail": "Not found."}, status=404)
-        case.status = "rejected"
+        before = {"status": case.status}
+        case.reject()
         case.save(update_fields=["status", "updated_at"])
+        request.staff_action.change(
+            resource_type="refund_case",
+            resource_id=case.uuid,
+            before=before,
+            after={"status": case.status},
+        )
         return Response(_refund_dict(case))
 
 
-@extend_schema(tags=["finance"], request=None, responses={200: OpenApiResponse(description="ok")})
+@extend_schema(tags=["finance"], request=None, responses={202: OpenApiResponse(description="ok")})
 class RefundExecuteView(APIView):
-    """Execute an approved refund (idempotent, posts to ledger)."""
+    """Ask to execute an approved refund. Money moves only when a DIFFERENT staff user approves
+    the request (POST /staff/finance/approvals/<uuid>/decision). Spec 12, maker/checker."""
 
     permission_classes = [IsAuthenticated, IsFinancePolicyAdmin, StepUpPermission]
     step_up_action = "refund.create"  # money leaves the platform: needs recent re-auth
 
+    @sensitive("finance.manage", action="staff.finance.refund.request_execution")
     def post(self, request, refund_id: str):
         case = RefundCase.objects.filter(uuid=refund_id).first()
         if not case:
             return Response({"detail": "Not found."}, status=404)
         try:
-            attempt = governance.execute_refund(case)
-        except ValueError as exc:
+            row = maker_checker.request_refund_execution(
+                case, maker=request.user, reason=request.staff_action.reason
+            )
+        except MakerCheckerError as exc:
             return Response({"detail": str(exc)}, status=409)
-        case.refresh_from_db()
-        return Response({**_refund_dict(case), "attempt": str(attempt.uuid)})
+        request.staff_action.change(
+            resource_type="refund_case",
+            resource_id=case.uuid,
+            before={"status": case.status},
+            after={"request": str(row.uuid), "approval": "pending"},
+        )
+        return Response(
+            {**_refund_dict(case), "approvalRequest": str(row.uuid), "approval": "pending"},
+            status=status.HTTP_202_ACCEPTED,
+        )
 
 
 # ── Chargebacks (finance admin) ───────────────────────────────────────────────
@@ -167,6 +208,13 @@ class ChargebackTransitionView(APIView):
 
     permission_classes = [IsAuthenticated, IsFinancePolicyAdmin]
 
+    @sensitive(
+        "finance.manage",
+        action="staff.finance.chargeback.transition",
+        resource_type="chargeback",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, chargeback_id: str, to_status: str):
         cb = Chargeback.objects.filter(uuid=chargeback_id).first()
         if not cb:
@@ -181,4 +229,7 @@ class ChargebackTransitionView(APIView):
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=409)
         cb.refresh_from_db()
+        request.staff_action.change(
+            resource_type="chargeback", resource_id=cb.uuid, after={"status": cb.status}
+        )
         return Response(_chargeback_dict(cb))

@@ -1,0 +1,10 @@
+# Optional: only for the image that serves semantic search (PRELOAD_EMBEDDING_MODEL=true).
+# Not part of base, production or test. Pulls torch (hundreds of MB). See docs/search-embeddings.md.
+-r base.txt
+
+# CPU-only torch from the official PyTorch index. The default PyPI wheel pulls CUDA libraries
+# (the verified install was 6.1 GB). The +cpu build keeps the image small; release checked
+# 2026-12-16, published 2026-10-28 (older than the 7-day rule).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+sentence-transformers==6.3.0

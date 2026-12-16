@@ -130,6 +130,9 @@ for mode in none two; do
     grep -q "up -d" "$T/calls" && fail "started with image $mode" || ok "nothing started with image $mode"
   done
 done
+# 9d. the pgvector image (Postgres 16 plus the vector extension) counts as the one postgres image
+rm -f "$STUB_VOLUME"; : > "$STUB_CALLS"; printf 'pgvector/pgvector:pg16\nredis:7-alpine\n' > "$STUB_IMAGES"
+if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1 && grep -q "up -d db" "$T/calls"; then ok "first-deploy accepts the pgvector image"; else fail "first-deploy pgvector image"; fi
 rm -f "$STUB_VOLUME"; printf 'postgres:16-alpine\nredis:7-alpine\n' > "$STUB_IMAGES"
 rm -f "$STUB_DB_DOWN"; : > "$STUB_CALLS"
 if EXPECTED_COMPOSE_PROJECT=repo "$F" >/dev/null 2>&1; then fail "first-deploy with db running"; else ok "first-deploy refuses when db already runs"; fi
@@ -176,6 +179,32 @@ if EXPECTED_COMPOSE_PROJECT=other FORCE=1 "$D" "$SHA1" >/dev/null 2>&1; then fai
 grep -q "up -d" "$T/calls" && fail "built from wrong directory" || ok "nothing built from wrong directory"
 if EXPECTED_COMPOSE_PROJECT=repo FORCE=1 "$D" "$SHA1" >/dev/null 2>&1; then ok "matching EXPECTED_COMPOSE_PROJECT is accepted"; else fail "matching EXPECTED_COMPOSE_PROJECT refused"; fi
 touch "$STUB_VOLUME"
+
+# 16. backup.sh: encrypted off-site backup. Fake gpg and a fake S3 CLI record their use.
+printf '%s\n' '#!/usr/bin/env bash' 'out=""; while [ $# -gt 0 ]; do [ "$1" = "--output" ] && out="$2"; shift; done' 'cat > "$out"' > "$T/bin/gpg"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "aws $*" >> "$STUB_CALLS"' '[ -e "$STUB_UPLOAD_FAIL" ] && exit 1' 'exit 0' > "$T/bin/aws"
+chmod +x "$T/bin/gpg" "$T/bin/aws"
+export STUB_UPLOAD_FAIL="$T/upload-fail"
+B="$T/repo/deploy/backup.sh"
+touch "$STUB_VOLUME"; : > "$STUB_CALLS"
+if "$B" >/dev/null 2>&1; then fail "backup without BACKUP_S3_URI"; else ok "backup needs BACKUP_S3_URI"; fi
+if BACKUP_S3_URI=s3://b/p "$B" >/dev/null 2>&1; then fail "backup without an encryption recipient"; else ok "backup refuses without gpg or age recipient"; fi
+grep -q "s3 cp" "$T/calls" && fail "uploaded without encryption" || ok "nothing uploaded without encryption"
+if BACKUP_S3_URI=/tmp/x BACKUP_GPG_RECIPIENT=k "$B" >/dev/null 2>&1; then fail "backup to a non-s3 target"; else ok "backup refuses a non-s3 target"; fi
+if BACKUP_S3_URI=s3://b/p BACKUP_GPG_RECIPIENT=k BACKUP_AGE_RECIPIENT=a "$B" >/dev/null 2>&1; then fail "backup with two recipients"; else ok "backup refuses two recipients"; fi
+: > "$STUB_CALLS"
+if BACKUP_S3_URI=s3://b/p/ BACKUP_GPG_RECIPIENT=k "$B" >"$T/out16" 2>&1; then ok "backup runs with gpg"; else fail "backup happy path"; cat "$T/out16"; fi
+grep -q "s3 cp .*usam-daily-.*dump.gz.gpg s3://b/p/usam-daily-" "$T/calls" && ok "backup uploads the encrypted file" || fail "backup upload call"
+grep -q "backup name=.*result=ok" "$T/state/deploy.log" && ok "backup logged" || fail "backup logged"
+ls "$T"/state/offsite/usam-daily-* >/dev/null 2>&1 && fail "local copy kept after upload" || ok "local encrypted copy removed after upload"
+touch "$STUB_UPLOAD_FAIL"
+if BACKUP_S3_URI=s3://b/p BACKUP_GPG_RECIPIENT=k "$B" >/dev/null 2>&1; then fail "backup upload failure exits 0"; else ok "failed upload exits non-zero"; fi
+ls "$T"/state/offsite/usam-daily-* >/dev/null 2>&1 && ok "failed upload keeps the encrypted file" || fail "failed upload lost the file"
+rm -f "$STUB_UPLOAD_FAIL" "$T"/state/offsite/usam-daily-*
+touch "$STUB_DB_DOWN"; : > "$STUB_CALLS"
+if BACKUP_S3_URI=s3://b/p BACKUP_GPG_RECIPIENT=k "$B" >/dev/null 2>&1; then fail "backup with db down"; else ok "backup refuses when db is down"; fi
+rm -f "$STUB_DB_DOWN"
+bash -n "$B" && ok "backup.sh passes bash -n" || fail "backup.sh syntax"
 
 # 12. RUNBOOK has the named first-deploy rollback and it never touches a volume
 RB="$SRC/deploy/RUNBOOK.md"

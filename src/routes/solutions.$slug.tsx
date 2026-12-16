@@ -1,11 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, Target } from "lucide-react";
 
-import { Section, meta } from "@/components/marketing/page-kit";
+import { Section } from "@/components/marketing/page-kit";
+import {
+  CATALOG_STALE_MS,
+  catalogHead,
+  catalogLoader,
+  langDeps,
+  validateLangSearch,
+} from "@/components/seo/catalog-head";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel, PriceDisplay, StatCard } from "@/design-system/primitives";
+import { EstimatePanel } from "@/features/buying/estimate-panel";
 import {
   AskAiButton,
   ContactActions,
@@ -21,11 +29,15 @@ import { PublicShell } from "@/layouts/public-shell";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/solutions/$slug")({
-  head: () =>
-    meta(
-      "Solution — scope, plan, price and accepted outcome",
-      "A packaged solution with milestones, team shape, pricing bands, assumptions, risks and acceptance criteria.",
-    ),
+  validateSearch: validateLangSearch,
+  loaderDeps: langDeps,
+  loader: catalogLoader<{ slug: string }>("solution", (p) => p.slug),
+  staleTime: CATALOG_STALE_MS,
+  head: ({ loaderData }) =>
+    catalogHead(loaderData, {
+      title: "Solution — scope, plan, price and accepted outcome",
+      description: "A packaged solution with milestones, team shape, pricing bands, assumptions, risks and acceptance criteria.",
+    }),
   component: SolutionDetailPage,
 });
 
@@ -85,6 +97,7 @@ function SolutionDetailPage() {
                 <Panel padding="lg" className="h-fit space-y-4">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Indicative price</p>
                   <PriceDisplay price={solution.pricing.base} suffix={solution.pricing.model} />
+                  <EstimatePanel solutionId={solution.id} />
                   <p className="text-sm text-muted-foreground">
                     Typical range ${solution.pricing.band.low.amount.toLocaleString()} – $
                     {solution.pricing.band.high.amount.toLocaleString()}

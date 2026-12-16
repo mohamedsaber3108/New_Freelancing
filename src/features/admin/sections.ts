@@ -1,11 +1,23 @@
 import {
   BadgeCheck,
+  Banknote,
+  BookOpen,
   Building2,
+  Cpu,
   FileText,
+  Flag,
   Gavel,
+  KeyRound,
+  LifeBuoy,
+  LineChart,
   LayoutDashboard,
   ScrollText,
+  ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  ListChecks,
+  UserCheck,
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -21,7 +33,19 @@ export type AdminSectionId =
   | "briefs"
   | "contracts"
   | "disputes"
-  | "audit";
+  | "audit"
+  | "engines"
+  | "growth"
+  | "ai"
+  | "moderation"
+  | "finance"
+  | "flags"
+  | "config"
+  | "support"
+  | "content"
+  | "staffmfa"
+  | "fraud"
+  | "vetting";
 
 export type AdminSection = {
   id: AdminSectionId;
@@ -33,7 +57,19 @@ export type AdminSection = {
     | "/admin/briefs"
     | "/admin/contracts"
     | "/admin/disputes"
-    | "/admin/audit";
+    | "/admin/audit"
+    | "/admin/engines"
+    | "/admin/growth"
+    | "/admin/ai"
+    | "/admin/moderation"
+    | "/admin/finance"
+    | "/admin/flags"
+    | "/admin/config"
+    | "/admin/support"
+    | "/admin/content"
+    | "/admin/staff-mfa"
+    | "/admin/fraud"
+    | "/admin/vetting";
   labelKey: AdminMessageKey;
   icon: LucideIcon;
   /** Needed to see the section. Same names the staff API checks (apps/staffapi/views.py). */
@@ -105,6 +141,102 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     icon: ScrollText,
     permission: "audit.read",
     api: "/staff/audit",
+  },
+  {
+    id: "engines",
+    to: "/admin/engines",
+    labelKey: "admin.nav.engines",
+    icon: Cpu,
+    permission: "config.manage",
+    api: "/staff/engines",
+  },
+  {
+    id: "growth",
+    to: "/admin/growth",
+    labelKey: "admin.nav.growth",
+    icon: LineChart,
+    permission: "config.manage",
+    api: "/staff/growth/lifecycle-rules",
+  },
+  {
+    id: "ai",
+    to: "/admin/ai",
+    labelKey: "admin.nav.ai",
+    icon: Sparkles,
+    permission: "config.manage",
+    api: "/staff/ai/overview",
+  },
+  {
+    id: "moderation",
+    to: "/admin/moderation",
+    labelKey: "admin.nav.moderation",
+    icon: ListChecks,
+    permission: "moderation.manage",
+    api: "/staff/moderation/services",
+  },
+  {
+    id: "finance",
+    to: "/admin/finance",
+    labelKey: "admin.nav.finance",
+    icon: Banknote,
+    permission: "finance.manage",
+    api: "/staff/finance/refunds",
+  },
+  {
+    id: "support",
+    to: "/admin/support",
+    labelKey: "admin.nav.support",
+    icon: LifeBuoy,
+    permission: "support.manage",
+    api: "/staff/support/tickets",
+  },
+  {
+    id: "content",
+    to: "/admin/content",
+    labelKey: "admin.nav.content",
+    icon: BookOpen,
+    permission: "config.manage",
+    api: "/staff/help/articles",
+  },
+  {
+    id: "flags",
+    to: "/admin/flags",
+    labelKey: "admin.nav.flags",
+    icon: Flag,
+    permission: "featureflag.manage",
+    api: "/staff/flags",
+  },
+  {
+    id: "config",
+    to: "/admin/config",
+    labelKey: "admin.nav.config",
+    icon: SlidersHorizontal,
+    permission: "config.manage",
+    api: "/staff/config",
+  },
+  {
+    id: "staffmfa",
+    to: "/admin/staff-mfa",
+    labelKey: "admin.nav.staffmfa",
+    icon: KeyRound,
+    permission: "config.manage",
+    api: "/staff/mfa-status",
+  },
+  {
+    id: "fraud",
+    to: "/admin/fraud",
+    labelKey: "admin.nav.fraud",
+    icon: ShieldAlert,
+    permission: "fraud.review",
+    api: "/staff/fraud/signals",
+  },
+  {
+    id: "vetting",
+    to: "/admin/vetting",
+    labelKey: "admin.nav.vetting",
+    icon: UserCheck,
+    permission: "verification.decide",
+    api: "/staff/vetting",
   },
 ];
 

@@ -49,6 +49,11 @@ class ServiceAddonSerializer(serializers.ModelSerializer):
 
 
 # ── List cards ───────────────────────────────────────────────────────────────
+def _cheapest_package(service):
+    """Cheapest package, computed in Python so a prefetch_related("packages") is reused."""
+    return min(service.packages.all(), key=lambda p: p.price_amount, default=None)
+
+
 class ServiceCardSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(source="uuid", read_only=True)
     titleAr = serializers.CharField(source="title_ar", read_only=True)
@@ -83,13 +88,13 @@ class ServiceCardSerializer(serializers.ModelSerializer):
         return str(obj.provider.uuid)
 
     def get_price(self, obj):
-        pkg = obj.packages.order_by("price_amount").first()
+        pkg = _cheapest_package(obj)
         if pkg:
             return _money(pkg.price_amount, pkg.currency)
         return _money(obj.unit_price_amount, obj.currency)
 
     def get_deliveryDays(self, obj):
-        pkg = obj.packages.order_by("price_amount").first()
+        pkg = _cheapest_package(obj)
         return pkg.delivery_days if pkg else 0
 
 
@@ -436,7 +441,10 @@ class ExpertProfileSerializer(serializers.ModelSerializer):
         ]
 
     def get_availability(self, obj):
-        return []  # scheduling engine (M6) provides real slots
+        # Free, future slots the expert published (Spec 11, apps.buying).
+        from apps.buying.services import availability_for
+
+        return availability_for(obj)
 
     def get_reviews(self, obj):
         return []

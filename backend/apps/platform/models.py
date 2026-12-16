@@ -25,10 +25,49 @@ class PlatformNotification(BaseModel):
     read = models.BooleanField(default=False)
     archived = models.BooleanField(default=False)
     important = models.BooleanField(default=False)
+    # Spec 07: what happened and to what. `type` and `entity` drive de-duplication and the
+    # email template; both stay blank on notifications created before the engine existed.
+    type = models.CharField(max_length=64, blank=True, default="")
+    entity = models.CharField(max_length=64, blank=True, default="")
+    data = models.JSONField(default=dict, blank=True)
 
     class Meta:
         db_table = "platform_notification"
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "type", "entity", "created_at"])]
+
+
+class NotificationDelivery(BaseModel):
+    """One notification sent on one channel. Unique per (notification, channel), so a retried
+    fan-out never sends twice. `email_digest` rows wait as `pending` until the digest runs."""
+
+    notification = models.ForeignKey(
+        PlatformNotification, on_delete=models.CASCADE, related_name="deliveries"
+    )
+    channel = models.CharField(max_length=16)  # in_app|push|email|email_digest|whatsapp
+    status = models.CharField(max_length=12, default="pending")  # pending|sent|skipped|failed
+    detail = models.CharField(max_length=300, blank=True, default="")
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "platform_notification_delivery"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["notification", "channel"], name="platform_delivery_once_per_channel"
+            )
+        ]
+        indexes = [models.Index(fields=["channel", "status"])]
+
+
+class EmailSuppression(BaseModel):
+    """An address that bounced or complained. No email of any kind is sent to it."""
+
+    email = models.EmailField(unique=True)
+    reason = models.CharField(max_length=32)  # bounced|complained|unsubscribed_all
+    detail = models.CharField(max_length=300, blank=True, default="")
+
+    class Meta:
+        db_table = "platform_email_suppression"
 
 
 class NotificationPreference(BaseModel):
@@ -38,6 +77,8 @@ class NotificationPreference(BaseModel):
     channels = models.JSONField(default=list, blank=True)  # [NotificationChannelPrefs]
     digest = models.CharField(max_length=8, default="daily")  # off|daily|weekly
     quiet_hours = models.JSONField(default=dict, blank=True)
+    # E.164 number for the WhatsApp channel. Used only when the user opted in per category.
+    whatsapp_number = models.CharField(max_length=20, blank=True, default="")
 
     class Meta:
         db_table = "platform_notification_preference"
@@ -73,6 +114,22 @@ class PrivacySettings(BaseModel):
 
     class Meta:
         db_table = "platform_privacy_settings"
+
+
+class FreelancerPreferences(BaseModel):
+    """Freelancer-only settings that no other model holds (rates floor, alert switches)."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="freelancer_preferences"
+    )
+    minimum_project_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    notify_new_matches = models.BooleanField(default=True)
+    notify_proposal_updates = models.BooleanField(default=True)
+    notify_payments = models.BooleanField(default=True)
+    notify_weekly_digest = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "platform_freelancer_preferences"
 
 
 class AIMemorySettings(BaseModel):
@@ -112,6 +169,18 @@ class SupportTicket(BaseModel):
     status = models.CharField(max_length=16, default="open")
     resolution = models.CharField(max_length=1000, blank=True, default="")
     messages = models.JSONField(default=list, blank=True)
+    # Support inbox (Spec 12). Due times are fixed when the ticket opens (see platform.support).
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_tickets",
+    )
+    first_response_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    resolution_due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    first_response_at = models.DateTimeField(null=True, blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "platform_support_ticket"
@@ -157,11 +226,25 @@ class Message(BaseModel):
     read_at = models.DateTimeField(null=True, blank=True)
     flagged = models.BooleanField(default=False, db_index=True)
     legacy = models.JSONField(null=True, blank=True)  # original JSON item, if copied
+    # Spec 07: structured cards, replies, edit/delete marks and a per-conversation sequence.
+    kind = models.CharField(max_length=8, default="text")  # text|offer|system|file
+    payload = models.JSONField(default=dict, blank=True)  # offer card data, file ids, mask info
+    reply_to = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="replies"
+    )
+    edited_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    # 1, 2, 3 ... per conversation, assigned under the conversation row lock. Clients use it to
+    # ask "what did I miss since seq N".
+    seq = models.PositiveBigIntegerField(default=0)
 
     class Meta:
         db_table = "platform_message"
         ordering = ["id"]
-        indexes = [models.Index(fields=["conversation", "id"])]
+        indexes = [
+            models.Index(fields=["conversation", "id"]),
+            models.Index(fields=["conversation", "seq"], name="platform_message_conv_seq"),
+        ]
 
 
 class Lead(BaseModel):
@@ -277,3 +360,102 @@ class DataRoom(BaseModel):
     class Meta:
         db_table = "platform_data_room"
         ordering = ["-created_at"]
+
+
+# ── Freelancer growth OS (Spec 10) ──────────────────────────────────────────────
+class SavedSearch(BaseModel):
+    """A provider's saved opportunity search. `filters`: {query, minBudget, skills[]}."""
+
+    ALERT_MODES = [("instant", "Instant"), ("digest", "Digest")]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_searches"
+    )
+    kind = models.CharField(max_length=16, default="request")
+    name = models.CharField(max_length=120, blank=True, default="")
+    filters = models.JSONField(default=dict, blank=True)
+    alert_mode = models.CharField(max_length=8, choices=ALERT_MODES, default="digest")
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "platform_saved_search"
+        ordering = ["-created_at"]
+
+
+class SavedSearchHit(BaseModel):
+    """A new request that matched a saved search. Digest hits wait here until the digest runs."""
+
+    search = models.ForeignKey(SavedSearch, on_delete=models.CASCADE, related_name="hits")
+    request_uuid = models.UUIDField(db_index=True)
+    score = models.PositiveIntegerField(default=0)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "platform_saved_search_hit"
+        constraints = [
+            models.UniqueConstraint(fields=["search", "request_uuid"], name="uniq_search_hit")
+        ]
+
+
+class PriceStat(BaseModel):
+    """Accepted-proposal price quartiles for one skill cluster, scope size and currency."""
+
+    skill_cluster = models.CharField(max_length=80)
+    scope_size = models.CharField(max_length=8)  # small|medium|large
+    currency = models.CharField(max_length=3)
+    p25 = models.DecimalField(max_digits=14, decimal_places=2)
+    p50 = models.DecimalField(max_digits=14, decimal_places=2)
+    p75 = models.DecimalField(max_digits=14, decimal_places=2)
+    n = models.PositiveIntegerField()
+    computed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "platform_price_stat"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["skill_cluster", "scope_size", "currency"], name="uniq_price_stat"
+            )
+        ]
+
+
+class FreelancerPlanPrice(BaseModel):
+    """Price of a Freelancer Pro interval. The owner sets it. No row is seeded, so no price is
+    shown or charged until the owner decides one."""
+
+    plan = models.CharField(max_length=32, default="freelancer_pro")
+    interval = models.CharField(max_length=8, default="monthly")  # monthly|annual
+    amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=3, default="EGP")
+    active = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "platform_freelancer_plan_price"
+        constraints = [
+            models.UniqueConstraint(fields=["plan", "interval"], name="uniq_plan_interval")
+        ]
+
+
+class ProposalReviewRequest(BaseModel):
+    """A new freelancer asks an experienced one to read their first proposal (Spec 10 task 11).
+    Optional and free. The reviewer sees only the cover letter, never the client or the price."""
+
+    proposal = models.OneToOneField(
+        "engagement.Proposal", on_delete=models.CASCADE, related_name="review_request"
+    )
+    requester = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="proposal_review_requests"
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="proposal_reviews_given",
+    )
+    status = models.CharField(max_length=10, default="open", db_index=True)  # open|done|cancelled
+    comment = models.TextField(blank=True, default="")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "platform_proposal_review_request"
+        ordering = ["created_at"]

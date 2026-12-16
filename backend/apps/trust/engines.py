@@ -14,7 +14,10 @@ import uuid as uuidlib
 from datetime import date
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils import timezone
+from rest_framework.exceptions import APIException, NotFound
 
 from apps.core import audit
 from apps.core.events import emit
@@ -32,13 +35,7 @@ from .models import (
     Review,
 )
 
-REPUTATION_WEIGHTS = {
-    "quality": 0.30,
-    "reliability": 0.25,
-    "communication": 0.15,
-    "timeline": 0.15,
-    "outcome": 0.15,
-}
+LEVEL_NAMES = ("New", "Rising", "Established", "Top")
 
 
 # ── QA ────────────────────────────────────────────────────────────────────────
@@ -84,63 +81,142 @@ def run_qa(milestone, *, kind=QAKind.AUTOMATED, reviewer="") -> QAReview:
 
 
 # ── Acceptance (gates payment release) ────────────────────────────────────────
+class MilestoneNotFunded(APIException):
+    status_code = 409
+    default_detail = "This milestone is not funded, so it cannot be accepted."
+    default_code = "MILESTONE_NOT_FUNDED"
+
+
+class MilestoneDisputed(APIException):
+    status_code = 409
+    default_detail = "This milestone is in dispute, so it cannot be accepted until it is decided."
+    default_code = "MILESTONE_DISPUTED"
+
+
 @transaction.atomic
-def accept_milestone(milestone, *, user=None, note="") -> Acceptance:
-    """Accept a milestone: mark accepted, release escrow to provider via the ledger."""
+def accept_milestone(milestone, *, user=None, note="", system=False) -> Acceptance:
+    """Accept a milestone: mark accepted, release escrow to provider via the ledger.
+
+    Safe to call twice and from two requests at once. The milestone row is locked for the whole
+    operation. A milestone that is already accepted returns its existing acceptance and posts
+    nothing. A milestone that is not funded is refused.
+
+    `system=True` is the auto-release engine accepting for the client. It takes the same path
+    (same lock, same once-only rule, same ledger posting). The acceptance records
+    `decided_by_system` and the note says why.
+    """
+    from apps.engagement.models import Milestone
+
+    locked = Milestone.objects.select_for_update().select_related("project").get(pk=milestone.pk)
+    if locked.acceptance == "accepted":
+        existing = locked.acceptances.order_by("created_at").first()
+        if existing is not None:
+            return existing
+    if locked.state == "disputed":
+        raise MilestoneDisputed()
+    if locked.payment != "funded":
+        raise MilestoneNotFunded()
+    milestone = locked
+
     acceptance = Acceptance.objects.create(
         milestone=milestone,
-        decided_by=user if (user and getattr(user, "is_authenticated", False)) else None,
+        decided_by=(
+            user if (not system and user and getattr(user, "is_authenticated", False)) else None
+        ),
         decision=AcceptanceDecision.ACCEPTED,
         note=note,
+        decided_by_system=system,
     )
     milestone.acceptance = "accepted"
     milestone.payment = "released"
     milestone.progress = 100
-    milestone.save(update_fields=["acceptance", "payment", "progress", "updated_at"])
+    milestone.auto_release_at = None
+    milestone.save(
+        update_fields=["acceptance", "payment", "progress", "auto_release_at", "updated_at"]
+    )
 
     _release_escrow(milestone)
+    # Legacy writer: keep the milestone state machine in step with payment/acceptance above.
+    from apps.engine.fsm import sync_milestone_state
+
+    sync_milestone_state(milestone)
+    _close_order_if_done(milestone.project)
 
     project = milestone.project
     _recompute_project_progress(project)
 
-    emit("milestone.accepted", "milestone", str(milestone.uuid), {"amount": str(milestone.amount)})
-    audit.record("milestone.accepted", resource_type="milestone", resource_id=str(milestone.uuid))
+    emit(
+        "milestone.accepted",
+        "milestone",
+        str(milestone.uuid),
+        {"amount": str(milestone.amount), "decided_by": "system" if system else "client"},
+    )
+    audit.record(
+        "milestone.accepted",
+        resource_type="milestone",
+        resource_id=str(milestone.uuid),
+        reason="auto_release" if system else "",
+    )
     return acceptance
+
+
+def _close_order_if_done(project) -> None:
+    """When every milestone of the order is released, the order is released."""
+    order = project.order if project.order_id else None
+    if order is None or order.status != "funded":
+        return
+    if not project.milestones.exclude(payment="released").exists():
+        order.release()
+        order.save(update_fields=["status", "updated_at"])
 
 
 def _release_escrow(milestone):
     """
-    Move the milestone amount from client-held funds to provider earnings.
-    Escrow (asset) is offset by client_funds (liability) at funding time; on acceptance the
-    obligation transfers to provider_earnings (liability). Debit client_funds (reduce the
-    client-held obligation), credit provider_earnings (money now owed to the provider).
+    Move the milestone amount from client-held funds to the provider and the platform.
+    One balanced posting (apps.finance.ledger.post_release): client_funds DR gross;
+    provider_earnings CR net; platform_revenue CR fee; tax_payable CR tax; warranty_hold CR the
+    held part (0 unless the owner sets a warranty percentage). Split maths: apps.finance.fees.
     """
     if milestone.amount <= 0:
         return
-    from apps.finance import ledger
-    from apps.finance.models import AccountType
+    from datetime import timedelta
 
-    amount = Decimal(str(milestone.amount))
+    from django.utils import timezone
+
+    from apps.finance import fees, invoices, ledger
+
     project = milestone.project
-    client_user = project.client_user
-    client_funds = ledger.get_account(
-        "client_funds", AccountType.LIABILITY, user=client_user, currency=milestone.currency
-    )
+    parts = fees.release_breakdown(milestone)
     provider = project.provider
     provider_user = provider.owner_user if provider else None
-    provider_acct = ledger.get_account(
-        "provider_earnings", AccountType.LIABILITY, user=provider_user, currency=milestone.currency
-    )
-    ledger.post(
-        f"REL-{milestone.uuid.hex[:8].upper()}",
-        [
-            (client_funds, amount, Decimal("0.00")),  # debit: reduce client-held liability
-            (provider_acct, Decimal("0.00"), amount),
-        ],  # credit: increase provider earnings
-        kind="release",
+    ledger.post_release(
+        f"REL-{milestone.uuid.hex.upper()}",
+        client_user=project.client_user,
+        provider_user=provider_user,
+        gross=parts["gross"],
+        fee=parts["fee"],
+        tax=parts["tax"],
+        warranty=parts["warranty"],
+        currency=milestone.currency,
         memo=f"Release milestone {milestone.name}",
     )
-    project = milestone.project
+    now = timezone.now()
+    milestone.platform_fee = parts["fee"]
+    milestone.released_at = now
+    update = ["platform_fee", "released_at", "updated_at"]
+    if parts["warranty"] > 0:
+        milestone.warranty_held = parts["warranty"]
+        milestone.warranty_until = now + timedelta(days=parts["warranty_days"])
+        update += ["warranty_held", "warranty_until"]
+    milestone.save(update_fields=update)
+    if project.client_user_id:
+        invoices.issue_fee_invoice(
+            milestone=milestone,
+            client_user=project.client_user,
+            fee=parts["fee"],
+            tax=parts["tax"],
+            currency=milestone.currency,
+        )
     project.paid_amount = (project.paid_amount or Decimal("0")) + milestone.amount
     project.save(update_fields=["paid_amount", "updated_at"])
 
@@ -256,56 +332,61 @@ def create_proof_of_work(project) -> ProofOfWork | None:
 
 # ── Reputation ─────────────────────────────────────────────────────────────────
 def update_reputation(provider, *, context="overall") -> ReputationSnapshot:
-    """Recompute a decomposed reputation score from reviews + delivery signals."""
-    reviews = list(provider.reviews.all())
-    factors = _reputation_factors(provider, reviews)
-    score = round(sum(factors[k] * REPUTATION_WEIGHTS[k] for k in REPUTATION_WEIGHTS) * 20, 1)
-    # factors are 1..5; *20 -> 0..100
+    """Compute the provider's Delivery Success Score (apps.trust.dss) and store a snapshot.
 
-    level = (
-        "Elite"
-        if score >= 90
-        else "Established" if score >= 75 else "Proven" if score >= 60 else "Emerging"
-    )
-    client_sat = round(factors["communication"] * 20, 1)
-    complexity_adj = round(score * (1 + min(0.1, provider.completed_projects / 200)), 1)
+    The level is kept from the previous snapshot: it changes only in the monthly
+    `trust.evaluate_levels` run. A provider below the minimum sample gets a snapshot (so staff and
+    the provider see the inputs) but no public number: see `dss.view`.
+    """
+    from . import dss
+    from .reviews import public_reviews
 
+    now = timezone.now()
+    n, comps = dss.components(provider, now)
+    mean = dss.platform_mean(now)
+    value, raw = dss.score(n, comps, mean)
+    previous = ReputationSnapshot.objects.filter(provider=provider, context=context).first()
+    level = previous.level if previous and previous.level in LEVEL_NAMES else "New"
+    shown = {k: (None if v is None else round(float(v), 4)) for k, v in comps.items()}
+    comm = [
+        float(r.criteria["communication"])
+        for r in public_reviews(provider).exclude(side="")
+        if (r.criteria or {}).get("communication")
+    ]
     snapshot = ReputationSnapshot.objects.create(
         provider=provider,
-        score=score,
+        score=float(value),
         level=level,
-        complexity_adjusted=complexity_adj,
-        client_satisfaction=client_sat,
+        complexity_adjusted=float(value),  # legacy column: no separate complexity adjustment in v1
+        client_satisfaction=round(sum(comm) / len(comm) * 20, 1) if comm else 0,
         context=context,
+        formula_version=dss.FORMULA_VERSION,
+        sample_size=n,
+        components={"n": n, "k": dss.K, "raw": float(raw), "platform_mean": float(mean), **shown},
         breakdown=[
-            {"label": k.title(), "value": round(factors[k] * 20, 1)} for k in REPUTATION_WEIGHTS
+            {"label": k, "value": None if v is None else round(v * 100, 1)}
+            for k, v in shown.items()
         ],
     )
-    # Denormalize onto provider (authoritative rating source lands here in M7).
+    reviews = list(public_reviews(provider).exclude(side="provider"))
     provider.rating = (
         round(sum(r.rating for r in reviews) / len(reviews), 2) if reviews else provider.rating
     )
     provider.review_count = len(reviews)
-    provider.success_rate = int(score)
-    provider.save(update_fields=["rating", "review_count", "success_rate", "updated_at"])
+    fields = ["rating", "review_count", "updated_at"]
+    if dss.visible(snapshot):
+        provider.success_rate = int(value)
+        fields.append("success_rate")
+    provider.save(update_fields=fields)
 
-    emit("reputation.updated", "provider", str(provider.uuid), {"score": score, "level": level})
+    emit(
+        "reputation.updated",
+        "provider",
+        str(provider.uuid),
+        {"score": snapshot.score, "level": level, "shown": dss.visible(snapshot)},
+    )
     audit.record("reputation.updated", resource_type="provider", resource_id=str(provider.uuid))
     return snapshot
-
-
-def _reputation_factors(provider, reviews) -> dict:
-    """Average decomposed criteria across reviews (1..5); fall back to neutral 3.5."""
-    keys = list(REPUTATION_WEIGHTS.keys())
-    if not reviews:
-        base = provider.rating or 3.5
-        return {k: base for k in keys}
-    acc = {k: [] for k in keys}
-    for r in reviews:
-        crit = r.criteria or {}
-        for k in keys:
-            acc[k].append(float(crit.get(k, r.rating or 3.5)))
-    return {k: (sum(v) / len(v) if v else 3.5) for k, v in acc.items()}
 
 
 # ── The full chain ──────────────────────────────────────────────────────────────
@@ -318,6 +399,13 @@ def complete_milestone_chain(milestone, *, user=None, measured="") -> dict:
     project = milestone.project
     qa = run_qa(milestone)
     acceptance = accept_milestone(milestone, user=user)
+    # accept_milestone locks and updates a copy. Re-read the row instead of calling
+    # refresh_from_db(): django-fsm-2 toggles the protected flag on the shared field object,
+    # which races when two requests accept at the same time.
+    from apps.engagement.models import Milestone
+
+    milestone = Milestone.objects.select_related("project").get(pk=milestone.pk)
+    project = milestone.project
     ov = None
     proof = None
     reputation = None
@@ -336,25 +424,19 @@ def complete_milestone_chain(milestone, *, user=None, measured="") -> dict:
 
 
 def submit_review(payload: dict, user=None) -> Review:
-    project_id = payload.get("projectId") or payload.get("project")
-    from apps.engagement.models import Project
+    """Legacy entry (platform/review-submit): now the same rules as `reviews.submit`."""
+    from . import reviews
 
-    project = Project.objects.filter(uuid=project_id).first() if project_id else None
-    provider = project.provider if project else None
-    criteria = {k: float(payload.get(k, payload.get("rating", 0)) or 0) for k in REPUTATION_WEIGHTS}
-    review = Review.objects.create(
-        project=project,
-        provider=provider,
-        author=user if (user and getattr(user, "is_authenticated", False)) else None,
-        author_name=payload.get("author", "")
-        or (user.email if user and getattr(user, "is_authenticated", False) else ""),
-        project_label=payload.get("projectLabel", "") or (project.name if project else ""),
-        rating=float(payload.get("rating", 0) or 0),
-        criteria=criteria,
-        outcome=payload.get("outcome", ""),
-        body=payload.get("body", ""),
-    )
-    emit("review.submitted", "review", str(review.uuid), {"rating": review.rating})
-    if provider:
-        update_reputation(provider)
-    return review
+    project_id = payload.get("projectId") or payload.get("project")
+    try:
+        project = (
+            reviews.visible_review_projects(user)
+            .select_related("provider")
+            .filter(uuid=project_id)
+            .first()
+        )
+    except (ValueError, TypeError, DjangoValidationError):
+        project = None
+    if project is None:
+        raise NotFound("Contract not found.")
+    return reviews.submit(user, project, payload)

@@ -8,6 +8,7 @@ import pytest
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.accounts.models import Role
+from apps.core.models import MakerChecker
 from apps.finance import gateways, governance
 from apps.finance.models import Chargeback, PaymentIntent, PaymentStatus, RefundCase
 from tests.factories import UserFactory
@@ -60,12 +61,16 @@ def test_refund_approve_execute_flow_finance_admin(user):
     proof = client.post("/api/v1/auth/step-up", {"password": "testpass12345"}, format="json")
     executed = client.post(
         f"/api/v1/refunds/{case.uuid}/execute",
-        {},
+        {"reason": "customer asked"},
         format="json",
         HTTP_X_STEP_UP_TOKEN=proof.json()["data"]["stepUpToken"],
     )
-    assert executed.status_code == 200
-    assert executed.json()["data"]["status"] == "refunded"
+    # Spec 12: the first admin only opens a request; a different admin approves it.
+    assert executed.status_code == 202
+    case.refresh_from_db()
+    assert case.status == "approved"
+    row = MakerChecker.objects.get(resource_id=str(case.uuid))
+    assert row.status == "pending" and row.maker == admin
 
 
 # ── Chargeback API ────────────────────────────────────────────────────────────

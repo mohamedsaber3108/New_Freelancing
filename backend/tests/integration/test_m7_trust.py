@@ -134,33 +134,51 @@ def test_only_client_can_accept(funded_project):
     resp = _auth(intruder).post(
         "/api/v1/engagement/milestone-accept", {"milestoneId": str(m.uuid)}, format="json"
     )
-    assert resp.status_code == 403
+    # A user who cannot see the project gets 404, so ids are not revealed.
+    assert resp.status_code == 404
 
 
 def test_submit_review_updates_reputation(funded_project):
+    """Spec 09: a review needs a completed contract and is hidden until both sides submit.
+    (Before: any user could review any project at once. The old test sent one review on an
+    in-progress project and read it back straight away.)"""
     client, provider, provider_user, project, m = funded_project
+    criteria = {
+        "quality": 5,
+        "communication": 4,
+        "timeliness": 5,
+        "value": 4,
+        "would_rehire": 5,
+    }
+    early = _auth(client).post(
+        "/api/v1/platform/review-submit",
+        {"projectId": str(project.uuid), "criteria": criteria, "body": "Excellent delivery"},
+        format="json",
+    )
+    assert early.status_code == 409  # contract not completed yet
+    project.state = "accepted"
+    project.save(update_fields=["state"])
     resp = _auth(client).post(
         "/api/v1/platform/review-submit",
-        {
-            "projectId": str(project.uuid),
-            "rating": 5,
-            "quality": 5,
-            "communication": 4,
-            "reliability": 5,
-            "timeline": 4,
-            "outcome": 5,
-            "body": "Excellent delivery",
-            "outcome_label": "Shipped",
-        },
+        {"projectId": str(project.uuid), "criteria": criteria, "body": "Excellent delivery"},
         format="json",
     )
     assert resp.status_code == 200
     assert "id" in resp.json()["data"]
-    # Provider reputation now reflects the review.
+    # Double-blind: the provider has not reviewed yet, so the client review is still hidden.
     rep = _auth(provider_user).get("/api/v1/freelancer/reputation").json()["data"]
-    assert rep["score"] > 0
+    assert rep["reviews"] == []
+    back = _auth(provider_user).post(
+        "/api/v1/platform/review-submit",
+        {"projectId": str(project.uuid), "criteria": criteria, "body": "Great client"},
+        format="json",
+    )
+    assert back.status_code == 200
+    rep = _auth(provider_user).get("/api/v1/freelancer/reputation").json()["data"]
     assert len(rep["reviews"]) == 1
-    assert rep["reviews"][0]["rating"] == 5
+    assert rep["reviews"][0]["rating"] == 4.6
+    # One contract only: no public number yet.
+    assert rep["dss"]["visible"] is False and rep["score"] == 0
 
 
 def test_review_subjects_lists_accepted_projects(funded_project):

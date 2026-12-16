@@ -10,9 +10,20 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import interTight400 from "@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff2?url";
+import interTight600 from "@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2?url";
+import { SITE_URL } from "@/components/marketing/page-kit";
+import {
+  organizationJsonLd,
+  serializeJsonLd,
+  websiteJsonLd,
+} from "@/components/seo/json-ld";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { consentDecidedScript } from "../lib/consent/consent-decided-script";
+import { CONSENT_VERSION } from "../lib/consent/consent-store";
 import { AppProviders } from "../app/providers";
 import { StepUpDialog } from "@/features/auth/step-up-dialog";
+import { OfflineBanner } from "../components/states/state-views";
 import { CommandPalette } from "../components/navigation/command-palette";
 
 function NotFoundComponent() {
@@ -90,14 +101,36 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Problem-first AI platform for verified outcomes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
+      // Body and heading weights load with the stylesheet instead of after it, so text is set in
+      // the web font at first paint and does not reflow (CLS) when it arrives. Same files as the
+      // @font-face rules in styles.css.
+      { rel: "preload", href: interTight400, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: interTight600, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+    ],
+    // Site-wide structured data: who runs the site and what the site is.
+    scripts: [
+      // Runs before the body is parsed: marks <html> when a current cookie decision is stored, so
+      // the server-rendered banner never flashes for a visitor who already chose.
+      { children: consentDecidedScript(CONSENT_VERSION) },
+      {
+        type: "application/ld+json",
+        children: serializeJsonLd(
+          organizationJsonLd({ siteUrl: SITE_URL, name: "USAM", logoPath: "/favicon.png" }),
+        ),
+      },
+      {
+        type: "application/ld+json",
+        children: serializeJsonLd(
+          websiteJsonLd({ siteUrl: SITE_URL, name: "USAM", languages: ["en", "ar"] }),
+        ),
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -126,6 +159,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
+        <OfflineBanner />
         <CommandPalette />
         <StepUpDialog />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

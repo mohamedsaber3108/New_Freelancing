@@ -1,5 +1,19 @@
 from django.urls import path
 
+from .freelancer_views import (
+    ClientCreateView,
+    ClientDetailView,
+    EarningsExportView,
+    EarningsSummaryView,
+    EntitlementsView,
+    LeadCreateView,
+    LeadDetailView,
+    PricingStatsView,
+    ProfileStrengthView,
+    SavedSearchDetailView,
+    SavedSearchesView,
+)
+from .notify_views import UnreadCountsView, UnsubscribeView
 from .views import (
     AIMemoryView,
     CalendarView,
@@ -28,14 +42,34 @@ from .views import (
     ProfileSettingsView,
     SupportView,
     SystemStatusView,
+    ThreadMessageView,
     ThreadView,
     TicketOpenView,
+)
+from .views_pro import (
+    ProCancelView,
+    ProProfileUrlView,
+    ProSubscribeView,
+    ReviewAnswerView,
+    ReviewQueueView,
+    ReviewRequestView,
 )
 
 urlpatterns = [
     # platform shared layer
     path("platform/conversations", ConversationsView.as_view(), name="platform-conversations"),
     path("platform/thread/<uuid:thread_id>", ThreadView.as_view(), name="platform-thread"),
+    path(
+        "platform/thread/<uuid:thread_id>/messages/<uuid:message_id>",
+        ThreadMessageView.as_view(),
+        name="platform-thread-message",
+    ),
+    path("platform/unread", UnreadCountsView.as_view(), name="platform-unread"),
+    path(
+        "notifications/unsubscribe/<str:token>",
+        UnsubscribeView.as_view(),
+        name="notifications-unsubscribe",
+    ),
     path("platform/notifications", NotificationsView.as_view(), name="platform-notifications"),
     path(
         "platform/notification-update",
@@ -90,4 +124,36 @@ urlpatterns = [
     path("freelancer/settings", FreelancerSettingsView.as_view(), name="freelancer-settings"),
     path("freelancer/agent", FreelancerAgentView.as_view(), name="freelancer-agent"),
     path("freelancer/retainers", FreelancerRetainersView.as_view(), name="freelancer-retainers"),
+    # Spec 10 growth OS
+    path("freelancer/profile-strength", ProfileStrengthView.as_view(), name="freelancer-strength"),
+    path("freelancer/saved-searches", SavedSearchesView.as_view(), name="freelancer-searches"),
+    path(
+        "freelancer/saved-searches/<uuid:search_id>",
+        SavedSearchDetailView.as_view(),
+        name="freelancer-search-detail",
+    ),
+    path("freelancer/pro/subscribe", ProSubscribeView.as_view(), name="freelancer-pro-subscribe"),
+    path("freelancer/pro/cancel", ProCancelView.as_view(), name="freelancer-pro-cancel"),
+    path("freelancer/pro/profile-url", ProProfileUrlView.as_view(), name="freelancer-pro-url"),
+    path("freelancer/review-requests", ReviewRequestView.as_view(), name="freelancer-review-req"),
+    path("freelancer/review-queue", ReviewQueueView.as_view(), name="freelancer-review-queue"),
+    path(
+        "freelancer/review-queue/<uuid:request_id>/answer",
+        ReviewAnswerView.as_view(),
+        name="freelancer-review-answer",
+    ),
+    path("freelancer/entitlements", EntitlementsView.as_view(), name="freelancer-entitlements"),
+    path("freelancer/pricing-stats", PricingStatsView.as_view(), name="freelancer-pricing-stats"),
+    path("freelancer/leads/create", LeadCreateView.as_view(), name="freelancer-lead-create"),
+    path(
+        "freelancer/leads/<uuid:lead_id>", LeadDetailView.as_view(), name="freelancer-lead-detail"
+    ),
+    path("freelancer/clients/create", ClientCreateView.as_view(), name="freelancer-client-create"),
+    path(
+        "freelancer/clients/<uuid:client_id>",
+        ClientDetailView.as_view(),
+        name="freelancer-client-detail",
+    ),
+    path("freelancer/earnings/summary", EarningsSummaryView.as_view(), name="freelancer-earn-sum"),
+    path("freelancer/earnings/export", EarningsExportView.as_view(), name="freelancer-earn-export"),
 ]

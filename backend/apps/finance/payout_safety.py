@@ -129,9 +129,14 @@ def cancel_destination_change(
 
 def payouts_allowed(user) -> bool:
     """
-    Guard: payouts are blocked while the user has a change still inside its cooldown window.
+    Guard: payouts are blocked while the user has a change still inside its cooldown window, or
+    a fraud-risk payout hold that staff have not cleared (apps.trust.fraud).
     Call this before dispatching any payout to the user's active destination.
     """
+    from apps.trust import fraud  # lazy: trust imports finance
+
+    if fraud.enabled() and fraud.payout_held(user):
+        return False  # staff have not cleared a fraud-risk hold (Spec 09)
     now = timezone.now()
     pending = PayoutDestinationChange.objects.filter(user=user, status__in=["pending", "cooldown"])
     for change in pending:

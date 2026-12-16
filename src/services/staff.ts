@@ -38,7 +38,26 @@ export type StaffUserOrganisation = {
   is_owner: boolean;
 };
 
-export type StaffUserDetail = StaffUserRow & { organisations: StaffUserOrganisation[] };
+export type StaffRiskSignal = {
+  uuid: string;
+  signal: string;
+  severity: "low" | "medium" | "high" | string;
+  detail: string;
+  resolved: boolean;
+  created_at: string;
+};
+export type StaffUserSession = {
+  uuid: string;
+  device: string;
+  browser: string;
+  last_active: string;
+  revoked: boolean;
+};
+export type StaffUserDetail = StaffUserRow & {
+  organisations: StaffUserOrganisation[];
+  risk_signals: StaffRiskSignal[];
+  sessions: StaffUserSession[];
+};
 
 export type StaffOrganizationRow = {
   uuid: string;
@@ -62,6 +81,100 @@ export type StaffVerificationRow = {
 
 export type StaffVerificationEvidence = StaffVerificationRow & { note: string };
 
+export type GrowthFunnelStep = { step: string; users: number; conversion: number | null };
+export type GrowthFunnel = {
+  steps: string[];
+  weeks: { week: string; steps: GrowthFunnelStep[] }[];
+  cohorts: { week: string; size: number; retained: number[] }[];
+};
+export type ReferralReviewRow = {
+  uuid: string;
+  status: string;
+  flags: string[];
+  referrer: string;
+  referred: string;
+  createdAt: string;
+};
+export type LifecycleRuleRow = {
+  uuid: string;
+  key: string;
+  trigger: string;
+  delayHours: number;
+  channel: "in_app" | "email";
+  contentSource: "template" | "ai";
+  maxPerUser: number;
+  weeklyCap: number;
+  enabled: boolean;
+  drafts: number;
+};
+
+export type StaffEngine = {
+  name: string;
+  queue: "critical" | "default" | "ai" | "bulk";
+  timeout_s: number;
+  max_retries: number;
+  budget: string;
+  last_run_at: string | null;
+  /** 0 to 1, or null when no run finished in the last 24 hours. */
+  success_rate_24h: number | null;
+  p95_duration_ms: number | null;
+  dead_letter_count: number;
+};
+
+export type StaffAiRow = {
+  calls: number;
+  /** Decimal string, USD. */
+  cost_usd: string;
+  tokens_in: number;
+  tokens_out: number;
+  tokens_cached: number;
+  /** 0 to 1, or null when there were no calls. */
+  cache_hit_rate: number | null;
+  failure_rate: number | null;
+  budget_refusals: number;
+};
+
+export type StaffAiOverview = {
+  days: number;
+  totals: StaffAiRow;
+  by_day: (StaffAiRow & { date: string })[];
+  by_engine: (StaffAiRow & { engine: string })[];
+  by_model: (StaffAiRow & { model: string })[];
+  budgets: {
+    scope: string;
+    period: string;
+    limit_usd: string;
+    spent_usd: string;
+    reserved_usd: string;
+  }[];
+  engines: {
+    engine: string;
+    adapter: string;
+    model: string;
+    enabled: boolean;
+    eval_threshold: number;
+  }[];
+  evals: {
+    engine: string;
+    cases: number;
+    arabic_cases: number;
+    baseline_score: number | null;
+    floor: number | null;
+  }[];
+};
+
+export type StaffEngineRun = {
+  uuid: string;
+  engine: string;
+  status: string;
+  attempts: number;
+  idem_key: string;
+  error: string;
+  duration_ms: number;
+  created_at: string;
+  finished_at: string | null;
+};
+
 export type StaffListQuery = Record<string, string | number | boolean | undefined>;
 
 export const staffService = {
@@ -84,6 +197,42 @@ export const staffService = {
     apiRequest<{ uuid: string; status: string }>(`/staff/verifications/${uuid}/decision`, {
       method: "POST",
       body: { decision, reason },
+    }),
+  engines: async (): Promise<StaffEngine[]> => {
+    const body = await apiRequest<{ engines: StaffEngine[] }>("/staff/engines");
+    return body.engines;
+  },
+  growthFunnel: (weeks = 8) =>
+    apiRequest<GrowthFunnel>("/staff/growth/funnel", { query: { weeks } }),
+  lifecycleRules: async (): Promise<LifecycleRuleRow[]> => {
+    const body = await apiRequest<{ rules: LifecycleRuleRow[] }>("/staff/growth/lifecycle-rules");
+    return body.rules;
+  },
+  /** A rule produces nothing until staff turn it on here; the reason is audited. */
+  setLifecycleRule: (uuid: string, enabled: boolean, reason: string) =>
+    apiRequest<LifecycleRuleRow>(`/staff/growth/lifecycle-rules/${uuid}/enabled`, {
+      method: "POST",
+      body: { enabled, reason },
+    }),
+  heldReferrals: async (): Promise<ReferralReviewRow[]> => {
+    const body = await apiRequest<{ results: ReferralReviewRow[] }>("/staff/growth/referrals", {
+      query: { status: "held" },
+    });
+    return body.results;
+  },
+  /** Release or reject a held referral. Needs a fresh step-up; the reason is audited. */
+  reviewReferral: (uuid: string, decision: "release" | "reject", reason: string) =>
+    apiRequest<ReferralReviewRow>(`/staff/growth/referrals/${uuid}/review`, {
+      method: "POST",
+      body: { decision, reason },
+    }),
+  aiOverview: () => apiRequest<StaffAiOverview>("/staff/ai/overview"),
+  engineRuns: (query: StaffListQuery) => apiList<StaffEngineRun>("/staff/engine-runs", { query }),
+  /** Re-queue a failed run. Needs a fresh step-up (the transport asks for the password). */
+  retryEngineRun: (uuid: string, reason: string) =>
+    apiRequest<{ uuid: string; status: string }>(`/staff/engine-runs/${uuid}/retry`, {
+      method: "POST",
+      body: { reason },
     }),
   /** Total rows of one staff list. Asks for one row, reads `count`. */
   count: async (path: string): Promise<number> => {

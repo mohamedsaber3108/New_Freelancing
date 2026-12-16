@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTr } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 export type DataTableColumn<T> = {
@@ -40,6 +41,15 @@ type Props<T> = {
   emptyTitle?: string;
   emptyBody?: string;
   emptyAction?: ReactNode;
+  /** data-testid of the table element. */
+  testId?: string;
+  /**
+   * Table only: no search, column menu or client paging, and all rows show. For a list the server
+   * already pages and filters; an empty list still shows its header row.
+   */
+  bare?: boolean;
+  /** Extra classes for one row, for example to mark the selected one. */
+  rowClassName?: (row: T) => string | undefined;
 };
 
 /**
@@ -59,7 +69,11 @@ export function DataTable<T>({
   emptyTitle,
   emptyBody,
   emptyAction,
+  testId,
+  bare = false,
+  rowClassName,
 }: Props<T>) {
+  const tr = useTr();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ id: string; dir: "asc" | "desc" } | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -89,9 +103,10 @@ export function DataTable<T>({
     });
   }, [filtered, sort, columns]);
 
-  const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const size = bare ? Math.max(1, sorted.length) : pageSize;
+  const pageCount = Math.max(1, Math.ceil(sorted.length / size));
   const current = Math.min(page, pageCount - 1);
-  const pageRows = sorted.slice(current * pageSize, current * pageSize + pageSize);
+  const pageRows = sorted.slice(current * size, current * size + size);
   const allOnPageSelected = pageRows.length > 0 && pageRows.every((r) => selected.includes(rowId(r)));
 
   const toggleSort = (id: string) =>
@@ -112,6 +127,7 @@ export function DataTable<T>({
 
   return (
     <div className="space-y-3">
+      {bare ? null : (
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
         <div className="relative min-w-0 sm:w-64">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -121,21 +137,21 @@ export function DataTable<T>({
               setQuery(e.target.value);
               setPage(0);
             }}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
+            placeholder={tr(searchPlaceholder)}
+            aria-label={tr(searchPlaceholder)}
             className="ps-9"
           />
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="min-h-11">
+              <Button variant="outline" size="sm" className="min-h-11" aria-label={tr("Columns")}>
                 <SlidersHorizontal className="size-4" aria-hidden />
-                <span className="hidden sm:inline">Columns</span>
+                <span className="hidden sm:inline">{tr("Columns")}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Visible columns</DropdownMenuLabel>
+              <DropdownMenuLabel>{tr("Visible columns")}</DropdownMenuLabel>
               {columns.map((c) => (
                 <DropdownMenuCheckboxItem
                   key={c.id}
@@ -150,22 +166,29 @@ export function DataTable<T>({
             </DropdownMenuContent>
           </DropdownMenu>
           {onExport ? (
-            <Button variant="outline" size="sm" className="min-h-11" onClick={() => onExport(sorted)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              aria-label={tr("Export")}
+              onClick={() => onExport(sorted)}
+            >
               <Download className="size-4" aria-hidden />
-              <span className="hidden sm:inline">Export</span>
+              <span className="hidden sm:inline">{tr("Export")}</span>
             </Button>
           ) : null}
         </div>
       </div>
+      )}
 
       {bulkActions && selected.length > 0 ? (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2 text-sm">
-          <span className="font-medium">{selected.length} selected</span>
+          <span className="font-medium">{selected.length} {tr("selected")}</span>
           <div className="flex flex-wrap gap-2">{bulkActions(selected, () => setSelected([]))}</div>
         </div>
       ) : null}
 
-      {sorted.length === 0 ? (
+      {sorted.length === 0 && !bare ? (
         <EmptyState
           {...(emptyTitle ? { title: emptyTitle } : {})}
           {...(emptyBody ? { body: emptyBody } : {})}
@@ -175,14 +198,14 @@ export function DataTable<T>({
         <>
           {/* Table on md+ */}
           <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
-            <table className="w-full min-w-full caption-bottom text-sm">
+            <table className="w-full min-w-full caption-bottom text-sm" data-testid={testId}>
               <caption className="sr-only">{caption}</caption>
               <thead className="bg-muted/40">
                 <tr>
                   {bulkActions ? (
                     <th scope="col" className="w-10 px-3 py-2">
                       <Checkbox
-                        aria-label="Select all rows on this page"
+                        aria-label={tr("Select all rows on this page")}
                         checked={allOnPageSelected}
                         onCheckedChange={(checked) =>
                           setSelected((prev) =>
@@ -226,11 +249,11 @@ export function DataTable<T>({
                 {pageRows.map((row) => {
                   const id = rowId(row);
                   return (
-                    <tr key={id} className="border-t border-border hover:bg-muted/30">
+                    <tr key={id} className={cn("border-t border-border hover:bg-muted/30", rowClassName?.(row))}>
                       {bulkActions ? (
                         <td className="px-3 py-2">
                           <Checkbox
-                            aria-label={`Select row ${id}`}
+                            aria-label={`${tr("Select row")} ${id}`}
                             checked={selected.includes(id)}
                             onCheckedChange={(checked) =>
                               setSelected((prev) => (checked ? [...prev, id] : prev.filter((s) => s !== id)))
@@ -272,7 +295,7 @@ export function DataTable<T>({
                           setSelected((prev) => (checked ? [...prev, id] : prev.filter((s) => s !== id)))
                         }
                       />
-                      Select
+                      {tr("Select")}
                     </label>
                   ) : null}
                 </li>
@@ -280,16 +303,17 @@ export function DataTable<T>({
             })}
           </ul>
 
+          {bare ? null : (
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
             <p>
-              {current * pageSize + 1}–{Math.min(sorted.length, (current + 1) * pageSize)} of {sorted.length}
+              {current * size + 1}–{Math.min(sorted.length, (current + 1) * size)} {tr("of")} {sorted.length}
             </p>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" className="min-h-11" disabled={current === 0} onClick={() => setPage(current - 1)}>
-                Previous
+                {tr("Previous")}
               </Button>
               <span aria-live="polite">
-                Page {current + 1} / {pageCount}
+                {tr("Page")} {current + 1} / {pageCount}
               </span>
               <Button
                 variant="outline"
@@ -298,10 +322,11 @@ export function DataTable<T>({
                 disabled={current >= pageCount - 1}
                 onClick={() => setPage(current + 1)}
               >
-                Next
+                {tr("Next")}
               </Button>
             </div>
           </div>
+          )}
         </>
       )}
     </div>

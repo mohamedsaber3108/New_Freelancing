@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<body style="font-family: Tahoma, Arial, sans-serif; color: #1f2933; max-width: 560px; margin: 0 auto; padding: 16px; direction: rtl; text-align: right;">
+  <h2 style="color: #0A3836; margin: 0 0 12px;">{{ notification.title }}</h2>
+  {% if notification.body %}<p style="line-height: 1.7;">{{ notification.body }}</p>{% endif %}
+  {% if unsubscribe_url %}
+  <p style="font-size: 12px; color: #52606d; margin-top: 24px;">
+    وصلتك هذه الرسالة بسبب إعدادات الإشعارات عندك.
+    <a href="{{ unsubscribe_url }}">إيقاف رسائل مثل هذه</a>
+  </p>
+  {% endif %}
+</body>
+</html>

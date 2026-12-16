@@ -1,0 +1,5 @@
+# Exact fingerprints only. One comment above each entry: file and why it is not a secret.
+
+# backend/apps/search/embeddings.py line 47: a docstring sentence ("hashed token counts, ... Not semantic.")
+# matched the generic-api-key rule on entropy. It is prose, not a credential.
+d63dd85b49cc321054d4cebc4835643499b68508:backend/apps/search/embeddings.py:generic-api-key:47

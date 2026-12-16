@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { BadgeCheck, Eye, Plus } from "lucide-react";
 
+import { UppyUploader, type UploadedFile } from "@/components/files/uppy-uploader";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
@@ -10,8 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/design-system/primitives";
+import { PortfolioImportPanel } from "@/features/freelancer/growth";
 import { FreelancerShell, KeyValue, Section } from "@/features/freelancer/kit";
 import { usePortfolio } from "@/hooks/use-freelancer";
+import { useI18n } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/portfolio")({
   head: () =>
@@ -21,6 +24,8 @@ export const Route = createFileRoute("/freelancer/portfolio")({
 
 function PortfolioPage() {
   const portfolio = usePortfolio();
+  const { tr } = useI18n();
+  const [images, setImages] = useState<UploadedFile[]>([]);
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -45,6 +50,8 @@ function PortfolioPage() {
         </div>
       }
     >
+      <PortfolioImportPanel />
+
       {adding ? (
         <Panel className="space-y-4">
           <h2 className="text-sm font-semibold">New portfolio piece</h2>
@@ -62,6 +69,14 @@ function PortfolioPage() {
             <Label htmlFor="pf-summary">What changed for the client?</Label>
             <Textarea id="pf-summary" rows={3} value={summary} onChange={(event) => setSummary(event.target.value)} />
           </div>
+          <div className="space-y-1.5">
+            <UppyUploader
+              scope="portfolio"
+              label={tr("Upload images")}
+              onUploaded={(done) => setImages((current) => [...current, ...done])}
+            />
+            {images.length ? <p className="text-xs text-muted-foreground">{images.map((f) => f.name).join(", ")}</p> : null}
+          </div>
           <div className="flex gap-2">
             <Button
               onClick={() => {
@@ -70,6 +85,7 @@ function PortfolioPage() {
                 setAdded((current) => [...current, title]);
                 setTitle("");
                 setSummary("");
+                setImages([]);
                 setTouched(false);
                 setAdding(false);
               }}

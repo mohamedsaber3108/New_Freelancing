@@ -312,22 +312,31 @@ def save_marketing_preferences(
     sms: bool,
     push: bool,
     partner: bool = False,
+    whatsapp: bool | None = None,
     source: str = "settings",
 ) -> MarketingPreference:
-    """Persist marketing opt-ins. Any withdrawal sets a hard suppression flag."""
+    """Persist marketing opt-ins. Any withdrawal sets a hard suppression flag. `whatsapp=None`
+    leaves the WhatsApp choice as it was, so callers that predate it do not change it."""
     with transaction.atomic():
         pref, _ = MarketingPreference.objects.get_or_create(user=user)
+        if whatsapp is None:
+            whatsapp = pref.whatsapp
         any_withdrawn = (
-            (pref.email and not email) or (pref.sms and not sms) or (pref.push and not push)
+            (pref.email and not email)
+            or (pref.sms and not sms)
+            or (pref.push and not push)
+            or (pref.whatsapp and not whatsapp)
         )
+        wa_changed = whatsapp != pref.whatsapp
         pref.email = email
         pref.sms = sms
         pref.push = push
         pref.partner = partner
-        if any_withdrawn and not (email or sms or push or partner):
+        pref.whatsapp = whatsapp
+        if any_withdrawn and not (email or sms or push or partner or whatsapp):
             pref.suppressed = True
             pref.suppressed_at = timezone.now()
-        elif email or sms or push or partner:
+        elif email or sms or push or partner or whatsapp:
             pref.suppressed = False
             pref.suppressed_at = None
         pref.updated_source = source
@@ -335,11 +344,19 @@ def save_marketing_preferences(
         set_consent(user, ConsentPurpose.MARKETING_EMAIL, email, method=source)
         set_consent(user, ConsentPurpose.MARKETING_SMS, sms, method=source)
         set_consent(user, ConsentPurpose.MARKETING_PUSH, push, method=source)
+        if wa_changed:
+            set_consent(user, ConsentPurpose.MARKETING_WHATSAPP, whatsapp, method=source)
         audit.record(
             "legal.marketing.updated",
             resource_type="marketing_preference",
             resource_id=str(user.uuid),
-            after={"email": email, "sms": sms, "push": push, "suppressed": pref.suppressed},
+            after={
+                "email": email,
+                "sms": sms,
+                "push": push,
+                "whatsapp": whatsapp,
+                "suppressed": pref.suppressed,
+            },
         )
     return pref
 

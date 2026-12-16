@@ -1,6 +1,7 @@
 """
 AI reply + suggestion engines. Both are grounded in REAL user context (projects, opportunities,
-pricing, reputation) and produced deterministically; the AI provider only refines the prose.
+pricing, reputation) and produced deterministically. Model refinement runs through the async
+Dalel engines.
 Suggestions surface concrete next actions, never invented data.
 """
 
@@ -12,7 +13,6 @@ from datetime import datetime, timezone
 from apps.core import audit
 from apps.core.events import emit
 
-from . import providers
 from .models import AIConversation, AIMessage
 
 
@@ -27,14 +27,13 @@ def reply(user, prompt: str, *, surface="assistant") -> dict:
     )
     AIMessage.objects.create(conversation=convo, user=user, role="user", content=prompt)
 
-    provider = providers.get_provider()
-    deterministic = _deterministic_reply(user, prompt)
-    content = providers.refine(deterministic, prompt=prompt, context=_user_context(user))
+    # No model call in the request (Spec 05 req 1.4): the assistant reply is deterministic.
+    content = _deterministic_reply(user, prompt)
 
     msg = AIMessage.objects.create(
-        conversation=convo, user=user, role="assistant", content=content, provider=provider.name
+        conversation=convo, user=user, role="assistant", content=content, provider="deterministic"
     )
-    emit("ai.reply", "user", str(user.id), {"surface": surface, "provider": provider.name})
+    emit("ai.reply", "user", str(user.id), {"surface": surface, "provider": "deterministic"})
     audit.record("ai.reply", resource_type="ai_conversation", resource_id=str(convo.uuid))
     return _message_shape(msg)
 
@@ -69,16 +68,6 @@ def messages(user, *, surface="assistant") -> list[dict]:
 
 def _message_shape(m: AIMessage) -> dict:
     return {"id": str(m.uuid), "role": m.role, "content": m.content, "at": m.created_at.isoformat()}
-
-
-def _user_context(user) -> dict:
-    ctx = {}
-    from apps.talent.models import Provider
-
-    provider = Provider.objects.filter(owner_user=user).first()
-    if provider:
-        ctx["skills"] = [ps.skill.name for ps in provider.provider_skills.all()][:6]
-    return ctx
 
 
 # ── suggestions (grounded in real context) ────────────────────────────────────

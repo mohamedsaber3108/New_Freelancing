@@ -11,7 +11,7 @@ import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/marketing/breadcrumbs";
 import { Container, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { CookieSettingsTrigger } from "@/components/consent/cookie-consent";
-import { legalDocuments } from "@/features/marketing/content";
+import { legalDocuments } from "@/features/marketing/legal-documents";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 
@@ -99,7 +99,7 @@ function LegalCenterPage() {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-base font-semibold">{doc.title}</h3>
                     {review ? (
-                      <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-warning-foreground">
+                      <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] uppercase tracking-wide text-foreground">
                         {tr("Review")}
                       </span>
                     ) : null}

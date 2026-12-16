@@ -1,15 +1,20 @@
 # USAM — full production stack on one host (e.g. EC2): PostgreSQL + Redis + Django (web) +
-# Celery worker + beat + frontend (SSR) + nginx edge proxy.
+# Celery workers (critical, default, ai, bulk) + beat + frontend (SSR) + nginx edge proxy.
 # Usage:  docker compose up -d --build     (site on http://<host>/  via nginx :80)
 services:
   db:
-    image: postgres:16-alpine
+    # pgvector provides the `vector` type for semantic search (spec 04). It keeps Postgres 16:
+    # an existing pgdata volume mounts unchanged. Before the first start on a live server, read
+    # deploy/RUNBOOK.md "Moving the live db": take a snapshot and check the collation (REINDEX
+    # may be needed after the glibc switch).
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: usam
       POSTGRES_USER: usam
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U usam"]
       interval: 5s
@@ -18,6 +23,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -28,11 +34,19 @@ services:
     build:
       context: ./backend
     command: ["web"]
+    restart: unless-stopped
     environment: &django_env
       DJANGO_SETTINGS_MODULE: config.settings.production
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
       DEBUG: "False"
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      # Observability (spec 13): sha shown by /health/, domain for the TLS expiry check.
+      GIT_SHA: ${GIT_SHA:-unknown}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-}
+      # Metrics and pooling switches (spec 13). Both off unless set in .env; see deploy/observability/.
+      METRICS_ENABLED: ${METRICS_ENABLED:-false}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      DB_USE_PGBOUNCER: ${DB_USE_PGBOUNCER:-false}
       DATABASE_URL: postgres://usam:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/usam
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
@@ -50,6 +64,12 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       AI_PROVIDER: ${AI_PROVIDER:-deterministic}
       AI_API_KEY: ${AI_API_KEY:-}
+      # Staff two-step verification. Set the key before staff enrol, and turn on the
+      # requirement only after every staff user has enrolled.
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-false}
+      # Channel layer shared by web, workers and asgi (Spec 07). Redis DB 3: DB 2 is Celery results.
+      REALTIME_REDIS_URL: redis://redis:6379/3
     expose:
       - "8000"
     depends_on:
@@ -61,11 +81,80 @@ services:
       - staticfiles:/app/staticfiles
       - media:/app/media
 
-  worker:
+  # WebSocket service (Spec 07). nginx sends /ws/ here. Sockets are in memory, so a restart makes
+  # clients reconnect and fetch what they missed over HTTP. Memory limit is a starting value.
+  asgi:
+    build:
+      context: ./backend
+    command: ["asgi"]
+    restart: unless-stopped
+    environment: *django_env
+    mem_limit: 512m
+    expose:
+      - "8001"
+    depends_on:
+      - web
+      - redis
+
+  # One worker service per queue (Spec 03). Payment and escrow work only runs on `critical`.
+  # CELERY_QUEUES picks the queue (backend/entrypoint.sh); prefetch 1 on critical and ai so a
+  # slow job never hides behind a prefetched one. acks_late and reject_on_worker_lost are set in
+  # config/settings/base.py. Memory limits are starting values, tune from `docker stats`.
+  worker-critical:
     build:
       context: ./backend
     command: ["worker"]
-    environment: *django_env
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: critical
+      CELERY_CONCURRENCY: "2"
+      CELERY_PREFETCH_MULTIPLIER: "1"
+    mem_limit: 512m
+    depends_on:
+      - web
+      - redis
+
+  worker-default:
+    build:
+      context: ./backend
+    command: ["worker"]
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: default
+      CELERY_CONCURRENCY: "4"
+    mem_limit: 768m
+    depends_on:
+      - web
+      - redis
+
+  worker-ai:
+    build:
+      context: ./backend
+    command: ["worker"]
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: ai
+      CELERY_CONCURRENCY: "2"
+      CELERY_PREFETCH_MULTIPLIER: "1"
+      AI_QUEUE_RATE_LIMIT: ${AI_QUEUE_RATE_LIMIT:-30/m}
+    mem_limit: 768m
+    depends_on:
+      - web
+      - redis
+
+  worker-bulk:
+    build:
+      context: ./backend
+    command: ["worker"]
+    restart: unless-stopped
+    environment:
+      <<: *django_env
+      CELERY_QUEUES: bulk
+      CELERY_CONCURRENCY: "1"
+    mem_limit: 512m
     depends_on:
       - web
       - redis
@@ -74,6 +163,7 @@ services:
     build:
       context: ./backend
     command: ["beat"]
+    restart: unless-stopped
     environment: *django_env
     depends_on:
       - web
@@ -83,9 +173,17 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      # The browser bundle reports errors with release = this commit (spec 13 task 6). Set GIT_SHA
+      # in .env, the same value the backend gets; deploy.sh exports it.
+      args:
+        VITE_GIT_SHA: ${GIT_SHA:-unknown}
     # SSR server calls the API same-origin (/api/v1) via nginx; nothing to publish directly.
     expose:
       - "3000"
+    environment:
+      # Server-side rendering reads page meta and sitemaps straight from Django (Spec 15).
+      # ALLOWED_HOSTS must include "web".
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://web:8000}
     restart: unless-stopped
 
   nginx:
@@ -101,11 +199,153 @@ services:
       - media:/app/media:ro
     depends_on:
       - web
+      - asgi
       - frontend
     restart: unless-stopped
 
+  # ── Optional services (spec 13). Nothing below starts unless its profile is enabled:
+  #    docker compose --profile observability up -d     |     --profile pooling
+  #    Config files and steps: deploy/observability/README.md
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+    mem_limit: 256m
+    depends_on:
+      - web
+
+  node-exporter:
+    profiles: ["observability"]
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro,rslave
+    mem_limit: 64m
+
+  postgres-exporter:
+    profiles: ["observability"]
+    image: prometheuscommunity/postgres-exporter:v0.20.1
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://usam:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/usam?sslmode=disable
+    mem_limit: 64m
+    depends_on:
+      db:
+        condition: service_healthy
+
+  redis-exporter:
+    profiles: ["observability"]
+    image: oliver006/redis_exporter:v1.97.0
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    mem_limit: 64m
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:13.2.7
+    restart: unless-stopped
+    # Refuses to start without a password, so a default login never exists.
+    entrypoint:
+      - sh
+      - -c
+      - 'test -n "$$GF_SECURITY_ADMIN_PASSWORD" || { echo "Set GRAFANA_ADMIN_PASSWORD in .env"; exit 1; }; exec /run.sh'
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    mem_limit: 256m
+    depends_on:
+      - prometheus
+
+  # Logs (spec 13 task 5): vector reads the app containers and sends JSON lines to loki.
+  # Retention comes from LOG_RETENTION_DAYS in .env (default 14). Grafana reads loki as a datasource.
+  loki:
+    profiles: ["observability"]
+    image: grafana/loki:3.5.0
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yml", "-config.expand-env=true"]
+    environment:
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-14}
+    volumes:
+      - ./deploy/observability/loki.yml:/etc/loki/loki.yml:ro
+      - lokidata:/loki
+    mem_limit: 256m
+
+  vector:
+    profiles: ["observability"]
+    image: timberio/vector:0.47.0-alpine
+    restart: unless-stopped
+    command: ["--config", "/etc/vector/vector.toml"]
+    volumes:
+      - ./deploy/observability/vector.toml:/etc/vector/vector.toml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 128m
+    depends_on:
+      - loki
+
+  pgbouncer:
+    profiles: ["pooling"]
+    image: edoburu/pgbouncer:v1.26.0-p0
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: usam
+      DB_NAME: usam
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: "200"
+      DEFAULT_POOL_SIZE: "20"
+    expose:
+      - "5432"
+    mem_limit: 64m
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Optional antivirus (Spec 07 task 9). Start with `--profile clamav`, then set
+  # FILES_SCANNER=apps.files.scanning.ClamScanner. Needs about 1.5 GB RAM; the first start
+  # downloads signatures and takes a few minutes before clamd answers.
+  clamav:
+    profiles: ["clamav"]
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    expose:
+      - "3310"
+    volumes:
+      - clamdata:/var/lib/clamav
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
 volumes:
+  clamdata:
   pgdata:
   staticfiles:
   media:
   certbot_www:
+  promdata:
+  grafanadata:
+  lokidata:

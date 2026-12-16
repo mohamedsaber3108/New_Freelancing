@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
-import { OrgSectionPage } from "@/features/org/section-page";
+import { OnRequestPage } from "@/features/enterprise/on-request";
 
 export const Route = createFileRoute("/enterprise/workforce")({
-  head: () => meta("Workforce — USAM workforce OS", "Internal talent, freelancers, agencies, vendors and teams in one register."),
+  head: () => meta("Workforce — USAM enterprise", "One register for internal talent, freelancers and vendors."),
   component: () => (
-    <OrgSectionPage
-      persona="enterprise"
-      sectionKey="workforce"
+    <OnRequestPage
       title="Workforce"
-      description="Internal talent, freelancers, agencies, vendors and teams in one register."
+      description="One register for internal talent, freelancers and vendors."
+      topic="Workforce register"
     />
   ),
 });

@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Panel } from "@/design-system/primitives";
+import { VacationEditor } from "@/features/freelancer/growth";
 import { FreelancerShell, KeyValue, MetricBar, Section } from "@/features/freelancer/kit";
+import { useI18n } from "@/i18n/provider";
 import { useAvailability, useSaveAvailability } from "@/hooks/use-freelancer";
 import type { AvailabilityPlan } from "@/types/freelancer";
 
@@ -24,6 +26,7 @@ export const Route = createFileRoute("/freelancer/availability")({
 const statuses: AvailabilityPlan["status"][] = ["available", "limited", "booked"];
 
 function AvailabilityPage() {
+  const { tr } = useI18n();
   const availability = useAvailability();
   const save = useSaveAvailability();
   const [status, setStatus] = useState<AvailabilityPlan["status"]>("available");
@@ -124,17 +127,12 @@ function AvailabilityPage() {
               <Section title="Time away">
                 <Panel className="space-y-4">
                   <div>
-                    <h3 className="text-sm font-semibold">Vacations</h3>
-                    <ul className="mt-2 space-y-2 text-sm">
-                      {data.vacations.map((vacation) => (
-                        <li key={vacation.label} className="flex justify-between">
-                          <span>{vacation.label}</span>
-                          <span className="text-muted-foreground">
-                            {vacation.from} → {vacation.to}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    <h3 className="mb-2 text-sm font-semibold">{tr("Vacations")}</h3>
+                    <VacationEditor
+                      vacations={data.vacations}
+                      pending={save.isPending}
+                      onSave={(next) => save.mutate({ vacations: next })}
+                    />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold">Blocked dates</h3>

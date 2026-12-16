@@ -131,6 +131,9 @@ export async function mockAdapter<T>(
     case "teams":
       return envelope(page(mockTeams) as unknown as T);
     case "projects": {
+      // Spec 08 sub-resources (/projects/:id/workspace, /tasks, ...) have no mock records: answer
+      // 404 like the real API would, instead of the legacy project, whose shape they do not share.
+      if (parts.length > 2) fail("not_found", "No mock record for this project resource", 404);
       if (id) {
         const found = mockProjects.find((p) => p.id === id);
         if (!found) fail("not_found", "Project not found", 404);
@@ -147,6 +150,9 @@ export async function mockAdapter<T>(
     case "proof-of-work":
       return envelope(page(mockProofOfWork) as unknown as T);
     case "contracts":
+      // The legal contract (/contracts/:id and its sub-resources) has no mock record: 404, which
+      // ContractPanel reads as "no legal record". Only the list is mocked.
+      if (id) fail("not_found", "No legal contract record in the mock data", 404);
       return envelope(page(mockContracts) as unknown as T);
     case "skills":
       return envelope(page(mockSkills) as unknown as T);
@@ -260,6 +266,7 @@ export async function mockAdapter<T>(
           searchDiscovery((options.body ?? { mode: "talent" }) as never) as unknown as T,
         );
       }
+      if (id === "match-requests" || id === "match-invites") return envelope(page([]) as unknown as T);
       const found = allDiscoveryItems.find((item) => item.id === id);
       if (!found) fail("not_found", "Listing not found", 404);
       return envelope(found as unknown as T);

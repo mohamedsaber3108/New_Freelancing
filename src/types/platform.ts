@@ -2,6 +2,19 @@
 
 /* ---------------------------------- chat ---------------------------------- */
 
+/** Card data of a custom offer message (Spec 08). Amounts are strings from the server. */
+export type OfferPayload = {
+  status: "open" | "accepted" | "declined";
+  title: string;
+  scope: string;
+  milestones: { name: string; amount: string; days: number }[];
+  total: string;
+  currency: string;
+  deliveryDays: number;
+  revisions: number;
+  contractId?: string;
+};
+
 export type ConversationKind = "client" | "provider" | "team" | "support" | "system";
 
 export type Conversation = {
@@ -28,7 +41,32 @@ export type ChatMessage = {
   mention?: boolean | undefined;
   voice?: { duration: string; transcript: string } | undefined;
   attachments?: { id: string; name: string; size: string }[] | undefined;
+  /* Spec 07. Only the real API sends these; older rows and the mock adapter omit them. */
+  seq?: number | undefined;
+  kind?: "text" | "offer" | "system" | "file" | undefined;
+  senderId?: string | null | undefined;
+  replyTo?: string | null | undefined;
+  editedAt?: string | null | undefined;
+  deleted?: boolean | undefined;
+  read?: boolean | undefined;
+  payload?: { files?: ChatFile[]; masked?: string[]; offer?: OfferPayload } | undefined;
+  /** Set on the answer to a send when contact details were hidden. */
+  maskedNotice?: "contact_masked" | undefined;
+  /** Client only: shown while the send is in flight. */
+  pending?: boolean | undefined;
 };
+
+export type ChatFile = { id: string; name: string; size: number; mime: string; scanStatus: string };
+
+export type MissedEvents = {
+  messages: ChatMessage[];
+  updated: ChatMessage[];
+  lastSeq: number;
+  hasMore: boolean;
+  serverTime: string;
+};
+
+export type UnreadCounts = { messages: number; notifications: number };
 
 export type ConversationThread = {
   conversation: Conversation;
@@ -36,6 +74,7 @@ export type ConversationThread = {
   aiSummary: { headline: string; points: string[]; decisions: string[]; openQuestions: string[] };
   suggestedReplies: { id: string; tone: string; body: string }[];
   meetingSlots: { id: string; label: string; at: string }[];
+  page?: { hasMore: boolean; nextBefore: number | null } | undefined;
 };
 
 /* ------------------------------ notifications ------------------------------ */
@@ -75,6 +114,8 @@ export type NotificationPreferences = {
   channels: NotificationChannelPrefs[];
   digest: "off" | "daily" | "weekly";
   quietHours: { enabled: boolean; from: string; to: string; timezone: string };
+  /** International format (+20…). Used only for WhatsApp messages. Absent from the mock. */
+  whatsappNumber?: string;
 };
 
 /* --------------------------------- calendar -------------------------------- */
@@ -207,6 +248,9 @@ export type TrustProfile = {
   explanation: string;
   factors: { label: string; value: string; weight: string }[];
   tracks: VerificationTrack[];
+  /** Spec 09. Absent in demo data. */
+  dss?: { visible: boolean; score: number | null; label: string | null; sampleSize: number };
+  badges?: { kind: string; skill: string | null; awardedAt: string }[];
 };
 
 /* --------------------------------- reviews --------------------------------- */
@@ -220,7 +264,7 @@ export type ReviewSubject = {
   outcome: string;
 };
 
-export type ReviewCriteria = "quality" | "communication" | "reliability" | "timeline" | "outcome";
+export type ReviewCriteria = "quality" | "communication" | "timeliness" | "value" | "would_rehire";
 
 /* --------------------------------- support --------------------------------- */
 

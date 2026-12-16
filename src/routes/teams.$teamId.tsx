@@ -1,7 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarClock } from "lucide-react";
 
-import { Section, meta } from "@/components/marketing/page-kit";
+import { Section } from "@/components/marketing/page-kit";
+import {
+  CATALOG_STALE_MS,
+  catalogHead,
+  catalogLoader,
+  langDeps,
+  validateLangSearch,
+} from "@/components/seo/catalog-head";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -28,11 +35,15 @@ import { useTeamProfile } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
 
 export const Route = createFileRoute("/teams/$teamId")({
-  head: () =>
-    meta(
-      "Team — members, capacity, track record and pricing",
-      "See who is on the squad, what they have shipped, how much capacity is open and what an engagement costs.",
-    ),
+  validateSearch: validateLangSearch,
+  loaderDeps: langDeps,
+  loader: catalogLoader<{ teamId: string }>("team", (p) => p.teamId),
+  staleTime: CATALOG_STALE_MS,
+  head: ({ loaderData }) =>
+    catalogHead(loaderData, {
+      title: "Team — members, capacity, track record and pricing",
+      description: "See who is on the squad, what they have shipped, how much capacity is open and what an engagement costs.",
+    }),
   component: TeamDetailPage,
 });
 
