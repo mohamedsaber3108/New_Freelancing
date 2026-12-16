@@ -9,7 +9,7 @@ Compose project on the live host is `usam` (containers `usam-web-1`, `usam-db-1`
 
 ## What this release contains
 
-All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated into the final release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 66 contains waves 1 to 8, PR 70 and the final audit fixes in PR 71. Merge PR 71 into `freelancing/integration-wave6`, wait for PR 66 checks, then merge PR 66 into `main`.
+All work from the USAM Kiro Pack (specs 01 to 15) and the earlier PRs, integrated into the final release PR [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66). PR 66 contains waves 1 to 8, PR 70 and the final audit fixes in PR 71, which is now merged. Wait for PR 66 checks, then merge PR 66 into `main`.
 
 Every new provider and feature is OFF by default: payments stay `mock`, AI engines stay rule-based,
 search index, embeddings, referrals, analytics forwarder, lifecycle messages, WhatsApp, fraud scan and
@@ -61,7 +61,7 @@ The full list is in `PROGRESS.md` under `Needs from me`.
 2. EC2, Volumes: create a snapshot of every volume of `Freelancing_Platform`. Wait until it says Completed.
 3. EC2, Elastic IPs: allocate one and associate it with `Freelancing_Platform`. It is free while attached to a running instance.
 4. DNS: set the A record `freelancing-platform` to the Elastic IP. Set TTL to 300.
-5. GitHub: merge [PR 71](https://github.com/mohamedsaber3108/New_Freelancing/pull/71) into `freelancing/integration-wave6`, then wait for every [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66) check to pass. Merge PR 66 into `main`. Close PRs 26 to 65 and 67 without merging: their work is already in PR 66. PRs 68, 69 and 70 were merged into the integration branch. Do not merge the old spec PRs one by one.
+5. GitHub: PR 71 is merged into `freelancing/integration-wave6`. Wait for every [PR 66](https://github.com/mohamedsaber3108/New_Freelancing/pull/66) check to pass, then merge PR 66 into `main`. Close PRs 26 to 65 and 67 without merging: their work is already in PR 66. PRs 68, 69, 70 and 71 were merged into the integration branch. Do not merge the old spec PRs one by one.
 
 ## Step 1. On the server: read only
 
