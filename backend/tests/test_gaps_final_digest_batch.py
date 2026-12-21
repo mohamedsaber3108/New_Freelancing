@@ -120,7 +120,10 @@ def test_the_poller_stores_the_validated_answer_and_logs_the_call(settings):
 
 def test_an_invented_number_or_failed_item_ends_with_the_baseline(settings):
     _project()
-    bad = {**GOOD, "headline": "Design is 99 percent ready."}
+    # The digest source holds the project's random uuid. A plain "99" is a number of the input
+    # in about 2.6% of runs (a "99" digit run inside the uuid), so the invented number must be
+    # one that a uuid or an ISO date can never contain: it has a decimal point.
+    bad = {**GOOD, "headline": "Design is 99.5 percent ready."}
     adapter = BatchAdapter(answers=lambda cid: _resp(bad))
     _on(adapter, settings)
     run_daily_digests()
