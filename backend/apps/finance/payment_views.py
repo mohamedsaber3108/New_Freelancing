@@ -10,6 +10,7 @@ not theirs answers 404 and cannot be probed.
 from __future__ import annotations
 
 import json
+import logging
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -25,8 +26,10 @@ from apps.accounts.permissions import StepUpRequired
 from apps.core.authz import can_accept_milestone, visible_projects
 from apps.engine import runner
 
-from . import commerce, funding, paymob, refunds, webhooks
+from . import commerce, funding, mpgs, paymob, refunds, webhooks
 from .models import MilestoneRefundAgreement, PaymentIntent, PayoutDestination
+
+logger = logging.getLogger(__name__)
 
 
 def _govern_org_funding(user, ms) -> None:
@@ -94,6 +97,76 @@ class PaymobWebhookView(APIView):
             if created:
                 runner.enqueue("payment.process_webhook", {"event_uuid": str(row.uuid)})
         return Response({"received": True, "duplicate": not created})
+
+
+# ── MPGS notification and return-page confirmation ──────────────────────────
+@extend_schema(
+    tags=["finance"], request=None, responses={200: OpenApiResponse(description="Notification ack")}
+)
+class MpgsWebhookView(APIView):
+    """MPGS webhook notification. `X-Notification-Secret` is checked in constant time before the
+    body is read. A good notification is stored once by `X-Notification-ID` and answered at
+    once; the `payment.process_mpgs_event` engine (queue `critical`) then runs Retrieve Order
+    and settles. The notification itself never settles anything."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        gateway = mpgs.MpgsGateway()
+        if not gateway.notification_secret:
+            return Response({"received": False}, status=503)  # never trust an unsigned body
+        if not gateway.verify_webhook(request.headers):
+            return Response({"received": False}, status=401)
+        notification_id = (request.headers.get("X-Notification-ID") or "").strip()
+        try:
+            body = json.loads(request.body or b"{}")
+        except ValueError:
+            body = None
+        if not notification_id or not isinstance(body, dict):
+            return Response({"received": False}, status=400)
+        with transaction.atomic():
+            row, created = webhooks.store_mpgs_notification(notification_id, body)
+            if created:
+                runner.enqueue("payment.process_mpgs_event", {"event_uuid": str(row.uuid)})
+        return Response({"received": True, "duplicate": not created})
+
+
+@extend_schema(
+    tags=["finance"], request=None, responses={200: OpenApiResponse(description="Payment status")}
+)
+class MpgsConfirmView(APIView):
+    """The return page sends the `resultIndicator` the gateway put in the return address. It must
+    equal the stored success indicator (constant time), and then a server-side Retrieve Order
+    must show the full amount captured before anything settles. Only the buyer may call it."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
+
+    def post(self, request, intent_id):
+        from .funding import PaymentProviderUnavailable
+
+        try:
+            intent = PaymentIntent.objects.filter(uuid=intent_id, user=request.user).first()
+        except (ValueError, DjangoValidationError):
+            intent = None
+        if intent is None or intent.gateway != "mpgs":
+            raise NotFound("Payment not found.")
+        gateway = mpgs.MpgsGateway()
+        indicator = (request.data or {}).get("resultIndicator")
+        if not gateway.indicator_matches(intent, indicator):
+            raise ValidationError({"resultIndicator": "This does not match the payment."})
+        try:
+            order = gateway.retrieve_order(intent)
+        except mpgs.MpgsOrderNotFound:
+            order = {}
+        except mpgs.MpgsError as exc:
+            logger.warning("mpgs confirm lookup failed for %s: %s", intent.reference, exc)
+            raise PaymentProviderUnavailable() from None
+        outcome = mpgs.apply_order(intent, order)
+        intent.refresh_from_db()
+        return Response({"intentId": str(intent.uuid), "status": intent.status, "outcome": outcome})
 
 
 # ── Payment status (the return page polls this) ──────────────────────────────

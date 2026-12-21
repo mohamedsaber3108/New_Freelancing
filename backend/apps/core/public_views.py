@@ -86,6 +86,9 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.finance.payment_views.PaymobWebhookView": (
         "called by Paymob, authenticated by the HMAC query parameter, not by a user"
     ),
+    "apps.finance.payment_views.MpgsWebhookView": (
+        "called by MPGS, authenticated by the X-Notification-Secret header, not by a user"
+    ),
     "apps.finance.link_views.PaymentLinkPublicView": (
         "payment link page for a client without an account; the unguessable token is the access"
     ),

@@ -359,6 +359,7 @@ def test_tax_provider_is_a_noop_that_says_so():
     "name",
     [
         "payment.process_webhook",
+        "payment.process_mpgs_event",
         "payment.poll_stuck_intents",
         "escrow.auto_release_scan",
         "escrow.release_warranties",

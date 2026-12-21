@@ -5,6 +5,7 @@ A PaymentGateway settles a PaymentIntent behind a stable interface.
 - MockGateway (DEFAULT) — deterministic, in-process, no external calls. Keeps the full commerce
   flow correct and testable offline; used in dev/test and whenever no real gateway is configured.
 - PaymobGateway (apps.finance.paymob) — Egypt, selected with PAYMENT_GATEWAY=paymob. Off by default.
+- MpgsGateway (apps.finance.mpgs) — Egypt, Bank of Alexandria, PAYMENT_GATEWAY=mpgs. Off by default.
 - StripeGateway — real provider, selected via PAYMENT_GATEWAY=stripe + STRIPE_SECRET_KEY. On any
   configuration/transport error it degrades safely (raises a clear error to the caller rather
   than silently succeeding — money must never be faked).
@@ -178,6 +179,12 @@ def _paymob() -> PaymentGateway:
     return PaymobGateway()
 
 
+def _mpgs() -> PaymentGateway:
+    from .mpgs import MpgsGateway
+
+    return MpgsGateway()
+
+
 def configured_provider(currency: str) -> str | None:
     """The provider an operator turned on for this currency in PaymentProviderConfig, if any.
 
@@ -193,7 +200,7 @@ def configured_provider(currency: str) -> str | None:
         is_active=True, status="configured", credentials_present=True
     )
     for row in rows:
-        if row.provider in ("mock", "stripe", "paymob") and wanted in [
+        if row.provider in ("mock", "stripe", "paymob", "mpgs") and wanted in [
             str(c).upper() for c in (row.supported_currencies or [])
         ]:
             return row.provider
@@ -211,4 +218,6 @@ def get_gateway(name: str | None = None, currency: str | None = None) -> Payment
     selected = selected or getattr(settings, "PAYMENT_GATEWAY", "mock") or "mock"
     if selected == "paymob":
         return _paymob()
+    if selected == "mpgs":
+        return _mpgs()
     return _GATEWAYS.get(selected, _GATEWAYS["mock"])
