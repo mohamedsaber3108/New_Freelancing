@@ -16,6 +16,7 @@ import { useRequireLogin } from "@/hooks/use-require-login";
 import { useI18n } from "@/i18n/provider";
 import { useEngagementStore } from "@/stores/engagement-store";
 
+import { hasHostedCheckout, openHostedCheckout } from "./hosted-checkout";
 import { Bullets, ConfirmAction, KeyValue, StepGate, money } from "./journey-kit";
 
 export function ContractReview() {
@@ -145,6 +146,7 @@ export function FundingCheckout() {
   const [method, setMethod] = useState("card");
   const [confirming, setConfirming] = useState(false);
   const [phone, setPhone] = useState("");
+  const [openFailed, setOpenFailed] = useState(false);
 
   if (!checkout || !contract)
     return (
@@ -171,8 +173,9 @@ export function FundingCheckout() {
       {
         onSuccess: (result) => {
           // A payment provider takes the buyer to its own hosted page. We never see card data.
-          if (result.status === "processing" && result.checkout?.url) {
-            window.location.assign(result.checkout.url);
+          if (result.status === "processing" && result.checkout && hasHostedCheckout(result.checkout)) {
+            setOpenFailed(false);
+            openHostedCheckout(result.checkout).catch(() => setOpenFailed(true));
             return;
           }
           // The server answers "processing" while the provider has not confirmed the payment.
@@ -309,6 +312,11 @@ export function FundingCheckout() {
           error={fund.isError ? "The payment could not be authorised. No funds were taken." : null}
           onConfirm={submit}
         />
+        {openFailed && (
+          <p role="alert" className="text-sm text-destructive">
+            {tr("We could not open the payment page. Nothing was charged. Try again.")}
+          </p>
+        )}
         {confirming && (
           <p role="status" className="text-sm text-muted-foreground">
             Your payment is being confirmed. The project is funded once it clears.

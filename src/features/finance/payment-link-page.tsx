@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Panel, Text } from "@/design-system/primitives";
+import { hasHostedCheckout, openHostedCheckout } from "@/features/engagement/hosted-checkout";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 import { paymentService } from "@/services";
@@ -20,6 +21,7 @@ export function PaymentLinkPage({ token }: { token: string }) {
   });
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [openFailed, setOpenFailed] = useState(false);
   const pay = useMutation({
     mutationFn: () =>
       paymentService.payLink(token, {
@@ -27,7 +29,9 @@ export function PaymentLinkPage({ token }: { token: string }) {
         ...(email.trim() ? { email: email.trim() } : {}),
       }),
     onSuccess: (result) => {
-      if (result.checkout?.url) window.location.assign(result.checkout.url);
+      if (result.checkout && hasHostedCheckout(result.checkout)) {
+        openHostedCheckout(result.checkout).catch(() => setOpenFailed(true));
+      }
     },
   });
 
@@ -104,7 +108,7 @@ export function PaymentLinkPage({ token }: { token: string }) {
                       <Button className="w-full" disabled={pay.isPending}>
                         {tr("Pay")} {data.amount} {data.currency}
                       </Button>
-                      {pay.isError ? (
+                      {pay.isError || openFailed ? (
                         <p role="alert" className="text-sm text-destructive">
                           {tr("The payment could not start. Nothing was charged.")}
                         </p>

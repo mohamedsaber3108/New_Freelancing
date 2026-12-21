@@ -1,19 +1,37 @@
-/** Where the payment provider sends the buyer back. It reads our own status endpoint and never
- * trusts the query string the provider adds, so a forged address cannot show a paid state. */
+/** Where the payment provider sends the buyer back. It shows only what our own status endpoint
+ * says. The provider's `resultIndicator` is handed to the server, which checks it and asks the
+ * gateway; the page never trusts the query string, so a forged address cannot show a paid state. */
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import { Container } from "@/components/marketing/page-kit";
 import { Button } from "@/components/ui/button";
 import { Panel, Text } from "@/design-system/primitives";
-import { usePaymentStatus } from "@/hooks/use-platform-data";
+import { useConfirmPayment, usePaymentStatus } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
 
 import { paymentReturnView } from "./payment-state";
 
-export function PaymentReturn({ intentId }: { intentId: string | undefined }) {
+export function PaymentReturn({
+  intentId,
+  resultIndicator,
+}: {
+  intentId: string | undefined;
+  /** MPGS adds this to the return address. It is only passed on to the server, which checks it
+   * and asks the gateway; this page still shows nothing but the status our server reports. */
+  resultIndicator?: string | undefined;
+}) {
   const { tr } = useI18n();
+  const confirm = useConfirmPayment();
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!intentId || !resultIndicator || sent.current) return;
+    sent.current = true;
+    confirm.mutate({ intentId, resultIndicator });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- send once per page load
+  }, [intentId, resultIndicator]);
   const status = usePaymentStatus(intentId);
   const view = paymentReturnView(intentId, status.isError, status.data?.status);
 

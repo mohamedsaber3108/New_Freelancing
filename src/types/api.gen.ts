@@ -1657,6 +1657,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/intents/{intent_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description The return page sends the `resultIndicator` the gateway put in the return address. It must
+         *     equal the stored success indicator (constant time), and then a server-side Retrieve Order
+         *     must show the full amount captured before anything settles. Only the buyer may call it.
+         */
+        post: operations["api_v1_finance_intents_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/finance/invoices/{invoice_id}/html": {
         parameters: {
             query?: never;
@@ -1979,6 +2000,28 @@ export interface paths {
         get: operations["api_v1_finance_statements_pdf_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/webhooks/mpgs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description MPGS webhook notification. `X-Notification-Secret` is checked in constant time before the
+         *     body is read. A good notification is stored once by `X-Notification-ID` and answered at
+         *     once; the `payment.process_mpgs_event` engine (queue `critical`) then runs Retrieve Order
+         *     and settles. The notification itself never settles anything.
+         */
+        post: operations["api_v1_finance_webhooks_mpgs_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12221,6 +12264,26 @@ export interface operations {
             };
         };
     };
+    api_v1_finance_intents_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                intent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payment status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     api_v1_finance_invoices_html_retrieve: {
         parameters: {
             query?: never;
@@ -12609,6 +12672,24 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Statement PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_v1_finance_webhooks_mpgs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notification ack */
             200: {
                 headers: {
                     [name: string]: unknown;
