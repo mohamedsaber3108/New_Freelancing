@@ -7,6 +7,7 @@
  * - The FAQPage JSON-LD is written next to the visible questions, from the same text in the same
  *   language, and only when at least one FAQ renders.
  */
+import { Card } from "@/components/ui/card";
 import { MoneyAmount } from "@/design-system/money-amount";
 import { Panel } from "@/design-system/primitives";
 import { useI18n } from "@/i18n/provider";
@@ -132,10 +133,10 @@ export function LandingFaqs({ faqs }: { faqs: LandingFaq[] | null | undefined })
       </h2>
       <dl className="space-y-3">
         {items.map((f) => (
-          <div key={f.slug} className="rounded-lg border bg-card p-4">
+          <Card key={f.slug} className="rounded-lg p-4 shadow-none">
             <dt className="font-medium">{f.q}</dt>
             <dd className="mt-1 text-sm text-muted-foreground">{f.a}</dd>
-          </div>
+          </Card>
         ))}
       </dl>
       {doc ? (

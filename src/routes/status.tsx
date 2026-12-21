@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
+import { Card } from "@/components/ui/card";
 import { statusServices } from "@/features/marketing/content";
 import { PublicShell } from "@/layouts/public-shell";
 import { AsyncState, CardSkeleton, EmptyState } from "@/components/states/state-views";
@@ -88,11 +89,11 @@ function IncidentFeed() {
           )}
           <div className="grid gap-4 md:grid-cols-2">
             {data.maintenance.map((item) => (
-              <div key={item.id} className="rounded-lg border border-border bg-card p-5">
+              <Card key={item.id} className="rounded-lg border-border p-5 shadow-none">
                 <p className="font-medium">{item.title}</p>
                 <p className="text-sm text-muted-foreground">{item.window}</p>
                 <p className="text-xs text-muted-foreground">{item.impact}</p>
-              </div>
+              </Card>
             ))}
           </div>
         </div>

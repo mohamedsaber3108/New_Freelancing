@@ -115,9 +115,9 @@ function AvailabilityPage() {
                     {save.isError ? (
                       <p className="text-sm text-error">
                         Saving failed.{" "}
-                        <button type="button" className="underline" onClick={() => save.reset()}>
+                        <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => save.reset()}>
                           Try again
-                        </button>
+                        </Button>
                       </p>
                     ) : null}
                   </div>

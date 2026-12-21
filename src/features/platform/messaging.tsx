@@ -29,6 +29,9 @@ import { useI18n } from "@/i18n/provider";
 import { fileLink } from "@/services/files";
 import type { ChatMessage } from "@/types/platform";
 
+/** Small inline text action under a message (Reply, Edit, Delete, Cancel). */
+const ACTION = "h-auto gap-1 px-1 py-0 text-xs font-normal hover:bg-transparent hover:underline";
+
 type Filter = "all" | "unread" | "mentions" | "attachments" | "archived";
 
 const FILTERS: { id: Filter; label: string }[] = [
@@ -337,36 +340,37 @@ export function MessageBubble({
           <span>{message.pending ? tr("Sending…") : message.read ? tr("Seen") : tr("Sent")}</span>
         ) : null}
         {real && !message.deleted ? (
-          <button type="button" className="inline-flex items-center gap-1 hover:underline" onClick={() => onReply(message)}>
+          <Button type="button" variant="ghost" className={ACTION} onClick={() => onReply(message)}>
             <Reply className="size-3" aria-hidden />
             {tr("Reply")}
-          </button>
+          </Button>
         ) : null}
         {canEdit && !editing ? (
-          <button type="button" className="hover:underline" onClick={() => setEditing(true)}>
+          <Button type="button" variant="ghost" className={ACTION} onClick={() => setEditing(true)}>
             {tr("Edit")}
-          </button>
+          </Button>
         ) : null}
         {message.mine && real && !message.deleted ? (
           confirming ? (
             <span className="inline-flex items-center gap-2">
               <span>{tr("Delete this message?")}</span>
-              <button
+              <Button
                 type="button"
-                className="font-medium text-destructive hover:underline"
+                variant="ghost"
+                className={`${ACTION} font-medium text-destructive hover:text-destructive`}
                 disabled={busy}
                 onClick={() => void run(() => onDelete(message), () => setConfirming(false))}
               >
                 {tr("Delete")}
-              </button>
-              <button type="button" className="hover:underline" onClick={() => setConfirming(false)}>
+              </Button>
+              <Button type="button" variant="ghost" className={ACTION} onClick={() => setConfirming(false)}>
                 {tr("Cancel")}
-              </button>
+              </Button>
             </span>
           ) : (
-            <button type="button" className="hover:underline" onClick={() => setConfirming(true)}>
+            <Button type="button" variant="ghost" className={ACTION} onClick={() => setConfirming(true)}>
               {tr("Delete")}
-            </button>
+            </Button>
           )
         ) : null}
       </div>
@@ -524,9 +528,9 @@ function ThreadPanel({
                 <span className="line-clamp-1">
                   {tr("Replying to")} {replyTo.body.slice(0, 80)}
                 </span>
-                <button type="button" className="hover:underline" onClick={() => setReplyTo(null)}>
+                <Button type="button" variant="ghost" className={ACTION} onClick={() => setReplyTo(null)}>
                   {tr("Cancel")}
-                </button>
+                </Button>
               </p>
             ) : null}
             <Textarea

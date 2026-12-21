@@ -9,6 +9,7 @@ import { DalelMark } from "@/components/brand/dalel-mark";
 import { Container, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { AiUseNotice } from "@/components/legal/point-of-action-notices";
 import { useAnalyzeBrief, useRoutingOptions } from "@/hooks/use-platform-data";
@@ -155,14 +156,14 @@ function DalelPage() {
           </div>
 
           {analyze.isPending ? (
-            <div className="mt-10 flex items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
+            <Card className="mt-10 flex items-center gap-3 rounded-lg border-border px-5 py-4 text-sm text-muted-foreground shadow-none">
               <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
               Understanding → structuring → recommending
-            </div>
+            </Card>
           ) : null}
 
           {analyze.isError ? (
-            <div className="mt-10 rounded-lg border border-border bg-card p-6">
+            <Card className="mt-10 rounded-lg border-border p-6 shadow-none">
               <p className="text-sm font-semibold">Dalel could not read that just now.</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 It happens. Try again, or continue into discovery and describe it there.
@@ -175,13 +176,13 @@ function DalelPage() {
                   Continue in discovery
                 </Button>
               </div>
-            </div>
+            </Card>
           ) : null}
 
           {brief ? (
             <div className="mt-10 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
               {/* what Dalel understood */}
-              <div className="rounded-lg border border-border bg-card p-6">
+              <Card className="rounded-lg border-border p-6 shadow-none">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-sm font-semibold uppercase tracking-[0.12em]">
                     What Dalel understood
@@ -227,7 +228,7 @@ function DalelPage() {
                   Answer these in discovery
                   <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                 </Button>
-              </div>
+              </Card>
 
               {/* how it could be delivered */}
               <div>
@@ -308,7 +309,7 @@ function DalelPage() {
 
       {/* Handoff */}
       <Section>
-        <div className="grid items-center gap-8 rounded-lg border border-border bg-card p-8 lg:grid-cols-[1.2fr_0.8fr] lg:p-12">
+        <Card className="grid items-center gap-8 rounded-lg border-border p-8 shadow-none lg:grid-cols-[1.2fr_0.8fr] lg:p-12">
           <div>
             <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em]">
               Dalel stays with you after the plan.
@@ -327,7 +328,7 @@ function DalelPage() {
             </div>
           </div>
           <DalelMark className="mx-auto size-40 text-primary" tone="brand" />
-        </div>
+        </Card>
       </Section>
     </PublicShell>
   );

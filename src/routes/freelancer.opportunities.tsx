@@ -252,9 +252,9 @@ function OpportunityCard({
         {agent.isError ? (
           <p className="text-sm text-error">
             The assistant could not answer.{" "}
-            <button type="button" className="underline" onClick={() => agent.reset()}>
+            <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => agent.reset()}>
               Try again
-            </button>
+            </Button>
           </p>
         ) : null}
         {agent.data ? <p className="text-sm text-muted-foreground">{agent.data.content}</p> : null}

@@ -305,9 +305,9 @@ export function ServiceForm({
           {save.isError ? (
             <p className="text-sm text-error">
               Saving failed.{" "}
-              <button type="button" className="underline" onClick={() => save.reset()}>
+              <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => save.reset()}>
                 Try again
-              </button>
+              </Button>
             </p>
           ) : null}
           {save.isSuccess ? <p className="text-sm text-success">Service saved.</p> : null}
@@ -359,9 +359,9 @@ export function ServiceForm({
           {pricing.isError ? (
             <p className="text-sm text-error">
               Could not reach pricing data.{" "}
-              <button type="button" className="underline" onClick={() => pricing.reset()}>
+              <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => pricing.reset()}>
                 Retry
-              </button>
+              </Button>
             </p>
           ) : null}
           {pricing.data ? (

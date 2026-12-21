@@ -8,6 +8,7 @@ import { Mic, MicOff, PhoneOff, Video, VideoOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Panel } from "@/design-system/primitives";
 import { useI18n } from "@/i18n/provider";
 import { callsEnabled, connectionFrom } from "@/lib/calls-config";
@@ -105,7 +106,7 @@ function CallPanelInner({ target, joinLabel }: { target: CallTarget; joinLabel?:
       {phase === "consent" || phase === "joining" ? (
         <Panel className="space-y-3">
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={record} onChange={(e) => setRecord(e.target.checked)} />
+            <Checkbox checked={record} onCheckedChange={(v) => setRecord(v === true)} />
             {tr("Allow this call to be recorded")}
           </label>
           <div className="flex gap-2">
