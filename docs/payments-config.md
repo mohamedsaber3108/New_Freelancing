@@ -4,6 +4,13 @@
   row with status `configured`, `credentials_present` and the currency in `supported_currencies`;
   otherwise it uses `PAYMENT_GATEWAY` (default `mock`). With no rows nothing changes. Staff set the
   rows in admin; `credentials_present` is a claim, so check the keys are really set.
+- **MPGS (Bank of Alexandria).** `PAYMENT_GATEWAY=mpgs`, or a `PaymentProviderConfig` row with
+  provider `mpgs`. Environment: `MPGS_MERCHANT_ID`, `MPGS_API_PASSWORD`, `MPGS_NOTIFICATION_SECRET`,
+  `MPGS_GATEWAY_HOST`, `MPGS_API_VERSION` (100), `MPGS_INTERACTION_OPERATION` (`PURCHASE` or
+  `AUTHORIZE`), `MPGS_MERCHANT_NAME`, `MPGS_CURRENCIES` (default `EGP`),
+  `MPGS_ABANDON_AFTER_MINUTES` (default 60), plus `PAYMENT_RETURN_URL` and
+  `PAYMENT_NOTIFICATION_URL`. Production refuses to start with `mpgs` and a missing value. The
+  full test plan is `docs/payments-mpgs-test.md`. Paymob stays as an optional adapter.
 - **Currency.** Paymob takes the currencies in `PAYMOB_CURRENCIES` (default `EGP`). Any other
   currency is refused before a call with 422 `PAYMENT_CURRENCY_NOT_SUPPORTED`. When a payment in
   another currency succeeds, `finance.fx.record_for_intent` stores an `FXQuote` and a `Conversion`

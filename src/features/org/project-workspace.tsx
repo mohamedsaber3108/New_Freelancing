@@ -28,6 +28,7 @@ import { WorkspacePanel } from "@/features/workspace/workspace-panel";
 import { wsFor } from "@/i18n/workspace";
 import { useFundMilestone, useRequestChanges } from "@/hooks/use-platform-data";
 import { useProjectWorkspace } from "@/hooks/use-org";
+import { hasHostedCheckout, openHostedCheckout } from "@/features/engagement/hosted-checkout";
 import { autoReleaseDaysLeft } from "@/features/engagement/payment-state";
 import { useI18n } from "@/i18n/provider";
 import { EMPTY_EXECUTION, useProjectExecutionStore, type StatusUpdate } from "@/stores/project-execution-store";
@@ -237,7 +238,10 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                               onSuccess: (result) => {
                                 // A provider takes the buyer to its hosted page. Funds count only
                                 // after the provider confirms, so no receipt is shown here.
-                                if (result.checkout?.url) window.location.assign(result.checkout.url);
+                                if (result.checkout && hasHostedCheckout(result.checkout))
+                                  openHostedCheckout(result.checkout).catch(() =>
+                                    setReceipt(tr("The payment could not start. Nothing was charged.")),
+                                  );
                                 else if (result.status === "funded") setReceipt(tr("Milestone funded into escrow."));
                                 else setReceipt(tr("Your payment is being confirmed."));
                               },

@@ -9,12 +9,16 @@ export const Route = createFileRoute("/checkout/return")({
       "Payment status",
       "We confirm your payment with the payment provider. The result appears here.",
     ),
-  validateSearch: (search: Record<string, unknown>): { intent?: string } =>
-    typeof search["intent"] === "string" ? { intent: search["intent"] } : {},
+  validateSearch: (search: Record<string, unknown>): { intent?: string; resultIndicator?: string } => ({
+    ...(typeof search["intent"] === "string" ? { intent: search["intent"] } : {}),
+    ...(typeof search["resultIndicator"] === "string"
+      ? { resultIndicator: search["resultIndicator"] }
+      : {}),
+  }),
   component: ReturnPage,
 });
 
 function ReturnPage() {
-  const { intent } = Route.useSearch();
-  return <PaymentReturn intentId={intent} />;
+  const { intent, resultIndicator } = Route.useSearch();
+  return <PaymentReturn intentId={intent} resultIndicator={resultIndicator} />;
 }

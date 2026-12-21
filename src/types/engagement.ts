@@ -257,7 +257,15 @@ export type FundingResult = {
   /** Set while the payment is open; the return page polls this id. */
   intentId?: string;
   /** Hosted checkout of the payment provider. Null with the mock gateway. */
-  checkout?: { provider: string; url: string; clientSecret: string; publicKey: string } | null;
+  checkout?: {
+    provider: string;
+    url: string;
+    clientSecret: string;
+    publicKey: string;
+    /** MPGS Hosted Checkout: the session to open and the gateway script to load. */
+    sessionId?: string;
+    scriptUrl?: string;
+  } | null;
   projectId: string;
   reference: string;
   providerName: string;

@@ -206,6 +206,17 @@ export const useRequestChanges = () => {
   });
 };
 
+/** Tell the server what the payment provider put in the return address, then re-read the status. */
+export const useConfirmPayment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (args: { intentId: string; resultIndicator: string }) =>
+      paymentService.confirmPayment(args.intentId, args.resultIndicator),
+    onSettled: (_data, _error, args) =>
+      void queryClient.invalidateQueries({ queryKey: ["payment-status", args.intentId] }),
+  });
+};
+
 /** Poll a payment until the provider confirms it. Stops once the state is final. */
 export const usePaymentStatus = (intentId: string | undefined) =>
   useQuery({

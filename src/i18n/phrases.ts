@@ -714,6 +714,8 @@ export const phrasesAr: Record<string, string> = {
     "نراجع دفعتك",
   "Our team is reviewing it. You do not need to pay again.":
     "يراجعها فريقنا. لا حاجة للدفع مرة أخرى.",
+  "We could not open the payment page. Nothing was charged. Try again.":
+    "تعذّر فتح صفحة الدفع. لم يتم خصم أي مبلغ. حاول مرة أخرى.",
   "Confirming your payment":
     "جارٍ تأكيد دفعتك",
   "This usually takes a few seconds. Keep this page open.":

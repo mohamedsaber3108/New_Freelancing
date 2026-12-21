@@ -909,6 +909,7 @@ class PaymentProviderConfig(BaseModel):
         ("mock", "Mock"),
         ("stripe", "Stripe"),
         ("paymob", "Paymob"),
+        ("mpgs", "MPGS (Bank of Alexandria)"),
         ("bank", "Bank"),
     ]
     STATUS = [

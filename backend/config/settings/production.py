@@ -31,6 +31,22 @@ if PAYMENT_GATEWAY == "paymob":  # noqa: F405
             "PAYMENT_GATEWAY=paymob needs PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY, "
             "PAYMOB_HMAC_SECRET and PAYMOB_INTEGRATION_IDS."
         )
+elif PAYMENT_GATEWAY == "mpgs":  # noqa: F405
+    _missing = [
+        n
+        for n in (
+            "MPGS_MERCHANT_ID",
+            "MPGS_API_PASSWORD",
+            "MPGS_NOTIFICATION_SECRET",
+            "MPGS_GATEWAY_HOST",
+            "MPGS_API_VERSION",
+        )
+        if not globals().get(n)
+    ]
+    if _missing:
+        raise RuntimeError("PAYMENT_GATEWAY=mpgs needs " + ", ".join(_missing) + ".")
+    if MPGS_INTERACTION_OPERATION not in ("PURCHASE", "AUTHORIZE"):  # noqa: F405
+        raise RuntimeError("MPGS_INTERACTION_OPERATION must be PURCHASE or AUTHORIZE.")
 elif PAYMENT_GATEWAY != "mock" and not STRIPE_WEBHOOK_SECRET:  # noqa: F405
     raise RuntimeError("STRIPE_WEBHOOK_SECRET must be set when PAYMENT_GATEWAY is not mock.")
 if STRIPE_WEBHOOK_ALLOW_UNSIGNED:  # noqa: F405

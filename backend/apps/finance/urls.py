@@ -28,6 +28,8 @@ from .payment_views import (
     MilestoneRequestChangesView,
     MilestoneSubmitView,
     MilestoneWarrantyReleaseView,
+    MpgsConfirmView,
+    MpgsWebhookView,
     PaymentIntentStatusView,
     PaymobWebhookView,
     PayoutDestinationConfirmView,
@@ -105,6 +107,12 @@ urlpatterns = [
     ),
     # Paymob (Egypt): HMAC-verified callback, payment status, milestone escrow steps
     path("finance/webhooks/paymob", PaymobWebhookView.as_view(), name="paymob-webhook"),
+    path("finance/webhooks/mpgs", MpgsWebhookView.as_view(), name="mpgs-webhook"),
+    path(
+        "finance/intents/<uuid:intent_id>/confirm",
+        MpgsConfirmView.as_view(),
+        name="mpgs-confirm",
+    ),
     path(
         "finance/payment-intents/<uuid:intent_id>",
         PaymentIntentStatusView.as_view(),

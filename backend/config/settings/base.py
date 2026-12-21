@@ -451,6 +451,23 @@ PAYMOB_TIMEOUT_SECONDS = config("PAYMOB_TIMEOUT_SECONDS", default=10, cast=int)
 PAYMOB_CURRENCIES = [
     c.strip().upper() for c in config("PAYMOB_CURRENCIES", default="EGP").split(",") if c.strip()
 ]
+# MPGS, Mastercard Gateway of Bank of Alexandria (spec 06). Off unless PAYMENT_GATEWAY=mpgs.
+# Credentials come from the environment only. The host is bank specific (Alex Bank onboarding pack).
+MPGS_MERCHANT_ID = config("MPGS_MERCHANT_ID", default="")
+MPGS_API_PASSWORD = config("MPGS_API_PASSWORD", default="")
+MPGS_NOTIFICATION_SECRET = config("MPGS_NOTIFICATION_SECRET", default="")
+MPGS_GATEWAY_HOST = config("MPGS_GATEWAY_HOST", default="")  # host name only, no scheme
+MPGS_API_VERSION = config("MPGS_API_VERSION", default="100")
+# PURCHASE = authorise and capture in one step. AUTHORIZE = capture later with MpgsGateway.capture.
+MPGS_INTERACTION_OPERATION = config("MPGS_INTERACTION_OPERATION", default="PURCHASE")
+MPGS_MERCHANT_NAME = config("MPGS_MERCHANT_NAME", default="USAM")  # shown on the hosted page
+MPGS_TIMEOUT_SECONDS = config("MPGS_TIMEOUT_SECONDS", default=10, cast=int)
+# An intent with no captured order at the gateway after this long is failed by the poller. Set it
+# at or above the merchant's hosted-checkout session lifetime, so a late payment cannot arrive.
+MPGS_ABANDON_AFTER_MINUTES = config("MPGS_ABANDON_AFTER_MINUTES", default=60, cast=int)
+MPGS_CURRENCIES = [
+    c.strip().upper() for c in config("MPGS_CURRENCIES", default="EGP").split(",") if c.strip()
+]
 # Public origin Paymob redirects the buyer to and calls back (HTTPS in production).
 PAYMENT_RETURN_URL = config("PAYMENT_RETURN_URL", default="")
 PAYMENT_NOTIFICATION_URL = config("PAYMENT_NOTIFICATION_URL", default="")

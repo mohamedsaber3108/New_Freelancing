@@ -104,6 +104,62 @@ def store_paymob_callback(obj: dict, *, verified: bool):
     )
 
 
+# ── MPGS (spec 06 task 3) ─────────────────────────────────────────────────────
+def store_mpgs_notification(notification_id: str, body: dict):
+    """Store one secret-checked MPGS notification once, keyed by X-Notification-ID.
+    Returns (row, created). Only the fields we need are kept, never the whole body."""
+    order = body.get("order") if isinstance(body.get("order"), dict) else {}
+    return governance.ingest_webhook(
+        "mpgs",
+        notification_id[:200],
+        event_type="notification",
+        signature_verified=True,
+        payload={
+            "order_id": str(order.get("id") or "")[:64],
+            "order_status": str(order.get("status") or "")[:32],
+            "result": str(body.get("result") or "")[:16],
+        },
+    )
+
+
+def _mpgs_intent(order_id: str) -> PaymentIntent | None:
+    """Our intent from the order id the gateway echoes (the intent uuid). A body can pick an
+    intent no other way."""
+    try:
+        return PaymentIntent.objects.filter(uuid=order_id, gateway="mpgs").first()
+    except (ValueError, TypeError, DjangoValidationError):
+        return None
+
+
+def process_mpgs_event(event_pk, gateway=None) -> str:
+    """Apply one stored MPGS notification. The notification is only a trigger: the answer comes
+    from Retrieve Order. Safe to run twice: a processed event is skipped. A gateway error is
+    raised so the engine retries; the poller also picks up events left unprocessed."""
+    from .models import PaymentWebhookEvent
+    from .mpgs import MpgsGateway, MpgsOrderNotFound, apply_order
+
+    row = PaymentWebhookEvent.objects.get(uuid=event_pk)
+    if row.processed:
+        return "already_processed"
+    if not row.signature_verified:
+        return "unverified"
+    intent = _mpgs_intent((row.payload or {}).get("order_id", ""))
+    order = None
+    if intent is not None:
+        try:
+            order = (gateway or MpgsGateway()).retrieve_order(intent)
+        except MpgsOrderNotFound:
+            order = {}
+    with transaction.atomic():
+        row = PaymentWebhookEvent.objects.select_for_update().get(uuid=event_pk)
+        if row.processed:
+            return "already_processed"
+        outcome = "not_ours" if intent is None else apply_order(intent, order or {})
+        row.processed = True
+        row.save(update_fields=["processed", "updated_at"])
+    return outcome
+
+
 def _paymob_intent(obj: dict) -> PaymentIntent | None:
     """Find our intent from the reference we sent (special_reference, echoed as
     order.merchant_order_id). A body cannot pick an intent any other way."""

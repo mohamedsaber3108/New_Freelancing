@@ -370,6 +370,13 @@ export const paymentService = {
     apiRequest<unknown>(`/finance/payout-destinations/${id}/confirm`, { method: "POST" }),
   intentStatus: (intentId: string) =>
     apiRequest<PaymentStatus>(`/finance/payment-intents/${intentId}`),
+  /** MPGS return page: sends the gateway's resultIndicator. The server compares it and asks the
+   * gateway itself before it settles anything. */
+  confirmPayment: (intentId: string, resultIndicator: string) =>
+    apiRequest<{ intentId: string; status: PaymentStatus["status"]; outcome: string }>(
+      `/finance/intents/${intentId}/confirm`,
+      { method: "POST", body: { resultIndicator } },
+    ),
   fundMilestone: (payload: { milestoneId: string; phone?: string }) =>
     apiRequest<FundingResult>("/finance/milestones/fund", { method: "POST", body: payload }),
   requestChanges: (payload: { milestoneId: string }) =>
