@@ -45,7 +45,10 @@ class PaymentGateway:
     def charge(self, intent: PaymentIntent) -> PaymentIntent:  # pragma: no cover - interface
         raise NotImplementedError
 
-    def refund(self, intent: PaymentIntent, amount: Decimal) -> PaymentIntent:  # pragma: no cover
+    def refund(
+        self, intent: PaymentIntent, amount: Decimal, attempt_id: str | None = None
+    ) -> PaymentIntent:  # pragma: no cover
+        """`attempt_id` is our stable id for this refund. Sending it again must not refund twice."""
         raise NotImplementedError
 
 
@@ -71,7 +74,9 @@ class MockGateway(PaymentGateway):
         intent.save(update_fields=["gateway", "gateway_ref", "status", "updated_at"])
         return intent
 
-    def refund(self, intent: PaymentIntent, amount: Decimal) -> PaymentIntent:
+    def refund(
+        self, intent: PaymentIntent, amount: Decimal, attempt_id: str | None = None
+    ) -> PaymentIntent:
         if (intent.reference or "").startswith("failrf:"):
             raise RuntimeError("Mock refund failure (deterministic).")
         if amount >= intent.amount:  # a part-refund leaves the payment itself as it was
@@ -145,14 +150,18 @@ class StripeGateway(PaymentGateway):
         intent.save(update_fields=["gateway", "gateway_ref", "status", "updated_at"])
         return intent
 
-    def refund(self, intent: PaymentIntent, amount: Decimal) -> PaymentIntent:
+    def refund(
+        self, intent: PaymentIntent, amount: Decimal, attempt_id: str | None = None
+    ) -> PaymentIntent:
         if not self._key:
             raise RuntimeError("Stripe is selected but STRIPE_SECRET_KEY is not configured.")
         stripe = self._client()
         if intent.gateway_ref:
+            extra = {"idempotency_key": str(attempt_id)} if attempt_id else {}
             stripe.Refund.create(
                 payment_intent=intent.gateway_ref,
                 amount=int((amount * Decimal("100")).to_integral_value()),
+                **extra,
             )
         if amount >= intent.amount:
             _move(intent, "refund")

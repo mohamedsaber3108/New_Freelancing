@@ -263,8 +263,12 @@ class PaymobGateway(PaymentGateway):
             raise PaymobError("No Paymob transaction id is recorded for this payment.")
         return int(txn)
 
-    def refund(self, intent: PaymentIntent, amount: Decimal) -> PaymentIntent:
-        """Ask Paymob to refund. The caller posts the ledger entry and moves the state."""
+    def refund(
+        self, intent: PaymentIntent, amount: Decimal, attempt_id: str | None = None
+    ) -> PaymentIntent:
+        """Ask Paymob to refund. The caller posts the ledger entry and moves the state.
+        shortcut: Paymob's refund endpoint takes no idempotency key, so `attempt_id` is accepted
+        and not sent. Upgrade if Paymob adds one."""
         self._request(
             "POST",
             "/api/acceptance/void_refund/refund",

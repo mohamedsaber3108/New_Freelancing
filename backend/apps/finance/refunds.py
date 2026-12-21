@@ -98,7 +98,11 @@ def _return_money(ms, amount: Decimal, kind: str) -> None:
     intent = _paying_intent(ms)
     if intent is not None:
         paid_back = amount - fee if bearer == "client" else amount
-        gateways.get_gateway(intent.gateway).refund(intent, paid_back)
+        # Same id as the ledger reference: a retry after a rolled-back attempt sends the same id,
+        # so a provider that saw the first call does not refund twice.
+        gateways.get_gateway(intent.gateway).refund(
+            intent, paid_back, attempt_id=f"RFD-{kind}-{ms.uuid.hex.upper()}"
+        )
         intent.refresh_from_db()
         if amount >= intent.amount and can_proceed(intent.refund):
             intent.refund()
