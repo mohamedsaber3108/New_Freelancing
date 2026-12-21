@@ -126,9 +126,9 @@ function ProposalsPage() {
               {generate.isError ? (
                 <p className="text-sm text-error">
                   Drafting failed.{" "}
-                  <button type="button" className="underline" onClick={() => generate.reset()}>
+                  <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => generate.reset()}>
                     Try again
-                  </button>
+                  </Button>
                 </p>
               ) : null}
             </form>

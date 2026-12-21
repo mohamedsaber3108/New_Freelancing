@@ -23,16 +23,23 @@ RUN pip install --upgrade pip && pip install -r requirements/production.txt
 # App source.
 COPY . .
 
-# Optional, off by default: bake the semantic-search model into the image (about 470 MB of
-# weights plus torch). Build with --build-arg PRELOAD_EMBEDDING_MODEL=true, then set
-# SEARCH_EMBEDDING_MODEL_PATH to the same folder at run time. See docs/search-embeddings.md.
+# Bake the semantic-search model into the image at BUILD time (about 470 MB of weights plus
+# CPU torch), so the first request and every start never download anything. On by default; a
+# slim image without the model: --build-arg PRELOAD_EMBEDDING_MODEL=false. The runtime env
+# below points the app at the baked folder and forbids hub downloads (HF_HUB_OFFLINE accepts
+# true/false). See docs/search-embeddings.md.
 # shortcut: this step was written without building an image (the build host has no room).
-ARG PRELOAD_EMBEDDING_MODEL=false
+ARG PRELOAD_EMBEDDING_MODEL=true
 ARG SEARCH_EMBEDDING_MODEL_PATH=/opt/models/e5-small
 RUN if [ "$PRELOAD_EMBEDDING_MODEL" = "true" ]; then \
       pip install -r requirements/embeddings.txt \
-      && python -m apps.search.model_fetch "$SEARCH_EMBEDDING_MODEL_PATH"; \
+      && python -m apps.search.model_fetch "$SEARCH_EMBEDDING_MODEL_PATH" \
+      && chmod -R a+rX "$SEARCH_EMBEDDING_MODEL_PATH"; \
     fi
+ENV SEARCH_EMBEDDING_MODEL_PATH=${SEARCH_EMBEDDING_MODEL_PATH} \
+    HF_HOME=/opt/hf-cache \
+    HF_HUB_OFFLINE=${PRELOAD_EMBEDDING_MODEL} \
+    TRANSFORMERS_OFFLINE=${PRELOAD_EMBEDDING_MODEL}
 
 # Non-root runtime user.
 RUN useradd --create-home --uid 10001 appuser \

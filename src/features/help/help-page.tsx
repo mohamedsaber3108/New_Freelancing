@@ -10,6 +10,7 @@ import { useState } from "react";
 
 import { CTABanner, PageHero, Section, SectionIntro } from "@/components/marketing/page-kit";
 import { AsyncState, CardSkeleton, EmptyState } from "@/components/states/state-views";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { helpFor } from "@/i18n/help";
 import { useI18n } from "@/i18n/provider";
@@ -67,7 +68,7 @@ export function HelpPage() {
                 return (
                   <div className="grid gap-4 sm:grid-cols-2" data-testid="help-articles">
                     {groups.map((g) => (
-                      <div key={g.category} className="rounded-lg border border-border bg-card p-6">
+                      <Card key={g.category} className="rounded-lg border-border p-6 shadow-none">
                         <h2 className="text-sm font-semibold">{humanCategory(g.category)}</h2>
                         <ul className="mt-4 space-y-3">
                           {g.items.map((a) => {
@@ -90,7 +91,7 @@ export function HelpPage() {
                             );
                           })}
                         </ul>
-                      </div>
+                      </Card>
                     ))}
                   </div>
                 );

@@ -25,8 +25,11 @@ Spec 04 task 5. Status: the engine, encoder interface, health check and build-ti
   documents have no vector yet) or `ok`. It is information only; it never turns readiness into a 503.
 - `python manage.py fetch_embedding_model --path <folder>` (or `python -m apps.search.model_fetch
   <folder>`) downloads the model. It refuses to start with less than 4 GB free and says so. The
-  Dockerfile runs it only with `--build-arg PRELOAD_EMBEDDING_MODEL=true`
-  (installs `requirements/embeddings.txt` first). Verified on 2026-12-16: the helper downloaded the
+  Dockerfile runs it at image build by default (`PRELOAD_EMBEDDING_MODEL=true`, installs
+  `requirements/embeddings.txt` first; pass `--build-arg PRELOAD_EMBEDDING_MODEL=false` for a slim
+  image). The image sets `SEARCH_EMBEDDING_MODEL_PATH=/opt/models/e5-small`, `HF_HOME` and
+  `HF_HUB_OFFLINE`/`TRANSFORMERS_OFFLINE` (true when baked), and the encoder loads that folder with
+  `local_files_only=True`, so a start never touches the network (tests/test_embedding_baked.py). Verified on 2026-12-16: the helper downloaded the
   466 MB model, and `SentenceTransformerEncoder` produced two 384-dimension vectors on CPU. The
   Docker image itself was not built (no Docker on this host).
 

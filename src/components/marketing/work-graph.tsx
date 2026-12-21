@@ -1,5 +1,6 @@
 import { Boxes, Building2, Store, Target, Users } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 type Module = {
@@ -45,9 +46,9 @@ export function WorkGraph({ className }: { className?: string }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Problem intake
           </p>
-          <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+          <Badge variant="outline" className="rounded-full border-border px-2 py-0.5 text-[11px] font-normal text-muted-foreground">
             live
-          </span>
+          </Badge>
         </div>
 
         <div {...rise(0.05)} className={cn("rounded-md border border-border bg-background p-3", rise(0.05).className)}>

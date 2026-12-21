@@ -18,6 +18,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { PromotedBadge } from "@/components/marketplace/promoted-badge";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -157,7 +158,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
 export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view: ResultView }) {
   if (view === "compact") {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+      <Card className="flex items-center gap-3 border-border px-4 py-3 shadow-none">
         <Avatar className="size-9">
           <AvatarFallback className="text-xs">{item.initials}</AvatarFallback>
         </Avatar>
@@ -174,7 +175,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <MatchScore score={item.matchScore} size="sm" />
         </div>
         <ItemActions item={item} />
-      </div>
+      </Card>
     );
   }
 

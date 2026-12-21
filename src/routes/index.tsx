@@ -19,6 +19,7 @@ import {
 } from "@/components/marketplace/cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { HomeMetrics } from "@/features/help/home-metrics";
 import { useI18n } from "@/i18n/provider";
@@ -357,7 +358,7 @@ function LandingPage() {
 
         {/* 11 — Audiences, as bands not cards */}
         <Section muted>
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <Card className="overflow-hidden rounded-lg border-border shadow-none">
             {AUDIENCES.map((audience) => (
               <Link
                 key={audience.id}
@@ -377,7 +378,7 @@ function LandingPage() {
                 />
               </Link>
             ))}
-          </div>
+          </Card>
         </Section>
 
         {/* 12 — Trust, as a compact statement row */}

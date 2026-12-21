@@ -11,6 +11,7 @@ import {
 import { useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -194,7 +195,7 @@ export function PartialDataBanner({ onRetry }: { onRetry?: () => void }) {
 
 export function CardSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+    <Card className="space-y-3 border-border p-5 shadow-none">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex-1 space-y-2">
@@ -205,7 +206,7 @@ export function CardSkeleton({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <Skeleton key={i} className="h-3 w-full" />
       ))}
-    </div>
+    </Card>
   );
 }
 

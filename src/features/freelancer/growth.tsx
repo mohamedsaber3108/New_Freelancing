@@ -491,9 +491,9 @@ export function ProposalAssistant({ opportunity }: { opportunity: Opportunity })
       {draft.isError ? (
         <p role="alert" className="text-sm text-error">
           {tr("Drafting failed.")}{" "}
-          <button type="button" className="underline" onClick={() => draft.mutate()}>
+          <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => draft.mutate()}>
             {tr("Try again")}
-          </button>
+          </Button>
         </p>
       ) : null}
 

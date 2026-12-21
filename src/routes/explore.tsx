@@ -7,6 +7,7 @@ import { CatalogSection } from "@/components/marketing/catalog-section";
 import { CTABanner, Section, SectionIntro, PageHero, meta } from "@/components/marketing/page-kit";
 import { ServiceCard, SolutionCard, TalentCard, TeamCard } from "@/components/marketplace/cards";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { discoverySteps, solveWays } from "@/features/marketing/content";
 import { useServices, useSolutions, useTalent, useTeams } from "@/hooks/use-platform-data";
@@ -67,11 +68,11 @@ function ExplorePage() {
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {solveWays.map((way) => (
-            <div key={way.id} className="rounded-lg border border-border bg-card p-5">
+            <Card key={way.id} className="rounded-lg border-border p-5 shadow-none">
               <way.icon className="size-5 text-primary" aria-hidden />
               <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
-            </div>
+            </Card>
           ))}
         </div>
       </Section>

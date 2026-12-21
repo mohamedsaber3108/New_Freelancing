@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
+import os
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from functools import lru_cache
@@ -72,9 +73,14 @@ class SentenceTransformerEncoder:
             from sentence_transformers import SentenceTransformer
         except ImportError as exc:
             raise EncoderUnavailable("sentence-transformers is not installed") from exc
-        self._model = SentenceTransformer(
-            getattr(settings, "SEARCH_EMBEDDING_MODEL_PATH", "") or self.name
-        )
+        path = getattr(settings, "SEARCH_EMBEDDING_MODEL_PATH", "")
+        if path:
+            # Baked into the image at build time: load from disk only, never the network.
+            if not os.path.isdir(path):
+                raise EncoderUnavailable(f"embedding model folder not found: {path}")
+            self._model = SentenceTransformer(path, local_files_only=True)
+        else:
+            self._model = SentenceTransformer(self.name)
 
     def encode(self, texts, kind="passage"):
         prefix = "query: " if kind == "query" else "passage: "  # e5 expects these prefixes

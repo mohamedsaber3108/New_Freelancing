@@ -15,6 +15,9 @@
 
 export const PUBLIC_CACHE_CONTROL = "public, max-age=0, s-maxage=300, stale-while-revalidate=600";
 export const PRIVATE_CACHE_CONTROL = "private, no-store";
+/** Added to every HTML response we set Cache-Control on, so a cache keyed on Vary never hands an
+ * anonymous copy to a request that carries a session. (Hashed assets: see deploy/nginx.conf.) */
+export const SSR_VARY = "Cookie, Authorization";
 
 const PUBLIC_EXACT = new Set([
   "/",
@@ -93,11 +96,13 @@ export function withSsrCache(req: Request, res: Response): Response {
   if (value === null) return res;
   try {
     res.headers.set("cache-control", value);
+    res.headers.append("vary", SSR_VARY);
     return res;
   } catch {
     // Immutable headers: copy the response.
     const headers = new Headers(res.headers);
     headers.set("cache-control", value);
+    headers.append("vary", SSR_VARY);
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   }
 }
