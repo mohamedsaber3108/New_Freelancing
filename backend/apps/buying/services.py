@@ -175,7 +175,7 @@ def book(client, slot_uuid, type_uuid, metering: str, questions: dict) -> Consul
     if metering not in Metering.values:
         raise ValidationError({"metering": "Use per_slot or per_minute."})
     slot = (
-        ConsultationSlot.objects.select_for_update()
+        ConsultationSlot.objects.select_for_update(of=("self",))
         .select_related("expert", "expert__provider")
         .filter(uuid=slot_uuid, expert__is_active=True, start__gt=timezone.now())
         .first()
@@ -261,7 +261,7 @@ def complete(
     """Finish a paid consultation. Per-minute billing takes the minutes the call measured; the
     typed `actual_minutes` is only the fallback for a consultation held outside the app."""
     b = (
-        ConsultationBooking.objects.select_for_update()
+        ConsultationBooking.objects.select_for_update(of=("self",))
         .select_related("expert", "expert__provider", "consultation_type")
         .filter(reference=reference, expert__provider__owner_user=user)
         .first()
@@ -517,7 +517,7 @@ def contract_for_team(client, request_uuid) -> TeamRequest:
     from apps.talent.models import Provider
 
     req = (
-        TeamRequest.objects.select_for_update()
+        TeamRequest.objects.select_for_update(of=("self",))
         .select_related("solution")
         .filter(uuid=request_uuid, client=client)
         .first()

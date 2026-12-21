@@ -318,7 +318,7 @@ def decide(req_uuid, user, approve: bool, note: str = "") -> ApprovalRequest:
     from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
     req = (
-        ApprovalRequest.objects.select_for_update()
+        ApprovalRequest.objects.select_for_update(of=("self",))
         .select_related("organization", "policy")
         .filter(uuid=req_uuid)
         .first()

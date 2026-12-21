@@ -134,7 +134,7 @@ def submit_review(user, request_uuid, comment: str) -> dict:
             {"comment": f"Write between {MIN_COMMENT} and {MAX_COMMENT} characters."}
         )
     r = (
-        ProposalReviewRequest.objects.select_for_update()
+        ProposalReviewRequest.objects.select_for_update(of=("self",))
         .select_related("proposal")
         .filter(uuid=request_uuid, status="open")
         .exclude(requester=user)

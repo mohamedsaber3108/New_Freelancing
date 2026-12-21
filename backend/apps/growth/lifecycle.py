@@ -247,7 +247,7 @@ def approve_draft(message: LifecycleMessage, staff_user, reason: str = "") -> Li
     """Staff approval of a draft. Re-checks that the rule is still enabled and the user still
     qualifies for the channel; otherwise the draft is cancelled."""
     message = (
-        LifecycleMessage.objects.select_for_update()
+        LifecycleMessage.objects.select_for_update(of=("self",))
         .select_related("rule", "user")
         .get(pk=message.pk)
     )

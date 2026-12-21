@@ -398,7 +398,8 @@ class ProjectRisk(BaseModel):
     ai_recommendation = models.CharField(max_length=500, blank=True, default="")
     # Spec 08: "monitor" for flags raised by the risk monitor, "manual" for the rest.
     source = models.CharField(max_length=16, default="manual")
-    code = models.CharField(max_length=40, blank=True, default="", db_index=True)
+    # e.g. "milestone_due_soon:<milestone uuid>" (55 characters)
+    code = models.CharField(max_length=80, blank=True, default="", db_index=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -432,6 +433,16 @@ class ProjectOutcome(BaseModel):
 
 
 # ── Contract (versioned, signed, immutable) ───────────────────────────────────
+class ContractStatus(models.TextChoices):
+    """Values of `ContractRecord.status`. The longest must fit `max_length` (a test checks it)."""
+
+    DRAFT = "draft", "Draft"
+    PENDING_SIGNATURES = "pending_signatures", "Waiting for signatures"
+    ACTIVE = "active", "Active"
+    SUPERSEDED = "superseded", "Superseded by a newer version"
+    TERMINATED = "terminated", "Ended"
+
+
 class ContractRecord(BaseModel):
     organization = models.ForeignKey(
         "organizations.Organization",
@@ -457,7 +468,7 @@ class ContractRecord(BaseModel):
     reference = models.CharField(max_length=64, db_index=True)
     title = models.CharField(max_length=255)
     counterparty = models.CharField(max_length=200, blank=True, default="")
-    status = models.CharField(max_length=16, default="draft")  # ContractStatus
+    status = models.CharField(max_length=32, default=ContractStatus.DRAFT)  # ContractStatus
     contract_type = models.CharField(max_length=64, default="Fixed price")
     value_amount = models.DecimalField(max_digits=14, decimal_places=2, default=ZERO)
     currency = models.CharField(max_length=3, default="USD")

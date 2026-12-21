@@ -52,7 +52,7 @@ def claim_discovery_session(user, key: str) -> DiscoverySession:
     except signing.BadSignature as exc:  # includes SignatureExpired
         raise ClaimError("invalid or expired key") from exc
     session = (
-        DiscoverySession.objects.select_for_update()
+        DiscoverySession.objects.select_for_update(of=("self",))
         .select_related("problem")
         .filter(uuid=data.get("s"))
         .first()

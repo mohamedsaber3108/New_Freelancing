@@ -121,7 +121,11 @@ def fund_milestone(milestone, user, *, method: str = "card", billing=None, order
     """Pay for one milestone. The amount is the milestone's own server-side amount."""
     from apps.engagement.models import Milestone
 
-    locked = Milestone.objects.select_for_update().select_related("project").get(pk=milestone.pk)
+    locked = (
+        Milestone.objects.select_for_update(of=("self",))
+        .select_related("project")
+        .get(pk=milestone.pk)
+    )
     if locked.payment != "unfunded":
         raise commerce.AlreadyFunded()
     open_intent = PaymentIntent.objects.filter(
@@ -147,7 +151,7 @@ def settle_milestone_intent(intent: PaymentIntent) -> PaymentIntent:
     from apps.engagement.models import Milestone
 
     ms = (
-        Milestone.objects.select_for_update()
+        Milestone.objects.select_for_update(of=("self",))
         .select_related("project", "project__order")
         .filter(uuid=intent.milestone_uuid)
         .first()
@@ -276,7 +280,7 @@ def settle_consultation_intent(intent: PaymentIntent) -> PaymentIntent:
     from apps.buying.models import BookingStatus, ConsultationBooking
 
     booking = (
-        ConsultationBooking.objects.select_for_update()
+        ConsultationBooking.objects.select_for_update(of=("self",))
         .select_related("expert__provider")
         .filter(reference=intent.consultation_ref)
         .first()

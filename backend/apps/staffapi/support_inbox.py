@@ -131,7 +131,7 @@ class TicketActionView(StaffWriteView):
         data = self.serializers_by_act[self.act](data=request.data)
         data.is_valid(raise_exception=True)
         ticket = (
-            SupportTicket.objects.select_for_update()
+            SupportTicket.objects.select_for_update(of=("self",))
             .select_related("user", "assignee")
             .filter(uuid=uuid)
             .first()

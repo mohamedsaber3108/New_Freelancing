@@ -486,7 +486,8 @@ class StaffVerificationDecisionView(StaffWriteView):
         approve = data.validated_data["decision"] == "approve"
         with transaction.atomic():
             case = get_object_or_404(
-                VerificationCase.objects.select_for_update().select_related("user"), uuid=uuid
+                VerificationCase.objects.select_for_update(of=("self",)).select_related("user"),
+                uuid=uuid,
             )
             if case.user_id == request.user.pk:
                 raise PermissionDenied("You cannot decide your own verification.")

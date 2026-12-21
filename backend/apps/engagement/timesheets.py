@@ -266,7 +266,11 @@ def bill(timesheet_pk) -> str:
     from apps.finance.models import FeeSchedule
 
     with transaction.atomic():
-        ts = Timesheet.objects.select_for_update().select_related("contract").get(pk=timesheet_pk)
+        ts = (
+            Timesheet.objects.select_for_update(of=("self",))
+            .select_related("contract")
+            .get(pk=timesheet_pk)
+        )
         c = ts.contract
         if ts.status != "approved" or ts.billing_status in ("billed", "none"):
             return ts.billing_status
@@ -334,7 +338,11 @@ def auto_approve_due(now=None) -> int:
     done = 0
     for pk in ids:
         with transaction.atomic():
-            ts = Timesheet.objects.select_for_update().select_related("contract").get(pk=pk)
+            ts = (
+                Timesheet.objects.select_for_update(of=("self",))
+                .select_related("contract")
+                .get(pk=pk)
+            )
             if ts.status != "submitted":
                 continue
             _approve(ts, ts.contract, by_system=True)
