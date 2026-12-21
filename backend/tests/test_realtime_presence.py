@@ -9,7 +9,9 @@ from apps.realtime import services
 from tests.factories import UserFactory
 from tests.test_realtime_consumer import connect, convo, run
 
-pytestmark = pytest.mark.django_db
+# The consumer reads the database from its own thread, so the rows must be committed. A plain
+# django_db test keeps them inside an open transaction: invisible to the consumer on PostgreSQL.
+pytestmark = pytest.mark.django_db(transaction=True)
 
 
 @pytest.fixture(autouse=True)

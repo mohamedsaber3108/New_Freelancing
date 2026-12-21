@@ -39,7 +39,11 @@ class RefundRefused(APIException):
 def _lock(milestone):
     from apps.engagement.models import Milestone
 
-    return Milestone.objects.select_for_update().select_related("project").get(pk=milestone.pk)
+    return (
+        Milestone.objects.select_for_update(of=("self",))
+        .select_related("project")
+        .get(pk=milestone.pk)
+    )
 
 
 def _paying_intent(ms) -> PaymentIntent | None:

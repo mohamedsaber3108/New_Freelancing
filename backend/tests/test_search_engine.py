@@ -376,7 +376,16 @@ def test_query_count_does_not_grow_with_result_size(corpus, django_assert_num_qu
     assert counts[0] == counts[1] <= 4
 
 
+def _skip_when_plain_postgres():
+    """PostgreSQL without pgvector has no vector type: semantic search is off there by design."""
+    from apps.search.fields import vector_available
+
+    if connection.vendor == "postgresql" and not vector_available(connection):
+        pytest.skip("PostgreSQL without pgvector: vector search is off by design")
+
+
 def test_rrf_fuses_text_and_vector_ranks_on_the_python_path(corpus):
+    _skip_when_plain_postgres()
     build_index()
     docs = list(SearchDocument.objects.filter(kind="provider", is_visible=True))
     assert len(docs) == 2
@@ -442,6 +451,7 @@ def test_no_encoder_means_no_vector_search_and_semantic_falls_back(corpus):
 
 @override_settings(SEARCH_EMBEDDINGS_ENABLED=True, SEARCH_EMBEDDING_ENCODER=ENCODER)
 def test_flag_and_encoder_fill_embeddings_and_enable_semantic_mode(corpus):
+    _skip_when_plain_postgres()
     build_index()
     assert (
         embeddings.embed_pending()["embedded"]
@@ -455,6 +465,20 @@ def test_flag_and_encoder_fill_embeddings_and_enable_semantic_mode(corpus):
         data = search({"mode": "talent", "query": "react", "semantic": True}).json()["data"]
     assert data["mode_fallback"] is False
     assert data["items"][0]["title"] == "Ali Hassan"
+
+
+@override_settings(SEARCH_EMBEDDINGS_ENABLED=True, SEARCH_EMBEDDING_ENCODER=ENCODER)
+def test_plain_postgres_answers_semantic_requests_with_keywords(corpus):
+    from apps.search.fields import vector_available
+
+    if not (connection.vendor == "postgresql" and not vector_available(connection)):
+        pytest.skip("only meaningful on PostgreSQL without pgvector")
+    build_index()
+    embeddings.embed_pending()
+    with override_settings(SEARCH_USE_INDEX=True):
+        resp = search({"mode": "talent", "query": "react", "semantic": True})
+    assert resp.status_code == 200
+    assert resp.json()["data"]["mode_fallback"] is True
 
 
 @override_settings(SEARCH_EMBEDDINGS_ENABLED=True, SEARCH_EMBEDDING_ENCODER="no.such.Encoder")
@@ -696,6 +720,8 @@ def test_extension_migration_survives_a_plain_postgres_image_without_pgvector():
 def test_vector_index_is_skipped_without_pgvector():
     from apps.search.fields import EmbeddingField, vector_available
 
+    if vector_available(connection):
+        pytest.skip("pgvector is installed on this database: the real connection has a vector type")
     plain = _Conn("postgresql")
     assert vector_available(plain) is False
     assert EmbeddingField().db_type(plain) == "text"

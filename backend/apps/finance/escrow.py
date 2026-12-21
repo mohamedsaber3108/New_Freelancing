@@ -42,7 +42,11 @@ def _send_reminders(now) -> int:
     waiting = Milestone.objects.filter(acceptance="in_review", auto_release_at__gt=now)
     for ms_id in waiting.values_list("pk", flat=True):
         with transaction.atomic():
-            ms = Milestone.objects.select_for_update().select_related("project").get(pk=ms_id)
+            ms = (
+                Milestone.objects.select_for_update(of=("self",))
+                .select_related("project")
+                .get(pk=ms_id)
+            )
             if ms.acceptance != "in_review" or ms.auto_release_at is None:
                 continue
             left = ms.auto_release_at - now
@@ -67,7 +71,11 @@ def _auto_release_one(ms_id) -> bool:
     from apps.trust import engines
 
     with transaction.atomic():
-        ms = Milestone.objects.select_for_update().select_related("project").get(pk=ms_id)
+        ms = (
+            Milestone.objects.select_for_update(of=("self",))
+            .select_related("project")
+            .get(pk=ms_id)
+        )
         now = timezone.now()
         if (
             ms.acceptance != "in_review"
@@ -102,7 +110,11 @@ def auto_release_scan(now=None) -> dict:
 def _release_hold(ms_id, *, only_if_due: bool) -> bool:
     from apps.engagement.models import Milestone
 
-    ms = Milestone.objects.select_for_update().select_related("project__provider").get(pk=ms_id)
+    ms = (
+        Milestone.objects.select_for_update(of=("self",))
+        .select_related("project__provider")
+        .get(pk=ms_id)
+    )
     if ms.warranty_held <= 0:
         return False
     if only_if_due and (ms.warranty_until is None or ms.warranty_until > timezone.now()):

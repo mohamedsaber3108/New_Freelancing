@@ -24,7 +24,11 @@ class MilestoneStepRefused(APIException):
 
 
 def _lock(milestone) -> Milestone:
-    return Milestone.objects.select_for_update().select_related("project").get(pk=milestone.pk)
+    return (
+        Milestone.objects.select_for_update(of=("self",))
+        .select_related("project")
+        .get(pk=milestone.pk)
+    )
 
 
 def can_deliver(user, project) -> bool:

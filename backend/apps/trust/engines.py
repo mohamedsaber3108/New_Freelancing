@@ -107,7 +107,11 @@ def accept_milestone(milestone, *, user=None, note="", system=False) -> Acceptan
     """
     from apps.engagement.models import Milestone
 
-    locked = Milestone.objects.select_for_update().select_related("project").get(pk=milestone.pk)
+    locked = (
+        Milestone.objects.select_for_update(of=("self",))
+        .select_related("project")
+        .get(pk=milestone.pk)
+    )
     if locked.acceptance == "accepted":
         existing = locked.acceptances.order_by("created_at").first()
         if existing is not None:

@@ -143,6 +143,17 @@ def _indexed(mode, query, filters, brief, subject):
     return items, total_in_mode, meta
 
 
+def _ordered(value):
+    """Same key order on every path. PostgreSQL `jsonb` returns object keys by length, then
+    bytes, while the live cards keep the order the builder wrote them in. A client does not care,
+    but two answers to one question should be byte for byte the same."""
+    if isinstance(value, dict):
+        return {k: _ordered(value[k]) for k in sorted(value)}
+    if isinstance(value, list):
+        return [_ordered(v) for v in value]
+    return value
+
+
 def search(
     filters: dict, paginate: bool = True, subject: str | None = None, trace: dict | None = None
 ) -> dict:
@@ -173,6 +184,7 @@ def search(
     else:
         items, total_in_mode = [], 0
 
+    items = [_ordered(i) for i in items]
     if filters.get("minRating") and mode in ("talent", "services", "teams", "experts"):
         items = [i for i in items if i["rating"] >= filters["minRating"]]
     if filters.get("maxPrice"):
@@ -189,13 +201,13 @@ def search(
     # Sorting
     sort = filters.get("sort", "match")
     if sort == "rating":
-        items.sort(key=lambda x: x["rating"], reverse=True)
+        items.sort(key=lambda x: (-x["rating"], x["id"]))
     elif sort == "price_asc":
-        items.sort(key=lambda x: (x["price"] or {}).get("amount", 1e12))
+        items.sort(key=lambda x: ((x["price"] or {}).get("amount", 1e12), x["id"]))
     elif sort == "price_desc":
-        items.sort(key=lambda x: (x["price"] or {}).get("amount", 0), reverse=True)
-    else:  # match (default)
-        items.sort(key=lambda x: x["matchScore"], reverse=True)
+        items.sort(key=lambda x: (-(x["price"] or {}).get("amount", 0), x["id"]))
+    else:  # match (default): ties are broken by id, so both paths agree
+        items.sort(key=lambda x: (-x["matchScore"], x["id"]))
         if mode == "talent":
             from apps.search import postprocess  # lazy: apps.search imports discovery
 
