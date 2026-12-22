@@ -50,7 +50,7 @@ New `.env` names (values never in chat; all optional unless marked):
 | Backups and files | S3 backup bucket/IAM/timer, upload bucket/CORS, and the ClamAV profile (2 GB RAM) if antivirus is required |
 | Observability | Sentry DSNs, Grafana alert channel, PostHog host/key, Cloudflare/uptime monitor, and the observability compose profile |
 | Referrals | reward amount and currency, then `REFERRALS_ENABLED=true` |
-| Embedding model | model download/inference is verified; build with `PRELOAD_EMBEDDING_MODEL=true` on a host with 4 GB free |
+| Embedding model | model download/inference is verified; the default build (`PRELOAD_EMBEDDING_MODEL=true`) needs 4 GB free; `PRELOAD_EMBEDDING_MODEL=false` in `.env` builds without it (Step 1) |
 | Privacy retention | enable `usam-privacy-retention` only after the erasure rule is approved; it deletes data |
 
 The full list is in `PROGRESS.md` under `Needs from me`.
@@ -83,6 +83,44 @@ Expected: 7 containers `Up`. If db or redis are not Up: `sudo docker start usam-
 df -h / | tail -1
 ```
 Expected: less than 80% used. At 89% the last deploy nearly filled the disk. If above 80%: `docker image prune -f` (removes unused images only, no data).
+
+### Disk space the host needs (check before every deploy)
+
+The deploy builds a new backend image and a new frontend image next to the running ones, so the
+old and the new images are on disk at the same time. Free space needed before the deploy:
+
+| Item | Size |
+|---|---|
+| Backend image, `PRELOAD_EMBEDDING_MODEL=true` (default) | to be filled from CI run (`Docker build` workflow, job summary) |
+| Backend image, `PRELOAD_EMBEDDING_MODEL=false` | to be filled from CI run (`Docker build` workflow, job summary) |
+| Frontend image | to be filled from CI run (`Docker build` workflow, job summary) |
+| Part of the default backend image that is the embedding model weights | about 470 MB (plus CPU torch, size from the CI run) |
+| Headroom | 2x the sum of the new images (build layers and the old images stay until pruned) |
+
+Rule: free space on `/` must be at least 2 x (backend image + frontend image) from the CI summary
+of the commit you deploy. Check it right before Step 4:
+
+```bash
+df -h / | tail -1
+```
+Write down the `Avail` value. If it is below the rule, do not deploy: run `docker image prune -f`
+(unused images only, no data) and check again. If it is still too small, either grow the EBS volume
+(AWS console) or deploy the slim image below.
+
+### Slim image: `PRELOAD_EMBEDDING_MODEL=false`
+
+The default backend image contains the semantic-search model (about 470 MB of weights plus CPU
+torch). To build without it, add this line to `/home/ubuntu/usam-git/.env` before Step 4:
+
+```bash
+grep -q '^PRELOAD_EMBEDDING_MODEL=' /home/ubuntu/usam-git/.env || echo 'PRELOAD_EMBEDDING_MODEL=false' >> /home/ubuntu/usam-git/.env
+```
+Effect: every backend service (web, asgi, workers, beat) is built without the model. Search keeps
+working with keyword search (full text and trigram); a semantic search request returns keyword
+results and the response says `mode_fallback: true`. The readiness check stays `200` and reports
+`embeddings: no_encoder` when the search embeddings flag is on. Tested in
+`backend/tests/test_embedding_baked.py` (`test_slim_image_semantic_search_falls_back_to_keyword_results`).
+To go back to the model image, delete that line and deploy again.
 
 ```bash
 echo | openssl s_client -connect freelancing-platform.usamif.com:443 -servername freelancing-platform.usamif.com 2>/dev/null | openssl x509 -noout -enddate
@@ -188,6 +226,13 @@ If a script fails, stop and send the output. After a clean run, add the figures 
 there, the capacity page says "not measured".
 
 ## Step 4. On the server: deploy
+
+Before you run this step, confirm both:
+
+1. The EBS snapshot from Step 0 says Completed, and the manual backup from Step 2 printed `OK backup:`.
+   Take them BEFORE `migrate`: `deploy/deploy.sh` runs the migrations, and a migration cannot be
+   undone by a code rollback. If either is missing, go back to Step 0 or Step 2 now.
+2. `df -h / | tail -1` shows enough free space for the rule in "Disk space the host needs" (Step 1).
 
 ```bash
 cd /home/ubuntu/usam-git && git fetch origin && SHA=$(git rev-parse origin/main) && echo "Deploying $SHA" && git log --oneline -8 origin/main
@@ -315,5 +360,5 @@ sudo docker start usam-web-1 usam-worker-1 usam-beat-1 usam-frontend-1 usam-ngin
 | Postgres migration `platform_shared 0005` | Superseded by the release migration set; CI runs all migrations on the pgvector PostgreSQL service. Live data was not tested |
 | Live pgvector collation/REINDEX and extension migration | CI uses the pgvector image; the live volume, collation and reindex were not tested on the server |
 | Real payment, AI, LiveKit, WhatsApp and ClamAV services | Need owner accounts/services; adapters and flags are tested with mocks or a fake clamd socket |
-| Docker image build | No Docker on this host. The real embedding model and CPU encoder were verified outside Docker; the ClamAV compose profile was not started |
+| Docker image build | No Docker on this host. `.github/workflows/docker-ci.yml` builds both backend variants and the frontend image and starts db, redis, web and the workers; until that workflow has a green run, the image build is not verified. The ClamAV compose profile was not started |
 | Browser, RTL and e2e checks of the new screens | 824 axe checks and 393 node tests passed. A full click-through against the real backend was not run; Paymob sandbox and staging load runs remain blocked |
