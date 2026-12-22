@@ -240,13 +240,15 @@ REST_FRAMEWORK = {
         "staff_write": config("THROTTLE_STAFF_WRITE", default="30/min"),
         "ai_proposal": "20/min",
         "ai_run": "30/min",
-        "thread_post": "30/min",
+        # The THROTTLE_SEARCH / THREAD_POST / PROPOSAL_WRITE env names exist for STAGING load
+        # runs only (docs/perf/RUNBOOK.md). Production keeps these defaults.
+        "thread_post": config("THROTTLE_THREAD_POST", default="30/min"),
         "file_upload": "60/min",
         "calls": "30/min",
         "calls_webhook": "300/min",
         # Discovery search (each request scans rows in Python).
-        "search": "30/min",
-        "proposal_write": "30/min",
+        "search": config("THROTTLE_SEARCH", default="30/min"),
+        "proposal_write": config("THROTTLE_PROPOSAL_WRITE", default="30/min"),
         "contract_write": "60/min",
         "skilltest_start": "10/hour",
         "dispute_open": "10/hour",

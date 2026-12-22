@@ -31,8 +31,12 @@ services:
       retries: 10
 
   web:
-    build:
+    # Every backend service builds the same image. PRELOAD_EMBEDDING_MODEL=false in .env builds
+    # it without the semantic-search model (smaller image; search uses keywords only). DEPLOY.md.
+    build: &backend_build
       context: ./backend
+      args:
+        PRELOAD_EMBEDDING_MODEL: ${PRELOAD_EMBEDDING_MODEL:-true}
     command: ["web"]
     restart: unless-stopped
     environment: &django_env
@@ -84,8 +88,7 @@ services:
   # WebSocket service (Spec 07). nginx sends /ws/ here. Sockets are in memory, so a restart makes
   # clients reconnect and fetch what they missed over HTTP. Memory limit is a starting value.
   asgi:
-    build:
-      context: ./backend
+    build: *backend_build
     command: ["asgi"]
     restart: unless-stopped
     environment: *django_env
@@ -101,8 +104,7 @@ services:
   # slow job never hides behind a prefetched one. acks_late and reject_on_worker_lost are set in
   # config/settings/base.py. Memory limits are starting values, tune from `docker stats`.
   worker-critical:
-    build:
-      context: ./backend
+    build: *backend_build
     command: ["worker"]
     restart: unless-stopped
     environment:
@@ -116,8 +118,7 @@ services:
       - redis
 
   worker-default:
-    build:
-      context: ./backend
+    build: *backend_build
     command: ["worker"]
     restart: unless-stopped
     environment:
@@ -130,8 +131,7 @@ services:
       - redis
 
   worker-ai:
-    build:
-      context: ./backend
+    build: *backend_build
     command: ["worker"]
     restart: unless-stopped
     environment:
@@ -146,8 +146,7 @@ services:
       - redis
 
   worker-bulk:
-    build:
-      context: ./backend
+    build: *backend_build
     command: ["worker"]
     restart: unless-stopped
     environment:
@@ -160,8 +159,7 @@ services:
       - redis
 
   beat:
-    build:
-      context: ./backend
+    build: *backend_build
     command: ["beat"]
     restart: unless-stopped
     environment: *django_env

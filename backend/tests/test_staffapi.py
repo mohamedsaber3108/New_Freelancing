@@ -268,13 +268,16 @@ def test_metrics_empty_database_is_zero_and_escrow_none_held():
     assert got["escrow_held"]["unit"] is None
 
 
-def test_metrics_escrow_is_null_with_reason_when_currencies_mix(metrics_data):
-    eur = LedgerAccount.objects.create(code="escrow", type="asset", currency="EUR")
-    other = ledger.get_account("client_funds", "liability", user=metrics_data, currency="EUR")
-    ledger.post("E-3", [(eur, Decimal("5.00"), Decimal("0.00")), (other, 0, Decimal("5.00"))])
+def test_a_second_platform_escrow_account_in_another_currency_is_refused(metrics_data):
+    """There is one platform escrow account (finance 0016, unique on code + owner), so the
+    view's "more than one currency" branch is now a guard that cannot be reached from data.
+    The mixed-currency case this test used to build is refused by the database instead."""
+    from django.db import IntegrityError, transaction
+
+    with pytest.raises(IntegrityError), transaction.atomic():
+        LedgerAccount.objects.create(code="escrow", type="asset", currency="EUR")
     escrow = _by_key(_client(_staff()).get(METRICS))["escrow_held"]
-    assert escrow["value"] is None
-    assert escrow["reason"]
+    assert escrow["value"] is not None and escrow["reason"] is None
 
 
 def test_metrics_writes_one_audit_row_and_no_other_change(metrics_data):

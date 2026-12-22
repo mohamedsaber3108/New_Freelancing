@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.test_search_engine import _clean_cache, build_index, corpus, search  # noqa: F401
+
 DOCKERFILE = (Path(__file__).resolve().parents[1] / "Dockerfile").read_text()
 
 
@@ -42,7 +44,9 @@ def _fake_st(monkeypatch, calls):
         def __init__(self, *args, **kwargs):
             calls.append((args, kwargs))
 
-    monkeypatch.setitem(sys.modules, "sentence_transformers", type("M", (), {"SentenceTransformer": Fake}))
+    monkeypatch.setitem(
+        sys.modules, "sentence_transformers", type("M", (), {"SentenceTransformer": Fake})
+    )
 
 
 def test_encoder_loads_from_the_baked_folder_without_the_network(monkeypatch, settings, tmp_path):
@@ -65,3 +69,30 @@ def test_encoder_fails_closed_when_the_baked_folder_is_missing(monkeypatch, sett
         SentenceTransformerEncoder()
     assert calls == []  # nothing tried to download
 
+
+# ── PRELOAD_EMBEDDING_MODEL=false: the slim image still answers with keyword results ─────────
+# That image has no sentence-transformers (requirements/embeddings.txt is not installed) and no
+# model folder, while SEARCH_EMBEDDING_MODEL_PATH still points at /opt/models/e5-small.
+@pytest.mark.django_db
+@pytest.mark.parametrize("missing", ["library", "folder"])
+def test_slim_image_semantic_search_falls_back_to_keyword_results(
+    missing, monkeypatch, settings, tmp_path, corpus  # noqa: F811
+):
+    from apps.search import embeddings
+
+    settings.SEARCH_EMBEDDINGS_ENABLED = True
+    settings.SEARCH_EMBEDDING_ENCODER = "apps.search.embeddings.SentenceTransformerEncoder"
+    settings.SEARCH_EMBEDDING_MODEL_PATH = str(tmp_path / "e5-small")  # never created
+    settings.SEARCH_USE_INDEX = True
+    if missing == "library":
+        monkeypatch.setitem(sys.modules, "sentence_transformers", None)  # import fails
+    else:
+        _fake_st(monkeypatch, [])
+    embeddings._load.cache_clear()
+    build_index()
+
+    assert embeddings.get_encoder() is None
+    assert embeddings.health()["state"] == "no_encoder"
+    data = search({"mode": "talent", "query": "react", "semantic": True}).json()["data"]
+    assert data["mode_fallback"] is True
+    assert [i["title"] for i in data["items"]] == ["Ali Hassan"]  # keyword results still shown

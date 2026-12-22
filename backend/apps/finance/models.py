@@ -137,6 +137,31 @@ class LedgerAccount(BaseModel):
             models.Index(fields=["code", "owner_user"]),
             models.Index(fields=["code", "owner_organization"]),
         ]
+        # One account per (code, owner). NULL owners compare as distinct in SQL, so a plain
+        # unique constraint on the three columns would not stop two platform accounts. One
+        # conditional constraint per owner shape closes that.
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code"],
+                condition=models.Q(owner_user__isnull=True, owner_organization__isnull=True),
+                name="uniq_ledger_acct_platform",
+            ),
+            models.UniqueConstraint(
+                fields=["code", "owner_user"],
+                condition=models.Q(owner_user__isnull=False, owner_organization__isnull=True),
+                name="uniq_ledger_acct_user",
+            ),
+            models.UniqueConstraint(
+                fields=["code", "owner_organization"],
+                condition=models.Q(owner_user__isnull=True, owner_organization__isnull=False),
+                name="uniq_ledger_acct_org",
+            ),
+            models.UniqueConstraint(
+                fields=["code", "owner_user", "owner_organization"],
+                condition=models.Q(owner_user__isnull=False, owner_organization__isnull=False),
+                name="uniq_ledger_acct_user_org",
+            ),
+        ]
 
     def balance(self) -> Decimal:
         agg = self.entries.aggregate(d=models.Sum("debit"), c=models.Sum("credit"))
