@@ -29,13 +29,17 @@ COPY . .
 # below points the app at the baked folder and forbids hub downloads (HF_HUB_OFFLINE accepts
 # true/false). See docs/search-embeddings.md.
 # shortcut: this step was written without building an image (the build host has no room).
+# .github/workflows/docker-ci.yml builds it both ways; trust its first green run, not this note.
 ARG PRELOAD_EMBEDDING_MODEL=true
 ARG SEARCH_EMBEDDING_MODEL_PATH=/opt/models/e5-small
 RUN if [ "$PRELOAD_EMBEDDING_MODEL" = "true" ]; then \
       pip install -r requirements/embeddings.txt \
       && python -m apps.search.model_fetch "$SEARCH_EMBEDDING_MODEL_PATH" \
-      && chmod -R a+rX "$SEARCH_EMBEDDING_MODEL_PATH"; \
+      && chmod -R a+rX "$SEARCH_EMBEDDING_MODEL_PATH" \
+      && rm -rf /root/.cache/huggingface; \
     fi
+# (the download cache is removed in the same layer: the model is already saved to the folder,
+# and keeping the cache would store the weights twice)
 ENV SEARCH_EMBEDDING_MODEL_PATH=${SEARCH_EMBEDDING_MODEL_PATH} \
     HF_HOME=/opt/hf-cache \
     HF_HUB_OFFLINE=${PRELOAD_EMBEDDING_MODEL} \
