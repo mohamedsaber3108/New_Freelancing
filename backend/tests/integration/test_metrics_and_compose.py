@@ -172,12 +172,29 @@ def test_k6_scripts_guard_the_target_and_share_thresholds():
     common = (load / "common.js").read_text()
     assert "staging" in common and "Refusing" in common
     assert "p(95)<800" in common
-    for name in ("search.js", "auth.js", "flows.js", "register.js"):
+    for name in ("catalog.js", "search.js", "auth.js", "flows.js", "register.js"):
         text = (load / name).read_text()
         assert "baseUrl()" in text, name
     flows = (load / "flows.js").read_text()
     for needle in ("proposals", "engagement/fund", "platform/thread"):
         assert needle in flows
+    search = (load / "search.js").read_text()
+    assert "/api/v1/search?" in search and "/api/v1/discovery/search" in search
+    assert "baseUrl" in (ROOT / "loadtest" / "ws500.js").read_text()
+
+
+def test_staging_throttle_override_only_raises_env_named_rates():
+    override_file = ROOT / "deploy" / "load" / "staging-throttles.override.yml"
+    override = yaml.safe_load(override_file.read_text())
+    assert set(override["services"]) == {"web", "asgi"}
+    names = set(override["services"]["web"]["environment"])
+    base = (ROOT / "backend" / "config" / "settings" / "base.py").read_text()
+    for name in names:  # each name must be read by the settings, or the override does nothing
+        assert f'config("{name}"' in base, name
+    # defaults unchanged when the env names are not set (test settings replace the rates, so
+    # read the production defaults from base.py itself)
+    for name in ("THROTTLE_SEARCH", "THROTTLE_THREAD_POST", "THROTTLE_PROPOSAL_WRITE"):
+        assert f'config("{name}", default="30/min")' in base, name
 
 
 def test_register_scenario_stays_under_the_throttle_and_the_release_runs_it_on_staging():
