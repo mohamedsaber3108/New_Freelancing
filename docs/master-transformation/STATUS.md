@@ -99,7 +99,7 @@ Totals: done 8, partial 4, not started 0 (of 12 lines)
 | 2 | DONE | backend/apps/search/models.py, builders.py; tests/test_search_engine.py::test_builder_card_is_the_legacy_card, ::test_provider_features_include_verified_evidence (passed) | - |
 | 3 | DONE | backend/apps/search/indexer.py, signals.py, engines.py, management/commands/reindex_search.py; tests::test_change_event_flows_outbox_to_engine_to_document, ::test_reindex_command_runs_per_kind (passed) | - |
 | 4 | DONE | backend/apps/search/text.py; tests::test_egyptian_spelling_folds_to_one_form, ::test_alias_expansion_maps_arabic_and_short_forms_to_canonical_skill (passed) | - |
-| 5 | PARTIAL | backend/apps/search/embeddings.py (encoder interface, HashingEncoder, embed_pending bulk engine); tests::test_flag_and_encoder_fill_embeddings_and_enable_semantic_mode (passed) | No model download at image build (Dockerfile has none; docs/search-embeddings.md only plans it). embeddings.health() exists but nothing calls it (not wired to any health endpoint). Real encoder untested (torch not installed) |
+| 5 | PARTIAL | backend/apps/search/embeddings.py (encoder interface, HashingEncoder, embed_pending bulk engine); tests::test_flag_and_encoder_fill_embeddings_and_enable_semantic_mode (passed) | Update 2026-12-22: the Dockerfile now downloads the model at image build (`PRELOAD_EMBEDDING_MODEL`, default true). The `Docker build` workflow (run 51086405211, PR 82) built the image with it (3.81 GB on disk) and without it (1.19 GB) and its step "Model folder is baked only when asked" passed. `backend/tests/test_embedding_baked.py` (6 passed) covers the baked path, offline mode and the keyword fallback when the model is absent. `/health/ready/` reports `embeddings` (read live: "off" while the search flag is off). Still not done: a semantic search request served by the real encoder inside the built container. Row stays PARTIAL until that is run |
 | 6 | PARTIAL | backend/apps/search/retrieval.py; tests::test_rrf_fuses_text_and_vector_ranks_on_the_python_path, ::test_pg_sql_shape_has_three_branches_and_filters_before_ranking, ::test_indexed_search_query_count_is_fixed (passed) | The real PostgreSQL end-to-end test is SKIPPED (needs PG). Facet counts are still computed in Python from items (apps/discovery/search.py::_facets), not SQL GROUP BY, and there is no 60s per-filter-hash cache |
 | 7 | DONE | backend/apps/search/ranking.py, models.py (RankingConfig); tests::test_rank_from_features_equals_match_provider, ::test_activating_a_new_version_takes_effect_and_is_recorded_on_matches (passed) | - |
 | 8 | DONE | backend/apps/discovery/search.py, apps/search/service.py; tests::test_indexed_search_matches_live_search_byte_for_byte (14 cases: talent/services/solutions/teams/experts), ::test_query_count_does_not_grow_with_result_size (passed) | Only active when flag search.use_index is on (default off) and index non-empty |
@@ -161,7 +161,7 @@ Totals: done 9, partial 4, not started 0 (of 13 lines)
 | 2 | DONE | consumers.py UserConsumer, realtime/engines.py `realtime.push`; tests/test_realtime_consumer.py::test_subscribe_needs_membership_and_answers_the_same_for_unknown_ids, ::test_new_message_reaches_the_other_member_and_the_badge..., ::test_removed_member_stops_receiving_events (passed) | - |
 | 3 | DONE | apps/platform/models.py Message.seq, apps/platform/messaging.py, realtime/views.py MissedEventsView; tests/integration/test_realtime_messages.py::test_seq_counts_up_per_conversation..., ::test_missed_events_after_seq_and_edits_since (passed) | - |
 | 4 | PARTIAL | src/lib/realtime.ts (backoff, resubscribe, `resync`), src/hooks/use-realtime.ts; scripts/realtime.test.mjs (node test exists) | Frontend code read only; the node test was not run (brief: frontend by reading). No passing run observed. |
-| 5 | PARTIAL | src/features/platform/messaging.tsx: optimistic `pending` state, typing (useTyping), read receipts (useMarkRead), edit (15 min) and delete UI; backend edit/delete/read tested in test_realtime_messages.py | No virtualised list (no virtual/windowing code in messaging.tsx, no library in package.json). No frontend test of the chat UI. |
+| 5 | PARTIAL | src/features/platform/messaging.tsx: optimistic `pending` state, typing (useTyping), read receipts (useMarkRead), edit (15 min) and delete UI; backend edit/delete/read tested in test_realtime_messages.py | Update 2026-12-22: a virtualised list now exists. src/features/platform/virtual-thread.tsx (used in messaging.tsx line 491) uses src/lib/virtual-window.ts; `node --experimental-strip-types --test scripts/virtual-window.test.mjs`: 9 tests, 9 pass, 0 fail (window maths, clamping, 1000 rows draw a few dozen, near-bottom pinning, and a source check that the thread uses the window only for long threads). Still no browser test of the chat UI itself, so the row stays PARTIAL. |
 | 6 | DONE | apps/realtime/masking.py; tests/unit/test_realtime_masking.py::test_phone_numbers_are_masked (Arabic-Indic/spaced/words), ::test_other_contact_kinds; tests/integration/test_realtime_messages.py::test_phone_is_masked_before_a_contract_and_a_fraud_signal_is_kept, ::test_repeated_masking_raises_severity_but_never_bans, ::test_no_masking_once_a_contract_links_the_two_users (passed) | Regex, not Presidio (docs/realtime.md says so). |
 | 7 | DONE | apps/platform/notify.py (fan_out, dedupe, digests, unsubscribe, anymail webhook); docs/notifications.md; tests/integration/test_notify_engine.py (digest, dedupe, prefs, unsubscribe, bounce suppression, SES-webhook tests) (passed) | SES is config only (EMAIL_BACKEND env); no live SES send exercised. Quiet hours stored, not applied. |
 | 8 | PARTIAL | apps/platform/whatsapp.py (TEMPLATES, opt-in, 4 event types), flag WHATSAPP_ENABLED; tests/integration/test_notify_engine.py::test_whatsapp_is_opt_in_event_limited_and_never_calls_out, ::test_whatsapp_template_list_matches_the_docs (passed) | `send` is a stub: it never calls the Cloud API even when the flag is on ("not implemented yet"). |
@@ -257,7 +257,7 @@ Totals: done 7, partial 2, not started 0 (of 9 lines)
 | 7 | PARTIAL | docs/ops/OBSERVABILITY_PLAN.md section 7 pgbouncer snippet only | No pgbouncer service, no Postgres tuning, no pg_stat_statements, no weekly report; no test |
 | 8 | PARTIAL | backend/apps/core/catalog_cache.py (60s, event invalidation, `public, s-maxage`); tests ::test_catalog_cache_hit_skips_database, ::test_save_clears_cache, ::test_deleting_clears_cache, ::test_query_string_is_part_of_cache_key, ::test_authenticated_requests_are_not_cached, ::test_cache_outage_serves_from_database_and_saves_still_work (passed) | No SSR cache headers (deploy/nginx.conf has no Cache-Control/expires rules for HTML or assets); Cloudflare cache rules only in owner checklist |
 | 9 | PARTIAL | test_observability.py::test_public_list_query_count_is_flat (4 public lists), ::test_organization_lists_query_count, ::test_staff_users_list_query_count (passed) | Only 6 list endpoints covered; no sweep over all list endpoints |
-| 10 | PARTIAL | deploy/load/catalog.js (one k6 script, public GET paths, p95<800ms, err<1%); scripts/loadtest/ws_load.py + backend/tests/unit/test_ws_load_script.py (websocket, not run here) | Scenarios for search, register/login, proposal send, fund, chat missing; no staging run; no capacity doc (docs/perf absent) |
+| 10 | PARTIAL | deploy/load/catalog.js (one k6 script, public GET paths, p95<800ms, err<1%); scripts/loadtest/ws_load.py + backend/tests/unit/test_ws_load_script.py (websocket, not run here) | Update 2026-12-22 (PR 83): scripts for search, register, login, proposal send, fund (mock gateway) and chat exist in `deploy/load/`, `catalog.js` now has the staging guard, throttles are settable (`THROTTLE_*`, staging override file), and `docs/perf/RUNBOOK.md` has the commands and targets (p95 < 800 ms, errors < 1%, 500 sockets / 50 msg/s). `node --check` passes on all. NOT RUN: no k6 binary and no staging host, so `loadtest/RESULTS.md` has no numbers. Row stays PARTIAL until a staging run is recorded |
 
 Totals: done 3, partial 7, not started 0 (of 10 lines)
 
@@ -269,7 +269,7 @@ Totals: done 3, partial 7, not started 0 (of 10 lines)
 | 3 | PARTIAL | src/routes/pricing.tsx faqs (refund on cancel, fee shown on quote) | Answers are generic, no fee numbers by design; no test; not verified against backend fee/refund policy text |
 | 4 | PARTIAL | src/design-system/money-amount.tsx (Intl.NumberFormat, tabular-nums; used in 3 files); src/components/states/state-views.tsx (EmptyState, ErrorState, skeletons, OfflineState); src/components/ui/data-table.tsx (6 importers); AiRefined in src/components/ai/ai-refined.tsx | No shared PageSkeleton, OfflineBanner, StatusPill, Timeline (StatusPill and DataTable duplicated in src/features/freelancer/kit.tsx and src/features/org/kit.tsx); no breakdown tooltip on MoneyAmount; migration of pages not done; no test |
 | 5 | DONE | eslint.config.js rules usam/no-raw-hex and usam/no-physical-direction (error on app code); scripts/eslint-design-rules.test.mjs (4 passed); `npx eslint src` reported no violations of either rule | - |
-| 6 | PARTIAL | e2e/a11y-locales.spec.ts + e2e/helpers/axe.ts: axe on /, /pricing, /how-it-works in en and ar | Only 3 public pages, not every public and OS route; Playwright not run by me (read-only code check) so pass status unverified |
+| 6 | PARTIAL | e2e/a11y-locales.spec.ts + e2e/helpers/axe.ts: axe on /, /pricing, /how-it-works in en and ar | Only 3 public pages, not every public and OS route; Update 2026-12-22: Playwright RUN, see "e2e run" below; the a11y-locales specs passed in both projects after the fixes |
 | 7 | PARTIAL | docs/lighthouse-plan.md (12 lines, "not implemented") | No @lhci/cli, no lighthouserc, no CI job, no budgets, no React.lazy of heavy components (grep finds none) |
 | 8 | PARTIAL | src/components/states/route-error.tsx set as defaultErrorComponent in src/router.tsx (retry button); src/lib/query-client.ts (GET retry 2 with backoff, no 4xx retry, mutations no retry); scripts/query-defaults.test.mjs (3 passed); optimistic onMutate in src/hooks/use-platform.ts | Error boundary reports to reportLovableError, no Sentry capture (no Sentry in repo); stale times per resource type only partly (9 staleTime usages); optimistic updates for chat, tasks, notifications not found, only use-platform |
 | 9 | DONE | scripts/i18n-parity.test.mjs (5 passed: tr() literals need Arabic, no empty Arabic, typed messages en/ar same keys, glossary covers 5 terms, glossary agrees with phrases.ts); src/i18n/glossary.ts; package.json script test:i18n | Glossary has 5 terms and no src importer of it (only the test), so "used for" is by agreement with phrases.ts, not by import; whether the build runs test:i18n not checked |
@@ -288,6 +288,36 @@ Totals: done 2, partial 7, not started 0 (of 9 lines)
 | 7 | PARTIAL | backend/apps/growth/lifecycle.py, tasks.py, migration 0002_seed_lifecycle.py; hourly scan; rule caps per user and weekly; email needs marketing opt-in and no suppression; tests/test_growth_lifecycle.py (10 passed) | No WhatsApp channel; email messages only stay `queued` (no sender wired, depends on spec 07); no unsubscribe link/endpoint (unsubscribe = withdraw opt-in elsewhere); all rules seeded off |
 
 Totals: done 2, partial 5, not started 0 (of 7 lines)
+
+## e2e run (2026-12-22, RUN)
+
+Playwright against `NITRO_PRESET=node-server npm run build:dev`, served with `node .output/server/index.mjs` on 127.0.0.1:3000 (local host, Chromium 1194, no external URL). 489 tests per project.
+
+| Project | Result |
+|---|---|
+| desktop-chromium | 482 passed, 6 skipped, 1 failed on the full run (4 workers). The one failure was a 90 s timeout in `back-navigation.spec.ts` (/features, en). All 14 English back-navigation tests pass with `--workers=1` (14 passed, 1.5 min). Under 4 workers two timeouts were seen in different tests, so this spec is load-sensitive on this host. CI uses 2 workers and 2 retries. |
+| mobile-chromium | 476 passed, 5 skipped, 8 failed on the full run (2 workers). Cause: a cookie banner covering the language toggle (3 arabic-rtl tests), the header links being behind the menu button on a narrow screen (2 tour tests), and 2 axe tests that ended with "Test ended" under load. After test fixes, the 8 were re-run with `--workers=1`: 10 selected tests, 10 passed. The full mobile project was NOT re-run after the fixes. |
+
+The 3 stale tests from the reviewer run were fixed (admin-shell nav list, cookie-consent dialog locator, signup-consent: /register shows an intent step first and the form after a choice). That also exposed a real a11y bug, fixed in `src/routes/register.tsx`: the Privacy Notice link had no underline.
+
+Other checks on the same branch: `typecheck` clean, `lint:ci` 0 errors (99 warnings), `test:unit` 407/407, `test:routes` 3/3.
+
+### First run of the e2e CI job on GitHub (PR 85, run 51090805091, 2 workers, 2 retries)
+
+| Project | Result |
+|---|---|
+| desktop-chromium | pass (job time 22m50s) |
+| mobile-chromium | 482 passed, 5 skipped, 1 failed, 1 flaky. The failure and the flaky test were both `back-navigation.spec.ts` "Back returns to ... (ar)": the cookie banner re-renders after hydration and the click on "Reject" waited the full 90 s. The spec was changed to click with a 5 s limit (commit after this run). The new run of this PR is the proof; until it is green, mobile is not counted as passing. |
+
+### Docker images, built in CI (Docker build workflow, run 51086405211)
+
+Backend with the model 3.81 GB on disk, without it 1.19 GB, frontend 409 MB. The compose smoke (db, redis, web, four workers) passed: `/health/` answered, `/health/ready/` returned `ready` with database `ok`, and all four workers were running. Not covered by it: Stripe/MPGS calls, Celery task execution, nginx.
+
+### Other items closed by test evidence
+
+- LedgerAccount race (PR 81): four conditional unique constraints plus a savepoint retry in `get_account`; the two-thread test fails without the fix (2 and 3 duplicate rows) and passes with it; migration 0016 merges duplicates and refuses if any balance would change. The full backend suite passed in CI on PostgreSQL with and without pgvector. Not tested on real production data.
+
+Still NOT RUN: Paymob/MPGS sandbox (needs the bank's test merchant), k6 load scripts, the 500-socket test (no k6, no staging), and a semantic search request on the real encoder in the built container.
 
 ## Overall
 
