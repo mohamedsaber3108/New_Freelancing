@@ -1,0 +1,18 @@
+# STAGING ONLY. Never apply this file on the live server.
+# Raises the per-address and per-user throttles so a load run from one generator measures the
+# server, not the throttle (docs/perf/RUNBOOK.md). Apply on the staging host with:
+#   docker compose -f docker-compose.yml -f deploy/load/staging-throttles.override.yml up -d web asgi
+# Remove it after the run (start web and asgi again with only docker-compose.yml).
+x-load-throttles: &load_throttles
+  THROTTLE_ANON: 100000/min
+  THROTTLE_AUTH_LOGIN: 100000/min
+  THROTTLE_SEARCH: 100000/min
+  THROTTLE_THREAD_POST: 100000/min
+  THROTTLE_PROPOSAL_WRITE: 100000/min
+  THROTTLE_PAYMENT: 100000/min
+
+services:
+  web:
+    environment: *load_throttles
+  asgi:
+    environment: *load_throttles

@@ -2,6 +2,7 @@
 
 Status: **nothing here has been run.** The build host has no k6 and there is no staging stack
 attached to it. See `RESULTS.md`, which says NOT RUN and holds the table the owner fills in.
+Step-by-step commands for a staging run: `docs/perf/RUNBOOK.md`.
 
 Run these against a local stack or a staging copy only. The k6 scripts refuse any `BASE_URL`
 that is not `localhost`, `127.0.0.1` or a host containing `staging`. `ws_load.py` refuses the
@@ -41,7 +42,8 @@ k6 run -e BASE_URL=https://staging.example.com -e LOAD_EMAIL=load@example.com -e
 ```
 
 500 sockets plus message delivery time (Python). The tokens file has one access token per line;
-tokens last 15 minutes. Raise the `thread_post` throttle on staging first, or the senders get 429:
+tokens last 15 minutes. Raise the throttles on staging first with
+`deploy/load/staging-throttles.override.yml`, or the senders get 429 (full steps: `docs/perf/RUNBOOK.md`):
 
 ```
 python scripts/loadtest/ws_load.py --base https://staging.example.com --conversation <uuid> --tokens-file tokens.txt --sockets 500 --rate 50 --duration 60 --staging-confirmed
