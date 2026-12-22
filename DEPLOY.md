@@ -91,14 +91,20 @@ old and the new images are on disk at the same time. Free space needed before th
 
 | Item | Size |
 |---|---|
-| Backend image, `PRELOAD_EMBEDDING_MODEL=true` (default) | to be filled from CI run (`Docker build` workflow, job summary) |
-| Backend image, `PRELOAD_EMBEDDING_MODEL=false` | to be filled from CI run (`Docker build` workflow, job summary) |
-| Frontend image | to be filled from CI run (`Docker build` workflow, job summary) |
-| Part of the default backend image that is the embedding model weights | about 470 MB (plus CPU torch, size from the CI run) |
+| Backend image, `PRELOAD_EMBEDDING_MODEL=true` (default) | 3.81 GB on disk (951 MB compressed). Measured in the `Docker build` workflow, run 51086405211, `fea8842` |
+| Backend image, `PRELOAD_EMBEDDING_MODEL=false` | 1.19 GB on disk (269 MB compressed). Same run |
+| Frontend image | 409 MB on disk (102 MB compressed). Same run |
+| Part of the default backend image that is the embedding model | 2.6 GB on disk (3.81 GB minus 1.19 GB): the weights (about 470 MB) plus CPU torch and its libraries |
 | Headroom | 2x the sum of the new images (build layers and the old images stay until pruned) |
 
-Rule: free space on `/` must be at least 2 x (backend image + frontend image) from the CI summary
-of the commit you deploy. Check it right before Step 4:
+The seven backend services (web, asgi, beat, four workers) are built from one Dockerfile, so
+their layers are shared and counted once. Observed on the EC2 host on 2026-12-22: `/` went from
+45.9% to 55.8% of 47.35 GB (about 4.7 GB) after `docker compose build` of this release.
+
+Rule: free space on `/` must be at least 2 x (backend image + frontend image) from the table
+(default image: 2 x (3.81 + 0.41) = about 8.5 GB; slim image: 2 x (1.19 + 0.41) = about 3.2 GB).
+If you deploy a newer commit, read the sizes from its `Docker build` job summary instead.
+Check it right before Step 4:
 
 ```bash
 df -h / | tail -1
@@ -110,7 +116,7 @@ Write down the `Avail` value. If it is below the rule, do not deploy: run `docke
 ### Slim image: `PRELOAD_EMBEDDING_MODEL=false`
 
 The default backend image contains the semantic-search model (about 470 MB of weights plus CPU
-torch). To build without it, add this line to `/home/ubuntu/usam-git/.env` before Step 4:
+torch; 2.6 GB on disk together). To build without it, add this line to `/home/ubuntu/usam-git/.env` before Step 4:
 
 ```bash
 grep -q '^PRELOAD_EMBEDDING_MODEL=' /home/ubuntu/usam-git/.env || echo 'PRELOAD_EMBEDDING_MODEL=false' >> /home/ubuntu/usam-git/.env
