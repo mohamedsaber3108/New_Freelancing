@@ -42,7 +42,11 @@ async function openPage(page: Page, route: string) {
     .getByRole("dialog", { name: /privacy/i })
     .getByRole("button")
     .nth(1);
-  if (await reject.isVisible({ timeout: 3000 }).catch(() => false)) await reject.click();
+  // The banner can re-render once after hydration (the saved language is applied), so a click
+  // that waits the full test timeout is wrong here: try for 5 s, and go on if it went away.
+  if (await reject.isVisible({ timeout: 3000 }).catch(() => false)) {
+    await reject.click({ timeout: 5000 }).catch(() => undefined);
+  }
   await page.waitForTimeout(500);
 }
 
