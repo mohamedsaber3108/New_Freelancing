@@ -277,7 +277,7 @@ function RegisterPage() {
           {/* Privacy is an acknowledgement (notice), NOT a bundled consent. */}
           <p className="text-xs leading-relaxed text-muted-foreground">
             {tr("By creating an account, you acknowledge that you have read the")}{" "}
-            <Link to="/legal/privacy" className="text-primary underline-offset-4 hover:underline">
+            <Link to="/legal/privacy" className="text-primary underline underline-offset-4">
               {tr("Privacy Notice")}
             </Link>
             {tr(", which explains how USAM processes personal data.")}

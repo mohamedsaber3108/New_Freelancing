@@ -80,7 +80,8 @@ test.describe("admin shell", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/admin");
     const links = nav(page).getByRole("link");
-    await expect(links).toHaveText(["Overview", "Users", "Audit"]);
+    // support.manage also gates Organisations and Support (src/features/admin/sections.ts).
+    await expect(links).toHaveText(["Overview", "Users", "Organisations", "Audit", "Support"]);
     await expect(nav(page).getByRole("link", { name: "Briefs" })).toHaveCount(0);
     await expect(nav(page).getByRole("link", { name: "Disputes" })).toHaveCount(0);
   });

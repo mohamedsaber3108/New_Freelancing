@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { expectNoSeriousA11yViolations } from "./helpers/axe";
 
@@ -8,10 +8,16 @@ import { expectNoSeriousA11yViolations } from "./helpers/axe";
  * form state and that submission without Terms is blocked client-side.
  */
 
+/** /register first asks "What are you here to do?"; the form renders after an intent is chosen. */
+async function openRegisterForm(page: Page) {
+  await page.goto("/register");
+  await page.getByRole("button", { name: /I want to hire/i }).click();
+}
+
 test("registration separates Terms, Privacy and Marketing; Terms unchecked by default", async ({
   page,
 }) => {
-  await page.goto("/register");
+  await openRegisterForm(page);
   await expect(page.locator("form")).toBeVisible();
 
   const terms = page.getByRole("checkbox", { name: /terms/i });
@@ -30,13 +36,10 @@ test("registration separates Terms, Privacy and Marketing; Terms unchecked by de
 });
 
 test("cannot submit registration without accepting Terms", async ({ page }) => {
-  await page.goto("/register");
+  await openRegisterForm(page);
   const submit = page.getByRole("button", { name: /create account|sign up|register/i }).first();
-  if (await submit.isVisible().catch(() => false)) {
-    await submit.click();
-    // Still on /register (blocked) OR a validation message appears.
-    await expect(page).toHaveURL(/register/);
-  } else {
-    test.skip(true, "Submit control not found; verify selector");
-  }
+  await expect(submit).toBeVisible();
+  await submit.click();
+  // Still on /register (blocked) OR a validation message appears.
+  await expect(page).toHaveURL(/register/);
 });

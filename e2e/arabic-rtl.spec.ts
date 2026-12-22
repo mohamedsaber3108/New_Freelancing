@@ -6,6 +6,9 @@ import { expect, test } from "@playwright/test";
  */
 
 async function switchToArabic(page: import("@playwright/test").Page) {
+  // On a narrow viewport the cookie banner covers the language toggle: dismiss it first.
+  const reject = page.getByRole("button", { name: /reject optional cookies/i });
+  if (await reject.isVisible({ timeout: 3000 }).catch(() => false)) await reject.click();
   const toggle = page
     .getByRole("button", { name: /العربية|arabic|ع|language/i })
     .or(page.getByRole("link", { name: /العربية|arabic/i }))

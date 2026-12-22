@@ -103,7 +103,12 @@ for (const locale of LOCALES) {
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("dialog", { name: "Product tour" })).toBeVisible();
     const first = page.url();
-    await page.locator("a[href='/search']:visible").first().click();
+    const searchLink = page.locator("a[href='/search']:visible").first();
+    // On a narrow viewport the header links sit behind the menu button.
+    if (!(await searchLink.isVisible().catch(() => false))) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+    }
+    await searchLink.click();
     await expect(page).toHaveURL(/\/search(\?|$)/);
     // The tour must not drag the user back to its stop after a normal navigation.
     await page.waitForTimeout(1500);

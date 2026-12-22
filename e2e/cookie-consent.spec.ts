@@ -12,8 +12,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 test("banner appears on first visit", async ({ page }) => {
   await page.goto("/");
-  const banner = page.getByRole("dialog").filter({ hasText: /cookie/i });
-  await expect(banner.or(page.getByText(/cookie/i).first())).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /privacy choices/i })).toBeVisible();
 });
 
 test("reject optional persists across reload", async ({ page }) => {
