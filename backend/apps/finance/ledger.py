@@ -41,12 +41,25 @@ def _signature(pairs) -> list[tuple]:
 def get_account(
     code: str, type_: str, *, user=None, organization=None, currency: str = "USD"
 ) -> LedgerAccount:
-    """Fetch or create a ledger account. owner null => platform-level account."""
+    """Fetch or create a ledger account. owner null => platform-level account.
+
+    The natural key is (code, owner_user, owner_organization); currency is not part of it.
+    The database enforces it (finance 0016), so two writers racing on a brand-new account end
+    with one row: the loser's INSERT fails inside its own savepoint and it reads the winner's row.
+    """
     lookup = {"code": code, "owner_user": user, "owner_organization": organization}
-    acct = LedgerAccount.objects.filter(**lookup).first()
-    if acct:
-        return acct
-    return LedgerAccount.objects.create(type=type_, currency=currency, **lookup)
+    defaults = {"type": type_, "currency": currency}
+    for _ in range(3):
+        try:
+            # savepoint: a lost race must not poison an outer transaction
+            with transaction.atomic():
+                acct, _created = LedgerAccount.objects.get_or_create(defaults=defaults, **lookup)
+            return acct
+        except (IntegrityError, LedgerAccount.DoesNotExist):
+            # lost the race on the unique key (get_or_create re-reads once itself); the winner may
+            # still have rolled back, so go round again instead of failing the posting
+            continue
+    return LedgerAccount.objects.get(**lookup)
 
 
 @transaction.atomic
