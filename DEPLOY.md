@@ -251,6 +251,8 @@ cd /home/ubuntu/usam-git && SHA=$(git rev-parse origin/main) && (grep -q '^GIT_S
 What it does: checks host and `.env`, takes its own database snapshot (in `~/usam-deploy/backups`), builds, starts, applies all pending migrations (including `search.0001_extensions`), waits for `/health/ready/`, and writes `~/usam-deploy/deploy.log`. It prints `Deploy OK` on success. It will print `Schema change: yes`. The first build after this release takes longer (new Python packages).
 The build takes several minutes and needs free disk. If it prints `FAILED`, go to Rollback.
 
+After `up`, the script restarts nginx (`compose restart nginx`). nginx looks up `frontend`, `web` and `asgi` only when it starts. A container that compose re-creates gets a new address, and a running nginx keeps calling the old one. That gave a 502 on every page while `/health/` stayed 200 (2026-12-22, after a manual `docker compose build` and `up -d`: the nginx log said `connect() failed (111: Connection refused) ... upstream: "http://172.18.0.3:3000/"`). If you ever re-create a service by hand, run `docker compose restart nginx` afterwards. It keeps the container and all data.
+
 ## Step 5. Check it worked
 
 ```bash
