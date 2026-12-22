@@ -99,7 +99,7 @@ Totals: done 8, partial 4, not started 0 (of 12 lines)
 | 2 | DONE | backend/apps/search/models.py, builders.py; tests/test_search_engine.py::test_builder_card_is_the_legacy_card, ::test_provider_features_include_verified_evidence (passed) | - |
 | 3 | DONE | backend/apps/search/indexer.py, signals.py, engines.py, management/commands/reindex_search.py; tests::test_change_event_flows_outbox_to_engine_to_document, ::test_reindex_command_runs_per_kind (passed) | - |
 | 4 | DONE | backend/apps/search/text.py; tests::test_egyptian_spelling_folds_to_one_form, ::test_alias_expansion_maps_arabic_and_short_forms_to_canonical_skill (passed) | - |
-| 5 | PARTIAL | backend/apps/search/embeddings.py (encoder interface, HashingEncoder, embed_pending bulk engine); tests::test_flag_and_encoder_fill_embeddings_and_enable_semantic_mode (passed) | No model download at image build (Dockerfile has none; docs/search-embeddings.md only plans it). embeddings.health() exists but nothing calls it (not wired to any health endpoint). Real encoder untested (torch not installed) |
+| 5 | PARTIAL | backend/apps/search/embeddings.py (encoder interface, HashingEncoder, embed_pending bulk engine); tests::test_flag_and_encoder_fill_embeddings_and_enable_semantic_mode (passed) | Update 2026-12-22: the Dockerfile now downloads the model at image build (`PRELOAD_EMBEDDING_MODEL`, default true). The `Docker build` workflow (run 51086405211, PR 82) built the image with it (3.81 GB on disk) and without it (1.19 GB) and its step "Model folder is baked only when asked" passed. `backend/tests/test_embedding_baked.py` (6 passed) covers the baked path, offline mode and the keyword fallback when the model is absent. `/health/ready/` reports `embeddings` (read live: "off" while the search flag is off). Still not done: a semantic search request served by the real encoder inside the built container. Row stays PARTIAL until that is run |
 | 6 | PARTIAL | backend/apps/search/retrieval.py; tests::test_rrf_fuses_text_and_vector_ranks_on_the_python_path, ::test_pg_sql_shape_has_three_branches_and_filters_before_ranking, ::test_indexed_search_query_count_is_fixed (passed) | The real PostgreSQL end-to-end test is SKIPPED (needs PG). Facet counts are still computed in Python from items (apps/discovery/search.py::_facets), not SQL GROUP BY, and there is no 60s per-filter-hash cache |
 | 7 | DONE | backend/apps/search/ranking.py, models.py (RankingConfig); tests::test_rank_from_features_equals_match_provider, ::test_activating_a_new_version_takes_effect_and_is_recorded_on_matches (passed) | - |
 | 8 | DONE | backend/apps/discovery/search.py, apps/search/service.py; tests::test_indexed_search_matches_live_search_byte_for_byte (14 cases: talent/services/solutions/teams/experts), ::test_query_count_does_not_grow_with_result_size (passed) | Only active when flag search.use_index is on (default off) and index non-empty |
@@ -257,7 +257,7 @@ Totals: done 7, partial 2, not started 0 (of 9 lines)
 | 7 | PARTIAL | docs/ops/OBSERVABILITY_PLAN.md section 7 pgbouncer snippet only | No pgbouncer service, no Postgres tuning, no pg_stat_statements, no weekly report; no test |
 | 8 | PARTIAL | backend/apps/core/catalog_cache.py (60s, event invalidation, `public, s-maxage`); tests ::test_catalog_cache_hit_skips_database, ::test_save_clears_cache, ::test_deleting_clears_cache, ::test_query_string_is_part_of_cache_key, ::test_authenticated_requests_are_not_cached, ::test_cache_outage_serves_from_database_and_saves_still_work (passed) | No SSR cache headers (deploy/nginx.conf has no Cache-Control/expires rules for HTML or assets); Cloudflare cache rules only in owner checklist |
 | 9 | PARTIAL | test_observability.py::test_public_list_query_count_is_flat (4 public lists), ::test_organization_lists_query_count, ::test_staff_users_list_query_count (passed) | Only 6 list endpoints covered; no sweep over all list endpoints |
-| 10 | PARTIAL | deploy/load/catalog.js (one k6 script, public GET paths, p95<800ms, err<1%); scripts/loadtest/ws_load.py + backend/tests/unit/test_ws_load_script.py (websocket, not run here) | Scenarios for search, register/login, proposal send, fund, chat missing; no staging run; no capacity doc (docs/perf absent) |
+| 10 | PARTIAL | deploy/load/catalog.js (one k6 script, public GET paths, p95<800ms, err<1%); scripts/loadtest/ws_load.py + backend/tests/unit/test_ws_load_script.py (websocket, not run here) | Update 2026-12-22 (PR 83): scripts for search, register, login, proposal send, fund (mock gateway) and chat exist in `deploy/load/`, `catalog.js` now has the staging guard, throttles are settable (`THROTTLE_*`, staging override file), and `docs/perf/RUNBOOK.md` has the commands and targets (p95 < 800 ms, errors < 1%, 500 sockets / 50 msg/s). `node --check` passes on all. NOT RUN: no k6 binary and no staging host, so `loadtest/RESULTS.md` has no numbers. Row stays PARTIAL until a staging run is recorded |
 
 Totals: done 3, partial 7, not started 0 (of 10 lines)
 
@@ -302,7 +302,22 @@ The 3 stale tests from the reviewer run were fixed (admin-shell nav list, cookie
 
 Other checks on the same branch: `typecheck` clean, `lint:ci` 0 errors (99 warnings), `test:unit` 407/407, `test:routes` 3/3.
 
-Still NOT RUN: Paymob/MPGS sandbox, k6 load scripts, the 500-socket test, Docker image build (until the CI job of Task B proves it), the new e2e CI job itself (it has not run on GitHub yet), and the full desktop and mobile projects after the final test edits.
+### First run of the e2e CI job on GitHub (PR 85, run 51090805091, 2 workers, 2 retries)
+
+| Project | Result |
+|---|---|
+| desktop-chromium | pass (job time 22m50s) |
+| mobile-chromium | 482 passed, 5 skipped, 1 failed, 1 flaky. The failure and the flaky test were both `back-navigation.spec.ts` "Back returns to ... (ar)": the cookie banner re-renders after hydration and the click on "Reject" waited the full 90 s. The spec was changed to click with a 5 s limit (commit after this run). The new run of this PR is the proof; until it is green, mobile is not counted as passing. |
+
+### Docker images, built in CI (Docker build workflow, run 51086405211)
+
+Backend with the model 3.81 GB on disk, without it 1.19 GB, frontend 409 MB. The compose smoke (db, redis, web, four workers) passed: `/health/` answered, `/health/ready/` returned `ready` with database `ok`, and all four workers were running. Not covered by it: Stripe/MPGS calls, Celery task execution, nginx.
+
+### Other items closed by test evidence
+
+- LedgerAccount race (PR 81): four conditional unique constraints plus a savepoint retry in `get_account`; the two-thread test fails without the fix (2 and 3 duplicate rows) and passes with it; migration 0016 merges duplicates and refuses if any balance would change. The full backend suite passed in CI on PostgreSQL with and without pgvector. Not tested on real production data.
+
+Still NOT RUN: Paymob/MPGS sandbox (needs the bank's test merchant), k6 load scripts, the 500-socket test (no k6, no staging), and a semantic search request on the real encoder in the built container.
 
 ## Overall
 
