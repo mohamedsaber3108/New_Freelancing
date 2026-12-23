@@ -67,6 +67,12 @@ export EXPECTED_HOSTNAME="$(hostname)"
 # 3. happy path
 if FORCE=1 "$D" "$SHA1" >/dev/null 2>&1 && grep -q "result=healthy" "$T/state/deploy.log"; then ok "deploys and logs healthy"; else fail "deploy happy path"; fi
 if grep -q "pg_dump" "$T/calls" && ls "$T"/state/backups/usam-* >/dev/null 2>&1; then ok "snapshot taken"; else fail "snapshot taken"; fi
+# nginx keeps the old address of a re-created service (502 on every page), so it is restarted
+# after the stack is started, and before the health check reads the public URL.
+UPN="$(grep -n "up -d" "$T/calls" | head -n1 | cut -d: -f1)"
+RSN="$(grep -n "restart nginx" "$T/calls" | head -n1 | cut -d: -f1)"
+if [ -n "$UPN" ] && [ -n "$RSN" ] && [ "$RSN" -gt "$UPN" ]; then ok "nginx restarted after up -d"; else fail "nginx restarted after up -d"; fi
+if grep -q "down" "$T/calls" || grep -q -- "-v" "$T/calls"; then fail "a down or volume flag was used"; else ok "no down and no volume flag"; fi
 # 4. idempotent
 if "$D" "$SHA1" >/dev/null 2>&1 && grep -q "result=noop" "$T/state/deploy.log"; then ok "second run is a no-op"; else fail "idempotent rerun"; fi
 # 5. commit not on main refused
