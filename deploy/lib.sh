@@ -123,9 +123,13 @@ public_smoke_ok() {
   # A bare handshake without a token: the server may accept (101) or refuse it (4xx). A 5xx, or no
   # answer at all (000), means the edge cannot reach the websocket service. curl ends by timeout
   # after a 101, so its exit status is ignored and the printed code is read.
+  # The handshake key is 16 random bytes in base64, made on every run (RFC 6455 asks for that), so
+  # no fixed key sits in the file for the secret scan to flag.
+  local wskey
+  wskey="$(head -c 16 /dev/urandom | base64)"
   code="$(curl -s -o /dev/null -w '%{http_code}' --http1.1 --max-time 5 \
     -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
-    -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$base/ws/" || true)"
+    -H "Sec-WebSocket-Key: $wskey" "$base/ws/" || true)"
   case "$code" in
     5??|000|"")
       echo "Public check failed: websocket handshake on $base/ws/ returned '${code:-none}' (a 5xx or no answer). nginx may point at an old address: docker compose restart nginx" >&2
