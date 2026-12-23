@@ -180,7 +180,6 @@ export function AdminShell() {
           <div className="flex h-14 items-center border-b border-border px-5">
             <Link
               to="/"
-              aria-label="USAM"
               className="focus-ring inline-flex items-center rounded-md"
             >
               <UsamLogo className="h-6" title="USAM" />
@@ -226,14 +225,14 @@ export function AdminShell() {
               variant="outline"
               size="sm"
               onClick={() => setCommandOpen(true)}
-              aria-label={t("admin.search")}
               className="min-h-9 justify-between gap-4 text-muted-foreground sm:w-56"
             >
               <span className="inline-flex items-center gap-2">
                 <Search className="size-4" aria-hidden />
-                <span className="hidden sm:inline">{t("admin.search")}</span>
+                <span>{t("admin.search")}</span>
               </span>
               <kbd
+                aria-hidden="true"
                 className="hidden rounded border border-border px-1.5 text-[10px] sm:inline"
                 dir="ltr"
               >

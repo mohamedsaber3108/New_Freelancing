@@ -93,6 +93,7 @@ async function rawFetch<T>(
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Request-ID": requestId(),
+    ...options.headers,
   };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
@@ -109,7 +110,7 @@ async function rawFetch<T>(
 }
 
 /** Attempt a one-time refresh-token rotation. Returns the new access token or null. */
-async function tryRefresh(): Promise<string | null> {
+export async function tryRefresh(): Promise<string | null> {
   const store = useAuthStore.getState();
   const refreshToken = store.refreshToken;
   if (!refreshToken) return null;
@@ -235,4 +236,21 @@ export async function realResolveRequest<T>(
     error.message = lockoutMessage(retryAfter);
   }
   throw error;
+}
+
+/** Download a non-JSON file (CSV) with the session's bearer credential. False on any error. */
+export async function downloadAuthed(path: string, filename: string): Promise<boolean> {
+  try {
+    const response = await rawFetch(path, {}, useAuthStore.getState().accessToken);
+    if (!response.ok) return false;
+    const url = URL.createObjectURL(await response.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    return true;
+  } catch {
+    return false;
+  }
 }

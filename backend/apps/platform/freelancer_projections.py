@@ -74,6 +74,10 @@ def opportunities(user) -> list[dict]:
     """Open opportunities for the provider — sourced from visible client requests / open work."""
     from apps.engagement.models import ClientRequest, RequestStatus
 
+    from . import freelancer_opportunities
+
+    if freelancer_opportunities.enabled():
+        return freelancer_opportunities.feed(user)
     reqs = ClientRequest.objects.filter(status__in=[RequestStatus.MATCHING, RequestStatus.QUOTED])[
         :20
     ]
@@ -140,55 +144,121 @@ def opportunity_action(user, opp_id, action) -> dict:
     }
 
 
+def lead_doc(lead) -> dict:
+    return {
+        "id": str(lead.uuid),
+        "name": lead.name,
+        "company": lead.company,
+        "source": lead.source,
+        "stage": lead.stage,
+        "value": float(lead.value),
+        "nextStep": lead.next_step,
+        "nextStepAt": (lead.next_step_at.isoformat() if lead.next_step_at else ""),
+        "notes": lead.notes or [],
+    }
+
+
+def client_doc(c) -> dict:
+    return {
+        "id": str(c.uuid),
+        "name": c.name,
+        "company": c.company,
+        "since": (c.since.isoformat() if c.since else ""),
+        "projects": c.projects,
+        "lifetimeValue": float(c.lifetime_value),
+        "lastEngagement": c.last_engagement,
+        "satisfaction": c.satisfaction,
+        "risk": c.risk,
+        "paymentStatus": c.payment_status,
+        "notes": c.notes or [],
+    }
+
+
 def leads(user) -> list[dict]:
-    return [
-        {
-            "id": str(lead.uuid),
-            "name": lead.name,
-            "company": lead.company,
-            "source": lead.source,
-            "stage": lead.stage,
-            "value": float(lead.value),
-            "nextStep": lead.next_step,
-            "nextStepAt": (lead.next_step_at.isoformat() if lead.next_step_at else ""),
-            "notes": lead.notes or [],
-        }
-        for lead in Lead.objects.filter(owner_user=user)
-    ]
+    return [lead_doc(lead) for lead in Lead.objects.filter(owner_user=user)]
 
 
 def clients(user) -> list[dict]:
-    return [
-        {
-            "id": str(c.uuid),
-            "name": c.name,
-            "company": c.company,
-            "since": (c.since.isoformat() if c.since else ""),
-            "projects": c.projects,
-            "lifetimeValue": float(c.lifetime_value),
-            "lastEngagement": c.last_engagement,
-            "satisfaction": c.satisfaction,
-            "risk": c.risk,
-            "paymentStatus": c.payment_status,
-            "notes": c.notes or [],
-        }
-        for c in ClientRecord.objects.filter(owner_user=user)
-    ]
+    return [client_doc(c) for c in ClientRecord.objects.filter(owner_user=user)]
+
+
+def _pct(part: int, whole: int):
+    return round(100 * part / whole) if whole else None
 
 
 def analytics(user) -> dict:
+    """Real numbers from the freelancer's own proposals and projects.
+
+    A value is None when there is nothing to measure (no proposals, no projects). The page shows
+    "No data yet" for None. A zero is only returned when zero is the real count.
+    """
+    from datetime import date
+
+    from django.db.models import Count, Q
+
+    from apps.engagement.models import Proposal, ProposalStatus
+
     provider = _provider_for(user)
+
+    counts = Proposal.objects.filter(freelancer=user, sent_at__isnull=False).aggregate(
+        sent=Count("id"),
+        accepted=Count("id", filter=Q(status=ProposalStatus.ACCEPTED)),
+        rejected=Count("id", filter=Q(status=ProposalStatus.REJECTED)),
+    )
+    sent, accepted, rejected = counts["sent"], counts["accepted"], counts["rejected"]
+
+    projects = list(_provider_projects(user)) if provider else []
+    currency = provider.currency if provider else ""
+    same_currency = [p for p in projects if p.currency == currency]
+
+    average = None
+    if same_currency:
+        average = round(sum(float(p.budget_amount) for p in same_currency) / len(same_currency), 2)
+
+    # Paid amount per month, last 6 months, in the provider's own currency only.
+    today = date.today()
+    months = []
+    y, m = today.year, today.month
+    for _ in range(6):
+        months.append((y, m))
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+    months.reverse()
+    totals = {key: 0.0 for key in months}
+    for p in same_currency:
+        if p.started_at and (p.started_at.year, p.started_at.month) in totals:
+            totals[(p.started_at.year, p.started_at.month)] += float(p.paid_amount or 0)
+    revenue = (
+        [{"month": f"{y}-{m:02d}", "value": round(v, 2)} for (y, m), v in totals.items()]
+        if any(v > 0 for v in totals.values())
+        else []
+    )
+
+    funnel = (
+        [
+            {"stage": "Proposals sent", "count": sent},
+            {"stage": "Accepted", "count": accepted},
+            {"stage": "Projects started", "count": len(projects)},
+        ]
+        if sent or projects
+        else []
+    )
+
     return {
-        "revenue": [],
-        "winRatePct": 0,
-        "conversionPct": 0,
-        "averageProject": 0,
-        "retentionPct": provider.repeat_hire_rate if provider else 0,
-        "utilisationPct": 0,
-        "responseTimeHours": 0,
-        "rating": provider.rating if provider else 0,
+        "revenue": revenue,
+        "currency": currency or None,
+        "winRatePct": _pct(accepted, accepted + rejected),
+        "conversionPct": _pct(accepted, sent),
+        "averageProject": average,
+        "retentionPct": (
+            provider.repeat_hire_rate if provider and provider.repeat_hire_rate else None
+        ),
+        "utilisationPct": None,
+        "responseTimeHours": None,
+        "rating": (provider.rating if provider and provider.rating else None),
         "outcomePerformance": [],
-        "funnel": [],
+        "funnel": funnel,
     }
 
 
@@ -214,40 +284,15 @@ def learning(user) -> dict:
 
 
 def launchpad(user) -> dict:
-    return {
-        "applicationStatus": "not_started",
-        "stage": "",
-        "mentor": None,
-        "learningModules": [],
-        "supervisedWork": [],
-        "progression": [],
-        "portfolioEvidence": [],
-    }
+    from . import freelancer_launchpad
+
+    return freelancer_launchpad.state(user)
 
 
 def settings(user) -> dict:
-    provider = _provider_for(user)
-    return {
-        "profile": {
-            "displayName": (provider.name if provider else user.get_full_name()),
-            "headline": (provider.headline if provider else ""),
-            "timezone": "UTC",
-            "languages": [],
-        },
-        "rates": {
-            "hourly": float(provider.hourly_rate_amount or 0) if provider else 0,
-            "minimumProject": 0,
-            "currency": (provider.currency if provider else "USD"),
-        },
-        "notifications": {
-            "newMatches": True,
-            "proposalUpdates": True,
-            "payments": True,
-            "weeklyDigest": True,
-        },
-        "privacy": {"publicProfile": True, "showEarnings": False, "searchable": True},
-        "payouts": {"method": "bank", "schedule": "weekly", "account": ""},
-    }
+    from . import freelancer_settings
+
+    return freelancer_settings.read(user)
 
 
 def agent_reply(user, prompt) -> dict:

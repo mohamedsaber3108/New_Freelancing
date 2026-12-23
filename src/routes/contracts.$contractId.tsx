@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { ContractPanel } from "@/features/contracts/contract-panel";
 import { ContractDetailView } from "@/features/platform/contracts";
 
 export const Route = createFileRoute("/contracts/$contractId")({
@@ -18,5 +19,12 @@ export const Route = createFileRoute("/contracts/$contractId")({
 
 function ContractDetailPage() {
   const { contractId } = Route.useParams();
-  return <ContractDetailView contractId={contractId} />;
+  return (
+    <>
+      <div className="mx-auto max-w-5xl px-4 pt-6">
+        <ContractPanel contractId={contractId} />
+      </div>
+      <ContractDetailView contractId={contractId} />
+    </>
+  );
 }

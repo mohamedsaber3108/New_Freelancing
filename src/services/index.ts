@@ -2,6 +2,7 @@
  * Service layer. UI never talks to the transport directly — only to these.
  * Each function maps 1:1 to a future Django REST endpoint.
  */
+import type { AiRunDescriptor } from "./ai";
 import { apiList, apiRequest } from "./api-client";
 import type {
   ClientRequest,
@@ -14,6 +15,17 @@ import type {
   ProjectWorkspace,
   Workspace,
 } from "@/types/org";
+import type {
+  ApprovalPolicy,
+  ApprovalRequest,
+  BudgetStatus,
+  ConsolidatedInvoice,
+  Membership,
+  PoolEntry,
+  PoolSearchResult,
+  SpendAnalytics,
+} from "@/types/business";
+import type { addBody, PayoutDestination } from "@/features/freelancer/payout-destinations-logic";
 import type { DiscoveryFilters, DiscoveryItem, DiscoveryResponse } from "@/types/discovery";
 import type {
   BookingConfirmation,
@@ -60,8 +72,11 @@ import type {
   DynamicQuote,
   ExtractedBrief,
   FundingResult,
+  IntakeSession,
   InterviewKit,
   MatchCandidate,
+  PaymentLinkView,
+  PaymentStatus,
   ProposalDraft,
   RoutePathId,
   RoutingOption,
@@ -75,11 +90,16 @@ import type {
   CaseStudy,
   ClientRecord,
   Earnings,
+  EarningsSummary,
+  Entitlements,
+  MentorState,
+  ReviewRequest,
   FreelancerAnalytics,
   FreelancerOverview,
   FreelancerProject,
   FreelancerService,
   FreelancerSettings,
+  FreelancerSettingsUpdate,
   GrowthPlan,
   Invoice,
   LaunchpadState,
@@ -87,18 +107,26 @@ import type {
   Lead,
   MatchPreferences,
   Opportunity,
+  PaymentLinkRow,
+  PortfolioImportPreview,
   PortfolioItem,
+  PricingStat,
+  ProfileStrength,
   PricingIntelligence,
   ProposalDoc,
   Reputation,
   Retainer,
+  SavedSearch,
   SkillRecord,
 } from "@/types/freelancer";
 import type {
   AIMemorySettings,
   CalendarData,
+  ChatMessage,
   Conversation,
   ConversationThread,
+  MissedEvents,
+  UnreadCounts,
   DataRoom,
   DocumentsData,
   FinanceOverview,
@@ -177,7 +205,7 @@ export const opportunityService = {
 /* ------------------------------------------------------------------ */
 
 export const authService = {
-  login: (payload: { email: string; password: string; remember?: boolean }) =>
+  login: (payload: { email: string; password: string; remember?: boolean; otp?: string }) =>
     apiRequest<Session>("/auth/login", { method: "POST", body: payload }),
   register: (payload: {
     intent: Intent;
@@ -275,9 +303,14 @@ export const discoveryService = {
 
 export const engagementService = {
   analyze: (payload: { text: string; attachments: number }) =>
-    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn }>("/engagement/analyze", {
+    apiRequest<{ brief: ExtractedBrief; turn: DiscoveryTurn; ai?: AiRunDescriptor; session?: IntakeSession }>(
+      "/engagement/analyze",
+      { method: "POST", body: payload },
+    ),
+  claim: (claimKey: string) =>
+    apiRequest<{ claimed: boolean; sessionId: string }>("/engagement/claim", {
       method: "POST",
-      body: payload,
+      body: { claimKey },
     }),
   reply: (payload: { text: string; turnIndex: number }) =>
     apiRequest<DiscoveryTurn>("/engagement/reply", { method: "POST", body: payload }),
@@ -316,7 +349,49 @@ export const engagementService = {
     engagement: string;
     amount: number;
     currency: string;
+    /** Mobile number the payment provider requires. Only used when paying through a provider. */
+    phone?: string;
   }) => apiRequest<FundingResult>("/engagement/fund", { method: "POST", body: payload }),
+};
+
+/* ------------------------------------------------------------------ */
+/* Payments and escrow (spec 06)                                       */
+/* ------------------------------------------------------------------ */
+
+export const paymentService = {
+  /** Payout accounts of the signed-in user. A new one is held before it can be used. */
+  payoutDestinations: () =>
+    apiRequest<{ results: PayoutDestination[] }>("/finance/payout-destinations"),
+  /** Needs a step-up: the transport asks for the password and retries once. */
+  addPayoutDestination: (body: ReturnType<typeof addBody>) =>
+    apiRequest<PayoutDestination>("/finance/payout-destinations", { method: "POST", body }),
+  /** Switches payouts to a held account once its hold is over. Needs a step-up. */
+  confirmPayoutDestination: (id: string) =>
+    apiRequest<unknown>(`/finance/payout-destinations/${id}/confirm`, { method: "POST" }),
+  intentStatus: (intentId: string) =>
+    apiRequest<PaymentStatus>(`/finance/payment-intents/${intentId}`),
+  /** MPGS return page: sends the gateway's resultIndicator. The server compares it and asks the
+   * gateway itself before it settles anything. */
+  confirmPayment: (intentId: string, resultIndicator: string) =>
+    apiRequest<{ intentId: string; status: PaymentStatus["status"]; outcome: string }>(
+      `/finance/intents/${intentId}/confirm`,
+      { method: "POST", body: { resultIndicator } },
+    ),
+  fundMilestone: (payload: { milestoneId: string; phone?: string }) =>
+    apiRequest<FundingResult>("/finance/milestones/fund", { method: "POST", body: payload }),
+  requestChanges: (payload: { milestoneId: string }) =>
+    apiRequest<{ milestoneId: string; state: string }>("/finance/milestones/request-changes", {
+      method: "POST",
+      body: payload,
+    }),
+  paymentLink: (token: string) => apiRequest<PaymentLinkView>(`/finance/payment-links/${token}`),
+  payLink: (token: string, payload: { phone?: string; email?: string }) =>
+    apiRequest<{ intentId: string; status: string; checkout: FundingResult["checkout"] }>(
+      `/finance/payment-links/${token}/pay`,
+      { method: "POST", body: payload },
+    ),
+  linkStatus: (intentId: string) =>
+    apiRequest<{ status: PaymentStatus["status"] }>(`/finance/payment-links/status/${intentId}`),
 };
 
 /* ------------------------------------------------------------------ */
@@ -362,8 +437,80 @@ export const freelancerService = {
   retainers: () => apiList<Retainer>("/freelancer/retainers"),
   launchpad: () => apiRequest<LaunchpadState>("/freelancer/launchpad"),
   settings: () => apiRequest<FreelancerSettings>("/freelancer/settings"),
+  saveSettings: (payload: FreelancerSettingsUpdate) =>
+    apiRequest<FreelancerSettings>("/freelancer/settings", { method: "PATCH", body: payload }),
   ask: (payload: { prompt: string }) =>
     apiRequest<AgentMessage>("/freelancer/agent", { method: "POST", body: payload }),
+
+  /* Growth OS (Spec 10) */
+  profileStrength: () => apiRequest<ProfileStrength>("/freelancer/profile-strength"),
+  entitlements: () => apiRequest<Entitlements>("/freelancer/entitlements"),
+  proSubscribe: (interval: string) =>
+    apiRequest<Entitlements>("/freelancer/pro/subscribe", { method: "POST", body: { interval } }),
+  proCancel: () => apiRequest<Entitlements>("/freelancer/pro/cancel", { method: "POST" }),
+  proProfileUrl: (slug: string) =>
+    apiRequest<{ slug: string; previous: string }>("/freelancer/pro/profile-url", {
+      method: "POST",
+      body: { slug },
+    }),
+  reviewState: () => apiRequest<{ state: MentorState }>("/freelancer/review-requests"),
+  requestReview: (proposalId: string) =>
+    apiRequest<ReviewRequest>("/freelancer/review-requests", { method: "POST", body: { proposalId } }),
+  reviewQueue: () => apiRequest<{ results: ReviewRequest[] }>("/freelancer/review-queue"),
+  answerReview: (id: string, comment: string) =>
+    apiRequest<ReviewRequest>(`/freelancer/review-queue/${id}/answer`, {
+      method: "POST",
+      body: { comment },
+    }),
+  savedSearches: () => apiList<SavedSearch>("/freelancer/saved-searches"),
+  saveSearch: (payload: Pick<SavedSearch, "name" | "filters" | "alertMode">) =>
+    apiRequest<SavedSearch>("/freelancer/saved-searches", { method: "POST", body: payload }),
+  updateSavedSearch: (id: string, payload: Partial<Pick<SavedSearch, "active" | "alertMode">>) =>
+    apiRequest<SavedSearch>(`/freelancer/saved-searches/${id}`, { method: "PATCH", body: payload }),
+  deleteSavedSearch: (id: string) =>
+    apiRequest<{ deleted: boolean }>(`/freelancer/saved-searches/${id}`, { method: "DELETE" }),
+  pricingStats: (requestId: string) =>
+    apiRequest<PricingStat>("/freelancer/pricing-stats", { query: { requestId } }),
+  importPortfolio: (payload: { url: string; save: boolean }) =>
+    apiRequest<PortfolioImportPreview | PortfolioItem>("/freelancer/portfolio/import", {
+      method: "POST",
+      body: payload,
+    }),
+  createDraftProposal: (payload: {
+    requestId: string;
+    coverLetter: string;
+    price?: string;
+    currency?: string;
+    timeline?: string;
+  }) => apiRequest<ProposalDoc>("/freelancer/proposals", { method: "POST", body: payload }),
+  saveLead: (id: string | null, payload: Record<string, unknown>) =>
+    id
+      ? apiRequest<Lead>(`/freelancer/leads/${id}`, { method: "PATCH", body: payload })
+      : apiRequest<Lead>("/freelancer/leads/create", { method: "POST", body: payload }),
+  deleteLead: (id: string) => apiRequest<{ deleted: boolean }>(`/freelancer/leads/${id}`, { method: "DELETE" }),
+  saveClient: (id: string | null, payload: Record<string, unknown>) =>
+    id
+      ? apiRequest<ClientRecord>(`/freelancer/clients/${id}`, { method: "PATCH", body: payload })
+      : apiRequest<ClientRecord>("/freelancer/clients/create", { method: "POST", body: payload }),
+  deleteClient: (id: string) => apiRequest<{ deleted: boolean }>(`/freelancer/clients/${id}`, { method: "DELETE" }),
+  earningsSummary: () => apiRequest<EarningsSummary>("/freelancer/earnings/summary"),
+  earningsCsv: (year: number) =>
+    apiRequest<{ filename: string; csv: string }>("/freelancer/earnings/export", {
+      query: { year, format: "json" },
+    }),
+  paymentLinks: () => apiRequest<{ results: PaymentLinkRow[] }>("/finance/payment-links"),
+  createPaymentLink: (payload: { title: string; amount: string; description?: string; clientEmail?: string }) =>
+    apiRequest<PaymentLinkRow>("/finance/payment-links", { method: "POST", body: payload }),
+  /** Invoice a client who has no account (Spec 10 task 9). Returns the invoice and its payment link. */
+  createOffPlatformInvoice: (payload: {
+    clientName: string;
+    title: string;
+    amount: string;
+    clientEmail?: string;
+    description?: string;
+    dueDate?: string;
+  }) =>
+    apiRequest<{ invoice: Invoice; link: PaymentLinkRow }>("/freelancer/invoices", { method: "POST", body: payload }),
 };
 
 /* ------------------------------ operational OS ----------------------------- */
@@ -390,11 +537,79 @@ export const orgService = {
   procurement: () => apiRequest<Procurement>("/org/procurement"),
 };
 
+/* ------------------------- Business OS (Spec 11 req 4) ------------------------ */
+
+const orgPath = (org: string) => `/organizations/${encodeURIComponent(org)}`;
+
+export const businessService = {
+  memberships: () => apiList<Membership>("/memberships"),
+  policies: (org: string) =>
+    apiRequest<{ results: ApprovalPolicy[] }>(`/organizations/${encodeURIComponent(org)}/approval-policies`),
+  createPolicy: (org: string, body: { threshold: string; currency: string; approverRoles: string[] }) =>
+    apiRequest<ApprovalPolicy>(`/organizations/${encodeURIComponent(org)}/approval-policies`, { method: "POST", body }),
+  disablePolicy: (org: string, id: string) =>
+    apiRequest<null>(`/organizations/${encodeURIComponent(org)}/approval-policies/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  approvals: (org: string) =>
+    apiRequest<{ results: ApprovalRequest[] }>(`/organizations/${encodeURIComponent(org)}/approvals`),
+  approve: (id: string, note: string) =>
+    apiRequest<ApprovalRequest>(`/approvals/${encodeURIComponent(id)}/approve`, { method: "POST", body: { note } }),
+  reject: (id: string, note: string) =>
+    apiRequest<ApprovalRequest>(`/approvals/${encodeURIComponent(id)}/reject`, { method: "POST", body: { note } }),
+  budgets: (org: string) =>
+    apiRequest<{ results: BudgetStatus[] }>(`/organizations/${encodeURIComponent(org)}/budgets`),
+  createBudget: (
+    org: string,
+    body: { name: string; amount: string; currency: string; period: string; alertPct: number; hardStop: boolean },
+  ) => apiRequest<BudgetStatus>(`/organizations/${encodeURIComponent(org)}/budgets`, { method: "POST", body }),
+  spend: (org: string) => apiRequest<SpendAnalytics>(`/organizations/${encodeURIComponent(org)}/spend`),
+  pool: (org: string) => apiRequest<{ results: PoolEntry[] }>(`/organizations/${encodeURIComponent(org)}/private-pool`),
+  addToPool: (org: string, body: { providerId: string; tags: string[] }) =>
+    apiRequest<PoolEntry>(`/organizations/${encodeURIComponent(org)}/private-pool`, { method: "POST", body }),
+  removeFromPool: (org: string, id: string) =>
+    apiRequest<null>(`/organizations/${encodeURIComponent(org)}/private-pool/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  poolSearch: (org: string, q: string) =>
+    apiRequest<{ results: PoolSearchResult[]; poolSize: number }>(
+      `/organizations/${encodeURIComponent(org)}/private-pool/search`,
+      { query: { q } },
+    ),
+  consolidatedInvoice: (org: string, year: number, month: number) =>
+    apiRequest<ConsolidatedInvoice>(`/finance/org/${encodeURIComponent(org)}/consolidated-invoice`, {
+      query: { year: String(year), month: String(month) },
+    }),
+};
+
+/** CSV paths, fetched with the session credential (see http-transport downloadAuthed). */
+export const businessDownloads = {
+  spendCsv: (org: string) => `${orgPath(org)}/spend.csv`,
+  invoiceCsv: (org: string, year: number, month: number) =>
+    `/finance/org/${encodeURIComponent(org)}/consolidated-invoice?year=${year}&month=${month}&export=csv`,
+};
+
 /* --------------------------- shared platform layer ------------------------- */
 
 export const platformService = {
   conversations: () => apiList<Conversation>("/platform/conversations"),
-  thread: (id: string) => apiRequest<ConversationThread>(`/platform/thread/${id}`),
+  thread: (id: string, query?: { before?: number; limit?: number }) =>
+    apiRequest<ConversationThread>(`/platform/thread/${id}`, query ? { query } : {}),
+  postMessage: (id: string, payload: { body: string; replyTo?: string; attachments?: string[] }) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}`, { method: "POST", body: payload }),
+  editMessage: (id: string, messageId: string, body: string) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}/messages/${messageId}`, {
+      method: "PATCH",
+      body: { body },
+    }),
+  deleteMessage: (id: string, messageId: string) =>
+    apiRequest<ChatMessage>(`/platform/thread/${id}/messages/${messageId}`, { method: "DELETE" }),
+  /** What a reconnecting client missed in one conversation (Spec 07). */
+  missed: (conversation: string, afterSeq: number, since?: string) =>
+    apiRequest<MissedEvents>("/realtime/missed", {
+      query: { conversation, after_seq: afterSeq, ...(since ? { since } : {}) },
+    }),
+  unread: () => apiRequest<UnreadCounts>("/platform/unread"),
   notifications: () => apiList<PlatformNotification>("/platform/notifications"),
   updateNotification: (payload: { id: string; read?: boolean; archived?: boolean }) =>
     apiRequest<PlatformNotification>("/platform/notification-update", { method: "POST", body: payload }),

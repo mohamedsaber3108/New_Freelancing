@@ -37,9 +37,15 @@ case "$ROLE" in
       --bind 0.0.0.0:8000 --workers "${GUNICORN_WORKERS:-3}" \
       --timeout "${GUNICORN_TIMEOUT:-60}" --access-logfile - --error-logfile -
     ;;
+  asgi)
+    # WebSocket service (Spec 07). Migrations are run by `web`; this role never migrates.
+    wait_for_db
+    exec daphne -b 0.0.0.0 -p 8001 --proxy-headers --access-log - config.asgi:application
+    ;;
   worker)
     wait_for_db
-    exec celery -A config worker -l info --concurrency "${CELERY_CONCURRENCY:-4}"
+    exec celery -A config worker -l info -Q "${CELERY_QUEUES:-critical,default,ai,bulk}" \
+      --concurrency "${CELERY_CONCURRENCY:-4}"
     ;;
   beat)
     wait_for_db

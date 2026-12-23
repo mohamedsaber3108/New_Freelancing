@@ -8,10 +8,15 @@ ENV NITRO_PRESET=node-server \
     # Use the real backend API via same-origin /api/v1 (nginx proxies it). No IP baked in.
     VITE_USE_REAL_API=true
 
-# Install deps (package.json + lock). Uses npm; peer deps resolved (react pinned ~19.2).
-COPY package.json ./
-COPY bun.lock ./
-RUN npm install --no-audit --no-fund --legacy-peer-deps
+# Install exactly the versions in package-lock.json (reviewed with the 7-day rule).
+# .npmrc carries legacy-peer-deps, the rule the lockfile was resolved with.
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --no-audit --no-fund
+
+# Release name for the browser error reports (src/lib/sentry.ts, vite.config.ts read it).
+# Passed from docker-compose.yml (GIT_SHA); "unknown" when the build is run by hand.
+ARG VITE_GIT_SHA=unknown
+ENV VITE_GIT_SHA=${VITE_GIT_SHA}
 
 # Build the SSR bundle.
 COPY . .
@@ -30,4 +35,8 @@ RUN useradd --create-home --uid 10002 appuser && chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 3000
+
+# Any HTTP response from the SSR server means the process is up and serving.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/').then(()=>process.exit(0),()=>process.exit(1))"
 CMD ["node", ".output/server/index.mjs"]

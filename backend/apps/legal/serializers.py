@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import (
@@ -88,9 +89,19 @@ class CookiePreferenceSerializer(serializers.ModelSerializer):
 
 
 class MarketingPreferenceSerializer(serializers.ModelSerializer):
+    # Read only. The screen hides the WhatsApp switch while this is False (spec 15 task 7).
+    whatsappEnabled = serializers.SerializerMethodField()
+
     class Meta:
         model = MarketingPreference
-        fields = ["email", "sms", "push", "partner", "suppressed"]
+        fields = ["email", "sms", "push", "partner", "whatsapp", "suppressed", "whatsappEnabled"]
+        read_only_fields = ["whatsappEnabled"]
+
+    @extend_schema_field(serializers.BooleanField())
+    def get_whatsappEnabled(self, obj) -> bool:  # noqa: N802 - the JSON name is camelCase
+        from django.conf import settings
+
+        return bool(settings.WHATSAPP_ENABLED and settings.LIFECYCLE_WHATSAPP_ENABLED)
 
 
 class PrivacyRequestSerializer(serializers.ModelSerializer):

@@ -283,7 +283,7 @@ class SkillRecordSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "level", "verified", "demandIndex", "ratePremiumPct", "evidence"]
 
     def get_verified(self, obj) -> bool:
-        return obj.is_verified
+        return any(e.verified for e in obj.evidence.all())
 
     def get_evidence(self, obj) -> list[str]:
         return [e.label for e in obj.evidence.all()]
@@ -304,7 +304,10 @@ class PortfolioItemSerializer(serializers.ModelSerializer):
             "outcomes",
             "verified",
             "year",
+            "source_url",
+            "source_kind",
         ]
+        read_only_fields = ["source_url", "source_kind"]
 
 
 class CaseStudyFreelancerSerializer(serializers.ModelSerializer):
@@ -326,8 +329,14 @@ class CaseStudyFreelancerSerializer(serializers.ModelSerializer):
 
 
 class AvailabilityPlanSerializer(serializers.ModelSerializer):
+    def get_committedHours(self, obj) -> int:
+        """Read from the live commitments, not the stored column."""
+        from . import capacity
+
+        return capacity.committed_hours(obj.provider)
+
     hoursPerWeek = serializers.IntegerField(source="hours_per_week")
-    committedHours = serializers.IntegerField(source="committed_hours")
+    committedHours = serializers.SerializerMethodField()
     preferredEngagements = serializers.ListField(source="preferred_engagements")
     blockedDates = serializers.ListField(source="blocked_dates")
 

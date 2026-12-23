@@ -184,5 +184,17 @@ schema_change() {
 # Check out a commit and rebuild/restart the stack.
 apply_sha() {
   # && so that a failed checkout never builds the old tree, even when the caller uses `if`.
-  git -C "$REPO_DIR" checkout --detach "$1" && compose up -d --build
+  # --remove-orphans stops and removes containers of services that no longer exist (the old
+  # single `worker`). It never touches volumes.
+  git -C "$REPO_DIR" checkout --detach "$1" && compose up -d --build --remove-orphans \
+    && restart_edge
+}
+
+# nginx resolves the names in `upstream` blocks (frontend, web, asgi) once, when it starts. A
+# service that compose re-creates gets a new address, and a running nginx keeps the old one:
+# every page returns 502 while /health/ still works (seen on 2026-12-22, frontend re-created
+# and nginx left running for 13 days). So nginx is restarted after every `up`. A restart keeps
+# the container and its volumes and drops no data; it takes about one second.
+restart_edge() {
+  compose restart nginx
 }

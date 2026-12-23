@@ -14,15 +14,18 @@ from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import AccountStatus
 from apps.core import audit
+from apps.core.catalog_cache import CachedCatalogListMixin
 from apps.core.events import emit
 
 from . import capacity as cap
 from . import scoring
 from .models import (
+    Availability,
     AvailabilityPlan,
     CaseStudy,
     PortfolioItem,
@@ -53,7 +56,7 @@ def _discoverable():
 
 
 @extend_schema(tags=["talent"], responses={200: ProviderCardSerializer(many=True)})
-class ProviderListView(ListAPIView):
+class ProviderListView(CachedCatalogListMixin, ListAPIView):
     """Public talent discovery (frontend talentService.list → /providers)."""
 
     serializer_class = ProviderCardSerializer
@@ -143,6 +146,57 @@ class FreelancerPortfolioView(APIView):
         return Response({"count": len(data), "next": None, "previous": None, "results": data})
 
 
+@extend_schema(
+    tags=["talent"],
+    request=inline_serializer(
+        name="PortfolioImportRequest",
+        fields={"url": drf.CharField(max_length=500), "save": drf.BooleanField(required=False)},
+    ),
+    responses={200: OpenApiResponse(description="Preview"), 201: PortfolioItemSerializer},
+)
+class FreelancerPortfolioImportView(APIView):
+    """Preview (save=false) or create a portfolio item from a public link. Off by default."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "portfolio_import"
+
+    def post(self, request):
+        from django.conf import settings
+        from rest_framework.exceptions import APIException, NotFound, ValidationError
+
+        from . import importers
+
+        if not getattr(settings, "PORTFOLIO_IMPORT_ENABLED", False):
+            raise NotFound("Portfolio import is not enabled.")
+        provider = _caller_provider(request.user)
+        if provider is None:
+            raise ValidationError({"detail": "Create your provider profile first."})
+        data = request.data if isinstance(request.data, dict) else {}
+        url = data.get("url")
+        try:
+            if data.get("save") is True:
+                item, created = importers.import_item(provider, url)
+                if created:
+                    audit.record(
+                        "portfolio.imported",
+                        resource_type="portfolio_item",
+                        resource_id=str(item.uuid),
+                        after={"kind": item.source_kind},
+                        ip=request.META.get("REMOTE_ADDR"),
+                    )
+                return Response(
+                    PortfolioItemSerializer(item).data,
+                    status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+                )
+            return Response(importers.preview(url))
+        except importers.ImportRefused as exc:
+            err = APIException(detail=str(exc))
+            err.status_code = 422
+            err.default_code = f"IMPORT_{exc.code.upper()}"  # stable code for the client
+            raise err from None
+
+
 @extend_schema(tags=["talent"], responses={200: CaseStudyFreelancerSerializer(many=True)})
 class FreelancerCaseStudiesView(APIView):
     permission_classes = [IsAuthenticated]
@@ -172,16 +226,10 @@ class FreelancerAvailabilityView(APIView):
         if provider is None:
             return Response({"detail": "No provider profile."}, status=status.HTTP_404_NOT_FOUND)
         plan, _ = AvailabilityPlan.objects.get_or_create(provider=provider)
-        mapping = {
-            "hoursPerWeek": "hours_per_week",
-            "committedHours": "committed_hours",
-            "preferredEngagements": "preferred_engagements",
-            "blockedDates": "blocked_dates",
-        }
-        for k, v in request.data.items():
-            field = mapping.get(k, k)
-            if hasattr(plan, field):
-                setattr(plan, field, v)
+        data = request.data if isinstance(request.data, dict) else {}
+        clean = _clean_availability(data)
+        for field, value in clean.items():
+            setattr(plan, field, value)
         plan.save()
         audit.record(
             "talent.availability.updated", resource_type="provider", resource_id=str(provider.uuid)
@@ -219,10 +267,61 @@ class FreelancerCapacityView(APIView):
                 "utilisationPct": util,
                 "overbooked": cap.committed_hours(provider) > cap.weekly_capacity(provider),
                 "workload": workload,
-                "forecast": [],
+                "forecast": cap.forecast(provider),
                 "advice": (["You are near full capacity."] if util >= 80 else []),
             }
         )
+
+
+def _clean_availability(data: dict) -> dict:
+    """Only the plan's own fields, each checked. Vacations are {from, to, label} date ranges."""
+    from datetime import date
+
+    from rest_framework.exceptions import ValidationError
+
+    out: dict = {}
+    if "status" in data:
+        if data["status"] not in {c.value for c in Availability}:
+            raise ValidationError({"status": "Choose a valid status."})
+        out["status"] = data["status"]
+    if "hoursPerWeek" in data:
+        hours = data["hoursPerWeek"]
+        if isinstance(hours, bool) or not isinstance(hours, int) or not 0 <= hours <= 168:
+            raise ValidationError({"hoursPerWeek": "Enter whole hours from 0 to 168."})
+        out["hours_per_week"] = hours
+    if "timezone" in data:
+        if not isinstance(data["timezone"], str) or len(data["timezone"]) > 64:
+            raise ValidationError({"timezone": "Enter a time zone name."})
+        out["timezone"] = data["timezone"]
+    if "vacations" in data:
+        rows = data["vacations"]
+        if not isinstance(rows, list) or len(rows) > 24:
+            raise ValidationError({"vacations": "Send a list of at most 24 ranges."})
+        clean = []
+        for row in rows:
+            try:
+                start = date.fromisoformat(str(row["from"]))
+                end = date.fromisoformat(str(row["to"]))
+            except (KeyError, TypeError, ValueError):
+                raise ValidationError(
+                    {"vacations": "Each range needs from and to dates."}
+                ) from None
+            if end < start:
+                raise ValidationError({"vacations": "A range cannot end before it starts."})
+            clean.append(
+                {
+                    "from": start.isoformat(),
+                    "to": end.isoformat(),
+                    "label": str(row.get("label") or "")[:80],
+                }
+            )
+        out["vacations"] = clean
+    for key, field in (("weekly", "weekly"), ("preferredEngagements", "preferred_engagements")):
+        if key in data:
+            if not isinstance(data[key], list) or len(data[key]) > 50:
+                raise ValidationError({key: "Send a list."})
+            out[field] = data[key]
+    return out
 
 
 def _empty_availability():

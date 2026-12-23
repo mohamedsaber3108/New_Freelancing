@@ -1,7 +1,7 @@
 import { PageHero, Section } from "@/components/marketing/page-kit";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
-import { legalDocuments } from "@/features/marketing/content";
+import { legalDocuments } from "@/features/marketing/legal-documents";
 import { useLegalDocument } from "@/hooks/use-legal-document";
 
 export function LegalPage({ docKey }: { docKey: keyof typeof legalDocuments }) {

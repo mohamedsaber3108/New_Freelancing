@@ -9,10 +9,14 @@ idempotent (at-least-once delivery). See 07_EVENTS_AND_WORKFLOWS_PLAN.
 
 from __future__ import annotations
 
+import logging
+
 from django.db import IntegrityError, transaction
 
 from .context import get_correlation_id, get_tenant_context
 from .models import InboxEvent, OutboxEvent
+
+logger = logging.getLogger("usam")
 
 
 def emit(
@@ -27,7 +31,7 @@ def emit(
 ) -> OutboxEvent:
     """Persist a domain event to the outbox within the current transaction."""
     tenant = get_tenant_context()
-    return OutboxEvent.objects.create(
+    event = OutboxEvent.objects.create(
         event_type=event_type,
         event_version=event_version,
         aggregate_type=aggregate_type,
@@ -41,6 +45,18 @@ def emit(
         payload=payload or {},
         metadata=metadata or {},
     )
+    transaction.on_commit(lambda: _enqueue_dispatch(event.pk))
+    return event
+
+
+def _enqueue_dispatch(event_pk) -> None:
+    """Publish right after commit. A failure here is fine: the beat sweeper picks the event up."""
+    try:
+        from apps.engine.tasks import dispatch_event
+
+        dispatch_event.apply_async([event_pk], queue="default")
+    except Exception:  # noqa: BLE001
+        logger.warning("outbox enqueue failed for event %s; sweeper will publish it", event_pk)
 
 
 def already_processed(event_id, consumer_name: str) -> bool:

@@ -1,9 +1,11 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
 import { Panel, StatCard } from "@/design-system/primitives";
+import { LeadControls, NewLeadForm } from "@/features/freelancer/crm-forms";
 import { Bullets, FreelancerShell, Section, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerClients, useInvoices, useFreelancerProjects, useLeads } from "@/hooks/use-freelancer";
 
@@ -53,17 +55,21 @@ function CrmPage() {
           {(data) => (
             <StatCard
               label="Awaiting payment"
-              value={money(
-                data.results.filter((inv) => inv.status !== "paid").reduce((sum, inv) => sum + inv.amount, 0),
-              )}
+              value={<MoneyAmount amount={data.results.filter((inv) => inv.status !== "paid").reduce((sum, inv) => sum + inv.amount, 0)} currency="USD" maximumFractionDigits={0} />}
               tone="warning"
             />
           )}
         </AsyncState>
       </div>
 
+      <NewLeadForm />
+
       <Section title="Pipeline" description="Drag-free and honest: every lead has one next step.">
-        <AsyncState query={leads} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
+        <AsyncState
+          query={leads}
+          skeleton={<GridSkeleton count={3} />}
+          isEmpty={(d) => d.results.length === 0}
+        >
           {(data) => (
             <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
               {stages.map((stage) => {
@@ -83,11 +89,12 @@ function CrmPage() {
                         <Panel key={lead.id} padding="sm" className="space-y-2">
                           <p className="text-sm font-medium">{lead.name}</p>
                           <p className="text-xs text-muted-foreground">{lead.company}</p>
-                          <p className="text-sm font-semibold">{money(lead.value)}</p>
+                          <p className="text-sm font-semibold"><MoneyAmount amount={lead.value} currency={"USD"} maximumFractionDigits={0} /></p>
                           <p className="text-xs text-muted-foreground">
                             Next: {lead.nextStep} · {lead.nextStepAt}
                           </p>
-                          <Bullets items={lead.notes.slice(0, 2)} />
+                          <Bullets items={lead.notes.slice(-2)} />
+                          <LeadControls lead={lead} />
                         </Panel>
                       ))
                     )}
@@ -127,7 +134,7 @@ function CrmPage() {
                   <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                     <span className="font-medium">{invoice.number}</span>
                     <span className="text-muted-foreground">{invoice.client}</span>
-                    <span>{money(invoice.amount, invoice.currency)}</span>
+                    <span><MoneyAmount amount={invoice.amount} currency={invoice.currency} maximumFractionDigits={0} /></span>
                     <span className="text-muted-foreground">Due {invoice.dueAt}</span>
                     <StatusPill status={invoice.status} />
                   </li>

@@ -1,0 +1,90 @@
+{
+  "generated": "2026-12-15",
+  "note": "Baseline = deterministic answers, no model. floor = the score the baseline must not fall under in CI. A model must reach the engine's eval_threshold.",
+  "engines": [
+    {
+      "engine": "brief.extract",
+      "cases": 50,
+      "arabic_cases": 30,
+      "baseline_score": 0.82,
+      "floor": 0.82
+    },
+    {
+      "engine": "brief.clarify",
+      "cases": 50,
+      "arabic_cases": 25,
+      "baseline_score": 0.98,
+      "floor": 0.98
+    },
+    {
+      "engine": "route.explain",
+      "cases": 50,
+      "arabic_cases": 24,
+      "baseline_score": 1.0,
+      "floor": 1.0
+    },
+    {
+      "engine": "scope.blueprint",
+      "cases": 50,
+      "arabic_cases": 19,
+      "baseline_score": 0.98,
+      "floor": 0.98
+    },
+    {
+      "engine": "match.explain",
+      "cases": 50,
+      "arabic_cases": 22,
+      "baseline_score": 1.0,
+      "floor": 1.0
+    },
+    {
+      "engine": "proposal.draft",
+      "cases": 50,
+      "arabic_cases": 15,
+      "baseline_score": 1.0,
+      "floor": 1.0
+    },
+    {
+      "engine": "contract.draft",
+      "cases": 50,
+      "arabic_cases": 17,
+      "baseline_score": 0.98,
+      "floor": 0.98
+    },
+    {
+      "engine": "progress.digest",
+      "cases": 50,
+      "arabic_cases": 21,
+      "baseline_score": 1.0,
+      "floor": 1.0
+    },
+    {
+      "engine": "dispute.summarise",
+      "cases": 50,
+      "arabic_cases": 19,
+      "baseline_score": 1.0,
+      "floor": 1.0
+    },
+    {
+      "engine": "moderation.screen",
+      "cases": 50,
+      "arabic_cases": 20,
+      "baseline_score": 0.98,
+      "floor": 0.98
+    },
+    {
+      "engine": "vetting.score",
+      "cases": 50,
+      "arabic_cases": 49,
+      "baseline_score": 0.98,
+      "floor": 0.98
+    },
+    {
+      "engine": "meeting.recap",
+      "cases": 50,
+      "arabic_cases": 25,
+      "baseline_score": 0.84,
+      "floor": 0.84
+    }
+  ]
+}

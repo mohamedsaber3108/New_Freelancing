@@ -28,6 +28,8 @@ import {
 import type { MessageKey } from "@/i18n/messages";
 import type { Permission, Role } from "@/types";
 
+import { filterNavGroups, isLinkable } from "./visibility";
+
 export type PublicPath =
   | "/"
   | "/explore"
@@ -257,7 +259,7 @@ const enterpriseNav: NavGroup[] = [
 ];
 
 /** Legacy generic workspace nav, used when a role has no dedicated OS. */
-export const workspaceNav: NavGroup[] = [
+export const workspaceNav: NavGroup[] = filterNavGroups([
   {
     id: "work",
     label: "Work",
@@ -287,17 +289,17 @@ export const workspaceNav: NavGroup[] = [
       { id: "settings", labelKey: "workspace.settings", icon: Settings, to: "/settings" },
     ],
   },
-];
+] as NavGroup[]);
 
 /** Role-aware navigation: the signed-in experience adapts to who you are. */
 export const roleNav: Record<Role, NavGroup[]> = {
   guest: workspaceNav,
-  individual_client: clientNav,
-  freelancer: freelancerNav,
-  business_owner: businessNav,
-  business_member: businessNav,
-  enterprise_admin: enterpriseNav,
-  platform_admin: enterpriseNav,
+  individual_client: filterNavGroups(clientNav),
+  freelancer: filterNavGroups(freelancerNav),
+  business_owner: filterNavGroups(businessNav),
+  business_member: filterNavGroups(businessNav),
+  enterprise_admin: filterNavGroups(enterpriseNav),
+  platform_admin: filterNavGroups(enterpriseNav),
 };
 
 /** Public navigation — discovery only. Never authenticated-only surfaces. */
@@ -308,15 +310,7 @@ export const publicNav: { label: string; to: AppPath }[] = [
   { label: "Services", to: "/services" },
   { label: "How It Works", to: "/how-it-works" },
   { label: "For Business", to: "/for-business" },
-];
+].filter((i) => isLinkable(i.to)) as { label: string; to: AppPath }[];
 
-/** Role-scoped landing surface, used by protected routes after sign-in. */
-export const roleHome: Record<Role, AppPath> = {
-  guest: "/",
-  individual_client: "/client",
-  freelancer: "/freelancer",
-  business_owner: "/business",
-  business_member: "/business",
-  enterprise_admin: "/enterprise",
-  platform_admin: "/workspace",
-};
+// In its own module so the public navbar can import it without the role menus and their icons.
+export { roleHome } from "./role-home";

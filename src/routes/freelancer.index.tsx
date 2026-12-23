@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, CalendarClock, Sparkles } from "lucide-react";
 
@@ -16,7 +17,9 @@ import {
   Section,
   money,
 } from "@/features/freelancer/kit";
+import { PlanPanel, ProfileStrengthCard } from "@/features/freelancer/growth";
 import { useFreelancerOverview } from "@/hooks/use-freelancer";
+import { IS_MOCK_TRANSPORT } from "@/services/api-client";
 
 export const Route = createFileRoute("/freelancer/")({
   head: () =>
@@ -56,6 +59,11 @@ function FreelancerDashboard() {
               </Badge>
             </Panel>
 
+            <div className="grid gap-6 lg:grid-cols-2">
+              <ProfileStrengthCard />
+              <PlanPanel />
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {data.metrics.map((metric) => (
                 <StatCard
@@ -78,7 +86,7 @@ function FreelancerDashboard() {
                         <div className="flex justify-between text-xs text-muted-foreground">
                           <span>{row.month}</span>
                           <span>
-                            {money(row.earned)} earned · {money(row.pipeline)} pipeline
+                            <MoneyAmount amount={row.earned} currency={"USD"} maximumFractionDigits={0} /> earned · <MoneyAmount amount={row.pipeline} currency={"USD"} maximumFractionDigits={0} /> pipeline
                           </span>
                         </div>
                         <div className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-muted">
@@ -185,10 +193,12 @@ function FreelancerDashboard() {
                     ))}
                   </div>
                 </Section>
-                <Panel variant="muted" className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                  This workspace uses demonstration data. No money moves and nothing is sent to a client in this phase.
-                </Panel>
+                {IS_MOCK_TRANSPORT ? (
+                  <Panel variant="muted" className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+                    This workspace uses demonstration data. No money moves and nothing is sent to a client in this phase.
+                  </Panel>
+                ) : null}
               </div>
             </div>
           </div>

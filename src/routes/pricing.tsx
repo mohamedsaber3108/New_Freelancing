@@ -1,52 +1,44 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { motion } from "motion/react";
 
 import { CTABanner, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { faqPageJsonLd } from "@/components/seo/json-ld";
 import { pricingPlans } from "@/features/marketing/content";
-import { fadeUp, stagger } from "@/animations/presets";
+import { pricingFaqs } from "@/features/marketing/pricing-faqs";
 import { PublicShell } from "@/layouts/public-shell";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion/reveal";
 
 export const Route = createFileRoute("/pricing")({
   head: () =>
     meta(
-      "Pricing — you pay for outcomes, not for access",
-      "Free to start, a business plan for teams running several engagements, and negotiated enterprise terms.",
+      "Pricing — fees shown on the quote before you fund",
+      "Free to browse and scope. The quote shows the platform fee and taxes before you fund. Business and enterprise terms on request.",
+      { path: "/pricing", jsonLd: faqPageJsonLd(pricingFaqs) ?? [] },
     ),
   component: PricingPage,
 });
-
-const faqs = [
-  { q: "When am I charged?", a: "Milestones are funded before work starts and released on acceptance. Platform fees apply to completed work only." },
-  { q: "What if scope changes?", a: "A scope change is a documented amendment with its own price and acceptance criteria. Nothing changes silently." },
-  { q: "Can I cancel mid-engagement?", a: "Yes, between milestones. Delivered work is settled through the resolution process." },
-  { q: "Do freelancers pay to join?", a: "No. Providers keep a published share of each accepted milestone." },
-];
 
 function PricingPage() {
   return (
     <PublicShell>
       <PageHero
         eyebrow="Pricing"
-        title="Priced around delivered outcomes."
-        body="No charge for browsing, matching or scoping. Fees apply when work is accepted."
+        title="Know the fee before you fund."
+        body="No charge for browsing, matching or scoping. The quote shows the platform fee and taxes before you pay."
       />
       <Section>
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={stagger(0.08)}
-          className="grid gap-4 lg:grid-cols-3"
-        >
+        <Reveal className="grid gap-4 lg:grid-cols-3">
           {pricingPlans.map((plan) => (
-            <motion.div
+            <div
               key={plan.name}
-              variants={fadeUp}
               className={cn(
                 "flex flex-col rounded-lg border p-7",
                 plan.highlighted ? "border-primary/50 bg-card shadow-lg" : "border-border bg-card",
@@ -54,7 +46,6 @@ function PricingPage() {
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">{plan.name}</h2>
-                {plan.highlighted ? <Badge>Most chosen</Badge> : null}
               </div>
               <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]">{plan.price}</p>
               <p className="text-sm text-muted-foreground">{plan.period}</p>
@@ -68,16 +59,16 @@ function PricingPage() {
                 ))}
               </ul>
               <Button asChild className="mt-7" variant={plan.highlighted ? "default" : "outline"}>
-                <Link to={plan.name === "Enterprise" ? "/contact" : "/explore"}>{plan.cta}</Link>
+                <Link to={plan.name === "Individual" ? "/explore" : "/contact"}>{plan.cta}</Link>
               </Button>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </Reveal>
       </Section>
       <Section muted>
         <SectionIntro title="Questions people ask before signing" />
         <Accordion type="single" collapsible className="mt-8 max-w-3xl">
-          {faqs.map((faq) => (
+          {pricingFaqs.map((faq) => (
             <AccordionItem key={faq.q} value={faq.q}>
               <AccordionTrigger>{faq.q}</AccordionTrigger>
               <AccordionContent className="text-muted-foreground">{faq.a}</AccordionContent>

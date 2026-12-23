@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
 
 import { CTABanner, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { Badge } from "@/components/ui/badge";
 import { blogPosts } from "@/features/marketing/content";
-import { fadeUp, stagger } from "@/animations/presets";
 import { PublicShell } from "@/layouts/public-shell";
+import { Reveal } from "@/components/motion/reveal";
 
 export const Route = createFileRoute("/blog/")({
   head: () =>
@@ -19,33 +18,35 @@ export const Route = createFileRoute("/blog/")({
 function BlogIndexPage() {
   return (
     <PublicShell>
-      <PageHero eyebrow="Blog" title="Writing on problem-first work." body="Short, practical pieces from the people building the platform." />
+      <PageHero
+        eyebrow="Blog"
+        title="Writing on problem-first work."
+        body="Short, practical pieces from the people building the platform."
+      />
       <Section>
         <SectionIntro title="Latest" />
-        <motion.ul
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          variants={stagger(0.06)}
-          className="mt-10 grid gap-4 lg:grid-cols-3"
-        >
+        <Reveal as="ul" className="mt-10 grid gap-4 lg:grid-cols-3">
           {blogPosts.map((post) => (
-            <motion.li key={post.slug} variants={fadeUp}>
+            <li key={post.slug}>
               <Link
                 to="/blog/$slug"
                 params={{ slug: post.slug }}
                 className="focus-ring flex h-full flex-col rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
               >
-                <Badge variant="secondary" className="w-fit">{post.category}</Badge>
+                <Badge variant="secondary" className="w-fit">
+                  {post.category}
+                </Badge>
                 <h2 className="mt-4 text-lg font-semibold tracking-[-0.02em]">{post.title}</h2>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {post.excerpt}
+                </p>
                 <p className="mt-5 text-xs text-muted-foreground">
                   {post.date} · {post.readingTime}
                 </p>
               </Link>
-            </motion.li>
+            </li>
           ))}
-        </motion.ul>
+        </Reveal>
       </Section>
       <CTABanner />
     </PublicShell>

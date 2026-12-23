@@ -1,0 +1,21 @@
+{
+  "version": "0.1-unapproved",
+  "approved": false,
+  "note": "Scaffold only. Clause wording has NOT been written or approved. Legal must supply the text and set approved=true before any draft is shown as a contract. The engine can only pick codes from this file and fill the listed variables; it never writes legal language.",
+  "clauses": [
+    {"code": "SCOPE", "title_en": "Scope of work", "title_ar": "نطاق العمل", "required": true,
+     "variables": ["scope_summary"], "text": null},
+    {"code": "PRICE", "title_en": "Price", "title_ar": "السعر", "required": true,
+     "variables": ["total_price", "currency"], "text": null},
+    {"code": "MILESTONES", "title_en": "Milestones and acceptance", "title_ar": "المراحل والقبول", "required": true,
+     "variables": ["milestone_count", "milestone_list"], "text": null},
+    {"code": "TIMELINE", "title_en": "Timeline", "title_ar": "الجدول الزمني", "required": true,
+     "variables": ["start_date"], "text": null},
+    {"code": "REVISIONS", "title_en": "Revisions", "title_ar": "التعديلات", "required": false,
+     "variables": ["revisions"], "text": null},
+    {"code": "CONFIDENTIALITY", "title_en": "Confidentiality", "title_ar": "السرية", "required": false,
+     "variables": [], "text": null},
+    {"code": "PAYMENT_ESCROW", "title_en": "Payment through USAM escrow", "title_ar": "الدفع عبر ضمان الدفع", "required": true,
+     "variables": [], "text": null}
+  ]
+}

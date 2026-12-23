@@ -43,3 +43,11 @@ backend/*.txt
 test-results/
 e2e-report/
 playwright/.cache/
+__pycache__/
+
+.lighthouseci
+preview.log
+node-server.log
+npm-*.log
+tsc1.log
+.tmp-render

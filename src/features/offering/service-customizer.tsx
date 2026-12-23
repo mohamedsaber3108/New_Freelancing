@@ -253,6 +253,7 @@ export function ServiceCustomizer({
               </Button>
               <Slider
                 id="units"
+                aria-label="Units"
                 value={[units]}
                 min={1}
                 max={offering.customization.maxUnits}

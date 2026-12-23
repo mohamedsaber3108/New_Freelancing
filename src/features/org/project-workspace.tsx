@@ -24,7 +24,13 @@ import {
   StatusPill,
 } from "@/features/org/kit";
 import { ProjectMemory } from "@/features/org/project-memory";
+import { WorkspacePanel } from "@/features/workspace/workspace-panel";
+import { wsFor } from "@/i18n/workspace";
+import { useFundMilestone, useRequestChanges } from "@/hooks/use-platform-data";
 import { useProjectWorkspace } from "@/hooks/use-org";
+import { hasHostedCheckout, openHostedCheckout } from "@/features/engagement/hosted-checkout";
+import { autoReleaseDaysLeft } from "@/features/engagement/payment-state";
+import { useI18n } from "@/i18n/provider";
 import { EMPTY_EXECUTION, useProjectExecutionStore, type StatusUpdate } from "@/stores/project-execution-store";
 import type { OrgPersona } from "@/types/org";
 
@@ -78,6 +84,9 @@ const LABELS: Record<(typeof TABS)[number], string> = {
 
 export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id: string }) {
   const project = useProjectWorkspace(id);
+  const { tr, locale } = useI18n();
+  const fundMilestone = useFundMilestone();
+  const requestChanges = useRequestChanges();
   const [receipt, setReceipt] = useState<string | null>(null);
   const [updateDraft, setUpdateDraft] = useState("");
   const [updateState, setUpdateState] = useState<StatusUpdate["state"]>("on_track");
@@ -123,6 +132,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
             <Tabs defaultValue="overview">
               <ScrollArea className="w-full">
                 <TabsList className="w-max">
+                  <TabsTrigger value="delivery">{wsFor(locale).tabDelivery}</TabsTrigger>
                   {TABS.map((tab) => (
                     <TabsTrigger key={tab} value={tab}>
                       {LABELS[tab]}
@@ -131,6 +141,10 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                 </TabsList>
                 <ScrollBar orientation="horizontal" />
               </ScrollArea>
+
+              <TabsContent value="delivery" className="pt-4">
+                <WorkspacePanel projectId={id} />
+              </TabsContent>
 
               <TabsContent value="overview" className="space-y-6 pt-4">
                 <MetricGrid items={data.metrics} />
@@ -215,7 +229,25 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         ]}
                         acknowledgement={`I authorise moving ${milestone.amount} into escrow.`}
                         confirmLabel={`Fund ${milestone.amount}`}
-                        onConfirm={() => setReceipt(`${milestone.amount} funded into escrow for ${milestone.name}.`)}
+                        pending={fundMilestone.isPending}
+                        onConfirm={() =>
+                          fundMilestone.mutate(
+                            { milestoneId: milestone.id },
+                            {
+                              onError: () => setReceipt(tr("The payment could not start. Nothing was charged.")),
+                              onSuccess: (result) => {
+                                // A provider takes the buyer to its hosted page. Funds count only
+                                // after the provider confirms, so no receipt is shown here.
+                                if (result.checkout && hasHostedCheckout(result.checkout))
+                                  openHostedCheckout(result.checkout).catch(() =>
+                                    setReceipt(tr("The payment could not start. Nothing was charged.")),
+                                  );
+                                else if (result.status === "funded") setReceipt(tr("Milestone funded into escrow."));
+                                else setReceipt(tr("Your payment is being confirmed."));
+                              },
+                            },
+                          )
+                        }
                       />
                     ) : accepted ? (
                       <p className="text-xs text-muted-foreground">
@@ -228,6 +260,20 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         {pendingDeliverables.map((deliverable) => deliverable.name).join(", ")}.
                       </Panel>
                     ) : (
+                      <>
+                      {milestone.autoReleaseAt ? (
+                        <AutoReleaseNotice at={milestone.autoReleaseAt} />
+                      ) : null}
+                      {milestone.acceptance === "in_review" ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={requestChanges.isPending}
+                          onClick={() => requestChanges.mutate({ milestoneId: milestone.id })}
+                        >
+                          {tr("Request changes")}
+                        </Button>
+                      ) : null}
                       <ConfirmAction
                         trigger={<Button size="sm">Accept milestone and release payment</Button>}
                         title={`Accept ${milestone.name}`}
@@ -249,6 +295,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                           );
                         }}
                       />
+                      </>
                     )}
                   </Panel>
                   );
@@ -739,5 +786,19 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
         )}
       </AsyncState>
     </OrgShell>
+  );
+}
+
+/** Counts down to the date the platform accepts for the client if nobody answers. */
+function AutoReleaseNotice({ at }: { at: string }) {
+  const { tr } = useI18n();
+  const days = autoReleaseDaysLeft(at, Date.now());
+  if (days === null) return null;
+  return (
+    <p className="text-xs text-muted-foreground" role="status">
+      {days > 0
+        ? tr("Auto-approves if you do not respond:") + ` ${days} ` + (days === 1 ? tr("day left") : tr("days left"))
+        : tr("Auto-approval is due. Accept or request changes now.")}
+    </p>
   );
 }

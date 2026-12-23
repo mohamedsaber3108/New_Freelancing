@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.db import connection
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
@@ -16,7 +17,18 @@ from rest_framework.response import Response
 @permission_classes([])
 def health_live(request):
     """Process is alive. Never depends on external services."""
-    return Response({"status": "live"})
+    return Response({"status": "live", "sha": settings.GIT_SHA})
+
+
+def _embeddings_state() -> str:
+    """Spec 04 task 5: "off", "ok", "partial" or "no_encoder". Informational only: semantic
+    search falls back to keywords, so this never turns readiness into a 503."""
+    try:
+        from apps.search import embeddings
+
+        return embeddings.health()["state"]
+    except Exception:  # noqa: BLE001 - a probe must answer even if the index tables are not there
+        return "error"
 
 
 @extend_schema(
@@ -41,6 +53,9 @@ def health_ready(request):
     except Exception:  # noqa: BLE001
         checks["database"] = "error"
         ok = False
+    if ok:
+        checks["embeddings"] = _embeddings_state()
     return Response(
-        {"status": "ready" if ok else "not_ready", "checks": checks}, status=200 if ok else 503
+        {"status": "ready" if ok else "not_ready", "checks": checks, "sha": settings.GIT_SHA},
+        status=200 if ok else 503,
     )

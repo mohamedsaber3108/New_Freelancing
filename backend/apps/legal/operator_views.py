@@ -19,6 +19,8 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.staff_actions import sensitive
+
 from . import governance, services
 from .models import BreachIncident, DataTransfer, PrivacyRequest, Processor, TransferAssessment
 from .permissions import IsPrivacyAdmin
@@ -90,6 +92,13 @@ class OperatorPrivacyRequestsView(APIView):
 class OperatorPrivacyRequestTransitionView(APIView):
     permission_classes = [IsPrivacyAdmin]
 
+    @sensitive(
+        "compliance.manage",
+        action="staff.legal.privacy_request.transition",
+        resource_type="privacy_request",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, request_id: str):
         pr = PrivacyRequest.objects.filter(uuid=request_id).first()
         if not pr:
@@ -132,6 +141,13 @@ class OperatorProcessorActionView(APIView):
         "terminate": governance.terminate_processor,
     }
 
+    @sensitive(
+        "compliance.manage",
+        action="staff.legal.processor.action",
+        resource_type="processor",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, processor_id: str, action: str):
         p = Processor.objects.filter(uuid=processor_id).first()
         if not p:
@@ -157,6 +173,13 @@ class OperatorTransferAssessmentView(APIView):
 
     permission_classes = [IsPrivacyAdmin]
 
+    @sensitive(
+        "compliance.manage",
+        action="staff.legal.transfer_assessment.decide",
+        resource_type="transfer_assessment",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, assessment_id: str, decision: str):
         assessment = TransferAssessment.objects.filter(uuid=assessment_id).first()
         if not assessment:
@@ -185,6 +208,13 @@ class OperatorBreachTransitionView(APIView):
         data = BreachSerializer(qs, many=True).data
         return Response({"count": len(data), "results": data})
 
+    @sensitive(
+        "compliance.manage",
+        action="staff.legal.breach.transition",
+        resource_type="breach_incident",
+        reason_required=False,
+        step_up=False,
+    )
     def post(self, request, incident_id: str):
         incident = BreachIncident.objects.filter(uuid=incident_id).first()
         if not incident:

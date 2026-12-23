@@ -42,7 +42,11 @@ async function openPage(page: Page, route: string) {
     .getByRole("dialog", { name: /privacy/i })
     .getByRole("button")
     .nth(1);
-  if (await reject.isVisible({ timeout: 3000 }).catch(() => false)) await reject.click();
+  // The banner can re-render once after hydration (the saved language is applied), so a click
+  // that waits the full test timeout is wrong here: try for 5 s, and go on if it went away.
+  if (await reject.isVisible({ timeout: 3000 }).catch(() => false)) {
+    await reject.click({ timeout: 5000 }).catch(() => undefined);
+  }
   await page.waitForTimeout(500);
 }
 
@@ -103,7 +107,12 @@ for (const locale of LOCALES) {
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("dialog", { name: "Product tour" })).toBeVisible();
     const first = page.url();
-    await page.locator("a[href='/search']:visible").first().click();
+    const searchLink = page.locator("a[href='/search']:visible").first();
+    // On a narrow viewport the header links sit behind the menu button.
+    if (!(await searchLink.isVisible().catch(() => false))) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+    }
+    await searchLink.click();
     await expect(page).toHaveURL(/\/search(\?|$)/);
     // The tour must not drag the user back to its stop after a normal navigation.
     await page.waitForTimeout(1500);

@@ -1,16 +1,44 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
+# Public pages are open to crawlers. Account, admin, API and sign-in pages are not.
+# scripts/seo.test.mjs checks that every private route in src/routes is listed here.
 
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /admin-mfa
+Disallow: /account
+Disallow: /settings
+Disallow: /client
+Disallow: /freelancer
+Disallow: /business
+Disallow: /enterprise/
+Disallow: /finance
+Disallow: /checkout
+Disallow: /contracts
+Disallow: /discover/
+Disallow: /consultation-outcome/
+Disallow: /messages
+Disallow: /notifications
+Disallow: /saved
+Disallow: /calendar
+Disallow: /documents
+Disallow: /data-room
+Disallow: /workspace
+Disallow: /verification
+Disallow: /onboarding
+Disallow: /profile-setup
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /session-expired
+Disallow: /oauth
+Disallow: /search
+Disallow: /forbidden
+Disallow: /maintenance
+Disallow: /offline
+Disallow: /rate-limit
+Disallow: /server-error
 
-Sitemap: https://id-preview--9ef26017-f8a8-4298-9b39-afab913b6396.lovable.app/sitemap.xml
+Sitemap: https://freelancing-platform.usamif.com/sitemap.xml

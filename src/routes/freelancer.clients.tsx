@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { MoneyAmount } from "@/design-system/money-amount";
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { Panel } from "@/design-system/primitives";
+import { ClientControls, NewClientForm } from "@/features/freelancer/crm-forms";
 import { Bullets, FreelancerShell, KeyValue, RiskBadge, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerClients } from "@/hooks/use-freelancer";
 
@@ -16,6 +18,7 @@ function ClientsPage() {
   const clients = useFreelancerClients();
   return (
     <FreelancerShell title="Clients" description="The relationships that make repeat work possible.">
+      <NewClientForm />
       <AsyncState query={clients} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -36,12 +39,13 @@ function ClientsPage() {
                 <KeyValue
                   items={[
                     { label: "Projects", value: `${client.projects}` },
-                    { label: "Lifetime value", value: money(client.lifetimeValue) },
+                    { label: "Lifetime value", value: <MoneyAmount amount={client.lifetimeValue} currency="USD" maximumFractionDigits={0} /> },
                     { label: "Last engagement", value: client.lastEngagement },
                     { label: "Satisfaction", value: `${client.satisfaction} / 5` },
                   ]}
                 />
                 <Bullets items={client.notes} />
+                <ClientControls client={client} />
               </Panel>
             ))}
           </div>

@@ -1,4 +1,5 @@
 /** Shared create/edit form for productised freelancer services, with pricing intelligence. */
+import { MoneyAmount } from "@/design-system/money-amount";
 import { useState } from "react";
 import { Plus, Sparkles, Trash2 } from "lucide-react";
 
@@ -44,10 +45,13 @@ const lines = (value: string) => value.split("\n").map((item) => item.trim()).fi
 export function ServiceForm({
   mode,
   service,
+  starter,
   onSaved,
 }: {
   mode: "create" | "edit";
   service?: FreelancerService;
+  /** Title and description from a Quick Service template. The price is never prefilled. */
+  starter?: { title: string; description: string };
   onSaved?: (saved: FreelancerService) => void;
 }) {
   const [draft, setDraft] = useState<Draft>(() =>
@@ -64,7 +68,7 @@ export function ServiceForm({
           packages: service.packages,
           addOns: service.addOns,
         }
-      : emptyDraft,
+      : { ...emptyDraft, ...(starter ?? {}) },
   );
   const [touched, setTouched] = useState(false);
   const pricing = usePricingIntelligence();
@@ -283,7 +287,7 @@ export function ServiceForm({
             details={[
               { label: "Title", value: draft.title || "Untitled" },
               { label: "Packages", value: `${draft.packages.length}` },
-              { label: "From", value: money(Math.min(...draft.packages.map((p) => p.price))) },
+              { label: "From", value: <MoneyAmount amount={Math.min(...draft.packages.map((p) => p.price))} currency="USD" maximumFractionDigits={0} /> },
             ]}
             acknowledgement="I confirm the scope and prices are correct and can be shown publicly."
             confirmLabel={mode === "create" ? "Publish" : "Republish"}
@@ -301,9 +305,9 @@ export function ServiceForm({
           {save.isError ? (
             <p className="text-sm text-error">
               Saving failed.{" "}
-              <button type="button" className="underline" onClick={() => save.reset()}>
+              <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => save.reset()}>
                 Try again
-              </button>
+              </Button>
             </p>
           ) : null}
           {save.isSuccess ? <p className="text-sm text-success">Service saved.</p> : null}
@@ -355,9 +359,9 @@ export function ServiceForm({
           {pricing.isError ? (
             <p className="text-sm text-error">
               Could not reach pricing data.{" "}
-              <button type="button" className="underline" onClick={() => pricing.reset()}>
+              <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => pricing.reset()}>
                 Retry
-              </button>
+              </Button>
             </p>
           ) : null}
           {pricing.data ? (
@@ -368,7 +372,7 @@ export function ServiceForm({
                     label: "Suggested range",
                     value: `${money(pricing.data.suggestedRange.min)} – ${money(pricing.data.suggestedRange.max)}`,
                   },
-                  { label: "Recommended", value: money(pricing.data.recommended) },
+                  { label: "Recommended", value: <MoneyAmount amount={pricing.data.recommended} currency="USD" maximumFractionDigits={0} /> },
                   { label: "Market percentile", value: `${pricing.data.marketPercentile}th` },
                   { label: "Historic win rate", value: `${pricing.data.historicalWinRatePct}%` },
                 ]}
@@ -391,7 +395,7 @@ export function ServiceForm({
                   )
                 }
               >
-                Use {money(pricing.data.recommended)}
+                Use <MoneyAmount amount={pricing.data.recommended} currency={"USD"} maximumFractionDigits={0} />
               </Button>
               <p className="text-xs text-muted-foreground">
                 This is a suggestion. Your price is always yours to set.

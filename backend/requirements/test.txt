@@ -8,6 +8,10 @@ freezegun==1.5.1
 coverage==7.6.10
 pytest-cov==6.0.0
 
+# Production settings import sentry_sdk; tests/integration/test_sentry_release.py loads them.
+# Same pin as requirements/production.txt.
+sentry-sdk==2.19.2
+
 # Lint / format / security (CI gates)
 flake8==7.1.1
 black==24.10.0

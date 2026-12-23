@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -39,7 +40,7 @@ function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: Filte
         ) : null}
       </div>
 
-      <div className="space-y-4 rounded-xl border border-border bg-card p-4">
+      <Card className="space-y-4 border-border p-4 shadow-none">
         <div className="space-y-2">
           <Label className="text-xs">Minimum rating: {filters.minRating ?? 0}</Label>
           <Slider
@@ -81,7 +82,7 @@ function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: Filte
             aria-label="Maximum team size"
           />
         </div>
-      </div>
+      </Card>
 
       <Accordion type="multiple" defaultValue={["skills", "verification"]} className="w-full">
         {filterGroups.map((group) => {

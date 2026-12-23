@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Send, Sparkles } from "lucide-react";
@@ -80,7 +81,7 @@ function ProposalsPage() {
                         {proposal.currency ? (
                           <>
                             {" · "}
-                            <bdi>{money(proposal.value, proposal.currency)}</bdi>
+                            <bdi><MoneyAmount amount={proposal.value} currency={proposal.currency} maximumFractionDigits={0} /></bdi>
                           </>
                         ) : null}
                       </p>
@@ -125,9 +126,9 @@ function ProposalsPage() {
               {generate.isError ? (
                 <p className="text-sm text-error">
                   Drafting failed.{" "}
-                  <button type="button" className="underline" onClick={() => generate.reset()}>
+                  <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => generate.reset()}>
                     Try again
-                  </button>
+                  </Button>
                 </p>
               ) : null}
             </form>
@@ -190,7 +191,8 @@ function ProposalBuilder({
 }) {
   const text = proposalActionText[locale];
   const isDraft = proposal.status === "draft";
-  const canWithdraw = proposal.status === "draft" || proposal.status === "sent";
+  const canWithdraw =
+    proposal.status === "draft" || proposal.status === "sent" || proposal.status === "shortlisted";
   const sent = proposal.status !== "draft";
   const total = proposal.price.reduce((sum, line) => sum + line.amount, 0);
   return (
@@ -203,7 +205,7 @@ function ProposalBuilder({
         <KeyValue
           items={[
             { label: "Client", value: proposal.client },
-            { label: "Value", value: money(total || proposal.value, proposal.currency) },
+            { label: "Value", value: <MoneyAmount amount={total || proposal.value} currency={proposal.currency} maximumFractionDigits={0} /> },
             { label: "Sent", value: proposal.sentAt ?? "Not sent yet" },
             { label: "Proposal", value: proposal.id },
           ]}
@@ -240,12 +242,12 @@ function ProposalBuilder({
           {proposal.price.map((line) => (
             <li key={line.line} className="flex justify-between py-2">
               <span>{line.line}</span>
-              <span className="font-medium">{money(line.amount, proposal.currency)}</span>
+              <span className="font-medium"><MoneyAmount amount={line.amount} currency={proposal.currency} maximumFractionDigits={0} /></span>
             </li>
           ))}
           <li className="flex justify-between py-2 text-base font-semibold">
             <span>Total</span>
-            <span>{money(total, proposal.currency)}</span>
+            <span><MoneyAmount amount={total} currency={proposal.currency} maximumFractionDigits={0} /></span>
           </li>
         </ul>
       </Panel>
@@ -283,7 +285,7 @@ function ProposalBuilder({
           description="The client sees this document exactly as written, including price and terms. It cannot be unsent."
           details={[
             { label: "Client", value: proposal.client },
-            { label: "Total", value: money(total, proposal.currency) },
+            { label: "Total", value: <MoneyAmount amount={total} currency={proposal.currency} maximumFractionDigits={0} /> },
             { label: "Phases", value: `${proposal.timeline.length}` },
           ]}
           acknowledgement="I have reviewed the scope, price and terms and want the client to receive this proposal."

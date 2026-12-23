@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/design-system/primitives";
+import { ProposalAssistant, SavedSearchesPanel } from "@/features/freelancer/growth";
+import { ProviderInvitesPanel } from "@/features/freelancer/provider-invites";
 import {
   AIPanel,
   Bullets,
@@ -21,6 +23,7 @@ import {
   StatusPill,
   money,
 } from "@/features/freelancer/kit";
+import { useI18n } from "@/i18n/provider";
 import { useFreelancerAgent, useOpportunityAction, useOpportunityFeed } from "@/hooks/use-freelancer";
 import type { Opportunity } from "@/types/freelancer";
 
@@ -55,6 +58,10 @@ function OpportunitiesPage() {
         title="These are ranked, not listed"
         body="Every card explains why it matched you. Accept, save or ignore — the ranking learns from it."
       />
+
+      <ProviderInvitesPanel />
+
+      <SavedSearchesPanel />
 
       <div className="flex flex-wrap gap-2">
         {filters.map((item) => (
@@ -112,6 +119,7 @@ function OpportunityCard({
   onAction: (kind: "accept" | "save" | "ignore") => void;
   pending: boolean;
 }) {
+  const { tr } = useI18n();
   const agent = useFreelancerAgent();
   const [question, setQuestion] = useState("");
 
@@ -136,7 +144,9 @@ function OpportunityCard({
         items={[
           {
             label: "Budget",
-            value: `${money(opportunity.budget.min, opportunity.budget.currency)} – ${money(opportunity.budget.max, opportunity.budget.currency)} · ${opportunity.budget.model}`,
+            value: opportunity.budget.text
+              ? opportunity.budget.text
+              : `${money(opportunity.budget.min, opportunity.budget.currency)} – ${money(opportunity.budget.max, opportunity.budget.currency)} · ${opportunity.budget.model}`,
           },
           { label: "Timeline", value: `${opportunity.timeline} · starts ${opportunity.startsAt}` },
           {
@@ -150,7 +160,7 @@ function OpportunityCard({
       <div className="grid gap-4 md:grid-cols-3">
         <div className="space-y-2">
           <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Why you matched</p>
-          <Bullets items={opportunity.whyMatched} />
+          <Bullets items={opportunity.whyMatched.map((reason) => tr(reason))} />
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -211,13 +221,9 @@ function OpportunityCard({
           <X className="size-4" aria-hidden />
           Ignore
         </Button>
-        <Button asChild size="sm" variant="outline" className="ms-auto">
-          <Link to="/freelancer/proposals">
-            <Sparkles className="size-4" aria-hidden />
-            Generate proposal
-          </Link>
-        </Button>
       </div>
+
+      <ProposalAssistant opportunity={opportunity} />
 
       <AIPanel title="Ask AI about this opportunity">
         <form
@@ -246,9 +252,9 @@ function OpportunityCard({
         {agent.isError ? (
           <p className="text-sm text-error">
             The assistant could not answer.{" "}
-            <button type="button" className="underline" onClick={() => agent.reset()}>
+            <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => agent.reset()}>
               Try again
-            </button>
+            </Button>
           </p>
         ) : null}
         {agent.data ? <p className="text-sm text-muted-foreground">{agent.data.content}</p> : null}

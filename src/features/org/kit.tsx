@@ -1,4 +1,5 @@
 /** Shared shell, navigation and block renderer for Client, Business and Enterprise OS. */
+import { DataTable as UiDataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Link, useLocation } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
 import {
@@ -349,7 +350,7 @@ export function HealthBadge({ health }: { health: Health }) {
   );
 }
 
-export function MetricGrid({ items }: { items: { label: string; value: string; hint?: string; trend?: string }[] }) {
+export function MetricGrid({ items }: { items: { label: string; value: ReactNode; hint?: string; trend?: string }[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => (
@@ -366,45 +367,47 @@ export function MetricGrid({ items }: { items: { label: string; value: string; h
   );
 }
 
+/**
+ * Positional-cells table used by the org and platform pages. It renders the shared
+ * `@/components/ui/data-table` (search, sort, paging, stacked cards on small screens) and adds a
+ * status column; there is no second table implementation.
+ */
+type OrgRow = { id: string; cells: ReactNode[]; status?: string };
+
 export function DataTable({
   columns,
   rows,
   emptyLabel = "Nothing here yet.",
 }: {
   columns: string[];
-  rows: { id: string; cells: string[]; status?: string }[];
+  rows: OrgRow[];
   emptyLabel?: string | undefined;
 }) {
-  if (!rows.length) return <Panel variant="muted" className="text-sm text-muted-foreground">{emptyLabel}</Panel>;
+  const cols: DataTableColumn<OrgRow>[] = [
+    ...columns.map((header, index) => ({
+      id: `c${index}`,
+      header,
+      cell: (row: OrgRow) => row.cells[index] ?? null,
+      value: (row: OrgRow) => {
+        const cell = row.cells[index];
+        return typeof cell === "string" || typeof cell === "number" ? cell : "";
+      },
+    })),
+    {
+      id: "status",
+      header: "Status",
+      cell: (row: OrgRow) => (row.status ? <StatusPill status={row.status} /> : "—"),
+      value: (row: OrgRow) => row.status ?? "",
+    },
+  ];
   return (
-    <Panel padding="none" className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
-        <thead>
-          <tr className="border-b border-border text-start">
-            {columns.map((column) => (
-              <th key={column} scope="col" className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                {column}
-              </th>
-            ))}
-            <th scope="col" className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              Status
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className="border-b border-border last:border-0">
-              {row.cells.map((cell, index) => (
-                <td key={`${row.id}-${index}`} className={cn("px-4 py-3", index === 0 && "font-medium")}>
-                  {cell}
-                </td>
-              ))}
-              <td className="px-4 py-3">{row.status ? <StatusPill status={row.status} /> : "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Panel>
+    <UiDataTable
+      rows={rows}
+      columns={cols}
+      rowId={(row) => row.id}
+      caption={columns.join(", ")}
+      emptyTitle={emptyLabel}
+    />
   );
 }
 

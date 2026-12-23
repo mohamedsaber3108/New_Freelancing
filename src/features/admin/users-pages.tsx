@@ -6,7 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { AsyncState, EmptyState, InlineLoading } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
@@ -20,14 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/hooks/use-session";
 import { adminMessages, useAdminT, type AdminMessageKey } from "@/i18n/admin";
@@ -42,17 +35,17 @@ import {
 
 import { visibleSections, type AdminSectionId } from "./sections";
 
-const PAGE_SIZE = 20;
+export const PAGE_SIZE = 20;
 
-type T = (key: AdminMessageKey) => string;
+export type T = (key: AdminMessageKey) => string;
 
 /** Known codes get a translated label; an unknown code is shown as it came. */
-function codeLabel(t: T, prefix: string, code: string): string {
+export function codeLabel(t: T, prefix: string, code: string): string {
   const key = `${prefix}.${code}`;
   return key in adminMessages.en ? t(key as AdminMessageKey) : code;
 }
 
-function Heading({ title, lead }: { title: string; lead: string }) {
+export function Heading({ title, lead }: { title: string; lead: string }) {
   return (
     <>
       <h1 className="text-balance text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{title}</h1>
@@ -62,7 +55,7 @@ function Heading({ title, lead }: { title: string; lead: string }) {
 }
 
 /** The staff endpoints do not exist in the demo transport, so show an honest empty frame. */
-function LiveOnly({ id, children }: { id: AdminSectionId; children: ReactNode }) {
+export function LiveOnly({ id, children }: { id: AdminSectionId; children: ReactNode }) {
   const t = useAdminT();
   const { user } = useSession();
   if (!visibleSections(user?.permissions).some((s) => s.id === id)) {
@@ -78,7 +71,7 @@ function LiveOnly({ id, children }: { id: AdminSectionId; children: ReactNode })
   return <>{children}</>;
 }
 
-function Pager({
+export function Pager({
   page,
   count,
   onPage,
@@ -153,7 +146,7 @@ function SearchBox({
   );
 }
 
-function ListFrame<R>({
+export function ListFrame<R>({
   query,
   children,
   empty,
@@ -180,7 +173,7 @@ function ListFrame<R>({
 }
 
 /** Dialog that collects the required reason, then runs the action. */
-function ReasonDialog({
+export function ReasonDialog({
   open,
   onOpenChange,
   title,
@@ -190,6 +183,7 @@ function ReasonDialog({
   destructive,
   pending,
   onConfirm,
+  templates,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -200,6 +194,8 @@ function ReasonDialog({
   destructive?: boolean;
   pending: boolean;
   onConfirm: (reason: string) => void;
+  /** Ready-made reasons. Choosing one fills the box; staff can still edit the text. */
+  templates?: { key: string; text: string }[];
 }) {
   const t = useAdminT();
   const [reason, setReason] = useState("");
@@ -222,6 +218,25 @@ function ReasonDialog({
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
+          {templates && templates.length > 0 ? (
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label={t("admin.ctl.templates")}
+            >
+              {templates.map((tpl) => (
+                <Button
+                  key={tpl.key}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setReason(tpl.text)}
+                >
+                  {tpl.text.length > 40 ? `${tpl.text.slice(0, 38)}…` : tpl.text}
+                </Button>
+              ))}
+            </div>
+          ) : null}
           <div className="grid gap-1">
             <Label htmlFor="admin-reason">{label}</Label>
             <Textarea
@@ -254,7 +269,7 @@ function ReasonDialog({
   );
 }
 
-function failToast(t: T, error: unknown) {
+export function failToast(t: T, error: unknown) {
   const message = toApiError(error).message;
   toast.error(message || t("admin.action.failed"));
 }
@@ -331,6 +346,49 @@ function UserDialog({ uuid, onClose }: { uuid: string | null; onClose: () => voi
                             <bdi>{o.role}</bdi>
                             {o.is_owner ? ` · ${t("admin.user.owner")}` : ""}
                           </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section aria-labelledby="admin-user-risk">
+                  <h2 id="admin-user-risk" className="mb-1 font-medium">
+                    {t("admin.ctl.user.risk")}
+                  </h2>
+                  {u.risk_signals.length === 0 ? (
+                    <p className="text-muted-foreground">{t("admin.ctl.user.risk.none")}</p>
+                  ) : (
+                    <ul className="grid gap-1" data-testid="admin-user-risk">
+                      {u.risk_signals.map((r) => (
+                        <li key={r.uuid} className="flex flex-wrap gap-x-2">
+                          <bdi dir="ltr" className="font-medium">
+                            {r.signal}
+                          </bdi>
+                          <span className="text-muted-foreground">
+                            {codeLabel(t, "admin.ctl.user.severity", r.severity)}
+                            {r.resolved ? ` · ${t("admin.ctl.user.resolved")}` : ""} ·{" "}
+                            <bdi>{formatDate(r.created_at)}</bdi>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section aria-labelledby="admin-user-sessions">
+                  <h2 id="admin-user-sessions" className="mb-1 font-medium">
+                    {t("admin.ctl.user.sessions")}
+                  </h2>
+                  {u.sessions.length === 0 ? (
+                    <p className="text-muted-foreground">{t("admin.ctl.user.sessions.none")}</p>
+                  ) : (
+                    <ul className="grid gap-1" data-testid="admin-user-sessions">
+                      {u.sessions.map((s) => (
+                        <li key={s.uuid} className="text-muted-foreground">
+                          <bdi dir="auto">
+                            {[s.device, s.browser].filter(Boolean).join(" · ") || "—"}
+                          </bdi>{" "}
+                          · <bdi>{formatDate(s.last_active)}</bdi>
+                          {s.revoked ? ` · ${t("admin.ctl.user.revoked")}` : ""}
                         </li>
                       ))}
                     </ul>
@@ -424,44 +482,70 @@ export function AdminUsersPage() {
         <ListFrame<StaffUserRow> query={query}>
           {(rows, count) => (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("admin.col.email")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.name")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.role")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.status")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.joined")}</TableHead>
-                    <TableHead scope="col">
-                      <span className="sr-only">{t("admin.col.actions")}</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((u) => (
-                    <TableRow key={u.uuid}>
-                      <TableCell>
-                        <bdi dir="auto">{u.email}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi dir="auto">{`${u.first_name} ${u.last_name}`.trim()}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi>{u.role}</bdi>
-                      </TableCell>
-                      <TableCell>{codeLabel(t, "admin.status", u.status)}</TableCell>
-                      <TableCell>
-                        <bdi>{formatDate(u.date_joined)}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <Button variant="outline" size="sm" onClick={() => setOpen(u.uuid)}>
-                          {t("admin.user.open")}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                bare
+                caption={t("admin.col.email")}
+                rows={rows}
+                rowId={(u) => String(u.uuid)}
+                columns={[
+                {
+                  id: "c0",
+                  header: t("admin.col.email"),
+                  cell: (u) => (
+                    <>
+                      <bdi dir="auto">{u.email}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c1",
+                  header: t("admin.col.name"),
+                  cell: (u) => (
+                    <>
+                      <bdi dir="auto">{`${u.first_name} ${u.last_name}`.trim()}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c2",
+                  header: t("admin.col.role"),
+                  cell: (u) => (
+                    <>
+                      <bdi>{u.role}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c3",
+                  header: t("admin.col.status"),
+                  cell: (u) => (
+                    <>
+                      {codeLabel(t, "admin.status", u.status)}
+                    </>
+                  ),
+                },
+                {
+                  id: "c4",
+                  header: t("admin.col.joined"),
+                  cell: (u) => (
+                    <>
+                      <bdi>{formatDate(u.date_joined)}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c5",
+                  header: t("admin.col.actions"),
+                  cell: (u) => (
+                    <>
+                      <Button variant="outline" size="sm" onClick={() => setOpen(u.uuid)}>
+                        {t("admin.user.open")}
+                      </Button>
+                    </>
+                  ),
+                },
+                ]}
+              />
               <Pager page={page} count={count} onPage={setPage} />
             </>
           )}
@@ -500,38 +584,59 @@ export function AdminOrganizationsPage() {
         <ListFrame<StaffOrganizationRow> query={query}>
           {(rows, count) => (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("admin.col.org")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.type")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.country")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.members")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.status")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((o) => (
-                    <TableRow key={o.uuid}>
-                      <TableCell>
-                        <bdi dir="auto">{o.name}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi>{o.org_type}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi dir="auto">{o.country}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <bdi>{formatNumber(o.member_count)}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        {t(o.is_active ? "admin.status.active" : "admin.status.inactive")}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                bare
+                caption={t("admin.col.org")}
+                rows={rows}
+                rowId={(o) => String(o.uuid)}
+                columns={[
+                {
+                  id: "c0",
+                  header: t("admin.col.org"),
+                  cell: (o) => (
+                    <>
+                      <bdi dir="auto">{o.name}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c1",
+                  header: t("admin.col.type"),
+                  cell: (o) => (
+                    <>
+                      <bdi>{o.org_type}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c2",
+                  header: t("admin.col.country"),
+                  cell: (o) => (
+                    <>
+                      <bdi dir="auto">{o.country}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c3",
+                  header: t("admin.col.members"),
+                  cell: (o) => (
+                    <>
+                      <bdi>{formatNumber(o.member_count)}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c4",
+                  header: t("admin.col.status"),
+                  cell: (o) => (
+                    <>
+                      {t(o.is_active ? "admin.status.active" : "admin.status.inactive")}
+                    </>
+                  ),
+                },
+                ]}
+              />
               <Pager page={page} count={count} onPage={setPage} />
             </>
           )}
@@ -673,36 +778,52 @@ export function AdminVerificationPage() {
         >
           {(rows, count) => (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead scope="col">{t("admin.col.user")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.tier")}</TableHead>
-                    <TableHead scope="col">{t("admin.col.submitted")}</TableHead>
-                    <TableHead scope="col">
-                      <span className="sr-only">{t("admin.col.actions")}</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((r) => (
-                    <TableRow key={r.uuid}>
-                      <TableCell>
-                        <bdi dir="auto">{r.user_email}</bdi>
-                      </TableCell>
-                      <TableCell>{codeLabel(t, "admin.tier", r.tier)}</TableCell>
-                      <TableCell>
-                        <bdi>{formatDate(r.created_at)}</bdi>
-                      </TableCell>
-                      <TableCell>
-                        <Button variant="outline" size="sm" onClick={() => setOpen(r)}>
-                          {t("admin.verification.view")}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                bare
+                caption={t("admin.verification.title")}
+                rows={rows}
+                rowId={(r) => String(r.uuid)}
+                columns={[
+                {
+                  id: "c0",
+                  header: t("admin.col.user"),
+                  cell: (r) => (
+                    <>
+                      <bdi dir="auto">{r.user_email}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c1",
+                  header: t("admin.col.tier"),
+                  cell: (r) => (
+                    <>
+                      {codeLabel(t, "admin.tier", r.tier)}
+                    </>
+                  ),
+                },
+                {
+                  id: "c2",
+                  header: t("admin.col.submitted"),
+                  cell: (r) => (
+                    <>
+                      <bdi>{formatDate(r.created_at)}</bdi>
+                    </>
+                  ),
+                },
+                {
+                  id: "c3",
+                  header: t("admin.col.actions"),
+                  cell: (r) => (
+                    <>
+                      <Button variant="outline" size="sm" onClick={() => setOpen(r)}>
+                        {t("admin.verification.view")}
+                      </Button>
+                    </>
+                  ),
+                },
+                ]}
+              />
               <Pager page={page} count={count} onPage={setPage} />
             </>
           )}

@@ -48,5 +48,11 @@ REST_FRAMEWORK = {
         "payment": "100000/min",
         "mfa_enrol": "100000/min",
         "search": "100000/min",
+        "ai_run": "100000/min",
     },
 }
+
+# Catalog cache off by default in tests (transactional rollbacks fire no signals).
+CATALOG_CACHE_TTL = 0
+# Facet cache off by default in tests; its own tests turn it on.
+SEARCH_FACET_CACHE_SECONDS = 0

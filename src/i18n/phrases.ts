@@ -385,7 +385,15 @@ export const phrasesAr: Record<string, string> = {
     "بوابات مراجعة قبل أن يصلك أي شيء للاعتماد.",
   "Evidence, not adjectives": "أدلة لا أوصاف",
   "Reviews weighted by verified delivery.": "تقييمات مرجّحة حسب التسليم الموثّق.",
-  "Results, not testimonials.": "نتائج لا شهادات.",
+  "Example case studies.": "دراسات حالة توضيحية.",
+  "Example": "مثال توضيحي",
+  "Example: a wholesale brand launches a direct-to-consumer store": "مثال: علامة جملة تطلق متجرًا مباشرًا للمستهلك",
+  "Example: a logistics team shortens first-response time": "مثال: فريق لوجستي يقصّر زمن الرد الأول",
+  "Example: a SaaS team finds the real activation blocker": "مثال: فريق SaaS يكتشف عائق التفعيل الحقيقي",
+  "Example only. A real case study shows the delivered result and the evidence behind it.": "مثال فقط. تعرض دراسة الحالة الحقيقية النتيجة المسلّمة والدليل عليها.",
+  "Example only. A real case study shows the measured change and how it was verified.": "مثال فقط. تعرض دراسة الحالة الحقيقية التغيّر المقاس وكيف جرى التحقق منه.",
+  "Example only. A real case study shows the verified cohort result.": "مثال فقط. تعرض دراسة الحالة الحقيقية نتيجة الفوج الموثقة.",
+  "Example, no figures": "مثال بلا أرقام",
   "All case studies": "كل دراسات الحالة",
   "What are you trying to solve?": "ما الذي تحاول حلّه؟",
   "One sentence is enough to start. Nothing is committed until you approve it.":
@@ -401,6 +409,8 @@ export const phrasesAr: Record<string, string> = {
   "Verified identities, skills and companies": "هويات ومهارات وشركات موثّقة",
   "Every outcome ends with a proof-of-work record": "كل نتيجة تنتهي بسجلّ يثبت إنجاز العمل",
   "Demo environment — all data is mocked.": "بيئة تجريبية — جميع البيانات وهمية.",
+  "Your payment is being confirmed. The project is funded once it clears.":
+    "جارٍ تأكيد دفعتك. يتم تمويل المشروع بمجرد اكتمال الدفع.",
   "Sign in to pick up your problems, contracts and outcomes.":
     "سجّل الدخول لمتابعة مشكلاتك وعقودك ونتائجك.",
   "New here?": "جديد هنا؟",
@@ -454,6 +464,9 @@ export const phrasesAr: Record<string, string> = {
   "About": "من نحن",
   "Contact": "تواصل معنا",
   "Terms": "الشروط",
+  "Terms of Service": "شروط الخدمة",
+  "Privacy Notice": "إشعار الخصوصية",
+  "Optional": "اختياري",
   "Privacy": "الخصوصية",
   "Cookies": "ملفات تعريف الارتباط",
   "Problem-first work. Describe the outcome you need — we route it to the right way to solve it, and prove it was delivered.":
@@ -574,4 +587,754 @@ export const phrasesAr: Record<string, string> = {
     "يرجى مراجعة التغييرات وقبول الإصدار الجديد لمواصلة استخدام الميزات المشمولة بهذه الشروط.",
   "Read the full Terms of Service": "اقرأ شروط الخدمة كاملة",
   "Accept and continue": "أوافق وأتابع",
+  "Two-step verification": "التحقق بخطوتين",
+  "Staff accounts must set this up before they can sign in to the admin console.":
+    "يجب على حسابات الموظفين إعداد هذا قبل تسجيل الدخول إلى لوحة الإدارة.",
+  "Back to sign in": "العودة إلى تسجيل الدخول",
+  "Setup code": "رمز الإعداد",
+  "A one-time code from a superuser. It expires and works once.":
+    "رمز لمرة واحدة من المسؤول. ينتهي ويعمل مرة واحدة فقط.",
+  "In your authenticator app, add a new account and enter this key by hand.":
+    "في تطبيق المصادقة، أضف حسابًا جديدًا وأدخل هذا المفتاح يدويًا.",
+  "Secret key": "المفتاح السري",
+  "Show the setup link": "إظهار رابط الإعداد",
+  "6-digit code from the app": "الرمز المكوّن من 6 أرقام من التطبيق",
+  "Enter the current code to finish.": "أدخل الرمز الحالي لإنهاء الإعداد.",
+  "Turn on two-step verification": "تفعيل التحقق بخطوتين",
+  "Two-step verification is on.": "التحقق بخطوتين مفعّل.",
+  "Save these recovery codes now. Each works once. They are not shown again.":
+    "احفظ رموز الاسترداد هذه الآن. كل رمز يعمل مرة واحدة ولن يظهر مرة أخرى.",
+  "Copy codes": "نسخ الرموز",
+  "Copied": "تم النسخ",
+  "Go to sign in": "الذهاب إلى تسجيل الدخول",
+  "Verification code": "رمز التحقق",
+  "The 6-digit code from your authenticator app, or a recovery code.":
+    "الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو رمز استرداد.",
+  "Staff accounts must set up two-step verification first.":
+    "يجب على حسابات الموظفين إعداد التحقق بخطوتين أولاً.",
+  "Set it up": "إعداده",
+  "Providers who list this skill and work from this city.":
+    "مقدّمو خدمات يذكرون هذه المهارة ويعملون من هذه المدينة.",
+  "No providers listed yet": "لا يوجد مقدّمو خدمات بعد",
+  "No public providers match this skill and city yet.":
+    "لا يوجد مقدّمو خدمات معلنون لهذه المهارة وهذه المدينة بعد.",
+  "No reviews yet": "لا توجد تقييمات بعد",
+  "What similar work costs": "تكلفة الأعمال المشابهة",
+  "Size of request": "حجم الطلب",
+  "Lower quarter": "الربع الأدنى",
+  "Upper quarter": "الربع الأعلى",
+  "Accepted proposals": "العروض المقبولة",
+  "Small request": "طلب صغير",
+  "Medium request": "طلب متوسط",
+  "Large request": "طلب كبير",
+  "Prices are what clients accepted on USAM for this kind of work. They are not limited to": "هذه الأسعار هي ما قبله العملاء على أُسام لهذا النوع من العمل، وهي غير مقتصرة على",
+  "A row appears only when enough proposals back it.": "لا يظهر صف إلا عندما تدعمه عروض كافية.",
+  "Questions people ask": "أسئلة يطرحها الناس",
+  "View profile": "عرض الملف الشخصي",
+  "Published services in this category from providers who work in this industry.":
+    "خدمات منشورة في هذا التصنيف من مقدّمي خدمات يعملون في هذا القطاع.",
+  "No services listed yet": "لا توجد خدمات معلنة بعد",
+  "No published services match this category and industry yet.":
+    "لا توجد خدمات منشورة لهذا التصنيف وهذا القطاع بعد.",
+  "View service": "عرض الخدمة",
+
+  // ── Search and matching (Spec 04): shortlist, invitations, semantic fallback ──
+  "Semantic search is unavailable. Showing keyword results.":
+    "البحث الدلالي غير متاح حاليًا. نعرض نتائج البحث بالكلمات المفتاحية.",
+  "Shortlist in progress": "القائمة المختصرة قيد الإعداد",
+  "Collecting confirmations": "جارٍ جمع التأكيدات",
+  "We asked providers to confirm they are available. The shortlist is published at the deadline, or sooner once enough providers confirm.":
+    "طلبنا من مقدمي الخدمة تأكيد توفرهم. تُنشر القائمة المختصرة عند الموعد النهائي، أو قبله عند تأكيد عدد كافٍ منهم.",
+  "Providers invited": "مقدمو الخدمة المدعوون",
+  "Confirmed so far": "أكدوا حتى الآن",
+  "Time left": "الوقت المتبقي",
+  "Shortlist ready": "القائمة المختصرة جاهزة",
+  "Fewer than 3 providers confirmed before the deadline.":
+    "أكد أقل من 3 من مقدمي الخدمة قبل الموعد النهائي.",
+  "To get more confirmations, you can:": "للحصول على تأكيدات أكثر، يمكنك:",
+  "Raise the budget": "رفع الميزانية",
+  "Ask for fewer required skills": "تقليل المهارات المطلوبة",
+  "Allow more time": "منح وقت أطول",
+  "Earliest start": "أقرب موعد للبدء",
+  "No shortlist requests yet. When you ask for a shortlist it appears here.":
+    "لا توجد طلبات قوائم مختصرة بعد. عند طلب قائمة مختصرة ستظهر هنا.",
+  "Invitations to confirm": "دعوات بانتظار تأكيدك",
+  "No invitations right now. When a client asks for a shortlist and you fit, it shows here.":
+    "لا توجد دعوات حاليًا. عندما يطلب عميل قائمة مختصرة وتناسبه، ستظهر هنا.",
+  "You confirmed": "أكدت توفرك",
+  "You declined": "اعتذرت",
+  "Closed": "مغلق",
+  "I am interested": "أنا مهتم",
+  "Not available": "غير متاح",
+  "Your answer could not be saved. This request may have closed.":
+    "تعذر حفظ إجابتك. ربما أُغلق هذا الطلب.",
+  "Mobile number":
+    "رقم الجوال",
+  "Needed by the payment provider when you pay by card or wallet.":
+    "يطلبه مزود الدفع عند الدفع بالبطاقة أو المحفظة.",
+  "Requested by":
+    "مطلوب من",
+  "Amount":
+    "المبلغ",
+  "This payment link has been paid.":
+    "تم دفع رابط الدفع هذا.",
+  "This payment link can no longer be paid.":
+    "لم يعد بالإمكان الدفع عبر رابط الدفع هذا.",
+  "Payment received. Thank you.":
+    "تم استلام الدفعة. شكراً لك.",
+  "Your payment is being confirmed.":
+    "جارٍ تأكيد دفعتك.",
+  "Email for your receipt":
+    "البريد الإلكتروني لإيصالك",
+  "Pay":
+    "ادفع",
+  "The payment could not start. Nothing was charged.":
+    "تعذّر بدء الدفع. لم يتم خصم أي مبلغ.",
+  "No payment to show":
+    "لا توجد دفعة لعرضها",
+  "Open this page from the payment you just made, or check your projects.":
+    "افتح هذه الصفحة من الدفعة التي أجريتها للتو، أو راجع مشاريعك.",
+  "We could not check your payment":
+    "تعذّر التحقق من دفعتك",
+  "Your payment is safe. Try again in a moment.":
+    "دفعتك في أمان. حاول مرة أخرى بعد قليل.",
+  "Payment received":
+    "تم استلام الدفعة",
+  "The money is held in escrow until you accept the work.":
+    "المبلغ محفوظ في الضمان إلى أن تقبل العمل.",
+  "Go to my projects":
+    "الذهاب إلى مشاريعي",
+  "The payment did not go through":
+    "لم تتم عملية الدفع",
+  "Nothing was taken, or it was returned. You can try again.":
+    "لم يُخصم أي مبلغ، أو تم رده. يمكنك المحاولة مرة أخرى.",
+  "Back to checkout":
+    "العودة إلى الدفع",
+  "We are checking your payment":
+    "نراجع دفعتك",
+  "Our team is reviewing it. You do not need to pay again.":
+    "يراجعها فريقنا. لا حاجة للدفع مرة أخرى.",
+  "We could not open the payment page. Nothing was charged. Try again.":
+    "تعذّر فتح صفحة الدفع. لم يتم خصم أي مبلغ. حاول مرة أخرى.",
+  "Confirming your payment":
+    "جارٍ تأكيد دفعتك",
+  "This usually takes a few seconds. Keep this page open.":
+    "يستغرق ذلك عادةً بضع ثوانٍ. أبقِ هذه الصفحة مفتوحة.",
+  "Milestone funded into escrow.":
+    "تم تمويل المرحلة في الضمان.",
+  "Request changes":
+    "طلب تعديلات",
+  "Auto-approves if you do not respond:":
+    "تُقبل تلقائياً إن لم تردّ:",
+  "day left":
+    "يوم متبقٍ",
+  "days left":
+    "أيام متبقية",
+  "Auto-approval is due. Accept or request changes now.":
+    "حان موعد القبول التلقائي. اقبل أو اطلب تعديلات الآن.",
+  // ── AI refinement (Spec 05) ──────────────────────────────────────────────
+  "Drafted with AI": "صيغ بالذكاء الاصطناعي",
+  "Refining with AI…": "جارٍ التحسين بالذكاء الاصطناعي…",
+  "Revert to the original": "الرجوع إلى النص الأصلي",
+  "Use the AI version": "استخدام نسخة الذكاء الاصطناعي",
+  "Questions that would sharpen your brief": "أسئلة تساعد على توضيح طلبك",
+  "What we assumed": "ما افترضناه",
+  // ── Messages: live chat (Spec 07) ───────────────────────────────────────
+  "You": "أنت",
+  "Reply": "رد",
+  "Edited": "تم التعديل",
+  "Sent": "أُرسلت",
+  "Seen": "تمت القراءة",
+  "Sending…": "جارٍ الإرسال…",
+  "Typing…": "يكتب الآن…",
+  "Reconnecting…": "جارٍ إعادة الاتصال…",
+  "Uploading": "جارٍ الرفع",
+  "Replying to": "رد على",
+  "Load older messages": "تحميل رسائل أقدم",
+  "Thread": "المحادثة",
+  "This message was deleted": "تم حذف هذه الرسالة",
+  "Delete this message?": "حذف هذه الرسالة؟",
+  "Write something before sending.": "اكتب شيئًا قبل الإرسال.",
+  "Could not send. Try again.": "تعذّر الإرسال. حاول مرة أخرى.",
+  "Could not upload the file. Try again.": "تعذّر رفع الملف. حاول مرة أخرى.",
+  "Could not save the change. Try again.": "تعذّر حفظ التغيير. حاول مرة أخرى.",
+  "Could not open the file.": "تعذّر فتح الملف.",
+  "Phone numbers, emails and links are hidden until you have a contract on USAM. Your message was sent with that part hidden.":
+    "أرقام الهواتف والبريد الإلكتروني والروابط تظل مخفية إلى أن يكون بينكما عقد على أُسام. أُرسلت رسالتك مع إخفاء هذا الجزء.",
+
+  // ── Trust, reviews, disputes, skill tests (Spec 09) ─────────────────────
+  "Something went wrong. Please try again.": "حدث خطأ. حاول مرة أخرى.",
+  "Open a dispute": "فتح نزاع",
+  "Opening a dispute holds the milestone's money until it is decided. You then have 7 days to agree a split with the other side before a USAM mediator steps in.": "فتح النزاع يجمّد أموال المرحلة حتى يُبتّ فيه. أمامك بعدها 7 أيام للاتفاق على تقسيم مع الطرف الآخر قبل أن يتدخل وسيط من أُسام.",
+  "You have no funded milestone to dispute.": "ليست لديك مرحلة ممولة يمكن فتح نزاع عليها.",
+  "Milestone": "المرحلة",
+  "Choose a milestone": "اختر مرحلة",
+  "Reason": "السبب",
+  "Choose a reason": "اختر سببًا",
+  "What went wrong": "ما الذي حدث",
+  "At least 20 characters.": "20 حرفًا على الأقل.",
+  "Sending": "جارٍ الإرسال",
+  "Open dispute": "فتح النزاع",
+  "Dispute": "نزاع",
+  "This stage ends on": "تنتهي هذه المرحلة في",
+  "Timeline": "التسلسل الزمني",
+  "Split offers": "عروض التقسيم",
+  "To the client": "للعميل",
+  "To the provider": "لمقدّم الخدمة",
+  "Accept split": "قبول التقسيم",
+  "Decline": "رفض",
+  "Accepting a split moves the money at once, so we ask for your password again.": "قبول التقسيم يحرّك الأموال فورًا، لذلك نطلب كلمة المرور مرة أخرى.",
+  "Add evidence": "إضافة دليل",
+  "Offer a split: amount back to the client": "اعرض تقسيمًا: المبلغ الذي يعود للعميل",
+  "The rest of the milestone goes to the provider.": "يذهب باقي مبلغ المرحلة إلى مقدّم الخدمة.",
+  "Send offer": "إرسال العرض",
+  "No disputes": "لا توجد نزاعات",
+  "You have not opened or received a dispute.": "لم تفتح نزاعًا ولم يُفتح نزاع معك.",
+  "Disputes": "النزاعات",
+  "Raising a dispute pauses payments and brings a neutral reviewer into the project.": "فتح النزاع يوقف المدفوعات ويُدخل مراجعًا محايدًا في المشروع.",
+  "Disputes need the live service": "النزاعات تحتاج الخدمة الفعلية",
+  "This page shows real disputes only. It has no demo data.": "هذه الصفحة تعرض النزاعات الحقيقية فقط، ولا تحتوي بيانات تجريبية.",
+  "Your disputes": "نزاعاتك",
+  "How the Delivery Success Score works": "كيف يُحسب مؤشر نجاح التسليم",
+  "The exact formula USAM uses. There is no hidden scoring.": "المعادلة نفسها التي تستخدمها أُسام. لا يوجد تقييم خفي.",
+  "The Delivery Success Score (DSS) goes from 0 to 100. It is worked out every night from your completed contracts in the last 24 months.": "مؤشر نجاح التسليم (DSS) من 0 إلى 100، ويُحسب كل ليلة من عقودك المكتملة خلال آخر 24 شهرًا.",
+  "A provider with few contracts is pulled toward the platform average, so one good or bad contract does not decide the score. When a part has no data yet, the platform average is used for that part.": "مقدّم الخدمة صاحب العقود القليلة يُقرَّب مؤشره من متوسط المنصة، حتى لا يحسم عقد واحد جيد أو سيئ النتيجة. وإذا لم تتوفر بيانات لجزء ما بعد، يُستخدم متوسط المنصة لذلك الجزء.",
+  "Your score is shown only after 3 completed contracts. Before that your profile says New talent.": "لا يظهر مؤشرك إلا بعد 3 عقود مكتملة. وقبل ذلك يظهر في ملفك «موهبة جديدة».",
+  "Private feedback is read by the USAM team. It is not part of the score.": "الملاحظات الخاصة يقرؤها فريق أُسام فقط، ولا تدخل في حساب المؤشر.",
+  "The formula is loaded from the live service": "المعادلة تُحمَّل من الخدمة الفعلية",
+  "This page has no demo data.": "هذه الصفحة لا تحتوي بيانات تجريبية.",
+  "The formula": "المعادلة",
+  "k (smoothing strength)": "k (قوة التقريب من المتوسط)",
+  "Minimum contracts to show a score": "أقل عدد عقود لإظهار المؤشر",
+  "Formula version": "إصدار المعادلة",
+  "Levels": "المستويات",
+  "Levels are checked once a month. Top and Established also need no confirmed policy violation in the last 6 months.": "تُراجَع المستويات مرة كل شهر. ويشترط مستويا «الأعلى» و«راسخ» أيضًا عدم وجود مخالفة مؤكدة للسياسات خلال آخر 6 أشهر.",
+  "DSS at least": "المؤشر لا يقل عن",
+  "completed contracts at least": "العقود المكتملة لا تقل عن",
+  "earnings at least": "الأرباح لا تقل عن",
+  "Everyone starts here": "الجميع يبدأ من هنا",
+  "Submit answers": "إرسال الإجابات",
+  "Your score": "نتيجتك",
+  "Pass mark": "درجة النجاح",
+  "Only you can see this result. You can take the same test again after 30 days.": "هذه النتيجة تظهر لك وحدك. يمكنك إعادة الاختبار نفسه بعد 30 يومًا.",
+  "Back to tests": "العودة إلى الاختبارات",
+  "No skill tests yet": "لا توجد اختبارات مهارات بعد",
+  "Tests appear here when the USAM team publishes them.": "تظهر الاختبارات هنا عندما ينشرها فريق أُسام.",
+  "questions": "أسئلة",
+  "minutes": "دقائق",
+  "Start test": "بدء الاختبار",
+  "Your results": "نتائجك",
+  "You have not taken a test yet.": "لم تخض أي اختبار بعد.",
+  "Skill tests": "اختبارات المهارات",
+  "Timed tests set by the USAM team. A pass adds a Skill-tested badge to your profile.": "اختبارات بوقت محدد يضعها فريق أُسام. النجاح يضيف شارة «مهارة مختبرة» إلى ملفك.",
+  "Skill tests need the live service": "اختبارات المهارات تحتاج الخدمة الفعلية",
+  "Decisions from the USAM team": "قرارات فريق أُسام",
+  "A person on the USAM team checks every document you send and writes the reason here.": "يراجع شخص من فريق أُسام كل مستند ترسله ويكتب السبب هنا.",
+  "New talent": "موهبة جديدة",
+  "How the score works": "كيف يُحسب المؤشر",
+  "Review saved. The USAM team checks it before it can be shown.": "حُفظ التقييم. يراجعه فريق أُسام قبل أن يظهر.",
+  "Review saved. It becomes public when the other side submits theirs, or 14 days after yours.": "حُفظ التقييم. يصبح علنيًا عندما يرسل الطرف الآخر تقييمه، أو بعد 14 يومًا من تقييمك.",
+  "Reviews are double-blind: neither side sees the other's review until both are in, or 14 days pass. Then it is public and cannot be edited.": "التقييمات مزدوجة السرية: لا يرى أي طرف تقييم الآخر حتى يرسل الطرفان تقييمهما أو تمر 14 يومًا. بعدها يصبح علنيًا ولا يمكن تعديله.",
+  "Work not delivered": "لم يُسلَّم العمل",
+  "Quality is not what was agreed": "الجودة ليست كما اتُّفق",
+  "Scope disagreement": "خلاف على نطاق العمل",
+  "Delivered late": "سُلّم متأخرًا",
+  "The other side does not respond": "الطرف الآخر لا يرد",
+  "Something else": "سبب آخر",
+  "Negotiation": "تفاوض",
+  "Mediation": "وساطة",
+  "Decision": "القرار",
+  "Waiting": "بانتظار الرد",
+  "Accepted": "مقبول",
+  "Rejected": "مرفوض",
+  "Replaced": "استُبدل",
+  "Passed": "ناجح",
+  "Time ran out": "انتهى الوقت",
+  "Not passed": "لم ينجح",
+  "In progress": "قيد التنفيذ",
+  "Basic": "أساسي",
+  "Identity": "الهوية",
+  "Business": "النشاط التجاري",
+  "Professional": "مهني",
+  "Advanced": "متقدم",
+  "First-pass acceptance: milestones accepted without a request for changes": "القبول من أول مرة: المراحل المقبولة دون طلب تعديلات",
+  "On-time delivery: milestones handed in on or before their due date": "التسليم في الموعد: المراحل المسلّمة في موعدها أو قبله",
+  "1 minus the weighted dispute rate (a dispute the client won counts most)": "1 ناقص معدل النزاعات الموزون (النزاع الذي يكسبه العميل يُحسب أكثر)",
+  "Rehire rate: share of clients who hired you more than once": "معدل إعادة التعاقد: نسبة العملاء الذين تعاقدوا معك أكثر من مرة",
+  "Review criteria: average of the five review scores, from public reviews": "معايير التقييم: متوسط درجات التقييم الخمس من التقييمات العلنية",
+  "Top": "الأعلى",
+  "Established": "راسخ",
+  "Rising": "صاعد",
+  "New": "جديد",
+  "Identity verified": "هوية موثقة",
+  "Business verified": "نشاط تجاري موثق",
+  "Skill-tested": "مهارة مختبرة",
+  "USAM Verified Pro": "محترف موثق من أُسام",
+  "Fast responder": "سريع الرد",
+  "Quality of work": "جودة العمل",
+  "Communication": "التواصل",
+  "Timeliness": "الالتزام بالمواعيد",
+  "Value for money": "القيمة مقابل السعر",
+  "Would work together again": "سنعمل معًا مرة أخرى",
+  // ── Freelancer growth OS (Spec 10) ──
+  "A reworded version is ready.": "توجد نسخة معاد صياغتها جاهزة.",
+  "A strong match on an instant search reaches you at once. Other matches arrive in one daily digest.": "التطابق القوي في بحث فوري يصلك في الحال. وبقية التطابقات تصلك في ملخص يومي واحد.",
+  "Accepted prices for similar work": "الأسعار المقبولة لأعمال مشابهة",
+  "Active": "نشط",
+  "Add": "إضافة",
+  "Add a client": "إضافة عميل",
+  "Add a lead": "إضافة عميل محتمل",
+  "Add a note": "إضافة ملاحظة",
+  "Add time away": "إضافة فترة غياب",
+  "Add to my portfolio": "أضِف إلى معرض أعمالي",
+  "Added to your portfolio": "تمت الإضافة إلى معرض أعمالك",
+  "Alerts": "التنبيهات",
+  "Alerts off": "التنبيهات متوقفة",
+  "Alerts on": "التنبيهات مفعّلة",
+  "Ask a client who has no account to pay. The amount is fixed when you create the link.": "اطلب الدفع من عميل ليس لديه حساب. يتحدد المبلغ عند إنشاء الرابط ولا يمكن للعميل تغييره.",
+  "Available": "متاح",
+  "Balances": "الأرصدة",
+  "Based on": "بناءً على",
+  "Budget only": "الميزانية فقط",
+  "CSV": "ملف CSV",
+  "Client email (optional)": "البريد الإلكتروني للعميل (اختياري)",
+  "Client since": "عميل منذ",
+  "Copy link": "نسخ الرابط",
+  "Cover letter": "خطاب التقديم",
+  "Create link": "إنشاء الرابط",
+  "Creating…": "جارٍ الإنشاء…",
+  "Current": "حالي",
+  "Daily digest": "ملخص يومي",
+  "Description (optional)": "الوصف (اختياري)",
+  "Done": "تم",
+  "Draft a proposal": "اكتب مسودة عرض",
+  "Drafting failed.": "تعذّر إعداد المسودة.",
+  "Drafting…": "جارٍ إعداد المسودة…",
+  "Each one is checked against your real profile.": "يُفحص كل بند منها على ملفك الفعلي.",
+  "Each step below is checked against your real profile.": "تُفحص كل خطوة أدناه على ملفك الفعلي.",
+  "Earned": "المكتسب",
+  "Earned in total": "إجمالي ما اكتسبته",
+  "Earned is after platform fees. Use the CSV for your tax records.": "المكتسب هو الصافي بعد رسوم المنصة. استخدم ملف CSV لسجلاتك الضريبية.",
+  "Expected value": "القيمة المتوقعة",
+  "Export": "تصدير",
+  "Free proposals left this month": "العروض المجانية المتبقية هذا الشهر",
+  "Freelancer Pro": "فريلانسر برو",
+  "From": "من",
+  "GitHub repositories, Behance projects and Dribbble shots. We read the public title and description only.": "مستودعات GitHub ومشاريع Behance ولقطات Dribbble. نقرأ العنوان والوصف العلنيين فقط.",
+  "Gross": "الإجمالي",
+  "Held until the warranty ends": "محجوز حتى انتهاء فترة الضمان",
+  "High risk": "مخاطرة عالية",
+  "How you fit": "مدى ملاءمتك",
+  "Import from a link": "الاستيراد من رابط",
+  "Import from a link is switched off on this server.": "الاستيراد من رابط غير مفعّل على هذا الخادم.",
+  "In escrow": "في الضمان",
+  "Instant for strong matches": "فوري للتطابقات القوية",
+  "Label": "التسمية",
+  "Low risk": "مخاطرة منخفضة",
+  "Median": "الوسيط",
+  "Medium risk": "مخاطرة متوسطة",
+  "Mentor and peer review": "المرشد ومراجعة الأقران",
+  "Middle half of accepted prices": "النصف الأوسط من الأسعار المقبولة",
+  "Minimum budget": "الحد الأدنى للميزانية",
+  "Name": "الاسم",
+  "Next step": "الخطوة التالية",
+  "Next step date": "تاريخ الخطوة التالية",
+  "No earnings yet. Released milestones and paid links appear here.": "لا توجد أرباح بعد. تظهر هنا المراحل المصروفة وروابط الدفع المدفوعة.",
+  "No mentor or peer reviewer is assigned to your account.": "لا يوجد مرشد أو مراجع أقران مرتبط بحسابك.",
+  "No price has been set for Freelancer Pro.": "لم يُحدَّد سعر لفريلانسر برو.",
+  "No time away is set.": "لم تُحدَّد أي فترة غياب.",
+  "None of your listed skills match this request.": "لا تتطابق أي من مهاراتك المدرجة مع هذا الطلب.",
+  "Not enough accepted proposals yet to show prices.": "لا توجد عروض مقبولة كافية لعرض الأسعار بعد.",
+  "On its way to your bank": "في الطريق إلى حسابك البنكي",
+  "Overdue": "متأخر",
+  "Paid out": "المصروف لك",
+  "Paid placement. This provider subscribes to Freelancer Pro.": "ظهور مدفوع. هذا المزوّد مشترك في فريلانسر برو.",
+  "Payment links": "روابط الدفع",
+  "Payment status": "حالة الدفع",
+  "Pending": "قيد الانتظار",
+  "Platform fees": "رسوم المنصة",
+  "Portfolio evidence": "أدلة معرض الأعمال",
+  "Preparing…": "جارٍ التجهيز…",
+  "Preview": "معاينة",
+  "Price data is not available right now.": "بيانات الأسعار غير متاحة الآن.",
+  "Profile strength": "قوة الملف الشخصي",
+  "Progress": "التقدم",
+  "Project link": "رابط المشروع",
+  "Promoted": "مُروَّج",
+  "Proposal assistant": "مساعد العروض",
+  "Reading…": "جارٍ القراءة…",
+  "Remove": "إزالة",
+  "Review and send it in Proposals": "راجعها وأرسلها من صفحة العروض",
+  "Risk": "المخاطرة",
+  "Rough band from your own rates": "نطاق تقريبي من أسعارك أنت",
+  "Save as my draft": "احفظ كمسودة لي",
+  "Save search": "حفظ البحث",
+  "Saved as a draft.": "تم الحفظ كمسودة.",
+  "Saved searches and alerts": "عمليات البحث المحفوظة والتنبيهات",
+  "Saving…": "جارٍ الحفظ…",
+  "Skills that match": "المهارات المتطابقة",
+  "Skills you have not listed": "مهارات لم تُدرجها",
+  "Skills, separated by commas": "المهارات، مفصولة بفواصل",
+  "Stage": "المرحلة",
+  "Start a service from a template and set your own price.": "ابدأ خدمة من قالب وحدّد سعرك بنفسك.",
+  "Start from this": "ابدأ من هذا القالب",
+  "Starter Quick Services": "قوالب الخدمات السريعة للمبتدئين",
+  "Supervised work": "العمل تحت الإشراف",
+  "This is a draft. Edit it, then review and send it from Proposals.": "هذه مسودة. عدّلها ثم راجعها وأرسلها من صفحة العروض.",
+  "This link could not be imported.": "تعذّر استيراد هذا الرابط.",
+  "Time away": "فترة غياب",
+  "To": "إلى",
+  "To do": "مطلوب",
+  "Too many tries. Wait a minute and try again.": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+  "Use it": "استخدمها",
+  "Vacations": "الإجازات",
+  "What is it for?": "ما الغرض منه؟",
+  "Where you are": "أين أنت الآن",
+  "Words": "كلمات",
+  "Year": "السنة",
+  "Year by year": "سنة بسنة",
+  "You can send as many proposals as you like.": "يمكنك إرسال أي عدد من العروض.",
+  "You have no saved searches yet.": "ليس لديك عمليات بحث محفوظة بعد.",
+  "You have no supervised work.": "ليس لديك عمل تحت الإشراف.",
+  "You have not created any payment links.": "لم تنشئ أي روابط دفع بعد.",
+  "You have used your free proposals for this month.": "استنفدت العروض المجانية لهذا الشهر.",
+  "Your first steps": "خطواتك الأولى",
+  "Your plan": "باقتك",
+  "Your portfolio is empty.": "معرض أعمالك فارغ.",
+  "Your price": "سعرك",
+  "Your profile is complete.": "ملفك الشخصي مكتمل.",
+  "accepted proposals": "عرضًا مقبولًا",
+  "an assumption, not data": "افتراض وليس بيانات",
+  "Add a profile photo": "أضِف صورة للملف الشخصي",
+  "Write a headline": "اكتب عنوانًا تعريفيًا",
+  "Add at least 3 skills": "أضِف 3 مهارات على الأقل",
+  "Add evidence to one of your skills": "أضِف دليلًا على إحدى مهاراتك",
+  "Add a portfolio item": "أضِف عملًا إلى معرض أعمالك",
+  "Set your rate": "حدّد سعرك",
+  "Set your weekly hours": "حدّد ساعاتك الأسبوعية",
+  "Verify your identity": "وثّق هويتك",
+  "Unlimited proposals each month": "عروض غير محدودة كل شهر",
+  "An AI assistant allowance for proposals": "حصة من مساعد الذكاء الاصطناعي للعروض",
+  "A profile boost in eligible search results, always shown as Promoted": "دفعة لملفك في نتائج البحث المؤهلة، وتظهر دائمًا بعلامة «مُروَّج»",
+  "Advanced analytics": "تحليلات متقدمة",
+  "A custom profile address": "عنوان مخصص لملفك الشخصي",
+  "Per year": "في السنة",
+  "Per month": "في الشهر",
+  "Finish your profile": "أكمل ملفك الشخصي",
+  "Send your first proposal": "أرسل أول عرض لك",
+  "Win and deliver your first project": "اكسب أول مشروع وسلّمه",
+  "You have delivered work on USAM": "سلّمت أعمالًا على أُسام",
+  "Getting started": "البداية",
+  "Have a proposal accepted": "احصل على قبول لأحد عروضك",
+  "Deliver a project": "سلّم مشروعًا",
+  "Receive a client review": "احصل على تقييم من عميل",
+  "Landing page": "صفحة هبوط",
+  "One page that explains an offer and asks for one action.": "صفحة واحدة تشرح العرض وتطلب إجراءً واحدًا.",
+  "Logo and basic identity": "شعار وهوية بسيطة",
+  "A logo, two colours and a font choice for a small brand.": "شعار ولونان واختيار خط لعلامة صغيرة.",
+  "Arabic and English translation": "ترجمة بين العربية والإنجليزية",
+  "Translate a short document between Arabic and English.": "ترجمة مستند قصير بين العربية والإنجليزية.",
+  "Social media posts": "منشورات وسائل التواصل",
+  "A set of posts for one channel, written to a brief.": "مجموعة منشورات لقناة واحدة تُكتب وفق موجز.",
+  "Data entry and clean-up": "إدخال البيانات وتنظيفها",
+  "Move records into a clean sheet and fix obvious errors.": "نقل السجلات إلى جدول نظيف وتصحيح الأخطاء الواضحة.",
+  "Amounts are net of platform fees. Consult a tax professional for filings.": "المبالغ صافية بعد رسوم المنصة. استشر مختصًا في الضرائب عند تقديم الإقرارات.",
+  "Qualified": "مؤهل",
+  "Proposal": "عرض",
+  "Won": "تم الكسب",
+  "Lost": "خسارة",
+  "Paused": "متوقف مؤقتًا",
+  "Cancelled": "ملغى",
+  "Expired": "منتهٍ",
+  "Paid": "مدفوع",
+  "Matches your skills": "يتطابق مع مهاراتك",
+  "You have room for new work": "لديك مجال لعمل جديد",
+  "Budget meets your minimum": "الميزانية تفي بحدك الأدنى",
+  "Written in a language you speak": "مكتوب بلغة تتحدثها",
+  // ── Client and business experience (Spec 11) ───────────────────────────
+  "A summary of the invoices already issued this month. Each invoice keeps its own number.":
+    "ملخص للفواتير الصادرة هذا الشهر. تحتفظ كل فاتورة برقمها الخاص.",
+  "Add a budget to get an alert at 80% and a stop at 100%.":
+    "أضف ميزانية لتصلك تنبيهات عند 80% ويتوقف الصرف عند 100%.",
+  "Add budget":
+    "أضف ميزانية",
+  "Add rule":
+    "أضف قاعدة",
+  "Add to pool":
+    "أضف إلى المجموعة",
+  "Admin":
+    "المسؤول",
+  "Alert at":
+    "تنبيه عند",
+  "Amount from":
+    "المبلغ ابتداءً من",
+  "Approval rules":
+    "قواعد الموافقة",
+  "Approve":
+    "وافق",
+  "Approved by":
+    "يوافق عليه",
+  "Approved":
+    "تمت الموافقة",
+  "Budgets":
+    "الميزانيات",
+  "Create an organization or accept an invitation to use this page.":
+    "أنشئ مؤسسة أو اقبل دعوة لاستخدام هذه الصفحة.",
+  "Decided by":
+    "قرّر",
+  "Every payment goes ahead without approval.":
+    "كل دفعة تتم دون موافقة.",
+  "Export CSV":
+    "تصدير CSV",
+  "In your pool":
+    "في مجموعتك",
+  "Limit reached":
+    "بلغ الحد",
+  "Money spent":
+    "المبالغ المصروفة",
+  "Monthly amount":
+    "المبلغ الشهري",
+  "Monthly invoice summary":
+    "ملخص الفواتير الشهري",
+  "Near the limit":
+    "قريب من الحد",
+  "No budgets":
+    "لا توجد ميزانيات",
+  "No hard stop":
+    "بدون إيقاف",
+  "No invoices this month":
+    "لا توجد فواتير هذا الشهر",
+  "No organization yet":
+    "لا توجد مؤسسة بعد",
+  "No providers found":
+    "لم يتم العثور على مقدمي خدمات",
+  "No requests":
+    "لا توجد طلبات",
+  "No rules":
+    "لا توجد قواعد",
+  "Note":
+    "ملاحظة",
+  "Nothing is waiting for a decision.":
+    "لا شيء ينتظر قرارًا.",
+  "Nothing spent yet.":
+    "لم يُصرف شيء بعد.",
+  "Owner":
+    "المالك",
+  "Reject":
+    "ارفض",
+  "Remove from pool":
+    "احذف من المجموعة",
+  "Requests":
+    "الطلبات",
+  "Search providers":
+    "ابحث عن مقدمي الخدمات",
+  "Spend by team is not shown: projects are not linked to teams yet.":
+    "لا يظهر الصرف حسب الفريق لأن المشاريع غير مرتبطة بالفرق بعد.",
+  "Stops at":
+    "يتوقف عند",
+  "Subtotal":
+    "المجموع الفرعي",
+  "Platform fee":
+    "رسوم المنصة",
+  "Taxes":
+    "الضرائب",
+  "Referrals are not available right now.":
+    "الإحالات غير متاحة حاليًا.",
+  "When the programme is on, your code and link appear here.":
+    "عند تشغيل البرنامج يظهر رمزك ورابطك هنا.",
+  "Invite people":
+    "دعوة الآخرين",
+  "Share your code. A reward is paid after the person you invite has their first milestone accepted.":
+    "شارك رمزك. تُصرف المكافأة بعد قبول أول مرحلة للشخص الذي تدعوه.",
+  "Your referral code":
+    "رمز الإحالة الخاص بك",
+  "Link copied":
+    "تم نسخ الرابط",
+  "Could not copy the link":
+    "تعذّر نسخ الرابط",
+  "People who joined with your code":
+    "من انضم برمزك",
+  "Waiting for a first accepted milestone":
+    "بانتظار قبول أول مرحلة",
+  "Rewarded":
+    "تم صرف المكافأة",
+  "Some referrals are checked by our team before a reward is paid.":
+    "يراجع فريقنا بعض الإحالات قبل صرف المكافأة.",
+  "Referrals":
+    "الإحالات",
+  "Invite people and earn credit":
+    "ادعُ الآخرين",
+  "Share your code and see who joined.":
+    "شارك رمزك وتابع من انضم.",
+  "Total":
+    "الإجمالي",
+  "Turn off":
+    "أوقف",
+  "Waiting for a decision":
+    "بانتظار القرار",
+  "Within budget":
+    "ضمن الميزانية",
+  "Your role cannot decide this request, or it was already decided.":
+    "دورك لا يسمح باتخاذ قرار في هذا الطلب، أو أن القرار اتُّخذ بالفعل.",
+  "Any delivery time":
+    "أي مدة تسليم",
+  "Delivery time":
+    "مدة التسليم",
+  "Quick Services":
+    "الخدمات السريعة",
+  "Within 24 hours":
+    "خلال 24 ساعة",
+  "Within 48 hours":
+    "خلال 48 ساعة",
+  "Delivery in 24 hours":
+    "تسليم خلال 24 ساعة",
+  "Delivery in 48 hours":
+    "تسليم خلال 48 ساعة",
+  "Fastest delivery":
+    "أسرع تسليم",
+  "days":
+    "أيام",
+  "Middle half of prices":
+    "النصف الأوسط من الأسعار",
+  "Not enough priced work on USAM yet to show a range for this path. You get real prices from providers in the next steps.":
+    "لا توجد بعد أعمال مسعّرة كافية على أُسام لعرض نطاق سعري لهذا المسار. ستحصل على أسعار حقيقية من مقدمي الخدمات في الخطوات التالية.",
+  "Sample size":
+    "حجم العينة",
+  "Typical duration":
+    "المدة المعتادة",
+  "Typical price on USAM":
+    "السعر المعتاد على أُسام",
+  "Available on request":
+    "متاح عند الطلب",
+  "For example: your identity provider, number of users, and a date you need it by.":
+    "مثلًا: مزوّد الهوية لديكم، وعدد المستخدمين، والموعد الذي تحتاجونه فيه.",
+  "Request sent. You can follow it in Support.":
+    "تم إرسال الطلب. يمكنك متابعته من صفحة الدعم.",
+  "Request this":
+    "اطلب هذه الخدمة",
+  "This is not switched on in USAM yet. We set it up with your team when you ask for it, so there is nothing to configure on this page.":
+    "هذه الخاصية غير مفعّلة في أُسام بعد. نجهّزها مع فريقك عند الطلب، لذلك لا يوجد ما يمكن ضبطه في هذه الصفحة.",
+  "What do you need?":
+    "ماذا تحتاج؟",
+  "Approvals":
+    "الموافقات",
+  "Payments above a limit wait here until a person with the right role decides.":
+    "تنتظر هنا الدفعات التي تتجاوز الحد حتى يقرر شخص يملك الدور المناسب.",
+  "Spend":
+    "الصرف",
+  "Budgets, money spent and the monthly invoice summary, from funded milestones.":
+    "الميزانيات والمبالغ المصروفة وملخص الفواتير الشهري، من المراحل المموّلة.",
+  "Private talent pool":
+    "مجموعة الكفاءات الخاصة",
+  "Providers your organization prefers. Search shows them first.":
+    "مقدمو الخدمات المفضلون لدى مؤسستك. يظهرون أولًا في البحث.",
+  "By month":
+    "حسب الشهر",
+  "By provider":
+    "حسب مقدم الخدمة",
+  "By category":
+    "حسب الفئة",
+  "By project":
+    "حسب المشروع",
+  "Prices of active expert consultations on USAM":
+    "أسعار استشارات الخبراء النشطين على أُسام",
+  "Package prices of published services on USAM":
+    "أسعار باقات الخدمات المنشورة على أُسام",
+  "Price bands of published solutions on USAM":
+    "النطاقات السعرية للحلول المنشورة على أُسام",
+  "Sprint prices of active teams on USAM":
+    "أسعار الدورات للفرق النشطة على أُسام",
+  "Single sign-on":
+    "الدخول الموحّد",
+  "SAML and OIDC sign-in for your workforce.":
+    "تسجيل دخول عبر SAML وOIDC لفريق عملك.",
+  "SCIM provisioning":
+    "إدارة الحسابات عبر SCIM",
+  "Create and remove user accounts from your identity provider.":
+    "إنشاء حسابات المستخدمين وحذفها من مزوّد الهوية لديكم.",
+  "Compliance":
+    "الامتثال",
+  "Compliance reviews and documents for your workforce.":
+    "مراجعات الامتثال ووثائقه لفريق عملك.",
+  "Workforce":
+    "القوى العاملة",
+  "One register for internal talent, freelancers and vendors.":
+    "سجل واحد للكفاءات الداخلية والمستقلين والموردين.",
+  "The slot is held for you. Nothing was charged yet. Pay from My consultations to confirm it and get the call link.":
+    "الموعد محجوز لك. لم يُخصم أي مبلغ بعد. ادفع من صفحة استشاراتي لتأكيده والحصول على رابط المكالمة.",
+  "My consultations": "استشاراتي",
+  "Upload images": "رفع الصور",
+  "Start video call": "بدء مكالمة فيديو",
+  "Allow this call to be recorded": "السماح بتسجيل هذه المكالمة",
+  "Join call": "الانضمام إلى المكالمة",
+  "Leave call": "مغادرة المكالمة",
+  "Video call": "مكالمة فيديو",
+  "Mute": "كتم الصوت",
+  "Unmute": "إلغاء الكتم",
+  "Camera on": "تشغيل الكاميرا",
+  "Camera off": "إيقاف الكاميرا",
+  "Could not start the call. Try again.": "تعذّر بدء المكالمة. حاول مرة أخرى.",
+
+  // ── Payout accounts (Spec 06 task 7) ─────────────────────────────────────
+  "Payout accounts": "حسابات استلام الأرباح",
+  "Where we send your money. A new account is held before it can be used, so someone with your login cannot redirect your payouts.": "هنا نرسل أموالك. يُحجز الحساب الجديد قبل استخدامه، حتى لا يستطيع أحد يملك بيانات دخولك تحويل أرباحك إلى حساب آخر.",
+  "Loading your payout accounts": "نحمّل حسابات استلام الأرباح",
+  "Could not load your payout accounts.": "تعذّر تحميل حسابات استلام الأرباح.",
+  "No payout account yet. Add one to be paid.": "لا يوجد حساب لاستلام الأرباح بعد. أضف حسابًا لتتسلّم أرباحك.",
+  "Mobile wallet": "محفظة إلكترونية",
+  "Bank account": "حساب بنكي",
+  "Held until": "محجوز حتى",
+  "hours left": "ساعة متبقية",
+  "In use": "قيد الاستخدام",
+  "On hold": "قيد الحجز",
+  "Working…": "جارٍ التنفيذ…",
+  "Switch payouts to this account": "تحويل الأرباح إلى هذا الحساب",
+  "Add a payout account": "إضافة حساب لاستلام الأرباح",
+  "Type": "النوع",
+  "Account or wallet number": "رقم الحساب أو المحفظة",
+  "Enter the full account or wallet number.": "أدخل رقم الحساب أو المحفظة كاملًا.",
+  "Name for this account (optional)": "اسم لهذا الحساب (اختياري)",
+  "You will be asked for your password. The new account is used only after the hold ends.": "سنطلب منك كلمة المرور. لا يُستخدم الحساب الجديد إلا بعد انتهاء مدة الحجز.",
+  "Add account": "إضافة الحساب",
+  "Account added. It is on hold. Come back here when the hold ends to switch to it.": "أُضيف الحساب وهو قيد الحجز. عُد إلى هنا بعد انتهاء الحجز لتحويل الأرباح إليه.",
+  "Invoice a client without an account": "أصدر فاتورة لعميل ليس لديه حساب",
+  "Write an invoice for someone who is not on USAM. They pay on a public page with the link you send them.": "اكتب فاتورة لشخص ليس على USAM. يدفع من صفحة عامة عبر الرابط الذي ترسله إليه.",
+  "Client name": "اسم العميل",
+  "Due date (optional)": "تاريخ الاستحقاق (اختياري)",
+  "Create invoice": "إنشاء الفاتورة",
+  "Invoice created": "تم إنشاء الفاتورة",
+  "Enter the client's name.": "أدخل اسم العميل.",
+  "Enter a valid email address.": "أدخل بريدًا إلكترونيًا صالحًا.",
+  "Enter what the invoice is for.": "أدخل سبب الفاتورة.",
+  "Keep the description under 500 characters.": "اجعل الوصف أقل من 500 حرف.",
+  "Enter an amount above 0 with up to two decimals.": "أدخل مبلغًا أكبر من صفر بحد أقصى خانتين عشريتين.",
+  "Enter a valid date.": "أدخل تاريخًا صالحًا.",
+  "Join the interview": "انضم إلى المقابلة",
+  "WhatsApp messages": "رسائل واتساب",
+  "Send me offers and tips on WhatsApp. You can turn this off at any time.": "أرسلوا لي العروض والنصائح عبر واتساب. يمكنك إيقاف ذلك في أي وقت.",
+  "WhatsApp number": "رقم واتساب",
+  "Save number": "حفظ الرقم",
+  "Use the international format, for example +201001234567.": "استخدم الصيغة الدولية، مثل ‎+201001234567.",
+  "We could not save that. Try again in a moment.": "تعذّر الحفظ. حاول مرة أخرى بعد قليل.",
+  "Criteria": "المعايير",
+  "Price": "السعر",
+  "Rating": "التقييم",
+  "Relevant work": "أعمال ذات صلة",
+  "Why it matches": "سبب التوافق",
+  "Experience": "الخبرة",
+  "Outcome": "النتيجة",
+  "Comparing": "تتم المقارنة بين",
+  "Remove from compare": "إزالة من المقارنة",
+  "Compare": "قارن",
+  "Side-by-side comparison": "مقارنة جنبًا إلى جنب",
+  "Evidence, outcome and risk sit next to price so the cheapest option is never the default answer.": "تُعرض الأدلة والنتيجة والمخاطر بجانب السعر حتى لا يكون الخيار الأرخص هو الإجابة الافتراضية.",
+  "Columns": "الأعمدة",
+  "Visible columns": "الأعمدة الظاهرة",
+  "selected": "محدد",
+  "Select all rows on this page": "تحديد كل الصفوف في هذه الصفحة",
+  "Select row": "تحديد الصف",
+  "Select": "تحديد",
+  "of": "من",
+  "Previous": "السابق",
+  "Page": "الصفحة",
 };

@@ -1,3 +1,4 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -22,7 +23,10 @@ import {
   StatusPill,
   money,
 } from "@/features/freelancer/kit";
+import { WorkspacePanel } from "@/features/workspace/workspace-panel";
 import { useFreelancerProject } from "@/hooks/use-freelancer";
+import { useI18n } from "@/i18n/provider";
+import { wsFor } from "@/i18n/workspace";
 
 export const Route = createFileRoute("/freelancer/projects/$id")({
   head: () =>
@@ -35,6 +39,7 @@ const UPDATE_STATES: StatusUpdate["state"][] = ["on_track", "at_risk", "blocked"
 function ProjectDetailPage() {
   const { id } = Route.useParams();
   const project = useFreelancerProject(id);
+  const { locale } = useI18n();
   const execution = useProjectExecutionStore((state) => state.byProject[id] ?? EMPTY_EXECUTION);
   const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
   const [draft, setDraft] = useState("");
@@ -58,8 +63,8 @@ function ProjectDetailPage() {
             </Panel>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Budget" value={money(data.budget)} />
-              <StatCard label="Paid" value={money(data.paid)} />
+              <StatCard label="Budget" value={<MoneyAmount amount={data.budget} currency="USD" maximumFractionDigits={0} />} />
+              <StatCard label="Paid" value={<MoneyAmount amount={data.paid} currency="USD" maximumFractionDigits={0} />} />
               <StatCard label="Started" value={data.startedAt} />
               <StatCard label="Due" value={data.dueAt} />
             </div>
@@ -78,7 +83,7 @@ function ProjectDetailPage() {
                           <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-sm font-medium">{money(milestone.amount)}</span>
+                          <span className="text-sm font-medium"><MoneyAmount amount={milestone.amount} currency={"USD"} maximumFractionDigits={0} /></span>
                           <StatusPill status={submitted ? "in_review" : milestone.status} />
                           {submitted ? (
                             <span className="text-xs text-muted-foreground">
@@ -95,7 +100,7 @@ function ProjectDetailPage() {
                               description="The client is notified and the review clock starts. Payment is released only after acceptance."
                               details={[
                                 { label: "Milestone", value: milestone.name },
-                                { label: "Amount", value: money(milestone.amount) },
+                                { label: "Amount", value: <MoneyAmount amount={milestone.amount} currency="USD" maximumFractionDigits={0} /> },
                                 { label: "Client", value: data.client },
                               ]}
                               acknowledgement="I confirm the work for this milestone is complete and ready for client review."
@@ -220,6 +225,13 @@ function ProjectDetailPage() {
                 </ol>
               </Panel>
             </Section>
+
+            <section aria-labelledby="delivery-heading" className="space-y-3">
+              <h2 id="delivery-heading" className="text-lg font-semibold">
+                {wsFor(locale).tabDelivery}
+              </h2>
+              <WorkspacePanel projectId={id} />
+            </section>
           </div>
         )}
       </AsyncState>

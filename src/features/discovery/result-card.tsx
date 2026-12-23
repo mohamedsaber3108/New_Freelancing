@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { slugForItem } from "@/lib/slug";
-import { motion } from "motion/react";
 import { Bookmark, BookmarkCheck, Clock, GitCompareArrows, MapPin, Users } from "lucide-react";
 
 import {
@@ -16,11 +15,12 @@ import {
   Rating,
   VerificationBadge,
 } from "@/design-system/primitives";
-import { fadeUp } from "@/animations/presets";
-import { useMotionVariants } from "@/animations/use-reduced-motion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { PromotedBadge } from "@/components/marketplace/promoted-badge";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { useDiscoveryStore } from "@/stores/discovery-store";
 import type { DiscoveryItem, ResultView } from "@/types/discovery";
@@ -60,7 +60,9 @@ function ItemActions({ item }: { item: DiscoveryItem }) {
         size="icon"
         variant="ghost"
         aria-pressed={comparing}
-        aria-label={comparing ? `Remove ${item.title} from compare` : `Add ${item.title} to compare`}
+        aria-label={
+          comparing ? `Remove ${item.title} from compare` : `Add ${item.title} to compare`
+        }
         onClick={() => toggleCompare(item)}
       >
         <GitCompareArrows className={cn("size-4", comparing && "text-primary")} aria-hidden />
@@ -96,10 +98,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
             </Badge>
           ))}
         </div>
-        <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="size-3.5" aria-hidden />
-          Delivered in {item.facets.deliveryDays} days
-        </p>
+        <DeliveryBadge days={item.service.fastestDeliveryDays ?? item.facets.deliveryDays} />
       </div>
     );
   }
@@ -157,19 +156,17 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
 }
 
 export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view: ResultView }) {
-  const variants = useMotionVariants(fadeUp);
-
   if (view === "compact") {
     return (
-      <motion.div
-        variants={variants}
-        className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3"
-      >
+      <Card className="flex items-center gap-3 border-border px-4 py-3 shadow-none">
         <Avatar className="size-9">
           <AvatarFallback className="text-xs">{item.initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{item.title}</p>
+          <p className="flex items-center gap-2 truncate text-sm font-medium">
+            {item.title}
+            {item.promoted ? <PromotedBadge /> : null}
+          </p>
           <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
@@ -178,13 +175,12 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <MatchScore score={item.matchScore} size="sm" />
         </div>
         <ItemActions item={item} />
-      </motion.div>
+      </Card>
     );
   }
 
   return (
-    <motion.article
-      variants={variants}
+    <article
       className={cn(
         "group flex flex-col gap-4 rounded-lg border border-border bg-card p-5 transition-shadow hover:shadow-lg",
         view === "list" && "sm:flex-row sm:items-start",
@@ -198,12 +194,15 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="truncate text-base font-semibold tracking-[-0.01em]">{item.title}</h3>
+                <h3 className="truncate text-base font-semibold tracking-[-0.01em]">
+                  {item.title}
+                </h3>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{item.subtitle}</p>
               </div>
               <ItemActions item={item} />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
+              {item.promoted ? <PromotedBadge /> : null}
               <VerificationBadge level={item.facets.verification} />
               {item.talent ? <ProviderBadge type={item.talent.providerType} /> : null}
               <Rating value={item.rating} count={item.reviewCount} />
@@ -243,7 +242,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
         <MatchExplanation reasons={item.matchReasons.slice(0, 3).map((r) => r.label)} />
         <DetailLink item={item} label={ctaFor[item.kind]} />
       </div>
-    </motion.article>
+    </article>
   );
 }
 
@@ -256,14 +255,54 @@ function DetailLink({ item, label }: { item: DiscoveryItem; label: string }) {
   );
   switch (item.kind) {
     case "talent":
-      return button(<Link to="/talent/$username" params={{ username: slug }}>{label}</Link>);
+      return button(
+        <Link to="/talent/$username" params={{ username: slug }}>
+          {label}
+        </Link>,
+      );
     case "service":
-      return button(<Link to="/services/$slug" params={{ slug }}>{label}</Link>);
+      return button(
+        <Link to="/services/$slug" params={{ slug }}>
+          {label}
+        </Link>,
+      );
     case "solution":
-      return button(<Link to="/solutions/$slug" params={{ slug }}>{label}</Link>);
+      return button(
+        <Link to="/solutions/$slug" params={{ slug }}>
+          {label}
+        </Link>,
+      );
     case "team":
-      return button(<Link to="/teams/$teamId" params={{ teamId: slug }}>{label}</Link>);
+      return button(
+        <Link to="/teams/$teamId" params={{ teamId: slug }}>
+          {label}
+        </Link>,
+      );
     case "expert":
-      return button(<Link to="/experts/$expertId" params={{ expertId: slug }}>{label}</Link>);
+      return button(
+        <Link to="/experts/$expertId" params={{ expertId: slug }}>
+          {label}
+        </Link>,
+      );
   }
+}
+
+/** Fastest delivery from the service's own packages. 24h and 48h get a badge (Quick Services). */
+function DeliveryBadge({ days }: { days: number | null | undefined }) {
+  const { tr, formatNumber } = useI18n();
+  if (!days) return null;
+  if (days <= 2) {
+    return (
+      <Badge className="gap-1 text-[11px]">
+        <Clock className="size-3.5" aria-hidden />
+        {days === 1 ? tr("Delivery in 24 hours") : tr("Delivery in 48 hours")}
+      </Badge>
+    );
+  }
+  return (
+    <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+      <Clock className="size-3.5" aria-hidden />
+      {tr("Fastest delivery")}: {formatNumber(days)} {tr("days")}
+    </p>
+  );
 }

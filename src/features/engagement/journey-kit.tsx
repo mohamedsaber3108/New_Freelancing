@@ -1,4 +1,5 @@
 /** Shared shell, formatting and confirmation primitives for the hiring journey. */
+import { money } from "@/design-system/money-text";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
@@ -21,10 +22,7 @@ import { useI18n } from "@/i18n/provider";
 import { JOURNEY_STEPS } from "@/stores/engagement-store";
 import { cn } from "@/lib/utils";
 
-export const money = (amount: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(
-    amount,
-  );
+export { money };
 
 export function JourneyPage({
   step,
@@ -139,7 +137,7 @@ export function ConfirmAction({
   trigger: ReactNode;
   title: string;
   description: string;
-  details: { label: string; value: string }[];
+  details: { label: string; value: ReactNode }[];
   acknowledgement: string;
   confirmLabel: string;
   pending?: boolean;

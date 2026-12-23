@@ -3,6 +3,9 @@ export const proposalStatusLabel = {
   en: {
     draft: "Draft: not sent yet",
     sent: "Sent: waiting for the client",
+    shortlisted: "Shortlisted by the client",
+    not_selected: "The client chose another proposal",
+    expired: "Expired: the client did not answer in time",
     withdrawn: "Withdrawn: the client no longer sees it",
     accepted: "Accepted by the client",
     rejected: "Declined by the client",
@@ -10,6 +13,9 @@ export const proposalStatusLabel = {
   ar: {
     draft: "مسودة: لم تُرسل بعد",
     sent: "أُرسل: في انتظار العميل",
+    shortlisted: "ضمن القائمة المختصرة لدى العميل",
+    not_selected: "اختار العميل عرضًا آخر",
+    expired: "انتهت المهلة: لم يرد العميل في الوقت المحدد",
     withdrawn: "مسحوب: لا يراه العميل",
     accepted: "قبله العميل",
     rejected: "رفضه العميل",

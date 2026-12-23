@@ -16,6 +16,8 @@ import {
 } from "@/features/auth/form-parts";
 import { loginSchema, type LoginValues } from "@/features/auth/schemas";
 import { sanitizeRedirect } from "@/lib/safe-redirect";
+import { IS_MOCK_TRANSPORT } from "@/services/api-client";
+import { mfaErrorCode } from "@/services/staff-mfa";
 import { useI18n } from "@/i18n/provider";
 import { useGoogleSignIn, useLogin, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
@@ -49,14 +51,20 @@ function LoginPage() {
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "", remember: true },
+    defaultValues: { email: "", password: "", remember: true, otp: "" },
     mode: "onBlur",
   });
 
+  const mfaCode = mfaErrorCode(fieldErrors);
+  const askOtp = mfaCode === "mfa_required" || mfaCode === "mfa_invalid";
+  const needsEnrolment = mfaCode === "mfa_enrolment_required";
+
   const onSubmit = form.handleSubmit(async (values) => {
+    const { otp, ...rest } = values;
+    const keepOtp = askOtp && otp ? { otp } : {};
     reset();
     try {
-      await login.mutateAsync(values);
+      await login.mutateAsync({ ...rest, ...keepOtp });
     } catch (raw) {
       capture(raw);
     }
@@ -104,6 +112,35 @@ function LoginPage() {
             <PasswordInput id="password" autoComplete="current-password" {...form.register("password")} />
           </Field>
 
+          {askOtp ? (
+            <Field
+              label={tr("Verification code")}
+              htmlFor="otp"
+              hint={tr("The 6-digit code from your authenticator app, or a recovery code.")}
+            >
+              <Input
+                id="otp"
+                autoComplete="one-time-code"
+                inputMode="text"
+                dir="ltr"
+                autoFocus
+                {...form.register("otp")}
+              />
+            </Field>
+          ) : null}
+
+          {needsEnrolment ? (
+            <p className="text-sm" role="status">
+              {tr("Staff accounts must set up two-step verification first.")}{" "}
+              <Link
+                to="/admin-mfa"
+                className="focus-ring font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {tr("Set it up")}
+              </Link>
+            </p>
+          ) : null}
+
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <Checkbox
@@ -132,11 +169,13 @@ function LoginPage() {
           onClick={() => void navigate({ to: "/oauth/google/callback" })}
         />
 
-        <p className="text-xs text-muted-foreground">
+        {IS_MOCK_TRANSPORT ? (
+          <p className="text-xs text-muted-foreground">
           {tr("Demo hints: any email works. Use password")} <code>wrongpass</code>{" "}
           {tr("for invalid credentials, an email starting with")} <code>rate@</code>{" "}
           {tr("for the rate-limit state, or")} <code>new@</code> {tr("to land in onboarding.")}
         </p>
+        ) : null}
       </div>
     </AuthShell>
   );

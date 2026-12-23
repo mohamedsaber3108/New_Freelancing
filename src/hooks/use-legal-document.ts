@@ -7,7 +7,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 
-import { legalDocuments } from "@/features/marketing/content";
+import { legalDocuments } from "@/features/marketing/legal-documents";
 import { legalService, type ServerPolicyVersion } from "@/services/legal";
 
 /** Frontend docKey → backend policy_type (underscored enum). */

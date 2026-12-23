@@ -24,7 +24,7 @@ class MyMembershipsView(ListAPIView):
         return (
             Membership.objects.filter(user=self.request.user)
             .exclude(status="removed")
-            .select_related("organization", "workspace", "role")
+            .select_related("organization", "workspace", "role", "user")
             .order_by("-is_primary", "-created_at")
         )
 

@@ -69,10 +69,12 @@ function WorkspacePage() {
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {[
-          { label: "Active engagements", value: "6", delta: "2 in QA" },
-          { label: "Outcomes verified", value: "18", delta: "Last 90 days" },
-          { label: "AI interventions", value: "34", delta: "12 accepted this week" },
-          { label: "On-time delivery", value: "94%", delta: "+6% vs last quarter" },
+          // Only numbers we can count from loaded data. No made-up trends.
+          {
+            label: "Active engagements",
+            value: projects.data ? String(projects.data.results.length) : "—",
+            delta: "",
+          },
         ].map((stat) => (
           <motion.div key={stat.label} variants={item}>
             <StatCard label={stat.label} value={stat.value} delta={stat.delta} />

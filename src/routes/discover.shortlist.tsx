@@ -1,9 +1,11 @@
+import { MoneyAmount } from "@/design-system/money-amount";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { meta } from "@/components/marketing/page-kit";
 import { EmptyState } from "@/components/states/state-views";
 import { Button } from "@/components/ui/button";
-import { Panel, Text } from "@/design-system/primitives";
+import { DataTable } from "@/components/ui/data-table";
+import { Text } from "@/design-system/primitives";
 import { JourneyPage, money } from "@/features/engagement/journey-kit";
 import { MatchCandidateCard } from "@/features/engagement/matching";
 import { journeyStep, useEngagementStore } from "@/stores/engagement-store";
@@ -30,51 +32,44 @@ function ShortlistPage() {
     >
       {shortlist.length ? (
         <div className="space-y-6">
-          <Panel padding="none" className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <caption className="sr-only">Shortlist comparison</caption>
-              <thead className="bg-muted/40 text-start">
-                <tr>
-                  {["Candidate", "Score", "Indicative price", "Starts in", "Risk", "Interview", ""].map(
-                    (heading) => (
-                      <th key={heading} scope="col" className="p-3 text-start font-medium">
-                        {heading}
-                      </th>
-                    ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {shortlist.map((candidate) => (
-                  <tr key={candidate.id} className="border-t border-border">
-                    <td className="p-3 font-medium">{candidate.name}</td>
-                    <td className="p-3">{candidate.score}%</td>
-                    <td className="p-3">{money(candidate.indicativePrice, candidate.currency)}</td>
-                    <td className="p-3">{candidate.startWithinDays} days</td>
-                    <td className="p-3 capitalize">{candidate.risk.level}</td>
-                    <td className="p-3 capitalize">
-                      {interviews[candidate.id]?.decision ?? "Not started"}
-                    </td>
-                    <td className="p-3">
-                      <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" asChild>
-                          <Link
-                            to="/discover/interview/$candidateId"
-                            params={{ candidateId: candidate.id }}
-                          >
-                            Interview
-                          </Link>
-                        </Button>
-                        <Button size="sm" asChild onClick={() => selectCandidate(candidate.id)}>
-                          <Link to="/discover/proposal">Request proposal</Link>
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
+          <DataTable
+            rows={shortlist}
+            rowId={(candidate) => candidate.id}
+            caption="Shortlist comparison"
+            columns={[
+              { id: "name", header: "Candidate", value: (c) => c.name, cell: (c) => <span className="font-medium">{c.name}</span> },
+              { id: "score", header: "Score", value: (c) => c.score, cell: (c) => `${c.score}%` },
+              {
+                id: "price",
+                header: "Indicative price",
+                value: (c) => c.indicativePrice,
+                cell: (c) => <MoneyAmount amount={c.indicativePrice} currency={c.currency} maximumFractionDigits={0} />,
+              },
+              { id: "start", header: "Starts in", value: (c) => c.startWithinDays, cell: (c) => `${c.startWithinDays} days` },
+              { id: "risk", header: "Risk", value: (c) => c.risk.level, cell: (c) => <span className="capitalize">{c.risk.level}</span> },
+              {
+                id: "interview",
+                header: "Interview",
+                cell: (c) => <span className="capitalize">{interviews[c.id]?.decision ?? "Not started"}</span>,
+              },
+              {
+                id: "actions",
+                header: "Actions",
+                cell: (c) => (
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" asChild>
+                      <Link to="/discover/interview/$candidateId" params={{ candidateId: c.id }}>
+                        Interview
+                      </Link>
+                    </Button>
+                    <Button size="sm" asChild onClick={() => selectCandidate(c.id)}>
+                      <Link to="/discover/proposal">Request proposal</Link>
+                    </Button>
+                  </div>
+                ),
+              },
+            ]}
+          />
 
           <div className="space-y-4">
             <Text token="label">Full detail</Text>

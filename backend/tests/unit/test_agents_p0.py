@@ -141,6 +141,7 @@ def test_arabic_brief_end_to_end(db, text, intent, bmin, bmax, currency, timelin
     assert brief["currencyKnown"] is bool(currency)
 
 
+@pytest.mark.django_db  # the router reads real catalog prices (Spec 11)
 class TestRouterConfidence:
     def test_empty_brief_fit_is_lower_than_informed_brief(self):
         empty = router.route({"_intent": Intent.FIND_SERVICE})

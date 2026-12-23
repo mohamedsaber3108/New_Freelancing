@@ -1,140 +1,131 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
 
 import { meta } from "@/components/marketing/page-kit";
 import { AsyncState, GridSkeleton } from "@/components/states/state-views";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/design-system/primitives";
-import { Bullets, ConfirmAction, FreelancerShell, KeyValue, Section, StatusPill } from "@/features/freelancer/kit";
+import { Bullets, FreelancerShell, MetricBar, Section } from "@/features/freelancer/kit";
+import { STEP_LABEL, STAGE_LABEL, TEMPLATE_TEXT, PROGRESSION_LABEL } from "@/features/freelancer/launchpad-text";
+import { MentorReview } from "@/features/freelancer/pro-panels";
 import { useLaunchpad } from "@/hooks/use-freelancer";
+import { useI18n } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/junior-launchpad")({
   head: () =>
-    meta("Junior launchpad — USAM freelancer", "Application, mentor, learning, supervised work and progression."),
+    meta(
+      "Junior launchpad — USAM freelancer",
+      "Guided first steps, starter Quick Service templates and your progress toward a first delivered project.",
+    ),
   component: LaunchpadPage,
 });
 
 function LaunchpadPage() {
+  const { tr } = useI18n();
   const launchpad = useLaunchpad();
-  const [motivation, setMotivation] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [touched, setTouched] = useState(false);
-  const error = motivation.trim().length < 40 ? "Write at least 40 characters so a mentor can judge fit." : null;
 
   return (
     <FreelancerShell
       title="Junior launchpad"
-      description="Supervised real work with a mentor until you can stand on your own."
+      description="Your first steps on USAM, based on what is in your profile today."
     >
       <AsyncState query={launchpad} skeleton={<GridSkeleton count={3} />}>
         {(data) => (
           <div className="space-y-8">
-            <Panel className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Application</p>
-                <p className="text-lg font-semibold">{data.stage}</p>
-              </div>
-              <StatusPill status={data.applicationStatus} />
+            <Panel className="space-y-3">
+              <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr("Where you are")}</p>
+              <p className="text-lg font-semibold">{tr(STAGE_LABEL[data.stage] ?? "Getting started")}</p>
+              <MetricBar label={tr("Profile strength")} value={data.profileScore} hint={`${data.profileScore} / 100`} />
             </Panel>
 
-            {data.applicationStatus === "not_started" ? (
-              <Section title="Apply" description="Tell us where you are and what you want to be trusted with.">
-                <Panel className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="motivation">Why do you want a mentor?</Label>
-                    <Textarea
-                      id="motivation"
-                      rows={4}
-                      value={motivation}
-                      aria-invalid={Boolean(touched && error)}
-                      onChange={(event) => setMotivation(event.target.value)}
-                    />
-                    {touched && error ? <p className="text-sm text-error">{error}</p> : null}
-                  </div>
-                  <ConfirmAction
-                    trigger={<Button onClick={() => setTouched(true)} disabled={Boolean(error)}>Submit application</Button>}
-                    title="Submit your launchpad application?"
-                    description="A mentor reviews your application and your public profile. You can only apply once per quarter."
-                    acknowledgement="I understand my profile and portfolio will be reviewed by a mentor."
-                    confirmLabel="Submit application"
-                    onConfirm={() => setSubmitted(true)}
-                  />
-                  {submitted ? <p className="text-sm text-success">Application sent. Expect a reply within 5 days.</p> : null}
+            {data.steps.length > 0 ? (
+              <Section title={tr("Your first steps")} description={tr("Each one is checked against your real profile.")}>
+                <Panel>
+                  <ul className="divide-y divide-border">
+                    {data.steps.map((step) => (
+                      <li key={step.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                        <span className="flex items-center gap-2">
+                          {step.done ? (
+                            <Check className="size-4 text-success" aria-label={tr("Done")} />
+                          ) : (
+                            <X className="size-4 text-muted-foreground" aria-label={tr("To do")} />
+                          )}
+                          {tr(STEP_LABEL[step.id] ?? step.id)}
+                        </span>
+                        {step.done ? null : (
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={step.href as never}>{tr("Open")}</Link>
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </Panel>
               </Section>
             ) : null}
 
+            <Section
+              title={tr("Starter Quick Services")}
+              description={tr("Start a service from a template and set your own price.")}
+            >
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {data.quickServiceTemplates.map((id) => {
+                  const text = TEMPLATE_TEXT[id];
+                  return (
+                    <Panel key={id} className="space-y-2">
+                      <h3 className="text-sm font-semibold">{tr(text?.title ?? id)}</h3>
+                      <p className="text-sm text-muted-foreground">{tr(text?.body ?? "")}</p>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to="/freelancer/services/new" search={{ template: id } as never}>
+                          {tr("Start from this")}
+                        </Link>
+                      </Button>
+                    </Panel>
+                  );
+                })}
+              </div>
+            </Section>
+
             {data.mentor ? (
-              <Section title="Mentor">
-                <Panel>
-                  <KeyValue
-                    items={[
-                      { label: "Mentor", value: data.mentor.name },
-                      { label: "Role", value: data.mentor.role },
-                      { label: "Next session", value: data.mentor.nextSession },
-                    ]}
-                  />
-                </Panel>
-              </Section>
+              <MentorReview mentor={data.mentor} firstProposalId={data.mentor.proposalId} />
             ) : null}
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <Section title="Learning modules">
-                <Panel>
-                  <ul className="divide-y divide-border">
-                    {data.learningModules.map((module) => (
-                      <li key={module.title} className="flex items-center justify-between gap-3 py-3 text-sm">
-                        <span>{module.title}</span>
-                        <StatusPill status={module.status} />
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              </Section>
-
-              <Section title="Supervised work">
-                <Panel>
-                  <ul className="divide-y divide-border">
-                    {data.supervisedWork.map((item) => (
-                      <li key={item.title} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                        <span>{item.title}</span>
-                        <span className="text-muted-foreground">reviewed by {item.reviewer}</span>
-                        <StatusPill status={item.status} />
-                      </li>
-                    ))}
-                  </ul>
+              <Section title={tr("Supervised work")}>
+                <Panel className="text-sm text-muted-foreground">
+                  {data.supervisedWork.length === 0
+                    ? tr("You have no supervised work.")
+                    : data.supervisedWork.map((w) => w.title).join(", ")}
                 </Panel>
               </Section>
             </div>
 
-            <Section title="Progression">
+            <Section title={tr("Progress")}>
               <Panel>
                 <ul className="space-y-3 text-sm">
                   {data.progression.map((step) => (
                     <li key={step.level} className="flex items-start gap-3">
                       {step.met ? (
-                        <Check className="mt-0.5 size-4 shrink-0 text-success" aria-label="met" />
+                        <Check className="mt-0.5 size-4 shrink-0 text-success" aria-label={tr("Done")} />
                       ) : (
-                        <X className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-label="not met" />
+                        <X className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-label={tr("To do")} />
                       )}
-                      <div>
-                        <p className="font-medium">{step.level}</p>
-                        <p className="text-muted-foreground">{step.requirement}</p>
-                      </div>
+                      <p className={step.met ? "font-medium" : "text-muted-foreground"}>
+                        {tr(PROGRESSION_LABEL[step.level] ?? step.requirement)}
+                      </p>
                     </li>
                   ))}
                 </ul>
               </Panel>
             </Section>
 
-            <Section title="Portfolio evidence">
+            <Section title={tr("Portfolio evidence")}>
               <Panel className="space-y-3">
-                <Bullets items={data.portfolioEvidence} />
-                <Badge variant="outline">Supervised work counts as verified proof</Badge>
+                {data.portfolioEvidence.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{tr("Your portfolio is empty.")}</p>
+                ) : (
+                  <Bullets items={data.portfolioEvidence} />
+                )}
               </Panel>
             </Section>
           </div>

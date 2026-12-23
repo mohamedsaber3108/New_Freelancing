@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import { ArrowRight, LayoutGrid, Sparkles } from "lucide-react";
 import { useState } from "react";
 
@@ -8,12 +7,12 @@ import { CatalogSection } from "@/components/marketing/catalog-section";
 import { CTABanner, Section, SectionIntro, PageHero, meta } from "@/components/marketing/page-kit";
 import { ServiceCard, SolutionCard, TalentCard, TeamCard } from "@/components/marketplace/cards";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { discoverySteps, solveWays } from "@/features/marketing/content";
 import { useServices, useSolutions, useTalent, useTeams } from "@/hooks/use-platform-data";
 import { useI18n } from "@/i18n/provider";
 import { PublicShell } from "@/layouts/public-shell";
-import { fadeUp, stagger } from "@/animations/presets";
 
 export const Route = createFileRoute("/explore")({
   head: () =>
@@ -43,26 +42,21 @@ function ExplorePage() {
       >
         <div className="mt-10 max-w-3xl">
           <AIComposer key={problem} onSubmit={(value) => setProblem(value)} />
-          <motion.ul
-            initial="hidden"
-            animate="visible"
-            variants={stagger(0.05)}
-            className="mt-4 flex flex-wrap gap-2"
-          >
+          <ul className="reveal-in mt-4 flex flex-wrap gap-2">
             {[
               "I need to launch an ecommerce store",
               "Our support queue is out of control",
               "We need an MVP in eight weeks",
               "Activation is stuck at 19%",
             ].map((example) => (
-              <motion.li key={example} variants={fadeUp}>
+              <li key={example}>
                 <Button variant="outline" size="sm" onClick={() => setProblem(example)}>
                   <Sparkles className="size-3.5" aria-hidden />
                   {example}
                 </Button>
-              </motion.li>
+              </li>
             ))}
-          </motion.ul>
+          </ul>
         </div>
       </PageHero>
 
@@ -74,11 +68,11 @@ function ExplorePage() {
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {solveWays.map((way) => (
-            <div key={way.id} className="rounded-lg border border-border bg-card p-5">
+            <Card key={way.id} className="rounded-lg border-border p-5 shadow-none">
               <way.icon className="size-5 text-primary" aria-hidden />
               <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
-            </div>
+            </Card>
           ))}
         </div>
       </Section>
@@ -133,7 +127,11 @@ function ExplorePage() {
             />
           </TabsContent>
           <TabsContent value="teams" className="mt-6">
-            <CatalogSection query={teams} keyOf={(t) => t.id} render={(t) => <TeamCard team={t} />} />
+            <CatalogSection
+              query={teams}
+              keyOf={(t) => t.id}
+              render={(t) => <TeamCard team={t} />}
+            />
           </TabsContent>
         </Tabs>
         <div className="mt-8 flex flex-wrap gap-3">

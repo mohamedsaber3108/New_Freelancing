@@ -6,9 +6,12 @@ Money is Decimal internally; responses use {amount,currency} or formatted string
 
 from __future__ import annotations
 
+from datetime import date
+
+from django.db import transaction
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -16,8 +19,10 @@ from rest_framework.views import APIView
 
 from apps.core import audit
 from apps.core.events import emit
+from apps.engine import runner
 
-from . import commerce, pricing, projections
+from . import commerce, pricing, projections, webhooks
+from .models import FeeSchedule
 
 
 def _user(request):
@@ -45,7 +50,9 @@ class QuoteView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        return Response(pricing.build_quote(request.data or {}))
+        return Response(
+            pricing.build_quote(request.data or {}, fee_schedule=FeeSchedule.for_user(request.user))
+        )
 
 
 @extend_schema(
@@ -62,7 +69,7 @@ class QuoteView(APIView):
     responses={200: OpenApiResponse(description="ContractSummary")},
 )
 class ContractView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
         result = commerce.build_contract(request.data or {}, user=_user(request))
@@ -78,7 +85,7 @@ class ContractView(APIView):
     responses={200: OpenApiResponse(description="CheckoutSummary")},
 )
 class CheckoutView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "payment"
 
@@ -104,14 +111,17 @@ class CheckoutView(APIView):
     responses={200: OpenApiResponse(description="FundingResult")},
 )
 class FundView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "payment"
 
     def post(self, request):
         result = commerce.fund_order(request.data or {}, user=_user(request))
-        emit("order.funded", "order", result["reference"], {"amount": result["fundedAmount"]})
-        audit.record("order.funded", resource_type="order", resource_id=result["projectId"])
+        if result["status"] == "failed":
+            raise commerce.PaymentFailed()
+        if result["status"] == "funded":
+            emit("order.funded", "order", result["reference"], {"amount": result["fundedAmount"]})
+            audit.record("order.funded", resource_type="order", resource_id=result["projectId"])
         return Response(result)
 
 
@@ -147,6 +157,45 @@ class FreelancerInvoicesView(APIView):
         rows = projections.freelancer_invoices(request.user)
         return Response({"count": len(rows), "next": None, "previous": None, "results": rows})
 
+    @extend_schema(
+        request=inline_serializer(
+            name="OffPlatformInvoiceRequest",
+            fields={
+                "clientName": drf.CharField(),
+                "clientEmail": drf.EmailField(required=False),
+                "title": drf.CharField(),
+                "description": drf.CharField(required=False),
+                "amount": drf.DecimalField(max_digits=14, decimal_places=2),
+                "dueDate": drf.DateField(required=False),
+            },
+        ),
+        responses={201: OpenApiResponse(description="Invoice and its payment link")},
+    )
+    def post(self, request):
+        """Invoice a client who is not on the platform. Makes a payment link for the amount (the
+        same link the client pays on a public page, no account needed) and the invoice for it."""
+        from . import invoices, link_views
+
+        data = request.data or {}
+        name = str(data.get("clientName") or "").strip()[:120]
+        if not name:
+            raise ValidationError({"clientName": "The client's name is required."})
+        due = None
+        if data.get("dueDate"):
+            try:
+                due = date.fromisoformat(str(data["dueDate"]))
+            except ValueError:
+                raise ValidationError({"dueDate": "Use a date like 2027-01-31."}) from None
+        with transaction.atomic():
+            link = link_views.create_link(request.user, data)
+            inv = invoices.issue_offplatform_invoice(
+                request.user, link, client_name=name, due_at=due
+            )
+        return Response(
+            {"invoice": projections.invoice_full(inv), "link": link_views._shape(link)},
+            status=201,
+        )
+
 
 @extend_schema(tags=["finance"], responses={200: OpenApiResponse(description="Earnings")})
 class FreelancerEarningsView(APIView):
@@ -179,7 +228,6 @@ class FreelancerPricingView(APIView):
 
 # ── Stripe webhook (async settlement) ────────────────────────────────────────
 from django.conf import settings  # noqa: E402
-from rest_framework.permissions import AllowAny  # noqa: E402
 
 
 @extend_schema(
@@ -196,8 +244,6 @@ class StripeWebhookView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        from . import gateways
-
         secret = getattr(settings, "STRIPE_WEBHOOK_SECRET", "") or ""
         payload = request.body
         event = None
@@ -209,16 +255,22 @@ class StripeWebhookView(APIView):
                 event = stripe.Webhook.construct_event(payload, sig, secret)
             except Exception:  # noqa: BLE001 - invalid signature / parse error
                 return Response({"received": False}, status=400)
-        else:
+        elif getattr(settings, "STRIPE_WEBHOOK_ALLOW_UNSIGNED", False):
             event = request.data or {}
+        else:
+            # No signing secret: refuse, never trust an unsigned body.
+            return Response({"received": False}, status=503)
 
-        etype = event.get("type", "")
-        obj = (event.get("data", {}) or {}).get("object", {}) or {}
-        gateway_ref = obj.get("id", "")
-        if etype == "payment_intent.succeeded":
-            gateways.StripeGateway().settle_from_webhook(gateway_ref, "succeeded")
-            emit("payment.succeeded", "payment_intent", gateway_ref, {})
-        elif etype == "payment_intent.payment_failed":
-            gateways.StripeGateway().settle_from_webhook(gateway_ref, "failed")
-            emit("payment.failed", "payment_intent", gateway_ref, {})
-        return Response({"received": True})
+        import json
+
+        try:
+            raw = json.loads(payload or b"{}")
+        except ValueError:
+            raw = None
+        with transaction.atomic():
+            row, created = webhooks.store_event(
+                "stripe", event, verified=bool(secret), raw=raw if isinstance(raw, dict) else None
+            )
+            if created:
+                runner.enqueue("payment.process_event", {"event_uuid": str(row.uuid)})
+        return Response({"received": True, "duplicate": not created})

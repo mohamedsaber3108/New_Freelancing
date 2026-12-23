@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from datetime import date
 
-from django.db import transaction
+from django.utils import timezone
 
+from . import support
 from .models import (
     AIMemorySettings,
     Conversation,
@@ -62,11 +63,25 @@ def notification_preferences(user) -> dict:
             "quiet_hours": {"enabled": False, "from": "22:00", "to": "07:00", "timezone": "UTC"},
         },
     )
-    return {"channels": pref.channels, "digest": pref.digest, "quietHours": pref.quiet_hours}
+    return {
+        "channels": pref.channels,
+        "digest": pref.digest,
+        "quietHours": pref.quiet_hours,
+        "whatsappNumber": pref.whatsapp_number,
+    }
 
 
 def save_notification_preferences(user, payload) -> dict:
+    from rest_framework.exceptions import ValidationError
+
+    from .whatsapp import valid_number
+
     pref, _ = NotificationPreference.objects.get_or_create(user=user)
+    if "whatsappNumber" in payload:
+        number = str(payload["whatsappNumber"] or "").strip()
+        if number and not valid_number(number):
+            raise ValidationError({"whatsappNumber": "Use the international format, +20…"})
+        pref.whatsapp_number = number
     if "channels" in payload:
         pref.channels = payload["channels"]
     if "digest" in payload:
@@ -194,10 +209,28 @@ def forget_memory(user, memory_id) -> dict:
 
 
 # ── support ───────────────────────────────────────────────────────────────────
+def _published_articles() -> list[dict]:
+    """Help centre articles a human published (Spec 12). Empty until staff publish one."""
+    from apps.helpcentre.models import ArticleStatus, HelpArticle
+
+    rows = HelpArticle.objects.filter(status=ArticleStatus.PUBLISHED)[:50]
+    return [
+        {
+            "id": a.slug,
+            "title": a.title_en,
+            "category": a.category,
+            "excerpt": a.excerpt_en,
+            "body": a.body_en,
+        }
+        for a in rows
+    ]
+
+
 def support_data(user) -> dict:
     tickets = SupportTicket.objects.filter(user=user)
     return {
-        "articles": [
+        "articles": _published_articles()
+        or [
             {
                 "id": "getting-started",
                 "title": "Getting started with USAM",
@@ -244,12 +277,17 @@ def support_ticket(t: SupportTicket) -> dict:
 
 
 def open_ticket(user, payload) -> dict:
+    now = timezone.now()
+    priority = support.clean_priority(payload.get("priority"))
+    first_due, resolve_due = support.due_times(priority, now)
     t = SupportTicket.objects.create(
         user=user,
         subject=payload.get("subject", ""),
         category=payload.get("category", "general"),
-        priority=payload.get("priority", "normal"),
+        priority=priority,
         status="open",
+        first_response_due_at=first_due,
+        resolution_due_at=resolve_due,
         messages=[
             {
                 "id": "m1",
@@ -263,7 +301,7 @@ def open_ticket(user, payload) -> dict:
 
 
 # ── conversations ────────────────────────────────────────────────────────────────
-def conversation(c: Conversation) -> dict:
+def conversation(c: Conversation, unread: int = 0) -> dict:
     return {
         "id": str(c.uuid),
         "title": c.title,
@@ -272,7 +310,7 @@ def conversation(c: Conversation) -> dict:
         "project": c.project or None,
         "lastMessage": c.last_message,
         "lastAt": (c.last_at.isoformat() if c.last_at else ""),
-        "unread": 0,
+        "unread": unread,
         "archived": c.archived,
         "mentions": 0,
         "attachments": 0,
@@ -282,14 +320,24 @@ def conversation(c: Conversation) -> dict:
 def message(m: Message, user=None) -> dict:
     if m.legacy is not None:  # copied from the old JSON list: return it unchanged
         return m.legacy
+    deleted = m.deleted_at is not None
     return {
         "id": str(m.uuid),
         "author": m.author,
         "authorRole": m.author_role,
         "at": m.created_at.isoformat(),
-        "body": m.body,
+        "body": "" if deleted else m.body,
         "mine": bool(user is not None and m.sender_id == user.pk),
         "flagged": m.flagged,
+        # Spec 07, additive: older clients ignore these.
+        "seq": m.seq,
+        "kind": m.kind,
+        "senderId": str(m.sender.uuid) if m.sender_id else None,
+        "replyTo": str(m.reply_to.uuid) if m.reply_to_id else None,
+        "editedAt": m.edited_at.isoformat() if m.edited_at else None,
+        "deleted": deleted,
+        "read": m.read_at is not None,
+        "payload": {} if deleted else m.payload,
     }
 
 
@@ -306,7 +354,7 @@ def thread_messages(c: Conversation, user=None, limit=THREAD_DEFAULT_LIMIT, befo
     """
     if not c.rows.exists():
         return c.messages or [], {"hasMore": False, "nextBefore": None}
-    qs = c.rows.order_by("-id")
+    qs = c.rows.select_related("sender", "reply_to").order_by("-id")
     if before is not None:
         qs = qs.filter(id__lt=before)
     rows = list(qs[: limit + 1])
@@ -330,28 +378,14 @@ def _copy_json_history(c: Conversation) -> None:
                 author_role=str(d.get("authorRole", ""))[:64],
                 body=str(d.get("body", "")),
                 legacy=d,
+                seq=n,
             )
-            for d in (i if isinstance(i, dict) else {"body": str(i)} for i in items)
+            for n, d in enumerate(
+                (i if isinstance(i, dict) else {"body": str(i)} for i in items), start=1
+            )
         ],
         batch_size=1000,
     )
-
-
-def post_message(c: Conversation, user, body: str) -> dict:
-    """Append one message. Caller must have checked that `user` is a member."""
-    with transaction.atomic():
-        # Lock the conversation so two first posts cannot both copy the JSON history.
-        c = Conversation.objects.select_for_update().get(pk=c.pk)
-        _copy_json_history(c)  # history first, so it keeps its place before the new row
-        m = Message.objects.create(
-            conversation=c,
-            sender=user,
-            author=(user.get_full_name() or "").strip() or "Member",  # never the email
-            author_role=user.role,
-            body=body,
-        )
-        Conversation.objects.filter(pk=c.pk).update(last_message=body[:1000], last_at=m.created_at)
-    return message(m, user)
 
 
 def conversation_thread(

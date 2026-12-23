@@ -11,7 +11,10 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from .models import Credit, Invoice, Order, PaymentIntent, Payout, Refund, Wallet
+from django.db import models
+
+from . import ledger
+from .models import Credit, Invoice, Order, PaymentIntent, Payout, Refund, Wallet, base_currency
 
 ZERO = Decimal("0.00")
 
@@ -27,10 +30,26 @@ def _wallet_for(user) -> Wallet | None:
     return Wallet.objects.filter(owner_user=user).first()
 
 
+def _ledger(code: str, user) -> Decimal:
+    if not (user and user.is_authenticated):
+        return ZERO
+    return ledger.account_balance(code, user=user)
+
+
 def finance_overview(user) -> dict:
+    """Balances come from the ledger (the source of truth), not from the Wallet table, which
+    nothing keeps in step with it.
+
+    pending    = funds this user has in escrow as a client (client_funds)
+    balance    = earnings ready to pay out (provider_earnings)
+    in transit = payouts sent to the bank and not yet confirmed
+    """
+    currency = base_currency()
+    escrow_held = _ledger(ledger.CLIENT_FUNDS, user)
+    available = _ledger(ledger.PROVIDER_EARNINGS, user)
+    warranty = _ledger(ledger.WARRANTY_HOLD, user)
+    in_transit = _ledger(ledger.PAYOUTS_IN_TRANSIT, user)
     wallet = _wallet_for(user)
-    available = wallet.available_amount if wallet else ZERO
-    pending = wallet.pending_amount if wallet else ZERO
     credits = wallet.credits_amount if wallet else ZERO
 
     paid = sum((i.amount for i in _invoice_qs(user).filter(status="paid")), ZERO)
@@ -38,22 +57,44 @@ def finance_overview(user) -> dict:
     next_payout = Payout.objects.filter(status="scheduled").order_by("created_at").first()
 
     return {
-        "balance": _fmt(available),
-        "pending": _fmt(pending),
-        "paid": _fmt(paid),
-        "fees": _fmt(fees),
-        "credits": _fmt(credits),
+        "balance": _fmt(available, currency),
+        "pending": _fmt(escrow_held, currency),
+        "paid": _fmt(paid, currency),
+        "fees": _fmt(fees, currency),
+        "credits": _fmt(credits, currency),
         "nextPayout": next_payout.created_at.date().isoformat() if next_payout else "—",
-        "currency": "USD",
+        "currency": currency,
         "breakdown": [
-            {"label": "Available balance", "value": _fmt(available), "hint": "Ready to withdraw"},
             {
-                "label": "Pending clearance",
-                "value": _fmt(pending),
-                "hint": "Clears after milestone acceptance",
+                "label": "Available balance",
+                "value": _fmt(available, currency),
+                "hint": "Ready to pay out",
             },
-            {"label": "Platform fees", "value": _fmt(fees), "hint": "Service fees to date"},
-            {"label": "Credits", "value": _fmt(credits), "hint": "Applied to future invoices"},
+            {
+                "label": "In escrow",
+                "value": _fmt(escrow_held, currency),
+                "hint": "Held until you accept each milestone",
+            },
+            {
+                "label": "Warranty hold",
+                "value": _fmt(warranty, currency),
+                "hint": "Released after the warranty window",
+            },
+            {
+                "label": "In transit",
+                "value": _fmt(in_transit, currency),
+                "hint": "Sent to the bank, not yet confirmed",
+            },
+            {
+                "label": "Platform fees",
+                "value": _fmt(fees, currency),
+                "hint": "Service fees to date",
+            },
+            {
+                "label": "Credits",
+                "value": _fmt(credits, currency),
+                "hint": "Applied to future invoices",
+            },
         ],
     }
 
@@ -187,7 +228,10 @@ def earnings(user) -> dict:
                 "method": p.method,
                 "status": p.status,
             }
-            for p in Payout.objects.all()[:12]
+            # Payout rows carry no owner (only a provider name), so they cannot be scoped to this
+            # user. Listing them leaked other users' payouts. Show none here; the freelancer
+            # earnings page reads the user's own ledger instead.
+            for p in Payout.objects.none()
         ],
         "invoices": [_invoice_full(i) for i in invoices],
         "taxNote": "Amounts are net of platform fees. Consult a tax professional for filings.",
@@ -208,5 +252,14 @@ def _invoice_full(i: Invoice) -> dict:
     }
 
 
+invoice_full = _invoice_full
+
+
 def freelancer_invoices(user) -> list[dict]:
-    return [_invoice_full(i) for i in _invoice_qs(user)]
+    """Invoices on the freelancer's orders, plus those they wrote for off-platform clients."""
+    if not (user and user.is_authenticated):
+        return []
+    mine = Invoice.objects.filter(
+        models.Q(order__user=user) | models.Q(kind="payment_link", recipient_user=user)
+    )
+    return [_invoice_full(i) for i in mine]

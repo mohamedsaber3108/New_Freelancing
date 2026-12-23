@@ -1,4 +1,6 @@
 /** Shared shell, navigation and building blocks for the freelancer operating system. */
+import { MoneyAmount } from "@/design-system/money-amount";
+import { money } from "@/design-system/money-text";
 import { Link, useLocation } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
 import {
@@ -208,8 +210,7 @@ export function FreelancerShell({
 
 /* --------------------------------- helpers -------------------------------- */
 
-export const money = (value: number, currency = "USD") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+export { money };
 
 export function Section({
   title,
@@ -292,44 +293,7 @@ export function RiskBadge({ risk }: { risk: "low" | "medium" | "high" }) {
   );
 }
 
-/** Service moderation states (PR 8): own tone, icon and an English + Arabic label, so colour is not the only cue. */
-const MODERATION_PILLS: Record<string, { en: string; ar: string; tone: string; icon: LucideIcon }> = {
-  review: { en: "In review", ar: "قيد المراجعة", tone: "border-info/40 text-info", icon: Clock },
-  rejected: { en: "Rejected", ar: "مرفوض", tone: "border-error/40 text-error", icon: AlertTriangle },
-  hidden: { en: "Hidden", ar: "مخفي", tone: "border-border text-muted-foreground", icon: EyeOff },
-};
-
-export function StatusPill({ status }: { status: string }) {
-  const mod = MODERATION_PILLS[status];
-  if (mod) {
-    const Icon = mod.icon;
-    return (
-      <Badge variant="outline" className={cn("gap-1", mod.tone)}>
-        <Icon className="size-3" aria-hidden />
-        <span lang="en" dir="ltr">
-          {mod.en}
-        </span>
-        <span aria-hidden>·</span>
-        <span lang="ar" dir="rtl">
-          {mod.ar}
-        </span>
-      </Badge>
-    );
-  }
-  const tone =
-    /paid|won|accepted|active|published|approved|current|done/i.test(status)
-      ? "border-success/40 text-success"
-      : /overdue|lost|blocked|ignored|ending/i.test(status)
-        ? "border-error/40 text-error"
-        : /review|pending|draft|paused|at_risk|in_review|watch/i.test(status)
-          ? "border-warning/40 text-warning"
-          : "border-border text-muted-foreground";
-  return (
-    <Badge variant="outline" className={cn("capitalize", tone)}>
-      {status.replace(/_/g, " ")}
-    </Badge>
-  );
-}
+export { StatusPill } from "@/components/ui/status-pill";
 
 /**
  * Every money-moving, contractual or client-visible action goes through an
@@ -423,7 +387,7 @@ export function EarningsPill({ amount, currency = "USD" }: { amount: number; cur
   return (
     <span className="inline-flex items-center gap-1 text-sm font-semibold">
       <CircleDollarSign className="size-4 text-muted-foreground" aria-hidden />
-      {money(amount, currency)}
+      <MoneyAmount amount={amount} currency={currency} maximumFractionDigits={0} />
     </span>
   );
 }

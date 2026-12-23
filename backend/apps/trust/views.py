@@ -6,6 +6,7 @@ trust chain (QA -> acceptance -> outcome -> proof -> reputation).
 
 from __future__ import annotations
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
 from rest_framework.exceptions import NotFound, PermissionDenied
@@ -13,7 +14,16 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core import audit
+from apps.core.authz import can_accept_milestone, visible_projects
+
 from . import engines, projections
+
+
+def visible_projects_milestones(user):
+    from apps.engagement.models import Milestone
+
+    return Milestone.objects.filter(project__in=visible_projects(user))
 
 
 def _list(results):
@@ -88,32 +98,50 @@ class MilestoneAcceptView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        from apps.engagement.models import Milestone
-
         data = request.data or {}
-        milestone = (
-            Milestone.objects.filter(uuid=data.get("milestoneId"))
-            .select_related("project", "project__provider")
-            .first()
-        )
+        try:
+            milestone = (
+                visible_projects_milestones(request.user)
+                .filter(uuid=data.get("milestoneId"))
+                .select_related("project", "project__provider")
+                .first()
+            )
+        except (ValueError, DjangoValidationError):
+            milestone = None
+        # Not visible to this user: 404, so ids cannot be probed.
         if not milestone:
             raise NotFound("Milestone not found.")
         project = milestone.project
-        # Only the project's client (or org member) may accept.
-        if project.client_user_id and project.client_user_id != request.user.id:
-            from apps.organizations.models import Membership
+        if not can_accept_milestone(request.user, project):
+            audit.record(
+                "milestone.accept_denied",
+                resource_type="milestone",
+                resource_id=str(milestone.uuid),
+            )
+            raise PermissionDenied("Only the client can accept this milestone.")
 
-            if not (
-                project.organization_id
-                and Membership.objects.filter(
-                    user=request.user, organization_id=project.organization_id, status="active"
-                ).exists()
-            ):
-                raise PermissionDenied("Only the client can accept this milestone.")
+        if milestone.acceptance == "accepted":
+            # Already accepted: say so, change nothing, post nothing.
+            return Response(
+                {
+                    "milestoneId": str(milestone.uuid),
+                    "qa": None,
+                    "accepted": True,
+                    "alreadyAccepted": True,
+                    "projectState": project.state,
+                    "outcome": None,
+                    "proof": None,
+                    "reputation": None,
+                }
+            )
+
+        if milestone.payment != "funded":
+            raise engines.MilestoneNotFunded()
 
         result = engines.complete_milestone_chain(
             milestone, user=request.user, measured=data.get("measured", "")
         )
+        project.refresh_from_db()
         return Response(
             {
                 "milestoneId": str(milestone.uuid),

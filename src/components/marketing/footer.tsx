@@ -1,16 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Github, Linkedin, Twitter } from "lucide-react";
 
 import { BrandMark } from "@/components/marketing/navbar";
 import { CookieSettingsTrigger } from "@/components/consent/cookie-consent";
-import { LocaleToggle } from "@/components/navigation/controls";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { LocaleToggle } from "@/components/navigation/toggles";
 import { useI18n } from "@/i18n/provider";
 import type { PublicPath } from "@/navigation/nav-config";
 
@@ -83,22 +75,6 @@ export function MarketingFooter() {
                 "Problem-first work. Describe the outcome you need — we route it to the right way to solve it, and prove it was delivered.",
               )}
             </p>
-            <div className="mt-4 flex items-center gap-2">
-              {[
-                { Icon: Twitter, label: "Twitter" },
-                { Icon: Linkedin, label: "LinkedIn" },
-                { Icon: Github, label: "GitHub" },
-              ].map(({ Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="focus-ring grid size-9 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <Icon className="size-4" aria-hidden />
-                </a>
-              ))}
-            </div>
           </div>
 
           {columns.map((column) => (
@@ -133,18 +109,18 @@ export function MarketingFooter() {
           </p>
           <div className="flex items-center gap-2">
             <LocaleToggle />
-            <Select defaultValue="EGP">
-              <SelectTrigger className="h-9 w-[6.5rem]" aria-label={tr("Currency")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {["EGP", "SAR", "AED", "USD"].map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {/* Native select: the same control without the select widget library on every page. */}
+            <select
+              defaultValue="EGP"
+              aria-label={tr("Currency")}
+              className="h-9 w-[6.5rem] cursor-pointer rounded-md border border-input bg-transparent px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            >
+              {["EGP", "SAR", "AED", "USD"].map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>

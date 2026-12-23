@@ -8,9 +8,10 @@ import {
   SearchX,
   TriangleAlert,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -141,6 +142,39 @@ export function OfflineState({ onRetry }: { onRetry?: () => void }) {
   );
 }
 
+/** True while the browser reports a connection. Always true during server rendering. */
+export function useOnline(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("online", notify);
+      window.addEventListener("offline", notify);
+      return () => {
+        window.removeEventListener("online", notify);
+        window.removeEventListener("offline", notify);
+      };
+    },
+    () => navigator.onLine,
+    () => true,
+  );
+}
+
+/** Thin bar shown on every page while the browser is offline. Renders nothing when online. */
+export function OfflineBanner() {
+  const { t } = useI18n();
+  const online = useOnline();
+  if (online) return null;
+  return (
+    <div
+      role="status"
+      data-testid="offline-banner"
+      className="flex items-center justify-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-sm text-foreground"
+    >
+      <CloudOff className="size-4 shrink-0 text-warning" aria-hidden />
+      {t("state.offline.banner")}
+    </div>
+  );
+}
+
 export function PartialDataBanner({ onRetry }: { onRetry?: () => void }) {
   const { t } = useI18n();
   return (
@@ -161,7 +195,7 @@ export function PartialDataBanner({ onRetry }: { onRetry?: () => void }) {
 
 export function CardSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+    <Card className="space-y-3 border-border p-5 shadow-none">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex-1 space-y-2">
@@ -172,7 +206,7 @@ export function CardSkeleton({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <Skeleton key={i} className="h-3 w-full" />
       ))}
-    </div>
+    </Card>
   );
 }
 
@@ -182,6 +216,21 @@ export function GridSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <CardSkeleton key={i} />
       ))}
+    </div>
+  );
+}
+
+/** Whole-page loading placeholder: a heading block, a row of stat cards and a content card. */
+export function PageSkeleton({ cards = 3 }: { cards?: number }) {
+  const { t } = useI18n();
+  return (
+    <div role="status" aria-busy="true" aria-label={t("common.loading")} className="space-y-6">
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-1/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+      <GridSkeleton count={cards} />
+      <CardSkeleton rows={5} />
     </div>
   );
 }

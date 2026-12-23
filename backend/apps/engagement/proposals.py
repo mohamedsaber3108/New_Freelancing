@@ -13,7 +13,6 @@ from decimal import Decimal
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from django.utils import timezone
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -25,13 +24,21 @@ from rest_framework.views import APIView
 from apps.core import audit
 from apps.core.events import emit
 
-from .models import ClientRequest, Proposal, ProposalStatus, RequestStatus
+from . import decisions
+from .models import PROPOSAL_LIVE, ClientRequest, Proposal, ProposalStatus, RequestStatus
 from .views import _list, _org_ids
 
 # Requests that are open to offers. Drafts are private to the client; later states are closed.
 OPEN_REQUEST_STATUSES = (RequestStatus.IN_DISCOVERY, RequestStatus.MATCHING, RequestStatus.QUOTED)
 MIN_SEND_LETTER = 20
-CLIENT_VISIBLE = (ProposalStatus.SENT, ProposalStatus.ACCEPTED, ProposalStatus.REJECTED)
+CLIENT_VISIBLE = (
+    ProposalStatus.SENT,
+    ProposalStatus.SHORTLISTED,
+    ProposalStatus.ACCEPTED,
+    ProposalStatus.REJECTED,
+    ProposalStatus.NOT_SELECTED,
+    ProposalStatus.EXPIRED,
+)
 _CURRENCY = re.compile(r"^[A-Z]{3}$")
 
 
@@ -126,6 +133,8 @@ def _client_doc(p: Proposal) -> dict:
         "timeline": p.timeline,
         "status": p.status,
         "sentAt": p.sent_at.isoformat() if p.sent_at else None,
+        "expiresAt": p.expires_at.isoformat() if p.expires_at else None,
+        "decisionReason": p.decision_reason,
     }
 
 
@@ -222,8 +231,12 @@ class FreelancerProposalSendView(_ProposalBase):
                 missing["currency"] = "Choose a currency."
             if missing:
                 raise ValidationError(missing)
-            p.status = ProposalStatus.SENT
-            p.sent_at = timezone.now()
+            # Spec 10: free monthly limit (off unless the owner sets a number).
+            from apps.platform.freelancer_entitlements import check_can_send
+
+            check_can_send(request.user)
+            p.send()  # FSM transition, also stamps sent_at
+            p.expires_at = decisions.expiry_from(p.sent_at)
             p.save()
             audit.record(
                 "proposal.sent",
@@ -248,11 +261,10 @@ class FreelancerProposalWithdrawView(_ProposalBase):
             p = _mine(request.user).select_for_update(of=("self",)).filter(uuid=proposal_id).first()
             if not p:
                 raise NotFound("Proposal not found.")
-            if p.status not in (ProposalStatus.DRAFT, ProposalStatus.SENT):
+            if p.status not in (ProposalStatus.DRAFT, *PROPOSAL_LIVE):
                 return Response({"detail": "This proposal can no longer be withdrawn."}, status=409)
-            was_sent = p.status == ProposalStatus.SENT
-            p.status = ProposalStatus.WITHDRAWN
-            p.withdrawn_at = timezone.now()
+            was_sent = p.status != ProposalStatus.DRAFT
+            p.withdraw()  # FSM transition, also stamps withdrawn_at
             p.save()
             if was_sent:
                 audit.record(

@@ -65,7 +65,7 @@ export type Opportunity = {
   engagementType: string;
   matchScore: number;
   whyMatched: string[];
-  budget: { min: number; max: number; currency: string; model: string };
+  budget: { min: number; max: number; currency: string; model: string; text?: string };
   timeline: string;
   startsAt: string;
   client: { name: string; type: string; country: string; verified: boolean; hires: number; rating: number };
@@ -100,7 +100,9 @@ export type ProposalDoc = {
     | "lost"
     | "withdrawn"
     | "accepted"
-    | "rejected";
+    | "rejected"
+    | "not_selected"
+    | "expired";
   value: number;
   currency: string;
   sentAt: string | null;
@@ -226,13 +228,16 @@ export type Earnings = {
 
 export type FreelancerAnalytics = {
   revenue: { month: string; value: number }[];
-  winRatePct: number;
-  conversionPct: number;
-  averageProject: number;
-  retentionPct: number;
-  utilisationPct: number;
-  responseTimeHours: number;
-  rating: number;
+  /** Currency of revenue and averageProject. Null when there is no provider profile. */
+  currency: string | null;
+  /** Every figure below is null when there is nothing to measure. Null means "no data", not 0. */
+  winRatePct: number | null;
+  conversionPct: number | null;
+  averageProject: number | null;
+  retentionPct: number | null;
+  utilisationPct: number | null;
+  responseTimeHours: number | null;
+  rating: number | null;
   outcomePerformance: { metric: string; value: string; benchmark: string }[];
   funnel: { stage: string; count: number }[];
 };
@@ -342,14 +347,113 @@ export type Retainer = {
   status: "active" | "paused" | "ending";
 };
 
+export type ReviewRequest = {
+  id: string;
+  status: "open" | "done" | "cancelled";
+  comment: string;
+  createdAt: string;
+  reviewedAt: string | null;
+  /** Only in the reviewer queue. */
+  coverLetter?: string;
+};
+
+export type MentorState = {
+  request: ReviewRequest | null;
+  canRequest: boolean;
+  /** The first proposal, when a review can be asked for it. */
+  proposalId: string | null;
+  canReview: boolean;
+};
+
 export type LaunchpadState = {
   applicationStatus: "not_started" | "in_review" | "accepted";
+  /** profile | first_proposal | first_project | established */
   stage: string;
-  mentor: { name: string; role: string; nextSession: string } | null;
+  isNew: boolean;
+  /** Optional peer review of the first proposal. null in the demo adapter. */
+  mentor: MentorState | null;
   learningModules: { title: string; status: string }[];
   supervisedWork: { title: string; reviewer: string; status: string }[];
+  steps: { id: string; done: boolean; href: string }[];
+  profileScore: number;
+  /** level is an id: first_proposal | first_win | first_delivery | first_review */
   progression: { level: string; requirement: string; met: boolean }[];
   portfolioEvidence: string[];
+  quickServiceTemplates: string[];
+};
+
+export type ProfileStrength = {
+  score: number;
+  items: { id: string; done: boolean; weight: number; href: string }[];
+  nextActions: string[];
+};
+
+export type SavedSearch = {
+  id: string;
+  name: string;
+  filters: { query?: string; skills?: string[]; minBudget?: number };
+  alertMode: "instant" | "digest";
+  active: boolean;
+  createdAt: string;
+};
+
+export type Entitlements = {
+  pro: {
+    enabled: boolean;
+    prices: { interval: string; amount: string; currency: string }[];
+    active: boolean;
+    entitlements: string[];
+  };
+  proposals: { unlimited: boolean; limit: number | null; used: number; remaining: number | null };
+};
+
+export type PricingStat =
+  | { available: false; sample: number; minSample: number; reason: string }
+  | {
+      available: true;
+      sample: number;
+      minSample: number;
+      currency: string;
+      p25: string;
+      p50: string;
+      p75: string;
+      scopeSize: string;
+      skillCluster: string;
+    };
+
+export type PortfolioImportPreview = {
+  kind: string;
+  sourceUrl: string;
+  title: string;
+  description: string;
+};
+
+export type EarningsBlock = {
+  currency: string;
+  available: number;
+  held: number;
+  inTransit: number;
+  paidOut: number;
+  inEscrow: number;
+  fees: number;
+  earned: number;
+};
+
+export type EarningsSummary = {
+  currencies: EarningsBlock[];
+  years: { year: number; currency: string; earned: number; fees: number; gross: number; paidOut: number }[];
+  taxNote: string;
+};
+
+export type PaymentLinkRow = {
+  id: string;
+  token: string;
+  title: string;
+  description: string;
+  amount: string;
+  currency: string;
+  status: string;
+  expiresAt: string | null;
 };
 
 export type AgentMessage = {
@@ -366,4 +470,12 @@ export type FreelancerSettings = {
   notifications: { newMatches: boolean; proposalUpdates: boolean; payments: boolean; weeklyDigest: boolean };
   privacy: { publicProfile: boolean; showEarnings: boolean; searchable: boolean };
   payouts: { method: string; schedule: string; account: string };
+};
+
+/** What the settings page may save. Payouts, time zone and languages are not sent from it. */
+export type FreelancerSettingsUpdate = {
+  profile?: { displayName?: string; headline?: string };
+  rates?: { hourly?: number; minimumProject?: number };
+  notifications?: Partial<FreelancerSettings["notifications"]>;
+  privacy?: Partial<FreelancerSettings["privacy"]>;
 };

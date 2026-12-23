@@ -37,6 +37,9 @@ type EngagementState = {
   /** Text captured on a marketing surface and carried into /discover. */
   seed: string;
   setSeed: (seed: string) => void;
+  /** Key of an anonymous intake session; sent once after login or sign-up, then cleared. */
+  claimKey: string | null;
+  setClaimKey: (key: string | null) => void;
   turns: DiscoveryTurn[];
   attachments: IntakeAttachment[];
   brief: ExtractedBrief | null;
@@ -77,6 +80,7 @@ type EngagementState = {
 
 const initial = {
   seed: "",
+  claimKey: null as string | null,
   turns: [] as DiscoveryTurn[],
   attachments: [] as IntakeAttachment[],
   brief: null,
@@ -100,6 +104,7 @@ export const useEngagementStore = create<EngagementState>()(
     (set, get) => ({
       ...initial,
       setSeed: (seed) => set({ seed }),
+      setClaimKey: (claimKey) => set({ claimKey }),
       addTurn: (turn) => set((s) => ({ turns: [...s.turns, turn] })),
       addAttachment: (attachment) => set((s) => ({ attachments: [...s.attachments, attachment] })),
       removeAttachment: (id) => set((s) => ({ attachments: s.attachments.filter((a) => a.id !== id) })),

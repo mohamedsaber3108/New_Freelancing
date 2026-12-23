@@ -13,8 +13,9 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { AiRefined } from "@/components/ai/ai-refined";
 import { CardSkeleton, ErrorState } from "@/components/states/state-views";
 import { Panel, SectionHeading, Text } from "@/design-system/primitives";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,7 @@ import {
   type ExtractedBrief,
   type IntakeChannel,
   type RoutePathId,
+  type RoutingOption,
 } from "@/types/engagement";
 
 import { Bullets, KeyValue, money } from "./journey-kit";
@@ -54,6 +56,42 @@ const CHANNELS: { id: IntakeChannel; label: string; icon: typeof Bot; hint: stri
   { id: "image", label: "Upload image", icon: ImageIcon, hint: "Screenshots, whiteboards or designs." },
   { id: "voice", label: "Voice", icon: Mic, hint: "Speak it out — we transcribe and summarise." },
 ];
+
+/** The follow-up questions and assumptions of a model-refined brief. Nothing when it has none. */
+function RefinedQuestions({ brief }: { brief: ExtractedBrief }) {
+  const { tr } = useI18n();
+  const questions = brief.clarifications ?? [];
+  const assumptions = brief.aiAssumptions ?? [];
+  if (!questions.length && !assumptions.length) return null;
+  return (
+    <div className="space-y-2 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm">
+      {questions.length ? (
+        <div>
+          <Text as="h3" token="label">
+            {tr("Questions that would sharpen your brief")}
+          </Text>
+          <ul className="mt-1 list-disc space-y-1 ps-5">
+            {questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {assumptions.length ? (
+        <div>
+          <Text as="h3" token="label">
+            {tr("What we assumed")}
+          </Text>
+          <ul className="mt-1 list-disc space-y-1 ps-5 text-muted-foreground">
+            {assumptions.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /* ------------------------------- intake ---------------------------------- */
 
@@ -68,11 +106,16 @@ export function DiscoveryIntake() {
   const { turns, attachments, addTurn, addAttachment, removeAttachment, setBrief, brief } =
     useEngagementStore();
   const analyze = useAnalyzeBrief();
+  // A model refinement of the brief, when one was queued. The brief above stays the baseline.
+  const [aiRun, setAiRun] = useState<{ id: string; baseline: ExtractedBrief } | null>(null);
 
   const active = CHANNELS.find((c) => c.id === channel) ?? CHANNELS[0]!;
 
-  const submit = () => {
-    const text = value.trim();
+  const setSeed = useEngagementStore((state) => state.setSeed);
+  const setClaimKey = useEngagementStore((state) => state.setClaimKey);
+
+  const submit = (raw: string = value) => {
+    const text = raw.trim();
     if (!text) return;
     addTurn({ id: `u_${Date.now()}`, role: "user", content: text, at: new Date().toISOString() });
     setValue("");
@@ -82,10 +125,23 @@ export function DiscoveryIntake() {
         onSuccess: (result) => {
           addTurn(result.turn);
           setBrief(result.brief);
+          setAiRun(result.ai?.runId ? { id: result.ai.runId, baseline: result.brief } : null);
+          // Logged out: the server kept the session; keep its key so sign-up can claim it.
+          if (result.session?.claimKey) setClaimKey(result.session.claimKey);
         },
       },
     );
   };
+
+  // Text typed in the home hero starts the session right away (Spec 11 req 1.1).
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !seed.trim() || turns.length) return;
+    started.current = true;
+    setSeed("");
+    submit(seed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on arrival with a seed
+  }, []);
 
   const attach = (kind: IntakeChannel, file: File | null) => {
     if (!file) return;
@@ -172,6 +228,17 @@ export function DiscoveryIntake() {
         </ol>
       ) : null}
 
+      {aiRun ? (
+        <AiRefined<ExtractedBrief>
+          runId={aiRun.id}
+          baseline={null}
+          render={(refined) => <RefinedQuestions brief={refined} />}
+          onChoose={(choice, refined) =>
+            setBrief(choice === "ai" && refined ? refined : aiRun.baseline)
+          }
+        />
+      ) : null}
+
       {analyze.isPending ? <CardSkeleton rows={2} /> : null}
       {analyze.isError ? (
         <ErrorState
@@ -183,7 +250,9 @@ export function DiscoveryIntake() {
       <Tabs value={channel} onValueChange={(next) => setChannel(next as IntakeChannel)}>
         <TabsList className="flex w-full flex-wrap justify-start">
           {CHANNELS.map((item) => (
-            <TabsTrigger key={item.id} value={item.id} className="gap-1.5">
+            // No TabsContent exists for these tabs (the form below changes with the channel), so Radix's
+            // aria-controls would point at an element that is not in the page.
+            <TabsTrigger key={item.id} value={item.id} aria-controls={undefined} className="gap-1.5">
               <item.icon className="size-3.5" aria-hidden />
               {item.label}
             </TabsTrigger>
@@ -249,7 +318,7 @@ export function DiscoveryIntake() {
               {recording ? "Stop and transcribe" : "Record"}
             </Button>
           ) : null}
-          <Button onClick={submit} disabled={!value.trim() || analyze.isPending} className="ms-auto">
+          <Button onClick={() => submit()} disabled={!value.trim() || analyze.isPending} className="ms-auto">
             <Send className="size-4 rtl:-scale-x-100" aria-hidden />
             {brief ? "Re-analyse" : "Analyse with AI"}
           </Button>
@@ -552,18 +621,7 @@ export function SolutionRouter() {
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <KeyValue
-                  label="Indicative cost"
-                  value={`${money(option.estimatedCost[0])} – ${money(option.estimatedCost[1])}`}
-                />
-                <KeyValue
-                  label="Typical duration"
-                  value={
-                    option.estimatedWeeks[0] === option.estimatedWeeks[1]
-                      ? `${option.estimatedWeeks[0]} week`
-                      : `${option.estimatedWeeks[0]}–${option.estimatedWeeks[1]} weeks`
-                  }
-                />
+                <PriceBandValue option={option} />
               </div>
               <div>
                 <Text token="label">Why this fits</Text>
@@ -706,5 +764,37 @@ export function SolutionArchitect() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Range from real catalog rows with its sample size, or a plain message: never a typed number. */
+function PriceBandValue({ option }: { option: RoutingOption }) {
+  const { tr, formatNumber } = useI18n();
+  const band = option.priceBand;
+  if (!band || !option.estimatedCost) {
+    return (
+      <p className="text-sm text-muted-foreground sm:col-span-2">
+        {tr("Not enough priced work on USAM yet to show a range for this path. You get real prices from providers in the next steps.")}
+      </p>
+    );
+  }
+  const weeks = option.estimatedWeeks;
+  return (
+    <>
+      <KeyValue
+        label={tr("Typical price on USAM")}
+        value={`${money(band.low, band.currency)} – ${money(band.high, band.currency)}`}
+      />
+      {weeks ? (
+        <KeyValue
+          label={tr("Typical duration")}
+          value={`${formatNumber(weeks[0])}–${formatNumber(weeks[1])} ${tr("weeks")}`}
+        />
+      ) : null}
+      <p className="text-xs text-muted-foreground sm:col-span-2">
+        {tr(band.basis)} · {tr("Sample size")}: {formatNumber(band.sampleSize)} ·{" "}
+        {tr("Middle half of prices")}
+      </p>
+    </>
   );
 }
