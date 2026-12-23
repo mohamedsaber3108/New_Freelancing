@@ -62,6 +62,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     root.setAttribute("dir", dir);
   }, [locale, dir]);
 
+  // Hydration marker: effects only run after React has hydrated the page, so e2e tests (and
+  // anything else that must not act on server HTML) can wait for html[data-hydrated].
+  useEffect(() => {
+    document.documentElement.setAttribute("data-hydrated", "true");
+  }, []);
+
   const t = useCallback(
     (key: MessageKey, fallback?: string) => messages[locale][key] ?? fallback ?? key,
     [locale],
