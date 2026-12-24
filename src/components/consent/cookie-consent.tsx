@@ -86,12 +86,12 @@ export function CookieConsent() {
           role="dialog"
           aria-modal="false"
           aria-label={tr("Your privacy choices")}
-          className="fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-background/95 p-4 shadow-elevated backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:end-4 sm:max-w-md sm:rounded-xl sm:border"
+          className="fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-background/95 p-3 shadow-elevated backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:end-4 sm:max-w-md sm:rounded-xl sm:border sm:p-4"
         >
           <p className="text-sm font-semibold">{tr("Your privacy choices")}</p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {tr(
-              "We use necessary technologies to operate and secure USAM. With your permission, we may also use optional analytics or marketing technologies. You can accept optional cookies, reject them, or choose your preferences.",
+              "Necessary cookies keep USAM working and secure. Optional analytics and marketing cookies stay off unless you accept them.",
             )}{" "}
             <a
               href="/legal/cookies"
@@ -100,14 +100,15 @@ export function CookieConsent() {
               {tr("Cookie Policy")}
             </a>
           </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <Button size="sm" className="sm:flex-1" onClick={() => acceptAllOptional()}>
+          {/* Accept and reject share one row at the same size on every screen, so neither is easier. */}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button size="sm" className="px-2 text-xs" onClick={() => acceptAllOptional()}>
               {tr("Accept optional cookies")}
             </Button>
             <Button
               size="sm"
               variant="outline"
-              className="sm:flex-1"
+              className="px-2 text-xs"
               onClick={() => rejectAllOptional()}
             >
               {tr("Reject optional cookies")}
@@ -115,7 +116,7 @@ export function CookieConsent() {
             <Button
               size="sm"
               variant="ghost"
-              className="sm:w-full"
+              className="col-span-2 h-8 text-xs"
               onClick={() => openPreferences()}
             >
               {tr("Manage preferences")}

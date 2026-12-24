@@ -279,6 +279,9 @@ export type ApiError = {
     | "step_up_required";
   /** Seconds from the Retry-After header on a 429 lockout, when the server sent one. */
   retryAfterSeconds?: number;
+  /** Server reference of the failed request, shown behind "Details" for support. */
+  requestId?: string;
+  /** Sentence for the user (src/services/error-messages.ts). */
   message: string;
   fieldErrors: Record<string, string[]> | null;
 };

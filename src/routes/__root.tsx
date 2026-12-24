@@ -24,6 +24,7 @@ import { CONSENT_VERSION } from "../lib/consent/consent-store";
 import { AppProviders } from "../app/providers";
 import { StepUpDialog } from "@/features/auth/step-up-dialog";
 import { OfflineBanner } from "../components/states/state-views";
+import { SessionGate } from "@/components/states/session-gate";
 import { CommandPalette } from "../components/navigation/command-palette";
 
 function NotFoundComponent() {
@@ -163,7 +164,9 @@ function RootComponent() {
         <CommandPalette />
         <StepUpDialog />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        <SessionGate>
+          <Outlet />
+        </SessionGate>
       </AppProviders>
     </QueryClientProvider>
   );

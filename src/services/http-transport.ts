@@ -18,6 +18,7 @@
 import type { ApiEnvelope, ApiError } from "@/types";
 import { useAuthStore } from "@/stores/auth-store";
 import type { RequestOptions } from "./api-client";
+import { errorMessage } from "./error-messages";
 import {
   STEP_UP_HEADER,
   lockoutMessage,
@@ -165,7 +166,7 @@ export async function realResolveRequest<T>(
     const error: ApiError = {
       status: 0,
       code: "offline",
-      message: "Network unavailable",
+      message: errorMessage("offline"),
       fieldErrors: null,
     };
     throw error;
@@ -182,7 +183,7 @@ export async function realResolveRequest<T>(
         const error: ApiError = {
           status: 0,
           code: "offline",
-          message: "Network unavailable",
+          message: errorMessage("offline"),
           fieldErrors: null,
         };
         throw error;
@@ -210,10 +211,13 @@ export async function realResolveRequest<T>(
 
   // Error path → throw ApiError in the exact frontend shape.
   const backendCode = (envelope as { code?: string } | null)?.code;
+  const code = mapErrorCode(backendCode, response.status);
+  const reference = (envelope as { request_id?: string } | null)?.request_id;
   const error: ApiError = {
     status: response.status,
-    code: mapErrorCode(backendCode, response.status),
-    message: envelope?.message ?? response.statusText ?? "Request failed",
+    code,
+    message: errorMessage(code, envelope?.message, path),
+    ...(reference ? { requestId: reference } : {}),
     fieldErrors: (envelope?.errors as ApiError["fieldErrors"]) ?? null,
   };
 
