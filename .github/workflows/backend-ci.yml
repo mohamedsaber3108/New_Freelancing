@@ -8,10 +8,11 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
+  # No `paths` filter on pull_request. The checks `test` and `test-postgres (...)` are required in
+  # the branch protection of main. A required check that a workflow never starts (a PR that does
+  # not touch backend/) stays "Expected - waiting" forever and the PR can never be merged.
+  # scripts/workflow-required-checks.test.mjs fails if a filter comes back.
   pull_request:
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend-ci.yml"
 
 defaults:
   run:
