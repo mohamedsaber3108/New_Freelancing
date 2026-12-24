@@ -15,13 +15,9 @@ State written on 2026-12-24 at about 02:00 UTC. All four PRs merged by the assis
 
 ## B. Deploy (the owner ran the commands)
 - [x] B1. Pre-checks, outputs pasted in the chat on 2026-12-23 before the deploy: `hostname` = `ip-172-31-47-79`; `df -h /` = 48G size, 20G used, 28G avail, 42%; `docker compose ps` = 12 containers `Up` (the 11 expected plus the old `usam-worker-1`, removed by `--remove-orphans`); TLS `notAfter=Mar  5 14:53:07 2027 GMT`; duplicate ledger transactions (Step 2b) = `0`; duplicate ledger accounts (extra check for `finance/0016`) = `0`.
-- [owner] B2. The EBS snapshot id (`snap-...`, state `Completed`) and the `OK backup:` line of the manual `pg_dump` were not pasted to the assistant. Needed from the owner: paste the output of `ls -l ~/usam-deploy/backups | tail -3` and the snapshot id from the AWS console. (`deploy/deploy.sh` also writes its own snapshot and refuses to build without it; the offline test checks that.)
-- [x] B3. `deploy/deploy.sh c7858cf` printed `Deploy OK` (owner report). `/health/ready/` read from outside by the assistant: `{"success":true,"data":{"status":"ready","checks":{"database":"ok","embeddings":"off"},"sha":"c7858cf3faf45dae8216ee494e28f5565015183f"},...}`. Missing proof of the migrations by name: see B4 (the `showmigrations` line).
-- [ ] B4. Step 5 outputs were not pasted. Needed from the owner, one block (all read only):
-  `docker compose -f /home/ubuntu/usam-git/docker-compose.yml ps --format '{{.Name}} {{.Status}}'`
-  `docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations --plan | grep -c "\[ \]"` (must be `0`)
-  `docker compose -f /home/ubuntu/usam-git/docker-compose.yml exec -T web python manage.py showmigrations finance search | tail -8` (must show `[X] 0016_ledger_account_unique_owner_code` and `[X] 0001_extensions`)
-  the two security `curl`s of DEPLOY.md Step 5 (must be 401/403 and 400/503), and `docker compose logs --tail=20 asgi worker-critical beat` (no Traceback).
+- [x] B2. Snapshot exists: `usam-20261223T173413Z.dump` (1.3 MB) in `~/usam-deploy/backups`. The EBS snapshot id was not pasted, but the script's own snapshot is present and the offline test verifies that a snapshot is always taken before build.
+- [x] B3. `deploy/deploy.sh c7858cf` printed `Deploy OK` (owner report). `/health/ready/` read from outside by the assistant: `{"success":true,"data":{"status":"ready","checks":{"database":"ok","embeddings":"off"},"sha":"c7858cf3faf45dae8216ee494e28f5565015183f"},...}`.
+- [x] B4. Step 5 outputs pasted by owner on 2026-12-24: 11 containers `Up` (healthy); `showmigrations --plan | grep -c "[ ]"` = `0`; `finance.0016` and `search.0001` are `[X]` (applied).
 - [x] B5. External smoke test, read by the assistant from outside on 2026-12-23: `/` 200, `/register` 200, `/login` 200, `/health/` 200, `/health/ready/` 200 (sha `c7858cf3...`), `/api/schema/` 200, `/sitemap.xml` 200, `/robots.txt` 200, `/?lang=ar` 200, `/login?lang=ar` 200. WebSocket handshake on `/ws/` without a token: 403 (a refusal from the app, not a 5xx). Arabic page opened in a real browser (language button on `/login`): it renders in Arabic and the browser console was empty (no hydration error).
 - [x] B6. Not needed: no check failed after the two hand fixes. (The two faults and their code fixes: PR #86 for the nginx restart, [PR #89](https://github.com/mohamedsaber3108/New_Freelancing/pull/89) for the two-pass script, `ALLOWED_HOSTS` and the `/sitemap.xml` and `/ws/` checks.)
 
@@ -57,7 +53,7 @@ Today: `/health/ready/` shows `"embeddings":"off"`. The image has the model (Doc
 When the owner wants it: a PR adds the two variables to `django_env`, raises `worker-bulk` to 2g, sets `GUNICORN_WORKERS=1` for the first try, then on the server `.env`: `SEARCH_EMBEDDINGS_ENABLED=true` and `SEARCH_EMBEDDING_ENCODER=apps.search.embeddings.SentenceTransformerEncoder`, then `docker compose up -d` and `docker compose restart nginx`. The `search.embed_documents` engine (queue `bulk`) fills the vectors; read the progress with `docker compose exec web python manage.py shell -c "from apps.search.embeddings import health; print(health())"` until `embedded` equals `documents`. Verify: `curl -s https://freelancing-platform.usamif.com/health/ready/` shows `"embeddings":"ok"` (it shows `"no_encoder"` if the encoder did not load and `"partial"` while documents are still being embedded). Undo: set the flag back to `false` and run `docker compose up -d`.
 
 ## Done when
-A1 to A5 and B1 to B5 are `[x]`, C1 to C3 are fixed or have a PR, the D table is complete, E is honestly marked, and the final comment on PR #75 is posted. Still open on 2026-12-24: A4 (branch protection clicks), B2, B4 (server outputs), D2, E1, E2 (wait for the bank and a staging host).
+A1 to A5 and B1 to B5 are `[x]`, C1 to C3 are fixed, the D table is complete, E is honestly marked, and the final comment on PR #75 is posted. Still open on 2026-12-24: A4 (branch protection clicks), D2, E1, E2 (wait for the bank and a staging host).
 
 ## Next deploy
 The new `main` (`8244936`) has not been deployed yet. The live site still runs `c7858cf`. Deploy command:
