@@ -10,7 +10,7 @@ State written on 2026-12-24 at about 02:00 UTC. All four PRs merged by the assis
 - [x] A1. PR #86 merged into `integration-wave6` on 2026-12-23 13:09 UTC (merge `b95d442`). Checks on the new head of PR #75, read from GitHub: `test`, `test-postgres (pgvector)`, `test-postgres (plain)`, `frontend`, `lighthouse`, `api-types`, `compose-secrets`, `secret-scan`, `e2e (desktop-chromium)`, `e2e (mobile-chromium)`, `backend image` (2), `frontend image`: 13 of 13 pass. Runs: Backend CI 51340114566, Frontend CI 51340114554, E2E 51340114006, Docker build 51340114847.
 - [x] A2. PR #75 merged into `main` with a merge commit, not a squash. `main` = `c7858cf3faf45dae8216ee494e28f5565015183f`. Proof: `git cat-file -p c7858cf` shows two parents, `698f0ce709128efd4379655a5084fb638ca9076c` and `b95d44285a6cbed4238e3762775fe5a279c7966e`.
 - [x] A3. [PR #88](https://github.com/mohamedsaber3108/New_Freelancing/pull/88) merged by the assistant on 2026-12-24 (merge commit `47343a3`). All 7 checks passed. The `paths` filter is gone from `backend-ci.yml` on `pull_request`.
-- [ ] A4. Branch-protection steps are written below (section "Branch protection for main"). Missing: the owner does the GitHub clicks.
+- [x] A4. Ruleset `main` created by the owner on 2026-12-24 (Active, target: default branch). Read from GitHub with `gh api repos/mohamedsaber3108/New_Freelancing/rules/branches/main`: `deletion`, `non_fast_forward`, `pull_request` (0 approvals), `required_status_checks`: `test`, `test-postgres (pgvector)`, `test-postgres (plain)`, `frontend`, `e2e (desktop-chromium)`, `e2e (mobile-chromium)`.
 - [x] A5. 26 open PRs (#41 to #66) closed without merging, each with a comment pointing at PR #75; 49 remote branches of PRs #26 to #74 deleted. Before deleting, every branch was checked with `git merge-base --is-ancestor origin/<branch> origin/main` (49 of 49 inside `main`). Open PR list afterwards, read from GitHub: #87, #88, #89 (new work, base `main`) and nothing else. Branches of PRs #75 to #86 were kept.
 
 ## B. Deploy (the owner ran the commands)
@@ -53,11 +53,7 @@ Today: `/health/ready/` shows `"embeddings":"off"`. The image has the model (Doc
 When the owner wants it: a PR adds the two variables to `django_env`, raises `worker-bulk` to 2g, sets `GUNICORN_WORKERS=1` for the first try, then on the server `.env`: `SEARCH_EMBEDDINGS_ENABLED=true` and `SEARCH_EMBEDDING_ENCODER=apps.search.embeddings.SentenceTransformerEncoder`, then `docker compose up -d` and `docker compose restart nginx`. The `search.embed_documents` engine (queue `bulk`) fills the vectors; read the progress with `docker compose exec web python manage.py shell -c "from apps.search.embeddings import health; print(health())"` until `embedded` equals `documents`. Verify: `curl -s https://freelancing-platform.usamif.com/health/ready/` shows `"embeddings":"ok"` (it shows `"no_encoder"` if the encoder did not load and `"partial"` while documents are still being embedded). Undo: set the flag back to `false` and run `docker compose up -d`.
 
 ## Done when
-A1 to A5 and B1 to B5 are `[x]`, C1 to C3 are fixed, the D table is complete, E is honestly marked, and the final comment on PR #75 is posted. Still open on 2026-12-24: A4 (branch protection clicks), D2, E1, E2 (wait for the bank and a staging host).
+A1 to A5 and B1 to B5 are `[x]`, C1 to C3 are fixed, the D table is complete, E is honestly marked, and the final comment on PR #75 is posted. Still open on 2026-12-24: D2, E1, E2 (wait for the bank and a staging host).
 
-## Next deploy
-The new `main` (`8244936`) has not been deployed yet. The live site still runs `c7858cf`. Deploy command:
-```bash
-# On the server ip-172-31-47-79, in /home/ubuntu/usam-git:
-EXPECTED_HOSTNAME=ip-172-31-47-79 deploy/deploy.sh 8244936
-```
+## Deploy of the close-out
+`deploy/deploy.sh 21605cb` printed `Deploy OK: 21605cbfb6fabdcababa9ee70cb4ae12d0376bfc is healthy` on 2026-12-24 (owner run, snapshot `usam-20261224T020909Z.dump`). `showmigrations finance` shows `[X] 0016_ledger_account_unique_owner_code`. `/health/ready/` still reported sha `c7858cf...` after it. Cause: `/health/` reads `GIT_SHA` (`backend/config/settings/base.py:392`), `docker-compose.yml` takes it from the server `.env`, and `deploy/lib.sh` never set it, so the value written by hand for the first deploy stayed. Fixed in this PR: `apply_sha` sets `GIT_SHA` from the checked-out commit (a shell variable wins over `.env`); `deploy/tests/test-deploy.sh` checks it.
