@@ -15,6 +15,7 @@ mkdir -p "$T/bin"
 cat > "$T/bin/docker" <<'EOF'
 #!/usr/bin/env bash
 echo "docker $*" >> "$STUB_CALLS"
+case "$*" in *"up -d --build"*) echo "GIT_SHA=${GIT_SHA:-}" >> "$STUB_CALLS" ;; esac
 case "$*" in
   *"ps --status running"*) [ -e "$STUB_DB_DOWN" ] || echo db; echo web ;;
   *"volume inspect"*)
@@ -73,6 +74,8 @@ UPN="$(grep -n "up -d" "$T/calls" | head -n1 | cut -d: -f1)"
 RSN="$(grep -n "restart nginx" "$T/calls" | head -n1 | cut -d: -f1)"
 if [ -n "$UPN" ] && [ -n "$RSN" ] && [ "$RSN" -gt "$UPN" ]; then ok "nginx restarted after up -d"; else fail "nginx restarted after up -d"; fi
 if grep -q "down" "$T/calls" || grep -q -- "-v" "$T/calls"; then fail "a down or volume flag was used"; else ok "no down and no volume flag"; fi
+# /health/ reports GIT_SHA; the build must get the deployed commit, not a stale .env value.
+if grep -qx "GIT_SHA=$SHA1" "$T/calls"; then ok "GIT_SHA set to the deployed commit"; else fail "GIT_SHA set to the deployed commit"; fi
 # 4. idempotent
 if "$D" "$SHA1" >/dev/null 2>&1 && grep -q "result=noop" "$T/state/deploy.log"; then ok "second run is a no-op"; else fail "idempotent rerun"; fi
 # 5. commit not on main refused

@@ -234,7 +234,10 @@ apply_sha() {
   # && so that a failed checkout never builds the old tree, even when the caller uses `if`.
   # --remove-orphans stops and removes containers of services that no longer exist (the old
   # single `worker`). It never touches volumes.
-  git -C "$REPO_DIR" checkout --detach "$1" && compose up -d --build --remove-orphans \
+  # GIT_SHA is set from the checked-out commit so /health/ reports the real release. A shell
+  # variable wins over a GIT_SHA line in .env, so an old hand-written value there is ignored.
+  git -C "$REPO_DIR" checkout --detach "$1" \
+    && GIT_SHA="$(git -C "$REPO_DIR" rev-parse HEAD)" compose up -d --build --remove-orphans \
     && restart_edge
 }
 
