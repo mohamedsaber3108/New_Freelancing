@@ -1,0 +1,590 @@
+{
+ "version": 1,
+ "base_commit": "c7858cf",
+ "note": "null in quota_or_unlimited means unlimited. public=false until the feature is built, tested and turned on.",
+ "plans": {
+  "free": {
+   "name": "Free",
+   "name_ar": "مجاني",
+   "prices": {
+    "EG": {
+     "EGP": {
+      "monthly": "0.00",
+      "annual": "0.00"
+     }
+    },
+    "INTL": {
+     "USD": {
+      "monthly": "0.00",
+      "annual": "0.00"
+     }
+    }
+   },
+   "ai_cost_cap_usd": "0.05"
+  },
+  "pro": {
+   "name": "Freelancing Pro",
+   "name_ar": "Freelancing Pro",
+   "prices": {
+    "EG": {
+     "EGP": {
+      "monthly": "99.00",
+      "annual": "990.00"
+     }
+    },
+    "INTL": {
+     "USD": {
+      "monthly": "2.99",
+      "annual": "29.90"
+     }
+    }
+   },
+   "ai_cost_cap_usd": "0.70"
+  },
+  "max": {
+   "name": "Freelancing Max",
+   "name_ar": "Freelancing Max",
+   "prices": {
+    "EG": {
+     "EGP": {
+      "monthly": "169.00",
+      "annual": "1690.00"
+     }
+    },
+    "INTL": {
+     "USD": {
+      "monthly": "4.99",
+      "annual": "49.90"
+     }
+    }
+   },
+   "ai_cost_cap_usd": "1.60"
+  }
+ },
+ "features": [
+  {
+   "key": "dalel_messages",
+   "label_ar": "رسايل دليل كل شهر",
+   "label_en": "Dalel messages a month",
+   "kind": "quota",
+   "unit": "message",
+   "values": {
+    "free": 20,
+    "pro": 300,
+    "max": 750
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "21",
+   "enforced_at": "usage.consume before the model call",
+   "public": false
+  },
+  {
+   "key": "dalel_applications",
+   "label_ar": "عروض دليل بيجهزها ويقدمها عنك",
+   "label_en": "Applications Dalel prepares and sends for you",
+   "kind": "quota",
+   "unit": "application",
+   "values": {
+    "free": 0,
+    "pro": 25,
+    "max": 60
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "23",
+   "enforced_at": "usage.consume when a proposal is sent by Dalel",
+   "public": false
+  },
+  {
+   "key": "dalel_smart_tasks",
+   "label_ar": "مهام ذكية (مراجعة، تحسين، تسعير، دراسة حالة)",
+   "label_en": "Smart tasks (reviews, rewrites, pricing, case studies)",
+   "kind": "quota",
+   "unit": "task",
+   "values": {
+    "free": 3,
+    "pro": 60,
+    "max": 150
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "21",
+   "enforced_at": "usage.consume per engine run",
+   "public": false
+  },
+  {
+   "key": "dalel_rollover",
+   "label_ar": "ترحيل الباقي للشهر اللي بعده",
+   "label_en": "Unused allowance rolls over",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "21",
+   "enforced_at": "usage.open_period",
+   "public": false
+  },
+  {
+   "key": "dalel_apply",
+   "label_ar": "دليل يقدّم على المشاريع بدالك",
+   "label_en": "Dalel applies for you",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "23",
+   "enforced_at": "apply rules service",
+   "public": false
+  },
+  {
+   "key": "active_specialties",
+   "label_ar": "تخصصات دليل بيقدّم فيها في نفس الوقت",
+   "label_en": "Specialties active at once",
+   "kind": "quota",
+   "unit": "specialty",
+   "values": {
+    "free": 0,
+    "pro": 1,
+    "max": 2
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "24",
+   "enforced_at": "specialty service on save",
+   "public": false
+  },
+  {
+   "key": "proposal_versions",
+   "label_ar": "نسخ لكل عرض",
+   "label_en": "Versions of each proposal",
+   "kind": "quota",
+   "unit": "version",
+   "values": {
+    "free": 0,
+    "pro": 1,
+    "max": 2
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "23",
+   "enforced_at": "proposal version service",
+   "public": false
+  },
+  {
+   "key": "price_and_scope",
+   "label_ar": "تسعير وتحديد نطاق لكل مشروع",
+   "label_en": "Price and scope for each project",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "25",
+   "enforced_at": "pricing endpoint",
+   "public": false
+  },
+  {
+   "key": "request_understanding",
+   "label_ar": "فهم طلب العميل قبل ما توافق",
+   "label_en": "Understand the client's request before you commit",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "22",
+   "enforced_at": "dalel tool gate",
+   "public": false
+  },
+  {
+   "key": "client_followups",
+   "label_ar": "رسايل متابعة للعملاء",
+   "label_en": "Follow-up messages to clients",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "25",
+   "enforced_at": "followup engine",
+   "public": false
+  },
+  {
+   "key": "weekly_report",
+   "label_ar": "تقرير أسبوعي من دليل",
+   "label_en": "Weekly report from Dalel",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "25",
+   "enforced_at": "report engine",
+   "public": false
+  },
+  {
+   "key": "profile_portfolio",
+   "label_ar": "ملف شخصي وبورتفوليو",
+   "label_en": "Profile and portfolio",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": true,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "exists",
+   "spec": "-",
+   "enforced_at": "none, always on",
+   "public": true
+  },
+  {
+   "key": "all_categories",
+   "label_ar": "كل المجالات من البرمجة للترجمة",
+   "label_en": "Every field from code to translation",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": true,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "exists",
+   "spec": "-",
+   "enforced_at": "none, always on",
+   "public": true
+  },
+  {
+   "key": "protected_milestones",
+   "label_ar": "دفع محمي على مراحل",
+   "label_en": "Protected milestone payments",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": true,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "exists",
+   "spec": "-",
+   "enforced_at": "none, always on",
+   "public": true
+  },
+  {
+   "key": "project_tracking",
+   "label_ar": "متابعة المشاريع وسجل التسليم",
+   "label_en": "Project tracking and delivery record",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": true,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "exists",
+   "spec": "-",
+   "enforced_at": "none, always on",
+   "public": true
+  },
+  {
+   "key": "manual_proposals",
+   "label_ar": "عروض بتكتبها وتبعتها بنفسك كل شهر",
+   "label_en": "Proposals you write and send yourself, a month",
+   "kind": "quota_or_unlimited",
+   "unit": "proposal",
+   "values": {
+    "free": 30,
+    "pro": null,
+    "max": null
+   },
+   "status_at_c7858cf": "exists",
+   "spec": "17",
+   "enforced_at": "check_can_send",
+   "public": true
+  },
+  {
+   "key": "matched_projects",
+   "label_ar": "فرص مرشحة ليك ومشروح ليه",
+   "label_en": "Projects matched to you, with the reason",
+   "kind": "quota_or_unlimited",
+   "unit": "project",
+   "values": {
+    "free": 3,
+    "pro": null,
+    "max": null
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "25",
+   "enforced_at": "picks service",
+   "public": false
+  },
+  {
+   "key": "instant_alerts",
+   "label_ar": "تنبيه فوري بالفرص",
+   "label_en": "Instant alerts",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "25",
+   "enforced_at": "saved search alert_mode",
+   "public": false
+  },
+  {
+   "key": "skills_demand",
+   "label_ar": "المهارات المطلوبة دلوقتي",
+   "label_en": "Skills in demand now",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "25",
+   "enforced_at": "demand endpoint",
+   "public": false
+  },
+  {
+   "key": "become_freelancer",
+   "label_ar": "برنامج «إزاي تبقى فريلانسر»",
+   "label_en": "Become a freelancer programme",
+   "kind": "level",
+   "unit": "",
+   "values": {
+    "free": "first_step",
+    "pro": "full",
+    "max": "full"
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "26",
+   "enforced_at": "programme step gate",
+   "public": false
+  },
+  {
+   "key": "portfolio_review",
+   "label_ar": "مراجعة البورتفوليو",
+   "label_en": "Portfolio review",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "24",
+   "enforced_at": "engine gate",
+   "public": false
+  },
+  {
+   "key": "ai_profile",
+   "label_ar": "تحسين ملفك بالـ AI",
+   "label_en": "AI improves your profile",
+   "kind": "level",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": "on_request",
+    "max": "ongoing"
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "24",
+   "enforced_at": "engine gate",
+   "public": false
+  },
+  {
+   "key": "case_studies",
+   "label_ar": "كل مشروع يتحول لدراسة حالة",
+   "label_en": "Each project becomes a case study",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "24",
+   "enforced_at": "case study service",
+   "public": false
+  },
+  {
+   "key": "bilingual_profile",
+   "label_ar": "ملف مهني بلغتين",
+   "label_en": "Profile in two languages",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "partial",
+   "spec": "24",
+   "enforced_at": "translation engine gate",
+   "public": false
+  },
+  {
+   "key": "specialty_portfolios",
+   "label_ar": "بورتفوليو لكل تخصص",
+   "label_en": "A portfolio for each specialty",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "24",
+   "enforced_at": "specialty service",
+   "public": false
+  },
+  {
+   "key": "tailored_profile",
+   "label_ar": "ملفك يتظبط على قد كل مشروع",
+   "label_en": "Profile tuned to each project",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "24",
+   "enforced_at": "proposal page",
+   "public": false
+  },
+  {
+   "key": "profile_visitors",
+   "label_ar": "مين زار ملفك وإيه اللي شدّه",
+   "label_en": "Who visited your profile and what they looked at",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "24",
+   "enforced_at": "visitor endpoint",
+   "public": false
+  },
+  {
+   "key": "plan_badge",
+   "label_ar": "علامة الباقة قدام العملاء",
+   "label_en": "Plan badge in front of clients",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "24",
+   "enforced_at": "badge serializer",
+   "public": false
+  },
+  {
+   "key": "search_boost",
+   "label_ar": "ظهور أعلى في البحث، ومكتوب عليه «مروّج»",
+   "label_en": "Higher placement in search, labelled Promoted",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "exists",
+   "spec": "17",
+   "enforced_at": "search.postprocess.boost",
+   "public": true
+  },
+  {
+   "key": "custom_url",
+   "label_ar": "عنوان مخصص لملفك",
+   "label_en": "Custom profile address",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "exists",
+   "spec": "17",
+   "enforced_at": "freelancer_pro.set_profile_url",
+   "public": true
+  },
+  {
+   "key": "own_api_key",
+   "label_ar": "توصيل مفتاح API بتاعك",
+   "label_en": "Connect your own API key",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": true,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "28",
+   "enforced_at": "key service",
+   "public": false
+  },
+  {
+   "key": "early_access",
+   "label_ar": "المميزات الجديدة الأول",
+   "label_en": "New features first",
+   "kind": "bool",
+   "unit": "",
+   "values": {
+    "free": false,
+    "pro": false,
+    "max": true
+   },
+   "status_at_c7858cf": "missing",
+   "spec": "19",
+   "enforced_at": "flags by plan",
+   "public": false
+  }
+ ],
+ "markets": {
+  "EG": {
+   "currency": "EGP",
+   "tax_included": true,
+   "tax_pct": "14.00"
+  },
+  "INTL": {
+   "base_currency": "USD",
+   "convert_from": "USD",
+   "tax_included": false
+  }
+ }
+}
