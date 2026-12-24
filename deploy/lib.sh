@@ -50,6 +50,14 @@ check_env_file() {
   done
   val="$(grep -E '^SECRET_KEY=' "$f" | tail -n1 | cut -d= -f2-)"
   [ "${#val}" -ge 32 ] || die ".env: SECRET_KEY is shorter than 32 characters"
+  # The frontend server calls the API at http://web:8000 (API_INTERNAL_URL). Django refuses a Host
+  # that is not in ALLOWED_HOSTS, so without "web" the pages that need the API (/sitemap.xml, and
+  # server-rendered data) answer 503 while /health/ still works (seen on 2026-12-23).
+  val="$(grep -E '^ALLOWED_HOSTS=' "$f" | tail -n1 | cut -d= -f2- | tr -d ' "'"'"'')"
+  case ",$val," in
+    *,web,*|*,\*,*) ;;
+    *) die ".env: ALLOWED_HOSTS has no 'web' entry (now: $val). The frontend server calls the API as http://web:8000 and Django refuses any host that is not listed, so /sitemap.xml would return 503. Add ',web' to ALLOWED_HOSTS in $f, then run this again. Nothing was changed." ;;
+  esac
 }
 
 require_clean_tree() {
@@ -88,6 +96,46 @@ wait_healthy() {
 public_health_ok() {
   [ -z "${PUBLIC_HEALTH_URL:-}" ] && return 0
   curl -fsS --max-time 10 "$PUBLIC_HEALTH_URL" >/dev/null
+}
+
+# Public checks through nginx and the frontend, after /health/ready/ (set PUBLIC_HEALTH_URL):
+#   /sitemap.xml must be 200 (the frontend server calls the API: catches a bad ALLOWED_HOSTS or a
+#   frontend that cannot reach web), and a websocket handshake on /ws/ must not be a 5xx (catches an
+#   nginx that still points at an old asgi address). It retries for about a minute: the frontend
+#   needs a few seconds after the restart. SMOKE_TRIES and SMOKE_WAIT can be lowered in tests.
+public_smoke_ok() {
+  if [ -z "${PUBLIC_HEALTH_URL:-}" ]; then
+    say "PUBLIC_HEALTH_URL is not set: the public /sitemap.xml and /ws/ checks are skipped"
+    return 0
+  fi
+  local base code i tries="${SMOKE_TRIES:-12}" wait_s="${SMOKE_WAIT:-5}"
+  base="$(printf '%s' "$PUBLIC_HEALTH_URL" | sed -E 's#^(https?://[^/]+).*#\1#')"
+  code=""
+  for ((i = 1; i <= tries; i++)); do
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/sitemap.xml" || true)"
+    [ "$code" = "200" ] && break
+    sleep "$wait_s"
+  done
+  if [ "$code" != "200" ]; then
+    echo "Public check failed: $base/sitemap.xml returned '${code:-none}', expected 200. Look at: docker compose logs --tail=50 frontend web" >&2
+    return 1
+  fi
+  # A bare handshake without a token: the server may accept (101) or refuse it (4xx). A 5xx, or no
+  # answer at all (000), means the edge cannot reach the websocket service. curl ends by timeout
+  # after a 101, so its exit status is ignored and the printed code is read.
+  # The handshake key is 16 random bytes in base64, made on every run (RFC 6455 asks for that), so
+  # no fixed key sits in the file for the secret scan to flag.
+  local wskey
+  wskey="$(head -c 16 /dev/urandom | base64)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' --http1.1 --max-time 5 \
+    -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+    -H "Sec-WebSocket-Key: $wskey" "$base/ws/" || true)"
+  case "$code" in
+    5??|000|"")
+      echo "Public check failed: websocket handshake on $base/ws/ returned '${code:-none}' (a 5xx or no answer). nginx may point at an old address: docker compose restart nginx" >&2
+      return 1 ;;
+  esac
+  say "Public checks OK: /sitemap.xml = 200, /ws/ handshake = $code"
 }
 
 # Is the db container running? (false on a new host: see first-deploy.sh)

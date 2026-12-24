@@ -3,3 +3,9 @@
 # backend/apps/search/embeddings.py line 47: a docstring sentence ("hashed token counts, ... Not semantic.")
 # matched the generic-api-key rule on entropy. It is prose, not a credential.
 d63dd85b49cc321054d4cebc4835643499b68508:backend/apps/search/embeddings.py:generic-api-key:47
+
+# deploy/lib.sh line 128 in commit a7fab92 (public_smoke_ok): the Sec-WebSocket-Key header of a bare
+# websocket handshake, set to the sample value of RFC 6455 section 1.3 (the base64 of the ASCII
+# words "the sample nonce"). It is public documentation text, not a credential. The next commit
+# replaces it with a random key made at run time, so no fixed key remains in the file.
+a7fab92f3353c74ff80a88631ee5ad2f5437b4e1:deploy/lib.sh:generic-api-key:128

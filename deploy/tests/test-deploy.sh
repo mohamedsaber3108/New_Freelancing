@@ -53,7 +53,7 @@ git -C "$T/repo" add -A
 git -C "$T/repo" commit -q -m one
 git -C "$T/repo" push -q origin main
 SHA1="$(git -C "$T/repo" rev-parse HEAD)"
-printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=pw\nALLOWED_HOSTS=h\nCORS_ALLOWED_ORIGINS=http://h\n' \
+printf 'SECRET_KEY=%s\nPOSTGRES_PASSWORD=pw\nALLOWED_HOSTS=h,web\nCORS_ALLOWED_ORIGINS=http://h\n' \
   "0123456789012345678901234567890123456789" > "$T/repo/.env"
 
 export DEPLOY_STATE_DIR="$T/state" HEALTH_TIMEOUT=3
@@ -219,6 +219,57 @@ printf '%s\n' "$SEC" | grep -q 'docker compose rm -f' && printf '%s\n' "$SEC" | 
   && ok "RUNBOOK names the failed-first-deploy rollback steps" || fail "RUNBOOK failed-first-deploy rollback missing"
 if printf '%s\n' "$SEC" | grep -E '^[0-9]+\. .*(down -v|volume rm|volume prune)' >/dev/null; then fail "rollback step touches a volume"; else ok "rollback steps never touch a volume"; fi
 grep -q 'exactly one image' "$RB" && ok "RUNBOOK states the postgres image rule" || fail "RUNBOOK image rule missing"
+
+# 17. The build runs the NEW commit's lib.sh and deploy.sh (two passes), and the public checks.
+# 2026-12-23: bash had already read the old lib.sh, so the new restart_edge never ran (/ws/ = 502).
+rm -f "$STUB_DB_DOWN" "$STUB_VOLUME_ERR" "$STUB_RESTORE_FAIL"; touch "$STUB_VOLUME"
+echo 0 > "$STUB_HEALTH_FILE"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "curl $*" >> "$STUB_CALLS"' 'for a in "$@"; do last="$a"; done' \
+  'case "$last" in' '  */sitemap.xml) printf "%s" "${STUB_SITEMAP_CODE:-200}" ;;' \
+  '  */ws/) printf "%s" "${STUB_WS_CODE:-101}" ;;' 'esac' 'exit 0' > "$T/bin/curl"
+chmod +x "$T/bin/curl"
+export PUBLIC_HEALTH_URL="https://h.example/health/ready/" SMOKE_TRIES=2 SMOKE_WAIT=0
+
+# 17a. .env without "web" in ALLOWED_HOSTS: refused before anything is built
+git -C "$T/repo" checkout -q main
+cp "$T/repo/.env" "$T/env.keep"
+sed -i 's/^ALLOWED_HOSTS=.*/ALLOWED_HOSTS=h/' "$T/repo/.env"
+: > "$STUB_CALLS"
+if FORCE=1 "$D" "$SHA3" >"$T/out17a" 2>&1; then fail "deploys with ALLOWED_HOSTS lacking web"; else ok "refuses ALLOWED_HOSTS without web"; fi
+grep -q "ALLOWED_HOSTS has no 'web'" "$T/out17a" && ok "message names ALLOWED_HOSTS and web" || fail "ALLOWED_HOSTS message"
+grep -q "up -d" "$T/calls" && fail "built with ALLOWED_HOSTS lacking web" || ok "nothing built without web in ALLOWED_HOSTS"
+sed -i 's/^ALLOWED_HOSTS=.*/ALLOWED_HOSTS=h, web/' "$T/repo/.env"
+if FORCE=1 "$D" "$SHA3" >"$T/out17a2" 2>&1; then ok "ALLOWED_HOSTS with web (and a space) is accepted"; else fail "ALLOWED_HOSTS with web refused"; cat "$T/out17a2"; fi
+cp "$T/env.keep" "$T/repo/.env"
+
+# 17b. a commit whose lib.sh differs: the build must use ITS lib.sh
+git -C "$T/repo" checkout -q main
+printf '\nrestart_edge() { echo "docker NEWLIB-restart-edge" >> "$STUB_CALLS"; compose restart nginx; }\n' >> "$T/repo/deploy/lib.sh"
+git -C "$T/repo" add deploy/lib.sh; git -C "$T/repo" commit -q -m newlib
+git -C "$T/repo" push -q origin main
+SHA4="$(git -C "$T/repo" rev-parse HEAD)"
+git -C "$T/repo" checkout -q --detach "$SHA1"
+: > "$STUB_CALLS"
+if FORCE=1 "$D" "$SHA4" >"$T/out17b" 2>&1; then ok "two-pass deploy succeeds"; else fail "two-pass deploy"; cat "$T/out17b"; fi
+grep -q "NEWLIB-restart-edge" "$T/calls" && ok "the build ran the new commit's lib.sh" || fail "the build ran the OLD lib.sh"
+[ "$(git -C "$T/repo" rev-parse HEAD)" = "$SHA4" ] && ok "HEAD is the new commit" || fail "HEAD is not the new commit"
+grep -q "Public checks OK" "$T/out17b" && ok "public checks ran and passed" || fail "public checks did not run"
+grep -q "previous=$SHA1" "$T/state/deploy.log" && ok "log keeps the previous sha" || fail "previous sha not logged"
+grep -q "sitemap.xml" "$T/calls" && grep -q "/ws/" "$T/calls" && ok "sitemap and websocket were requested" || fail "sitemap or websocket not requested"
+
+# 17c. public checks fail: /sitemap.xml = 503, or /ws/ = 502
+if STUB_SITEMAP_CODE=503 FORCE=1 "$D" "$SHA4" >"$T/out17c" 2>&1; then fail "deploy OK with sitemap 503"; else ok "sitemap 503 fails the deploy"; fi
+grep -q "sitemap.xml returned '503'" "$T/out17c" && ok "failure names sitemap and 503" || fail "sitemap failure message"
+if STUB_WS_CODE=502 FORCE=1 "$D" "$SHA4" >"$T/out17d" 2>&1; then fail "deploy OK with ws 502"; else ok "websocket 502 fails the deploy"; fi
+grep -q "websocket handshake" "$T/out17d" && ok "failure names the websocket" || fail "websocket failure message"
+if STUB_WS_CODE=403 FORCE=1 "$D" "$SHA4" >"$T/out17e" 2>&1; then ok "a refused handshake (403) is not a 5xx"; else fail "ws 403 treated as failure"; fi
+unset PUBLIC_HEALTH_URL
+
+# 17d. pass 2 cannot be entered by hand without a snapshot written by pass 1
+: > "$STUB_CALLS"
+if DEPLOY_REEXEC=1 DEPLOY_PREVIOUS="$SHA1" DEPLOY_SNAPSHOT=/nonexistent DEPLOY_SCHEMA=no "$D" "$SHA4" >"$T/out17f" 2>&1; then fail "pass 2 without a snapshot"; else ok "pass 2 refuses without a snapshot"; fi
+grep -q "no snapshot from pass 1" "$T/out17f" && ok "message says to start again" || fail "pass 2 refusal message"
+grep -q "up -d" "$T/calls" && fail "built in pass 2 without a snapshot" || ok "nothing built without a snapshot"
 
 [ "$FAILS" -eq 0 ] || { echo "--- test 7 output"; cat "$T/out7"; }
 echo "failures: $FAILS"
