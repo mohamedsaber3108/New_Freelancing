@@ -1,0 +1,325 @@
+{
+ "base_commit": "c7858cf",
+ "max_changed_lines": 800,
+ "max_files": 30,
+ "always_allowed": [
+  "docs/usam-pack/**",
+  ".kiro/**",
+  "e2e/**",
+  "scripts/**",
+  "docs/dependencies.md",
+  "docs/route-matrix.md",
+  "package.json",
+  "src/types/api.gen.ts",
+  "src/i18n/**",
+  "src/routeTree.gen.ts",
+  "backend/tests/**"
+ ],
+ "not_counted": [
+  "src/i18n/**",
+  "src/types/api.gen.ts",
+  "src/routeTree.gen.ts",
+  "package-lock.json",
+  "bun.lock",
+  "docs/usam-pack/**",
+  ".kiro/**"
+ ],
+ "steps": {
+  "1.1": {
+   "spec": "31-honest-site-and-errors",
+   "allowed_paths": [
+    "src/**",
+    "e2e/**",
+    "scripts/**",
+    "backend/apps/platform/**",
+    "backend/apps/core/**",
+    "backend/config/urls.py"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "1.2": {
+   "spec": "32-arabic-on-every-page",
+   "allowed_paths": [
+    "src/**",
+    "e2e/**",
+    "scripts/**",
+    "public/**",
+    "backend/apps/growth/**",
+    "backend/apps/platform/**",
+    ".github/workflows/**",
+    "backend/templates/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "1.3": {
+   "spec": "33-client-workspace-real",
+   "allowed_paths": [
+    "src/**",
+    "e2e/**",
+    "scripts/**",
+    "backend/apps/engagement/**",
+    "backend/apps/organizations/**",
+    "backend/apps/discovery/**",
+    "backend/apps/buying/**",
+    "docs/route-matrix.md",
+    "backend/apps/finance/**",
+    "backend/apps/billing/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "2.1": {
+   "spec": "16-billing-foundation-fixes",
+   "allowed_paths": [
+    "backend/apps/billing/**",
+    "backend/apps/finance/**",
+    "backend/apps/engagement/**",
+    "backend/apps/platform/**",
+    "src/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "2.2": {
+   "spec": "17-plan-catalog-and-entitlements",
+   "allowed_paths": [
+    "backend/apps/plans/**",
+    "backend/apps/billing/**",
+    "backend/apps/platform/**",
+    "backend/apps/search/**",
+    "backend/config/**",
+    "docs/**",
+    "backend/apps/engagement/**",
+    "backend/apps/core/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "2.3": {
+   "spec": "18-currency-and-markets",
+   "allowed_paths": [
+    "backend/apps/plans/**",
+    "backend/apps/finance/**",
+    "backend/apps/billing/**",
+    "src/**",
+    "backend/config/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "2.4": {
+   "spec": "19-admin-plan-control",
+   "allowed_paths": [
+    "backend/apps/plans/**",
+    "backend/apps/staffapi/**",
+    "backend/apps/billing/**",
+    "src/**",
+    "backend/apps/core/**",
+    "backend/apps/platform/**",
+    "backend/config/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "3.1": {
+   "spec": "21-usage-metering-and-ai-budget",
+   "allowed_paths": [
+    "backend/apps/plans/**",
+    "backend/apps/ai/**",
+    "backend/apps/staffapi/**",
+    "src/**",
+    "backend/config/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "3.2": {
+   "spec": "24-profile-portfolio-and-badge",
+   "allowed_paths": [
+    "backend/apps/talent/**",
+    "backend/apps/growth/**",
+    "backend/apps/ai/**",
+    "backend/apps/engagement/**",
+    "backend/apps/marketplace/**",
+    "backend/apps/platform/**",
+    "backend/apps/plans/**",
+    "backend/apps/accounts/**",
+    "src/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "3.3": {
+   "spec": "25-opportunities-pricing-and-reports",
+   "allowed_paths": [
+    "backend/apps/platform/**",
+    "backend/apps/finance/**",
+    "backend/apps/growth/**",
+    "backend/apps/engagement/**",
+    "backend/apps/ai/**",
+    "backend/apps/discovery/**",
+    "backend/apps/plans/**",
+    "src/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "3.4": {
+   "spec": "34-matching-people-trust",
+   "allowed_paths": [
+    "backend/apps/discovery/**",
+    "backend/apps/platform/**",
+    "backend/apps/engagement/**",
+    "backend/apps/staffapi/**",
+    "backend/apps/talent/**",
+    "backend/apps/search/**",
+    "src/**",
+    "docs/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "4.1": {
+   "spec": "22-dalel-agent-that-works",
+   "allowed_paths": [
+    "backend/apps/ai/**",
+    "backend/apps/platform/**",
+    "backend/apps/plans/**",
+    "backend/apps/helpcentre/**",
+    "backend/apps/legal/**",
+    "src/**",
+    ".github/workflows/**",
+    "backend/config/**",
+    "backend/apps/engagement/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "4.2": {
+   "spec": "23-dalel-applies-for-you",
+   "allowed_paths": [
+    "backend/apps/engagement/**",
+    "backend/apps/ai/**",
+    "backend/apps/platform/**",
+    "backend/apps/plans/**",
+    "backend/apps/staffapi/**",
+    "src/**",
+    "e2e/**",
+    "backend/apps/core/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "4.3": {
+   "spec": "28-own-key-knowledge-and-channels",
+   "allowed_paths": [
+    "backend/apps/ai/**",
+    "backend/apps/plans/**",
+    "backend/apps/helpcentre/**",
+    "backend/apps/files/**",
+    "backend/apps/accounts/**",
+    "src/**",
+    "backend/requirements/**",
+    "docker-compose.yml",
+    "backend/config/**",
+    "docs/dependencies.md",
+    ".github/workflows/**",
+    "package-lock.json",
+    "bun.lock"
+   ],
+   "allowed_new_dependencies": [
+    "aiogram",
+    "promptfoo"
+   ]
+  },
+  "5.1": {
+   "spec": "20-pricing-page-and-upgrade-moments",
+   "allowed_paths": [
+    "backend/apps/plans/**",
+    "backend/apps/billing/**",
+    "backend/apps/growth/**",
+    "src/**",
+    "e2e/**",
+    "docs/faq-sources.md",
+    "scripts/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "5.2": {
+   "spec": "35-subscription-care",
+   "allowed_paths": [
+    "backend/apps/billing/**",
+    "backend/apps/plans/**",
+    "backend/apps/growth/**",
+    "backend/apps/finance/**",
+    "src/**",
+    "backend/apps/engagement/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "6.1": {
+   "spec": "37-site-content-and-first-supply",
+   "allowed_paths": [
+    "backend/apps/helpcentre/**",
+    "backend/apps/growth/**",
+    "backend/apps/talent/**",
+    "backend/apps/marketplace/**",
+    "backend/apps/staffapi/**",
+    "backend/apps/search/**",
+    "src/**",
+    "scripts/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "6.2": {
+   "spec": "27-client-side-and-trust",
+   "allowed_paths": [
+    "backend/apps/engagement/**",
+    "backend/apps/ai/**",
+    "backend/apps/trust/**",
+    "backend/apps/buying/**",
+    "backend/apps/marketplace/**",
+    "backend/apps/platform/**",
+    "src/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "6.3": {
+   "spec": "36-first-project-confidence",
+   "allowed_paths": [
+    "backend/apps/engagement/**",
+    "backend/apps/trust/**",
+    "backend/apps/platform/**",
+    "backend/apps/staffapi/**",
+    "src/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "6.4": {
+   "spec": "26-become-a-freelancer-programme",
+   "allowed_paths": [
+    "backend/apps/programme/**",
+    "backend/apps/platform/**",
+    "backend/apps/helpcentre/**",
+    "backend/apps/ai/**",
+    "backend/apps/plans/**",
+    "backend/apps/engagement/**",
+    "src/**",
+    "backend/config/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "6.5": {
+   "spec": "29-growth-tools",
+   "allowed_paths": [
+    "backend/apps/growth/**",
+    "backend/apps/finance/**",
+    "backend/apps/platform/**",
+    "src/**"
+   ],
+   "allowed_new_dependencies": []
+  },
+  "7.1": {
+   "spec": "30-bank-of-alexandria-subscriptions",
+   "allowed_paths": [
+    "backend/apps/finance/**",
+    "backend/apps/billing/**",
+    "backend/apps/plans/**",
+    "src/**",
+    "docs/payments-config.md",
+    "docs/payments-mpgs-test.md",
+    "backend/config/**"
+   ],
+   "allowed_new_dependencies": []
+  }
+ }
+}
