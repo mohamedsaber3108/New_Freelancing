@@ -12,6 +12,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { ChevronRight } from "lucide-react";
+import { Fragment } from "react";
 
 export type Crumb = { label: string; href?: string };
 
@@ -21,19 +22,24 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
       <BreadcrumbList>
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
+          const isLink = !isLast && !!item.href;
+          // The separator is itself an <li>, so it sits next to the item, not inside it
+          // (an <li> inside an <li> is invalid HTML and React reports it as a hydration error).
           return (
-            <BreadcrumbItem key={`${item.label}-${index}`}>
-              {isLast || !item.href ? (
-                <BreadcrumbPage>{item.label}</BreadcrumbPage>
-              ) : (
-                <>
+            <Fragment key={`${item.label}-${index}`}>
+              <BreadcrumbItem>
+                {isLink ? (
                   <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
-                  <BreadcrumbSeparator>
-                    <ChevronRight className="rtl:rotate-180" />
-                  </BreadcrumbSeparator>
-                </>
-              )}
-            </BreadcrumbItem>
+                ) : (
+                  <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                )}
+              </BreadcrumbItem>
+              {isLink ? (
+                <BreadcrumbSeparator>
+                  <ChevronRight className="rtl:rotate-180" />
+                </BreadcrumbSeparator>
+              ) : null}
+            </Fragment>
           );
         })}
       </BreadcrumbList>

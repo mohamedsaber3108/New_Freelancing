@@ -34,20 +34,34 @@ async function setLocale(page: Page, locale: "en" | "ar") {
   }, locale);
 }
 
+// Wait until React has hydrated the page (the app sets html[data-hydrated] in an effect) and the
+// saved language is applied. Clicking before that hits server HTML that React may still replace.
+async function waitForHydration(page: Page, locale: "en" | "ar") {
+  await page.waitForFunction(
+    (value) =>
+      document.documentElement.dataset.hydrated === "true" &&
+      document.documentElement.lang === value,
+    locale,
+  );
+}
+
 // Load a page and wait for hydration. The cookie banner would cover links, so dismiss it.
-async function openPage(page: Page, route: string) {
+async function openPage(page: Page, route: string, locale: "en" | "ar") {
   await page.goto(route);
-  await page.waitForLoadState("load");
-  const reject = page
-    .getByRole("dialog", { name: /privacy/i })
-    .getByRole("button")
-    .nth(1);
-  // The banner can re-render once after hydration (the saved language is applied), so a click
-  // that waits the full test timeout is wrong here: try for 5 s, and go on if it went away.
-  if (await reject.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await reject.click({ timeout: 5000 }).catch(() => undefined);
+  await waitForHydration(page, locale);
+  // The banner is found by its Cookie Policy link, not by its name, which is translated.
+  const banner = page.getByRole("dialog").filter({ has: page.locator("a[href='/legal/cookies']") });
+  // A visitor who already decided has data-cookie-decided on <html> (inline script in __root.tsx);
+  // after hydration the banner is gone for them and stays for a first visit.
+  const decided = await page.evaluate(() =>
+    document.documentElement.hasAttribute("data-cookie-decided"),
+  );
+  if (decided) {
+    await expect(banner).toHaveCount(0);
+  } else {
+    await banner.getByRole("button").nth(1).click();
+    await expect(banner).toHaveCount(0);
   }
-  await page.waitForTimeout(500);
 }
 
 async function internalTargets(page: Page, from: string): Promise<string[]> {
@@ -127,17 +141,17 @@ for (const locale of LOCALES) {
     test(`Back returns to ${route} (${locale})`, async ({ page }) => {
       test.setTimeout(90_000);
       await setLocale(page, locale);
-      await openPage(page, route);
+      await openPage(page, route, locale);
       const startPath = new URL(page.url()).pathname;
       const targets = await internalTargets(page, startPath);
       test.skip(targets.length === 0, `no internal links on ${route}`);
 
       for (const href of targets) {
-        await openPage(page, route);
+        await openPage(page, route, locale);
         const before = page.url();
         await page.locator(`a[href='${href}']:visible`).first().click();
         await page.waitForURL((url) => url.href !== before);
-        await page.waitForLoadState("load");
+        await waitForHydration(page, locale);
         await page.goBack();
         await expect(page, `Back from ${href} should return to ${route}`).toHaveURL(before);
       }
