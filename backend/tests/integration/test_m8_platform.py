@@ -21,7 +21,6 @@ def test_platform_read_surfaces_require_auth(db):
         "/api/v1/platform/notifications",
         "/api/v1/platform/calendar",
         "/api/v1/freelancer/overview",
-        "/api/v1/platform/system-status",
     ):
         assert api.get(path).status_code == 401
 
@@ -81,7 +80,7 @@ def test_support_ticket_open(db):
 
 def test_system_status_shape(db):
     data = _auth(UserFactory()).get("/api/v1/platform/system-status").json()["data"]
-    assert data["overall"] == "operational"
+    assert data["overall"] in ("operational", "degraded", "down", "unknown")
     assert len(data["services"]) >= 1
 
 

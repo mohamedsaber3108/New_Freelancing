@@ -110,6 +110,18 @@ function OpportunitiesPage() {
   );
 }
 
+/** Name and country, then only what is on record. A client with no history is "New client", not zero. */
+function clientLine(client: Opportunity["client"], tr: (english: string) => string): string {
+  const history = [
+    client.hires ? `${client.hires} ${tr("hires")}` : "",
+    client.rating ? `${client.rating}★` : "",
+    client.verified ? tr("verified") : "",
+  ].filter(Boolean);
+  return [client.name, client.country, ...(history.length ? history : [tr("New client")])]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function OpportunityCard({
   opportunity,
   onAction,
@@ -151,7 +163,7 @@ function OpportunityCard({
           { label: "Timeline", value: `${opportunity.timeline} · starts ${opportunity.startsAt}` },
           {
             label: "Client",
-            value: `${opportunity.client.name} · ${opportunity.client.country} · ${opportunity.client.hires} hires · ${opportunity.client.rating}★${opportunity.client.verified ? " · verified" : ""}`,
+            value: clientLine(opportunity.client, tr),
           },
           { label: "Posted", value: opportunity.postedAt },
         ]}
@@ -162,13 +174,15 @@ function OpportunityCard({
           <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Why you matched</p>
           <Bullets items={opportunity.whyMatched.map((reason) => tr(reason))} />
         </div>
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Client risk</p>
-            <RiskBadge risk={opportunity.clientRisk} />
+        {opportunity.clientRisk && opportunity.clientRiskReasons?.length ? (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr("Client risk")}</p>
+              <RiskBadge risk={opportunity.clientRisk} />
+            </div>
+            <Bullets items={opportunity.clientRiskReasons} />
           </div>
-          <Bullets items={opportunity.clientRiskReasons} />
-        </div>
+        ) : null}
         <div className="space-y-2">
           <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Similar past work</p>
           <Bullets items={opportunity.similarPastWork.map((item) => `${item.title} — ${item.outcome}`)} />

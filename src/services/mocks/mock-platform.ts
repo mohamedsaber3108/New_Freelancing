@@ -1049,47 +1049,16 @@ const aiMemory: AIMemorySettings = {
 /* ---------------------------------- status --------------------------------- */
 
 const systemStatus: SystemStatus = {
-  overall: "degraded",
-  updatedAt: "2026-09-06 18:00 UTC",
+  overall: "unknown",
+  updatedAt: "2026-09-06T18:00:00Z",
   services: [
-    { id: "s1", name: "Web application", state: "operational", uptime: "99.99%" },
-    { id: "s2", name: "AI discovery", state: "degraded", uptime: "99.62%" },
-    { id: "s3", name: "Matching engine", state: "operational", uptime: "99.95%" },
-    { id: "s4", name: "Payments and escrow", state: "operational", uptime: "100%" },
-    { id: "s5", name: "Messaging", state: "operational", uptime: "99.98%" },
-    { id: "s6", name: "Documents and data rooms", state: "operational", uptime: "99.97%" },
-    { id: "s7", name: "Notifications", state: "operational", uptime: "99.90%" },
-    { id: "s8", name: "Reporting", state: "operational", uptime: "99.93%" },
+    { id: "database", name: "Database", state: "operational", checkedAt: "2026-09-06T18:00:00Z" },
+    { id: "queue", name: "Background jobs", state: "operational", checkedAt: "2026-09-06T18:00:00Z" },
+    { id: "email", name: "Email", state: "unknown", checkedAt: "2026-09-06T18:00:00Z" },
+    { id: "payments", name: "Payment provider", state: "unknown", checkedAt: "2026-09-06T18:00:00Z" },
   ],
-  incidents: [
-    {
-      id: "inc-221",
-      title: "Slower AI discovery responses",
-      state: "monitoring",
-      startedAt: "2026-09-06 15:20 UTC",
-      impact: "Scoping answers may take up to 40 seconds. No data is affected.",
-      updates: [
-        { at: "2026-09-06 17:45 UTC", body: "Capacity added. Response times are returning to normal; we are monitoring." },
-        { at: "2026-09-06 15:35 UTC", body: "Cause identified as a queue backlog on the scoping workers." },
-        { at: "2026-09-06 15:20 UTC", body: "We are investigating slower responses in AI discovery." },
-      ],
-    },
-    {
-      id: "inc-218",
-      title: "Delayed notification emails",
-      state: "resolved",
-      startedAt: "2026-08-30 07:10 UTC",
-      impact: "Email notifications were delayed by up to two hours. In-app notifications were unaffected.",
-      updates: [
-        { at: "2026-08-30 10:02 UTC", body: "Backlog cleared and all delayed emails delivered." },
-        { at: "2026-08-30 07:10 UTC", body: "Investigating a delay in outbound email." },
-      ],
-    },
-  ],
-  maintenance: [
-    { id: "mt1", title: "Payments database upgrade", window: "12 September 2026, 02:00–02:30 UTC", impact: "Payments and payouts are read-only for 30 minutes." },
-    { id: "mt2", title: "Search reindex", window: "20 September 2026, 03:00–04:00 UTC", impact: "Search results may be up to an hour stale." },
-  ],
+  incidents: [],
+  maintenance: [],
 };
 
 /* --------------------------------- handler --------------------------------- */

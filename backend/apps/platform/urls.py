@@ -98,6 +98,7 @@ urlpatterns = [
     path("platform/ai-memory", AIMemoryView.as_view(), name="platform-ai-memory"),
     path("platform/memory-forget", ForgetMemoryView.as_view(), name="platform-memory-forget"),
     path("platform/system-status", SystemStatusView.as_view(), name="platform-system-status"),
+    path("public/status", SystemStatusView.as_view(), name="public-status"),
     # freelancer growth / CRM
     path("freelancer/overview", FreelancerOverviewView.as_view(), name="freelancer-overview"),
     path(

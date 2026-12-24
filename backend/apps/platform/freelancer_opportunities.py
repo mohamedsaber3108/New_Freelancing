@@ -129,12 +129,7 @@ def feed(user) -> list[dict]:
                 "name": card["clientName"],
                 "type": "client",
                 "country": "",
-                "verified": False,
-                "hires": 0,
-                "rating": 0,
             },
-            "clientRisk": "low",
-            "clientRiskReasons": [],
             "similarPastWork": [],
             "availabilityFit": {
                 "fits": fits,

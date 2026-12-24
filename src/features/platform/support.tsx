@@ -1,4 +1,4 @@
-/** Support: help center search, FAQs, tickets, escalation and system status. */
+/** Support: help center search, FAQs, tickets and escalation. */
 import { LifeBuoy, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Panel, Text } from "@/design-system/primitives";
 import { ConfirmAction, KeyValue, Section, StatusPill } from "@/features/org/kit";
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
-import { useOpenTicket, useSupport, useSystemStatus } from "@/hooks/use-platform";
+import { useOpenTicket, useSupport } from "@/hooks/use-platform";
 
 export function SupportView({ persona }: { persona?: SurfacePersona }) {
   const support = useSupport();
@@ -236,85 +236,6 @@ export function SupportView({ persona }: { persona?: SurfacePersona }) {
                   {open.isPending ? "Sending…" : "Open ticket"}
                 </Button>
               </Panel>
-            </Section>
-          </div>
-        )}
-      </AsyncState>
-    </PlatformSurface>
-  );
-}
-
-export function SystemStatusView({ persona }: { persona?: SurfacePersona }) {
-  const status = useSystemStatus();
-
-  return (
-    <PlatformSurface
-      persona={persona}
-      title="System status"
-      description="Live availability of every service, plus incidents and planned maintenance."
-    >
-      <AsyncState query={status} skeleton={<CardSkeleton rows={4} />}>
-        {(data) => (
-          <div className="space-y-8">
-            <Panel className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <Text token="label">Overall</Text>
-                <p className="text-2xl font-semibold capitalize">{data.overall}</p>
-              </div>
-              <p className="text-sm text-muted-foreground">Updated {data.updatedAt}</p>
-            </Panel>
-
-            <Section title="Services">
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {data.services.map((service) => (
-                  <Panel key={service.id} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-medium">{service.name}</p>
-                      <StatusPill status={service.state} />
-                    </div>
-                    <p className="text-xs text-muted-foreground">{service.uptime} uptime (90 days)</p>
-                  </Panel>
-                ))}
-              </div>
-            </Section>
-
-            <Section title="Incidents">
-              {data.incidents.length ? (
-                <div className="space-y-3">
-                  {data.incidents.map((incident) => (
-                    <Panel key={incident.id} className="space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-medium">{incident.title}</p>
-                        <StatusPill status={incident.state} />
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        Started {incident.startedAt} · {incident.impact}
-                      </p>
-                      <ul className="space-y-1 border-s border-border ps-4 text-sm text-muted-foreground">
-                        {incident.updates.map((update) => (
-                          <li key={update.at}>
-                            <span className="font-medium text-foreground">{update.at}</span> — {update.body}
-                          </li>
-                        ))}
-                      </ul>
-                    </Panel>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No incidents" body="Everything has been running normally." />
-              )}
-            </Section>
-
-            <Section title="Planned maintenance">
-              <div className="grid gap-3 md:grid-cols-2">
-                {data.maintenance.map((item) => (
-                  <Panel key={item.id} className="space-y-1">
-                    <p className="font-medium">{item.title}</p>
-                    <p className="text-sm text-muted-foreground">{item.window}</p>
-                    <p className="text-xs text-muted-foreground">{item.impact}</p>
-                  </Panel>
-                ))}
-              </div>
             </Section>
           </div>
         )}

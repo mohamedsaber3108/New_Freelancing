@@ -4496,6 +4496,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Measured service status. Public: a visitor must see it without an account. */
         get: operations["api_v1_platform_system_status_retrieve"];
         put?: never;
         post?: never;
@@ -5008,6 +5009,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["api_v1_public_homepage_metrics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Measured service status. Public: a visitor must see it without an account. */
+        get: operations["api_v1_public_status_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -17365,6 +17383,24 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+        };
+    };
+    api_v1_public_status_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SystemStatus */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -98,12 +98,7 @@ def opportunities(user) -> list[dict]:
                     "name": r.owner_name,
                     "type": "client",
                     "country": "",
-                    "verified": False,
-                    "hires": 0,
-                    "rating": 0,
                 },
-                "clientRisk": "low",
-                "clientRiskReasons": [],
                 "similarPastWork": [],
                 "availabilityFit": {"fits": True, "note": "", "hoursPerWeek": 20},
                 "status": "new",
@@ -130,12 +125,7 @@ def opportunity_action(user, opp_id, action) -> dict:
             "name": "",
             "type": "client",
             "country": "",
-            "verified": False,
-            "hires": 0,
-            "rating": 0,
         },
-        "clientRisk": "low",
-        "clientRiskReasons": [],
         "similarPastWork": [],
         "availabilityFit": {"fits": True, "note": "", "hoursPerWeek": 20},
         "status": status,
@@ -266,8 +256,9 @@ def growth(user) -> dict:
     provider = _provider_for(user)
     return {
         "position": {
-            "rank": "Emerging",
-            "percentile": 0,
+            # Set together once a ranking is computed; None hides the block on the page.
+            "rank": None,
+            "percentile": None,
             "category": (provider.title if provider else "Freelancer"),
         },
         "skillGaps": [],

@@ -326,10 +326,13 @@ export type AIMemorySettings = {
 
 /* ---------------------------------- status --------------------------------- */
 
+/** "unknown": the platform has no recent evidence either way. It is never shown as working. */
+export type ServiceState = "operational" | "degraded" | "down" | "unknown";
+
 export type SystemStatus = {
-  overall: "operational" | "degraded" | "down";
+  overall: ServiceState;
   updatedAt: string;
-  services: { id: string; name: string; state: "operational" | "degraded" | "down"; uptime: string }[];
+  services: { id: string; name: string; state: ServiceState; checkedAt: string }[];
   incidents: {
     id: string;
     title: string;
