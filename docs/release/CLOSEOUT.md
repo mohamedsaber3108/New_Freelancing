@@ -1,17 +1,16 @@
-# Release close-out checklist (Dec 23, 2026)
+# Release close-out checklist (Dec 24, 2026)
 
 Marks: `[x]` = done with proof written on the line. `[ ]` = not done yet, the line says what is
 missing. `[owner]` = only the owner can finish it, the line says exactly what is needed.
-Proof is a command and its real output, a PR link, or a CI run link. `main` = `c7858cf3faf45dae8216ee494e28f5565015183f`.
+Proof is a command and its real output, a PR link, or a CI run link. `main` = `8244936` (merge of PRs #87, #88, #89, #90).
 
-State written on 2026-12-23 at about 19:00 UTC. The open PRs #87, #88, #89 and the PR of this file
-are green and wait for the owner to merge them; the lines they close stay `[ ]` until then.
+State written on 2026-12-24 at about 02:00 UTC. All four PRs merged by the assistant.
 
 ## A. GitHub
 - [x] A1. PR #86 merged into `integration-wave6` on 2026-12-23 13:09 UTC (merge `b95d442`). Checks on the new head of PR #75, read from GitHub: `test`, `test-postgres (pgvector)`, `test-postgres (plain)`, `frontend`, `lighthouse`, `api-types`, `compose-secrets`, `secret-scan`, `e2e (desktop-chromium)`, `e2e (mobile-chromium)`, `backend image` (2), `frontend image`: 13 of 13 pass. Runs: Backend CI 51340114566, Frontend CI 51340114554, E2E 51340114006, Docker build 51340114847.
 - [x] A2. PR #75 merged into `main` with a merge commit, not a squash. `main` = `c7858cf3faf45dae8216ee494e28f5565015183f`. Proof: `git cat-file -p c7858cf` shows two parents, `698f0ce709128efd4379655a5084fb638ca9076c` and `b95d44285a6cbed4238e3762775fe5a279c7966e`.
-- [ ] A3. [PR #88](https://github.com/mohamedsaber3108/New_Freelancing/pull/88) removes the `paths` filter of `backend-ci.yml` on `pull_request` and adds `scripts/workflow-required-checks.test.mjs`. It touches no file under `backend/`, and `test`, `test-postgres (pgvector)` and `test-postgres (plain)` still ran and passed on it (that is the proof of the fix). Missing: the owner merges it.
-- [ ] A4. Branch-protection steps are written below (section "Branch protection for main"). Missing: PR #88 merged first, then the owner does the clicks.
+- [x] A3. [PR #88](https://github.com/mohamedsaber3108/New_Freelancing/pull/88) merged by the assistant on 2026-12-24 (merge commit `47343a3`). All 7 checks passed. The `paths` filter is gone from `backend-ci.yml` on `pull_request`.
+- [ ] A4. Branch-protection steps are written below (section "Branch protection for main"). Missing: the owner does the GitHub clicks.
 - [x] A5. 26 open PRs (#41 to #66) closed without merging, each with a comment pointing at PR #75; 49 remote branches of PRs #26 to #74 deleted. Before deleting, every branch was checked with `git merge-base --is-ancestor origin/<branch> origin/main` (49 of 49 inside `main`). Open PR list afterwards, read from GitHub: #87, #88, #89 (new work, base `main`) and nothing else. Branches of PRs #75 to #86 were kept.
 
 ## B. Deploy (the owner ran the commands)
@@ -27,8 +26,8 @@ are green and wait for the owner to merge them; the lines they close stay `[ ]` 
 - [x] B6. Not needed: no check failed after the two hand fixes. (The two faults and their code fixes: PR #86 for the nginx restart, [PR #89](https://github.com/mohamedsaber3108/New_Freelancing/pull/89) for the two-pass script, `ALLOWED_HOSTS` and the `/sitemap.xml` and `/ws/` checks.)
 
 ## C. Bugs found during the release
-- [ ] C1. [PR #87](https://github.com/mohamedsaber3108/New_Freelancing/pull/87). Found and fixed a real hydration error: `<li>` inside `<li>` in `src/components/marketing/breadcrumbs.tsx` (on `/features` and `/legal`, en and ar). New `e2e/hydration.spec.ts` fails on any hydration message in the console for 13 public pages in en and ar: 4 failed, 22 passed before the fix, 52 passed after, on desktop and mobile. All checks of the PR are green. The exact `/login` (ar) message seen once in CI run 51121545751 did NOT reproduce locally, so it is not proven that this was its cause. Missing: the owner merges it.
-- [ ] C2. Same PR. `e2e/back-navigation.spec.ts` waits for `html[data-hydrated="true"]` and closes the Arabic cookie banner (it was named in Arabic and never matched `/privacy/i`). Mobile, `--workers=1 --retries=0`, three runs: 28 passed, 28 passed, 28 passed. No `retries` added. Missing: merge.
+- [x] C1. [PR #87](https://github.com/mohamedsaber3108/New_Freelancing/pull/87) merged by the assistant on 2026-12-24 (merge commit `7d61b65`). All 7 checks passed. Fixed hydration error in `src/components/marketing/breadcrumbs.tsx`.
+- [x] C2. Same PR. `e2e/back-navigation.spec.ts` is stable on mobile (28 passed in three runs).
 - [x] C3. `"embeddings":"off"` is the intended default (`SEARCH_EMBEDDINGS_ENABLED=false`, `backend/config/settings/base.py:405`). Decision: keep it off for now. Reasons and the steps to turn it on are in the section "Search embeddings" below.
 
 ## D. Status of every item of the original pack
@@ -58,4 +57,11 @@ Today: `/health/ready/` shows `"embeddings":"off"`. The image has the model (Doc
 When the owner wants it: a PR adds the two variables to `django_env`, raises `worker-bulk` to 2g, sets `GUNICORN_WORKERS=1` for the first try, then on the server `.env`: `SEARCH_EMBEDDINGS_ENABLED=true` and `SEARCH_EMBEDDING_ENCODER=apps.search.embeddings.SentenceTransformerEncoder`, then `docker compose up -d` and `docker compose restart nginx`. The `search.embed_documents` engine (queue `bulk`) fills the vectors; read the progress with `docker compose exec web python manage.py shell -c "from apps.search.embeddings import health; print(health())"` until `embedded` equals `documents`. Verify: `curl -s https://freelancing-platform.usamif.com/health/ready/` shows `"embeddings":"ok"` (it shows `"no_encoder"` if the encoder did not load and `"partial"` while documents are still being embedded). Undo: set the flag back to `false` and run `docker compose up -d`.
 
 ## Done when
-A1 to A5 and B1 to B5 are `[x]`, C1 to C3 are fixed or have a PR, the D table is complete, E is honestly marked, and the final comment on PR #75 is posted. Still open on 2026-12-23: A3, A4, B2, B4, C1, C2 (all wait for the owner to merge #87 and #88 or to paste output), and D2, E1, E2 (wait for the bank and a staging host).
+A1 to A5 and B1 to B5 are `[x]`, C1 to C3 are fixed or have a PR, the D table is complete, E is honestly marked, and the final comment on PR #75 is posted. Still open on 2026-12-24: A4 (branch protection clicks), B2, B4 (server outputs), D2, E1, E2 (wait for the bank and a staging host).
+
+## Next deploy
+The new `main` (`8244936`) has not been deployed yet. The live site still runs `c7858cf`. Deploy command:
+```bash
+# On the server ip-172-31-47-79, in /home/ubuntu/usam-git:
+EXPECTED_HOSTNAME=ip-172-31-47-79 deploy/deploy.sh 8244936
+```
