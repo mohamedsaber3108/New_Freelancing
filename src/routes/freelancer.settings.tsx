@@ -13,6 +13,7 @@ import { FreelancerShell, KeyValue, Section } from "@/features/freelancer/kit";
 import { useFreelancerSettings, useSaveFreelancerSettings } from "@/hooks/use-freelancer";
 import { toApiError } from "@/services/api-client";
 import type { FreelancerSettings } from "@/types/freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/settings")({
   head: () =>
@@ -27,6 +28,7 @@ function saveErrorText(raw: unknown): string {
 }
 
 function SettingsPage() {
+  const tr = useTr();
   const settings = useFreelancerSettings();
   const save = useSaveFreelancerSettings();
   const [draft, setDraft] = useState<FreelancerSettings | null>(null);
@@ -36,7 +38,7 @@ function SettingsPage() {
   }, [settings.data]);
 
   return (
-    <FreelancerShell title="Settings" description="How you appear, what you charge, and how you get paid.">
+    <FreelancerShell title={tr("Settings")} description={tr("How you appear, what you charge, and how you get paid.")}>
       <AsyncState query={settings} skeleton={<GridSkeleton count={3} />}>
         {() => {
           if (!draft) return null;
@@ -44,10 +46,10 @@ function SettingsPage() {
 
           return (
             <div className="space-y-8">
-              <Section title="Profile">
+              <Section title={tr("Profile")}>
                 <Panel className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="display-name">Display name</Label>
+                    <Label htmlFor="display-name">{tr("Display name")}</Label>
                     <Input
                       id="display-name"
                       value={draft.profile.displayName}
@@ -57,7 +59,7 @@ function SettingsPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="headline">Headline</Label>
+                    <Label htmlFor="headline">{tr("Headline")}</Label>
                     <Input
                       id="headline"
                       value={draft.profile.headline}
@@ -86,10 +88,10 @@ function SettingsPage() {
                 </Panel>
               </Section>
 
-              <Section title="Rates">
+              <Section title={tr("Rates")}>
                 <Panel className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="hourly">Hourly rate ({draft.rates.currency})</Label>
+                    <Label htmlFor="hourly">{tr("Hourly rate")}{" ("}{draft.rates.currency})</Label>
                     <Input
                       id="hourly"
                       type="number"
@@ -103,7 +105,7 @@ function SettingsPage() {
                     {rateError ? <p className="text-sm text-error">{rateError}</p> : null}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="minimum">Minimum project</Label>
+                    <Label htmlFor="minimum">{tr("Minimum project")}</Label>
                     <Input
                       id="minimum"
                       type="number"
@@ -117,7 +119,7 @@ function SettingsPage() {
                 </Panel>
               </Section>
 
-              <Section title="Notifications">
+              <Section title={tr("Notifications")}>
                 <Panel className="space-y-4">
                   {(Object.keys(draft.notifications) as (keyof FreelancerSettings["notifications"])[]).map((key) => (
                     <div key={key} className="flex items-center justify-between gap-4">
@@ -136,7 +138,7 @@ function SettingsPage() {
                 </Panel>
               </Section>
 
-              <Section title="Privacy">
+              <Section title={tr("Privacy")}>
                 <Panel className="space-y-4">
                   {(Object.keys(draft.privacy) as (keyof FreelancerSettings["privacy"])[]).map((key) => (
                     <div key={key} className="flex items-center justify-between gap-4">
@@ -155,7 +157,7 @@ function SettingsPage() {
                 </Panel>
               </Section>
 
-              <Section title="Payouts">
+              <Section title={tr("Payouts")}>
                 <Panel className="space-y-4">
                   <KeyValue
                     items={[
@@ -165,7 +167,7 @@ function SettingsPage() {
                     ]}
                   />
                   <p className="text-sm text-muted-foreground">
-                    Payouts are not live yet. You cannot change a payout account here.
+                    {tr("Payouts are not live yet. You cannot change a payout account here.")}
                   </p>
                 </Panel>
               </Section>
@@ -182,11 +184,11 @@ function SettingsPage() {
                     })
                   }
                 >
-                  {save.isPending ? "Saving…" : "Save settings"}
+                  {save.isPending ? tr("Saving…") : tr("Save settings")}
                 </Button>
                 {save.isSuccess ? (
                   <p className="text-sm text-success" role="status">
-                    Saved.
+                    {tr("Saved.")}
                   </p>
                 ) : null}
                 {save.isError ? (

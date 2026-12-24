@@ -15,6 +15,7 @@ import { PlatformSurface, type SurfacePersona } from "@/features/platform/surfac
 import { useReviewSubjects, useSubmitReview, useTrustProfile } from "@/hooks/use-platform";
 import { useI18n } from "@/i18n/provider";
 import type { ReviewCriteria, TrustProfile } from "@/types/platform";
+import { useTr } from "@/i18n/provider";
 
 const BADGE_LABEL: Record<string, string> = {
   identity_verified: "Identity verified",
@@ -45,13 +46,14 @@ function TrustChips({ data }: { data: TrustProfile }) {
 }
 
 export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const trust = useTrustProfile();
 
   return (
     <PlatformSurface
       persona={persona}
-      title="Trust & verification"
-      description="Your verification tracks, what they unlock and how your trust score is calculated."
+      title={tr("Trust & verification")}
+      description={tr("Your verification tracks, what they unlock and how your trust score is calculated.")}
     >
       <AsyncState query={trust} skeleton={<CardSkeleton rows={5} />}>
         {(data) => (
@@ -59,7 +61,7 @@ export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
             <Panel className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <Text token="label">Trust score</Text>
+                  <Text token="label">{tr("Trust score")}</Text>
                   <p className="text-4xl font-semibold tracking-[-0.02em]">{data.score}</p>
                 </div>
                 <Badge variant="secondary" className="gap-1">
@@ -73,15 +75,15 @@ export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
                 {data.factors.map((factor) => (
                   <MetricBar
                     key={factor.label}
-                    label={factor.label}
+                    label={tr(factor.label)}
                     value={Number(factor.value.replace(/[^\d.]/g, "")) || 0}
-                    hint={`${factor.value} · weight ${factor.weight}`}
+                    hint={`${factor.value} · ${tr("weight")} ${factor.weight}`}
                   />
                 ))}
               </div>
             </Panel>
 
-            <Section title="Verification tracks">
+            <Section title={tr("Verification tracks")}>
               <div className="grid gap-3 md:grid-cols-2">
                 {data.tracks.map((track) => (
                   <Panel key={track.id} className="space-y-3">
@@ -89,7 +91,7 @@ export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
                       <p className="font-medium">{track.name}</p>
                       <StatusPill status={track.status} />
                     </div>
-                    <p className="text-sm text-muted-foreground">{track.description}</p>
+                    <p className="text-sm text-muted-foreground">{tr(track.description)}</p>
                     <ul className="space-y-1 text-sm">
                       {track.requirements.map((requirement) => (
                         <li key={requirement.label} className="flex items-center gap-2">
@@ -100,16 +102,16 @@ export function TrustCenterView({ persona }: { persona?: SurfacePersona }) {
                             aria-hidden
                           />
                           <span className={requirement.done ? "" : "text-muted-foreground"}>
-                            {requirement.label}
+                            {tr(requirement.label)}
                           </span>
                         </li>
                       ))}
                     </ul>
                     {track.completedAt ? (
-                      <p className="text-xs text-muted-foreground">Verified {track.completedAt}</p>
+                      <p className="text-xs text-muted-foreground">{tr("Verified")}{" "}{track.completedAt}</p>
                     ) : (
                       <Button size="sm" variant="outline">
-                        {track.status === "action_required" ? "Fix and resubmit" : "Start verification"}
+                        {track.status === "action_required" ? tr("Fix and resubmit") : tr("Start verification")}
                       </Button>
                     )}
                   </Panel>
@@ -149,8 +151,8 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
   return (
     <PlatformSurface
       persona={persona}
-      title="Reviews"
-      description="Rate completed work on the things that actually predict a good rehire."
+      title={tr("Reviews")}
+      description={tr("Rate completed work on the things that actually predict a good rehire.")}
     >
       <AsyncState query={subjects} skeleton={<CardSkeleton rows={4} />}>
         {(data) =>
@@ -164,21 +166,21 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                       {subject.counterparty} · {subject.role}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Completed {subject.completedAt} · {subject.outcome}
+                      {tr("Completed")}{" "}{subject.completedAt} · {subject.outcome}
                     </p>
                     <Button
                       size="sm"
                       variant={activeId === subject.id ? "default" : "outline"}
                       onClick={() => setActiveId(subject.id)}
                     >
-                      Write review
+                      {tr("Write review")}
                     </Button>
                   </Panel>
                 ))}
               </div>
 
               {activeId ? (
-                <Section title="Your review" description="Scores are 1 to 5. Private feedback is never published.">
+                <Section title={tr("Your review")} description={tr("Scores are 1 to 5. Private feedback is never published.")}>
                   <Panel className="space-y-4">
                     {CRITERIA.map((criterion) => (
                       <div key={criterion.id} className="space-y-1">
@@ -201,32 +203,32 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                     ))}
 
                     <div className="space-y-1">
-                      <Label htmlFor="public-review">Public review</Label>
+                      <Label htmlFor="public-review">{tr("Public review")}</Label>
                       <Textarea
                         id="public-review"
                         rows={3}
                         value={publicNote}
                         onChange={(event) => setPublicNote(event.target.value)}
-                        placeholder="What went well, and what someone hiring next should know."
+                        placeholder={tr("What went well, and what someone hiring next should know.")}
                       />
                     </div>
 
                     <label className="flex items-center justify-between gap-3 text-sm">
-                      <span className="text-muted-foreground">Add private feedback for the platform only</span>
-                      <Switch checked={privateOn} onCheckedChange={setPrivateOn} aria-label="Private feedback" />
+                      <span className="text-muted-foreground">{tr("Add private feedback for the platform only")}</span>
+                      <Switch checked={privateOn} onCheckedChange={setPrivateOn} aria-label={tr("Private feedback")} />
                     </label>
                     {privateOn ? (
                       <Textarea
                         rows={3}
                         value={privateNote}
                         onChange={(event) => setPrivateNote(event.target.value)}
-                        placeholder="Only our trust team reads this."
-                        aria-label="Private feedback"
+                        placeholder={tr("Only our trust team reads this.")}
+                        aria-label={tr("Private feedback")}
                       />
                     ) : null}
 
                     <Panel variant="muted" padding="sm" className="text-sm">
-                      Overall score: <strong>{overall ? overall.toFixed(1) : "—"}</strong>
+                      {tr("Overall score")}{": "}<strong>{overall ? overall.toFixed(1) : "—"}</strong>
                     </Panel>
 
                     {error ? <p className="text-sm text-destructive">{error}</p> : null}
@@ -241,29 +243,29 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                     ) : null}
                     {submit.isError ? (
                       <div className="space-y-2">
-                        <p className="text-sm text-destructive">We could not publish your review.</p>
+                        <p className="text-sm text-destructive">{tr("We could not publish your review.")}</p>
                         <Button size="sm" variant="outline" onClick={() => submit.reset()}>
-                          Try again
+                          {tr("Try again")}
                         </Button>
                       </div>
                     ) : null}
 
                     <ConfirmAction
-                      trigger={<Button disabled={submit.isPending}>Publish review</Button>}
-                      title="Publish this review"
+                      trigger={<Button disabled={submit.isPending}>{tr("Publish review")}</Button>}
+                      title={tr("Publish this review")}
                       description={tr(
                         "Reviews are double-blind: neither side sees the other's review until both are in, or 14 days pass. Then it is public and cannot be edited.",
                       )}
                       details={[
                         { label: "Overall", value: overall ? overall.toFixed(1) : "—" },
-                        { label: "Private feedback", value: privateOn ? "Included" : "None" },
+                        { label: tr("Private feedback"), value: privateOn ? "Included" : "None" },
                       ]}
-                      acknowledgement="I confirm this review is honest and based on real work."
-                      confirmLabel="Publish"
+                      acknowledgement={tr("I confirm this review is honest and based on real work.")}
+                      confirmLabel={tr("Publish")}
                       pending={submit.isPending}
                       onConfirm={() => {
                         if (CRITERIA.some((criterion) => !scores[criterion.id])) {
-                          setError("Score every criterion before publishing.");
+                          setError(tr("Score every criterion before publishing."));
                           return;
                         }
                         setError(null);
@@ -280,7 +282,7 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
               ) : null}
             </div>
           ) : (
-            <EmptyState title="Nothing to review yet" body="Reviews open once work is accepted." />
+            <EmptyState title={tr("Nothing to review yet")} body={tr("Reviews open once work is accepted.")} />
           )
         }
       </AsyncState>

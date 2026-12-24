@@ -9,6 +9,7 @@ import {
 } from "@/features/engagement/discovery-flow";
 import { JourneyPage } from "@/features/engagement/journey-kit";
 import { journeyStep, useEngagementStore } from "@/stores/engagement-store";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/discover/")({
   head: () =>
@@ -20,15 +21,16 @@ export const Route = createFileRoute("/discover/")({
 });
 
 function DiscoverPage() {
+  const tr = useTr();
   const state = useEngagementStore();
   const step = journeyStep(state);
 
   return (
     <JourneyPage
       step={step}
-      eyebrow="AI discovery"
-      title="Tell us what you need to get done."
-      description="No job post, no category picking. Describe the problem and we work out the scope, the price and the right kind of provider."
+      eyebrow={tr("AI discovery")}
+      title={tr("Tell us what you need to get done.")}
+      description={tr("No job post, no category picking. Describe the problem and we work out the scope, the price and the right kind of provider.")}
     >
       <div className="space-y-10">
         <DiscoveryIntake />

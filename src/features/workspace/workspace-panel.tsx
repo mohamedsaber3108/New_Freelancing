@@ -19,7 +19,7 @@ import { TaskBoard } from "./task-board";
 import { TimeTab } from "./time-tab";
 
 export function WorkspacePanel({ projectId }: { projectId: string }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const w = wsFor(locale);
   const query = useWorkspace(projectId);
   return (
@@ -72,7 +72,7 @@ export function WorkspacePanel({ projectId }: { projectId: string }) {
                   <ul className="list-disc ps-5 text-sm">
                     {ws.meetings.map((m, i) => (
                       <li key={`${m.title}-${i}`}>
-                        {m.title} {m.at}
+                        {tr(m.title)} {m.at}
                       </li>
                     ))}
                   </ul>

@@ -11,6 +11,7 @@ import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { SolutionOffering } from "@/types/offering";
+import { useTr } from "@/i18n/provider";
 
 type Scope = "focused" | "standard" | "comprehensive";
 type Priority = "cost" | "balanced" | "speed";
@@ -28,6 +29,7 @@ const priorityCopy: Record<Priority, { label: string; costFactor: number; weekFa
 };
 
 export function SolutionConfigurator({ solution }: { solution: SolutionOffering }) {
+  const tr = useTr();
   const [scope, setScope] = useState<Scope>("standard");
   const [priority, setPriority] = useState<Priority>("balanced");
   const [teamSize, setTeamSize] = useState(
@@ -63,15 +65,15 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
 
     const risks: { label: string; severity: "low" | "medium" | "high" }[] = [];
     if (priority === "speed" && teamSize > baseTeam)
-      risks.push({ label: "Parallel workstreams raise coordination risk", severity: "medium" });
-    if (priority === "cost") risks.push({ label: "Longer calendar keeps the problem live for longer", severity: "medium" });
+      risks.push({ label: tr("Parallel workstreams raise coordination risk"), severity: "medium" });
+    if (priority === "cost") risks.push({ label: tr("Longer calendar keeps the problem live for longer"), severity: "medium" });
     if (teamSize < baseTeam)
-      risks.push({ label: "Below the recommended team — key roles are shared", severity: "high" });
+      risks.push({ label: tr("Below the recommended team — key roles are shared"), severity: "high" });
     if (scope === "comprehensive")
-      risks.push({ label: "Wider scope needs more of your team's time", severity: "low" });
+      risks.push({ label: tr("Wider scope needs more of your team's time"), severity: "low" });
     if (services.length < solution.includedServices.length)
-      risks.push({ label: "Removed services leave part of the outcome unowned", severity: "medium" });
-    if (risks.length === 0) risks.push({ label: "Configuration matches the recommended plan", severity: "low" });
+      risks.push({ label: tr("Removed services leave part of the outcome unowned"), severity: "medium" });
+    if (risks.length === 0) risks.push({ label: tr("Configuration matches the recommended plan"), severity: "low" });
 
     const deliverables = solution.milestones
       .slice(0, scope === "focused" ? 3 : 4)
@@ -88,7 +90,7 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
       <div className="space-y-6">
         <Panel padding="lg" className="space-y-5">
           <div className="space-y-2">
-            <Text token="label">Scope</Text>
+            <Text token="label">{tr("Scope")}</Text>
             <div className="grid gap-3 sm:grid-cols-3">
               {(Object.keys(scopeCopy) as Scope[]).map((option) => (
                 <button
@@ -101,15 +103,15 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
                     scope === option ? "border-primary bg-primary/5" : "border-border hover:border-primary/40",
                   )}
                 >
-                  <span className="block font-medium">{scopeCopy[option].label}</span>
-                  <span className="block text-xs text-muted-foreground">{scopeCopy[option].body}</span>
+                  <span className="block font-medium">{tr(scopeCopy[option].label)}</span>
+                  <span className="block text-xs text-muted-foreground">{tr(scopeCopy[option].body)}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div className="space-y-2">
-            <Text token="label">Priority</Text>
+            <Text token="label">{tr("Priority")}</Text>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(priorityCopy) as Priority[]).map((option) => (
                 <Button
@@ -120,7 +122,7 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
                   aria-pressed={priority === option}
                   onClick={() => setPriority(option)}
                 >
-                  {priorityCopy[option].label}
+                  {tr(priorityCopy[option].label)}
                 </Button>
               ))}
             </div>
@@ -128,30 +130,30 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="team-size">Team size — {teamSize} people</Label>
+            <Label htmlFor="team-size">{tr("Team size")}{" — "}{teamSize}{" "}{tr("people")}</Label>
             <Slider
               id="team-size"
-              aria-label="Team size"
+              aria-label={tr("Team size")}
               value={[teamSize]}
               min={2}
               max={Math.max(baseTeam + 4, 8)}
               step={1}
               onValueChange={([next]) => setTeamSize(next ?? baseTeam)}
             />
-            <p className="text-xs text-muted-foreground">Recommended team: {baseTeam} people.</p>
+            <p className="text-xs text-muted-foreground">{tr("Recommended team")}{": "}{baseTeam}{" "}{tr("people.")}</p>
           </div>
 
           <div className="space-y-2">
-            <Text token="label">Included services</Text>
+            <Text token="label">{tr("Included services")}</Text>
             <div className="grid gap-2 sm:grid-cols-2">
               {solution.includedServices.map((service) => (
                 <label key={service.id} className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 text-sm">
                   <Checkbox
                     checked={services.includes(service.id)}
                     onCheckedChange={() => toggle(services, setServices, service.id)}
-                    aria-label={service.title}
+                    aria-label={tr(service.title)}
                   />
-                  <span className="flex-1">{service.title}</span>
+                  <span className="flex-1">{tr(service.title)}</span>
                   <span className="text-xs text-muted-foreground">
                     ${service.price.amount.toLocaleString()}
                   </span>
@@ -161,18 +163,18 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
           </div>
 
           <div className="space-y-2">
-            <Text token="label">Optional add-ons</Text>
+            <Text token="label">{tr("Optional add-ons")}</Text>
             <div className="grid gap-2 sm:grid-cols-2">
               {solution.addons.map((addon) => (
                 <label key={addon.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 text-sm">
                   <Checkbox
                     checked={addons.includes(addon.id)}
                     onCheckedChange={() => toggle(addons, setAddons, addon.id)}
-                    aria-label={addon.label}
+                    aria-label={tr(addon.label)}
                   />
                   <span>
-                    <span className="block font-medium">{addon.label}</span>
-                    <span className="block text-xs text-muted-foreground">{addon.description}</span>
+                    <span className="block font-medium">{tr(addon.label)}</span>
+                    <span className="block text-xs text-muted-foreground">{tr(addon.description)}</span>
                     <span className="block text-xs">+${addon.price.amount.toLocaleString()}</span>
                   </span>
                 </label>
@@ -181,13 +183,13 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="solution-requirements">Requirements and constraints</Label>
+            <Label htmlFor="solution-requirements">{tr("Requirements and constraints")}</Label>
             <Textarea
               id="solution-requirements"
               rows={4}
               value={requirements}
               onChange={(event) => setRequirements(event.target.value)}
-              placeholder="Deadlines, compliance rules, systems that cannot change, who signs off."
+              placeholder={tr("Deadlines, compliance rules, systems that cannot change, who signs off.")}
             />
           </div>
         </Panel>
@@ -195,7 +197,7 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
 
       <Panel padding="lg" className="h-fit space-y-5 lg:sticky lg:top-32" aria-live="polite">
         <div>
-          <Text token="label">Estimated cost</Text>
+          <Text token="label">{tr("Estimated cost")}</Text>
           <p className="text-3xl font-semibold tracking-[-0.02em]">${result.cost.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{solution.pricing.model}</p>
         </div>
@@ -203,20 +205,20 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
           <div className="rounded-lg bg-muted/50 p-3">
             <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock className="size-3.5" aria-hidden />
-              Timeline
+              {tr("Timeline")}
             </p>
-            <p className="font-semibold">{result.weeks} weeks</p>
+            <p className="font-semibold">{result.weeks}{" "}{tr("weeks")}</p>
           </div>
           <div className="rounded-lg bg-muted/50 p-3">
             <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Users className="size-3.5" aria-hidden />
-              Team
+              {tr("Team")}
             </p>
-            <p className="font-semibold">{teamSize} people</p>
+            <p className="font-semibold">{teamSize}{" "}{tr("people")}</p>
           </div>
         </div>
         <div className="space-y-2">
-          <Text token="label">Deliverables</Text>
+          <Text token="label">{tr("Deliverables")}</Text>
           <div className="flex flex-wrap gap-1.5">
             {result.deliverables.slice(0, 6).map((item) => (
               <Badge key={item} variant="secondary" className="text-[11px]">
@@ -226,7 +228,7 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
           </div>
         </div>
         <div className="space-y-2">
-          <Text token="label">Risks at this configuration</Text>
+          <Text token="label">{tr("Risks at this configuration")}</Text>
           <ul className="space-y-2 text-xs">
             {result.risks.map((risk) => (
               <li key={risk.label} className="flex gap-2">
@@ -237,17 +239,17 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
                   )}
                   aria-hidden
                 />
-                <span>{risk.label}</span>
+                <span>{tr(risk.label)}</span>
               </li>
             ))}
           </ul>
         </div>
         <div className="grid gap-2">
           <Button type="button" size="lg">
-            Request this configuration
+            {tr("Request this configuration")}
           </Button>
           <Button type="button" variant="outline">
-            Talk it through with an expert
+            {tr("Talk it through with an expert")}
           </Button>
         </div>
       </Panel>

@@ -53,7 +53,7 @@ function VersionDiff({ id, w }: { id: string; w: WsText }) {
 }
 
 function SignedList({ c, w }: { c: LegalContract; w: WsText }) {
-  const { formatDate } = useI18n();
+  const { tr, formatDate } = useI18n();
   const roles = ["client", "provider"] as const;
   return (
     <ul className="space-y-1 text-sm">
@@ -62,7 +62,7 @@ function SignedList({ c, w }: { c: LegalContract; w: WsText }) {
         const label = role === "client" ? w.assigneeClient : w.assigneeProvider;
         return (
           <li key={role}>
-            {label}: {sig ? `${w.signed} · ${formatDate(sig.signedAt)}` : w.notSigned}
+            {tr(label)}: {sig ? `${w.signed} · ${formatDate(sig.signedAt)}` : w.notSigned}
           </li>
         );
       })}
@@ -71,7 +71,7 @@ function SignedList({ c, w }: { c: LegalContract; w: WsText }) {
 }
 
 function ContractBody({ c }: { c: LegalContract }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const w = wsFor(locale);
   const navigate = useNavigate();
   const setCheckout = useEngagementStore((s) => s.setCheckout);
@@ -96,7 +96,7 @@ function ContractBody({ c }: { c: LegalContract }) {
     <section aria-labelledby="legal-contract-heading" className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <h3 id="legal-contract-heading" className="text-base font-semibold">
-          {w.contractTitle}: {c.title}
+          {w.contractTitle}: {tr(c.title)}
         </h3>
         <Badge variant="outline">
           {w.version} {c.version}

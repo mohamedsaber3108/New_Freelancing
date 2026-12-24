@@ -5,6 +5,7 @@ import { AsyncState, GridSkeleton } from "@/components/states/state-views";
 import { FreelancerShell } from "@/features/freelancer/kit";
 import { ServiceForm } from "@/features/freelancer/service-form";
 import { useFreelancerServiceDetail } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/services/$id/edit")({
   head: () =>
@@ -13,12 +14,13 @@ export const Route = createFileRoute("/freelancer/services/$id/edit")({
 });
 
 function EditServicePage() {
+  const tr = useTr();
   const { id } = Route.useParams();
   const service = useFreelancerServiceDetail(id);
   const navigate = useNavigate();
 
   return (
-    <FreelancerShell title="Edit service" description="Changes go live only when you republish.">
+    <FreelancerShell title={tr("Edit service")} description={tr("Changes go live only when you republish.")}>
       <AsyncState query={service} skeleton={<GridSkeleton count={2} />}>
         {(data) => (
           <ServiceForm

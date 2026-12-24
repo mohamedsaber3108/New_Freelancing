@@ -20,6 +20,7 @@ import {
 import { PlanPanel, ProfileStrengthCard } from "@/features/freelancer/growth";
 import { useFreelancerOverview } from "@/hooks/use-freelancer";
 import { IS_MOCK_TRANSPORT } from "@/services/api-client";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/")({
   head: () =>
@@ -31,16 +32,17 @@ export const Route = createFileRoute("/freelancer/")({
 });
 
 function FreelancerDashboard() {
+  const tr = useTr();
   const overview = useFreelancerOverview();
 
   return (
     <FreelancerShell
-      title="Your practice today"
-      description="Revenue, pipeline, delivery and the decisions that need you."
+      title={tr("Your practice today")}
+      description={tr("Revenue, pipeline, delivery and the decisions that need you.")}
       actions={
         <Button asChild size="sm">
           <Link to="/freelancer/opportunities">
-            See opportunities
+            {tr("See opportunities")}
             <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
           </Link>
         </Button>
@@ -55,7 +57,7 @@ function FreelancerDashboard() {
                 {data.headline}
               </p>
               <Badge variant="secondary" className="capitalize">
-                {data.availability === "limited" ? "Limited availability" : data.availability}
+                {data.availability === "limited" ? tr("Limited availability") : data.availability}
               </Badge>
             </Panel>
 
@@ -68,7 +70,7 @@ function FreelancerDashboard() {
               {data.metrics.map((metric) => (
                 <StatCard
                   key={metric.id}
-                  label={metric.label}
+                  label={tr(metric.label)}
                   value={metric.value}
                   {...(metric.delta ? { delta: metric.delta } : {})}
                   tone={metric.tone ?? "neutral"}
@@ -77,7 +79,7 @@ function FreelancerDashboard() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-3">
-              <Section title="Revenue and pipeline" description="Last six months, earned versus open pipeline.">
+              <Section title={tr("Revenue and pipeline")} description={tr("Last six months, earned versus open pipeline.")}>
                 <Panel className="space-y-3">
                   {data.revenue.map((row) => {
                     const max = Math.max(...data.revenue.map((r) => r.earned + r.pipeline));
@@ -86,7 +88,7 @@ function FreelancerDashboard() {
                         <div className="flex justify-between text-xs text-muted-foreground">
                           <span>{row.month}</span>
                           <span>
-                            <MoneyAmount amount={row.earned} currency={"USD"} maximumFractionDigits={0} /> earned · <MoneyAmount amount={row.pipeline} currency={"USD"} maximumFractionDigits={0} /> pipeline
+                            <MoneyAmount amount={row.earned} currency={"USD"} maximumFractionDigits={0} />{" "}{tr("earned")}{" · "}<MoneyAmount amount={row.pipeline} currency={"USD"} maximumFractionDigits={0} />{" "}{tr("pipeline")}
                           </span>
                         </div>
                         <div className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-muted">
@@ -99,7 +101,7 @@ function FreelancerDashboard() {
                 </Panel>
               </Section>
 
-              <Section title="Delivery health" description="Where each active project stands.">
+              <Section title={tr("Delivery health")} description={tr("Where each active project stands.")}>
                 <Panel className="space-y-4">
                   {data.activeProjects.map((project) => (
                     <div key={project.id} className="space-y-1.5">
@@ -110,13 +112,13 @@ function FreelancerDashboard() {
                         <Badge variant="outline">{project.state}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">{project.client}</p>
-                      <MetricBar label="Progress" value={project.progress} />
+                      <MetricBar label={tr("Progress")} value={project.progress} />
                     </div>
                   ))}
                 </Panel>
               </Section>
 
-              <Section title="Upcoming deadlines" description="Next milestones and their risk.">
+              <Section title={tr("Upcoming deadlines")} description={tr("Next milestones and their risk.")}>
                 <Panel className="space-y-3">
                   {data.deadlines.map((deadline) => (
                     <div key={deadline.id} className="flex items-start justify-between gap-3 border-b border-border pb-3 last:border-0 last:pb-0">
@@ -127,7 +129,7 @@ function FreelancerDashboard() {
                         </p>
                         <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                           <CalendarClock className="size-3.5" aria-hidden />
-                          {deadline.dueAt} · in {deadline.daysLeft} days
+                          {deadline.dueAt}{" · "}{tr("in")}{" "}{deadline.daysLeft}{" "}{tr("days")}
                         </p>
                       </div>
                       <RiskBadge risk={deadline.risk} />
@@ -138,19 +140,19 @@ function FreelancerDashboard() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-3">
-              <Section title="Utilisation and capacity">
+              <Section title={tr("Utilisation and capacity")}>
                 <Panel className="space-y-4">
-                  <MetricBar label="Utilisation" value={data.utilisationPct} hint={`${data.utilisationPct}% of target`} />
+                  <MetricBar label={tr("Utilisation")} value={data.utilisationPct} hint={`${data.utilisationPct}% ${tr("of target")}`} />
                   <MetricBar
-                    label="Committed hours"
+                    label={tr("Committed hours")}
                     value={data.capacityHours.committed}
                     max={data.capacityHours.committed + data.capacityHours.available}
-                    hint={`${data.capacityHours.committed}h committed · ${data.capacityHours.available}h open`}
+                    hint={`${data.capacityHours.committed}${tr("h committed")} · ${data.capacityHours.available}${tr("h open")}`}
                   />
-                  <MetricBar label="Win rate" value={data.winRatePct} />
-                  <MetricBar label="Repeat clients" value={data.repeatClientsPct} />
+                  <MetricBar label={tr("Win rate")} value={data.winRatePct} />
+                  <MetricBar label={tr("Repeat clients")} value={data.repeatClientsPct} />
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium">Reputation</span>
+                    <span className="font-medium">{tr("Reputation")}</span>
                     <span className="text-muted-foreground">{data.reputationScore} / 5</span>
                   </div>
                 </Panel>
@@ -158,12 +160,12 @@ function FreelancerDashboard() {
 
               <div className="space-y-4 lg:col-span-2">
                 <Section
-                  title="AI recommendations"
-                  description="Advice, never automatic action. Anything with consequences asks you first."
+                  title={tr("AI recommendations")}
+                  description={tr("Advice, never automatic action. Anything with consequences asks you first.")}
                 >
                   <div className="grid gap-3 sm:grid-cols-2">
                     {data.recommendations.map((rec) => (
-                      <AIPanel key={rec.id} title={rec.title}>
+                      <AIPanel key={rec.id} title={tr(rec.title)}>
                         <p className="text-sm text-muted-foreground">{rec.rationale}</p>
                         <Bullets items={[rec.impact, `Confidence ${Math.round(rec.confidence * 100)}%`]} />
                         {rec.requiresConfirmation ? (
@@ -174,13 +176,13 @@ function FreelancerDashboard() {
                               </Button>
                             }
                             title={rec.action}
-                            description="Review what this changes before it happens. Nothing is sent or committed until you confirm."
+                            description={tr("Review what this changes before it happens. Nothing is sent or committed until you confirm.")}
                             details={[
                               { label: "Recommendation", value: rec.title },
-                              { label: "Expected impact", value: rec.impact },
+                              { label: tr("Expected impact"), value: rec.impact },
                               { label: "Confidence", value: `${Math.round(rec.confidence * 100)}%` },
                             ]}
-                            acknowledgement="I have read the recommendation and want to proceed with this action."
+                            acknowledgement={tr("I have read the recommendation and want to proceed with this action.")}
                             confirmLabel={rec.action}
                             onConfirm={() => undefined}
                           />
@@ -196,7 +198,7 @@ function FreelancerDashboard() {
                 {IS_MOCK_TRANSPORT ? (
                   <Panel variant="muted" className="flex items-start gap-2 text-sm text-muted-foreground">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                    This workspace uses demonstration data. No money moves and nothing is sent to a client in this phase.
+                    {tr("This workspace uses demonstration data. No money moves and nothing is sent to a client in this phase.")}
                   </Panel>
                 ) : null}
               </div>

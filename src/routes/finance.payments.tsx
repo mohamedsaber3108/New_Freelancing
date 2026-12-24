@@ -1,14 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { FinanceLedgerView } from "@/features/platform/finance";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/finance/payments")({
   head: () => ({
     meta: [
-      { title: "Payments — Finance — USAM" },
-      { name: "description", content: "Your payments ledger with references, amounts, statuses and dates." },
-      { property: "og:title", content: "Payments — Finance — USAM" },
-      { property: "og:description", content: "Your payments ledger with references, amounts, statuses and dates." },
+      { title: headText("Payments — Finance — USAM") },
+      { name: "description", content: headText("Your payments ledger with references, amounts, statuses and dates.") },
+      { property: "og:title", content: headText("Payments — Finance — USAM") },
+      { property: "og:description", content: headText("Your payments ledger with references, amounts, statuses and dates.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

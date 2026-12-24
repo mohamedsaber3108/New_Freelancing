@@ -28,14 +28,16 @@ import {
   useVisibility,
 } from "@/hooks/use-auth";
 import type { ProfileVisibility } from "@/types/auth";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Account, visibility and deletion — USAM" },
-      { name: "description", content: "Control who can see your profile and manage account deletion with a recovery period." },
-      { property: "og:title", content: "Account, visibility and deletion — USAM" },
-      { property: "og:description", content: "Control profile visibility and account deletion." },
+      { title: headText("Account, visibility and deletion — USAM") },
+      { name: "description", content: headText("Control who can see your profile and manage account deletion with a recovery period.") },
+      { property: "og:title", content: headText("Account, visibility and deletion — USAM") },
+      { property: "og:description", content: headText("Control profile visibility and account deletion.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -51,14 +53,15 @@ const visibilityOptions: { id: ProfileVisibility; label: string; body: string; i
 ];
 
 function VisibilityCard() {
+  const tr = useTr();
   const query = useVisibility();
   const setVisibility = useSetVisibility();
 
   return (
     <Panel className="space-y-4">
       <div>
-        <h2 className="font-semibold">Profile visibility</h2>
-        <p className="text-sm text-muted-foreground">Who can find you, and how.</p>
+        <h2 className="font-semibold">{tr("Profile visibility")}</h2>
+        <p className="text-sm text-muted-foreground">{tr("Who can find you, and how.")}</p>
       </div>
       <AsyncState query={query} skeleton={<CardSkeleton rows={4} />}>
         {(data) => (
@@ -79,8 +82,8 @@ function VisibilityCard() {
                   )}
                 >
                   <Icon className="size-4 text-primary" aria-hidden />
-                  <p className="mt-3 font-medium">{option.label}</p>
-                  <p className="text-sm text-muted-foreground">{option.body}</p>
+                  <p className="mt-3 font-medium">{tr(option.label)}</p>
+                  <p className="text-sm text-muted-foreground">{tr(option.body)}</p>
                 </button>
               );
             })}
@@ -92,6 +95,7 @@ function VisibilityCard() {
 }
 
 function DeletionCard() {
+  const tr = useTr();
   const query = useDeletionState();
   const requestDeletion = useRequestDeletion();
   const [confirmText, setConfirmText] = useState("");
@@ -101,8 +105,8 @@ function DeletionCard() {
       <div className="flex items-start gap-3">
         <TriangleAlert className="mt-0.5 size-5 text-destructive" aria-hidden />
         <div>
-          <h2 className="font-semibold">Delete account</h2>
-          <p className="text-sm text-muted-foreground">Reversible during the recovery window, permanent afterwards.</p>
+          <h2 className="font-semibold">{tr("Delete account")}</h2>
+          <p className="text-sm text-muted-foreground">{tr("Reversible during the recovery window, permanent afterwards.")}</p>
         </div>
       </div>
 
@@ -111,8 +115,8 @@ function DeletionCard() {
           <div className="space-y-4">
             {requestDeletion.isSuccess || data.requestedAt ? (
               <FormSuccess
-                title="Deletion scheduled"
-                body={`You have ${data.recoveryDays} days to change your mind. Sign in any time in that window to cancel.`}
+                title={tr("Deletion scheduled")}
+                body={`${tr("You have")} ${data.recoveryDays} ${tr("days to change your mind. Sign in any time in that window to cancel.")}`}
               />
             ) : null}
 
@@ -128,19 +132,18 @@ function DeletionCard() {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" disabled={requestDeletion.isPending}>
-                  Delete my account
+                  {tr("Delete my account")}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+                  <AlertDialogTitle>{tr("Delete your account?")}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Your account is deactivated immediately and permanently removed after {data.recoveryDays} days.
-                    Active contracts must be closed or transferred first.
+                    {tr("Your account is deactivated immediately and permanently removed after")}{" "}{data.recoveryDays}{" "}{tr("days. Active contracts must be closed or transferred first.")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <div className="space-y-2">
-                  <Label htmlFor="confirmDelete">Type DELETE to confirm</Label>
+                  <Label htmlFor="confirmDelete">{tr("Type DELETE to confirm")}</Label>
                   <Input
                     id="confirmDelete"
                     value={confirmText}
@@ -149,18 +152,18 @@ function DeletionCard() {
                   />
                 </div>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Keep my account</AlertDialogCancel>
+                  <AlertDialogCancel>{tr("Keep my account")}</AlertDialogCancel>
                   <AlertDialogAction
                     disabled={confirmText !== "DELETE"}
                     onClick={() => requestDeletion.mutate({ reason: "user_request", confirmation: confirmText })}
                   >
-                    Delete account
+                    {tr("Delete account")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
 
-            <Text token="caption">Recovery period: {data.recoveryDays} days.</Text>
+            <Text token="caption">{tr("Recovery period")}{": "}{data.recoveryDays}{" "}{tr("days.")}</Text>
           </div>
         )}
       </AsyncState>
@@ -169,8 +172,9 @@ function DeletionCard() {
 }
 
 function AccountPage() {
+  const tr = useTr();
   return (
-    <AppShell title="Account" description="Visibility, data and account lifecycle.">
+    <AppShell title={tr("Account")} description={tr("Visibility, data and account lifecycle.")}>
       <div className="space-y-6">
         <VisibilityCard />
         <DeletionCard />

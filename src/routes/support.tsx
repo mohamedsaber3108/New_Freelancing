@@ -4,14 +4,15 @@ import { useSessionReady } from "@/components/states/session-gate";
 import { GuestSupportPage } from "@/features/platform/guest-pages";
 import { SupportView } from "@/features/platform/support";
 import { useSession } from "@/hooks/use-session";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
     meta: [
-      { title: "Support — USAM" },
-      { name: "description", content: "Help center, FAQs, tickets, resolution and escalation." },
-      { property: "og:title", content: "Support — USAM" },
-      { property: "og:description", content: "Help center, FAQs, tickets, resolution and escalation." },
+      { title: headText("Support — USAM") },
+      { name: "description", content: headText("Help center, FAQs, tickets, resolution and escalation.") },
+      { property: "og:title", content: headText("Support — USAM") },
+      { property: "og:description", content: headText("Help center, FAQs, tickets, resolution and escalation.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

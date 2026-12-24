@@ -9,6 +9,7 @@ import { OffPlatformInvoiceForm } from "@/features/freelancer/offplatform-invoic
 import { PaymentLinksPanel } from "@/features/freelancer/payment-links";
 import { FreelancerShell, StatusPill } from "@/features/freelancer/kit";
 import { useInvoices } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/invoices")({
   head: () => meta("Invoices — USAM freelancer", "Issued, due, paid and overdue invoices, and payment links for clients without an account."),
@@ -16,9 +17,10 @@ export const Route = createFileRoute("/freelancer/invoices")({
 });
 
 function InvoicesPage() {
+  const tr = useTr();
   const invoices = useInvoices();
   return (
-    <FreelancerShell title="Invoices" description="What has been billed, and what is still owed.">
+    <FreelancerShell title={tr("Invoices")} description={tr("What has been billed, and what is still owed.")}>
       <OffPlatformInvoiceForm />
       <PaymentLinksPanel />
       <AsyncState query={invoices} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
@@ -41,15 +43,15 @@ function InvoicesPage() {
           return (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard label="Paid" value={total((s) => s === "paid")} tone="success" />
-                <StatCard label="Awaiting payment" value={total((s) => s === "sent")} />
-                <StatCard label="Overdue" value={total((s) => s === "overdue")} tone="error" />
+                <StatCard label={tr("Paid")} value={total((s) => s === "paid")} tone="success" />
+                <StatCard label={tr("Awaiting payment")} value={total((s) => s === "sent")} />
+                <StatCard label={tr("Overdue")} value={total((s) => s === "overdue")} tone="error" />
               </div>
 
               <DataTable
                 rows={data.results}
                 rowId={(invoice) => invoice.id}
-                caption="Invoices"
+                caption={tr("Invoices")}
                 columns={[
                   { id: "number", header: "Invoice", value: (i) => i.number, cell: (i) => <span className="font-medium">{i.number}</span> },
                   { id: "client", header: "Client", value: (i) => i.client, cell: (i) => i.client },

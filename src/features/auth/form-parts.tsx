@@ -9,6 +9,7 @@ import { passwordStrength } from "@/features/auth/schemas";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/types";
+import { useTr } from "@/i18n/provider";
 
 export function Field({
   label,
@@ -23,11 +24,12 @@ export function Field({
   hint?: string;
   children: ReactNode;
 }) {
+  const tr = useTr();
   return (
     <div className="space-y-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label htmlFor={htmlFor}>{tr(label)}</Label>
       {children}
-      {hint && !error ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint && !error ? <p className="text-xs text-muted-foreground">{tr(hint)}</p> : null}
       {error ? (
         <p id={`${htmlFor}-error`} role="alert" className="text-xs font-medium text-destructive">
           {error}
@@ -42,6 +44,7 @@ export function PasswordInput({
   error,
   ...props
 }: React.ComponentProps<typeof Input> & { id: string; error?: string | undefined }) {
+  const tr = useTr();
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
@@ -58,8 +61,8 @@ export function PasswordInput({
         variant="ghost"
         size="icon"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? "Hide password" : "Show password"}
-        title={visible ? "Hide password" : "Show password"}
+        aria-label={visible ? tr("Hide password") : tr("Show password")}
+        title={visible ? tr("Hide password") : tr("Show password")}
         aria-pressed={visible}
         className="absolute end-1 top-1/2 size-8 -translate-y-1/2"
       >
@@ -107,18 +110,19 @@ export function FormError({ error }: { error: ApiError | null }) {
   return (
     <Alert variant="destructive" role="alert">
       <AlertTriangle className="size-4" aria-hidden />
-      <AlertTitle>{title}</AlertTitle>
+      <AlertTitle>{tr(title)}</AlertTitle>
       <AlertDescription>{error.message}</AlertDescription>
     </Alert>
   );
 }
 
 export function FormSuccess({ title, body }: { title: string; body?: string }) {
+  const tr = useTr();
   return (
     <Alert role="status" className="border-primary/30 bg-primary/5">
       <Check className="size-4 text-primary" aria-hidden />
-      <AlertTitle>{title}</AlertTitle>
-      {body ? <AlertDescription>{body}</AlertDescription> : null}
+      <AlertTitle>{tr(title)}</AlertTitle>
+      {body ? <AlertDescription>{tr(body)}</AlertDescription> : null}
     </Alert>
   );
 }

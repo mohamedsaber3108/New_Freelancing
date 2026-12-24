@@ -10,6 +10,7 @@ import { useEngagementMutation, useTimesheets } from "@/hooks/use-engagement";
 import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type Timesheet } from "@/services/engagement";
+import { useTr } from "@/i18n/provider";
 
 const STATUS: Record<Timesheet["status"], keyof WsText> = {
   open: "weekOpen",
@@ -19,6 +20,7 @@ const STATUS: Record<Timesheet["status"], keyof WsText> = {
 };
 
 function LogForm({ contractId, w }: { contractId: string; w: WsText }) {
+  const tr = useTr();
   const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(today);
   const [minutes, setMinutes] = useState("60");
@@ -46,7 +48,7 @@ function LogForm({ contractId, w }: { contractId: string; w: WsText }) {
         <Input type="number" min={1} max={1440} value={minutes} onChange={(e) => setMinutes(e.target.value)} required />
       </label>
       <label className="grow text-sm">
-        <span className="block text-xs text-muted-foreground">{w.description}</span>
+        <span className="block text-xs text-muted-foreground">{tr(w.description)}</span>
         <Input value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} required />
       </label>
       <Button type="submit" size="sm" disabled={log.isPending}>
@@ -62,7 +64,7 @@ function LogForm({ contractId, w }: { contractId: string; w: WsText }) {
 }
 
 function Sheet({ t, contractId, role, w }: { t: Timesheet; contractId: string; role: "client" | "provider"; w: WsText }) {
-  const { formatDate } = useI18n();
+  const { tr, formatDate } = useI18n();
   const act = useEngagementMutation((a: { action: "submit" | "approve" | "dispute"; reason?: string }) =>
     engagementService.sheetAction(contractId, a.action, { week: t.weekStart, reason: a.reason }),
   );
@@ -79,7 +81,7 @@ function Sheet({ t, contractId, role, w }: { t: Timesheet; contractId: string; r
       <ul className="text-sm">
         {t.entries.map((e) => (
           <li key={e.id}>
-            {e.date} · {e.minutes} {w.minutes} · {e.description}
+            {e.date} · {e.minutes} {w.minutes} · {tr(e.description)}
           </li>
         ))}
       </ul>

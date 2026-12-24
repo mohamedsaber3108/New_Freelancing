@@ -36,16 +36,16 @@ function PortfolioPage() {
 
   return (
     <FreelancerShell
-      title="Portfolio"
-      description="Evidence beats adjectives — every piece carries a measured result."
+      title={tr("Portfolio")}
+      description={tr("Evidence beats adjectives — every piece carries a measured result.")}
       actions={
         <div className="flex gap-2">
           <Button asChild size="sm" variant="outline">
-            <Link to="/freelancer/case-studies">Case studies</Link>
+            <Link to="/freelancer/case-studies">{tr("Case studies")}</Link>
           </Button>
           <Button size="sm" onClick={() => setAdding((v) => !v)}>
             <Plus className="size-4" aria-hidden />
-            Add work
+            {tr("Add work")}
           </Button>
         </div>
       }
@@ -54,9 +54,9 @@ function PortfolioPage() {
 
       {adding ? (
         <Panel className="space-y-4">
-          <h2 className="text-sm font-semibold">New portfolio piece</h2>
+          <h2 className="text-sm font-semibold">{tr("New portfolio piece")}</h2>
           <div className="space-y-1.5">
-            <Label htmlFor="pf-title">Title</Label>
+            <Label htmlFor="pf-title">{tr("Title")}</Label>
             <Input
               id="pf-title"
               value={title}
@@ -66,7 +66,7 @@ function PortfolioPage() {
             {touched && titleError ? <p className="text-sm text-error">{titleError}</p> : null}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="pf-summary">What changed for the client?</Label>
+            <Label htmlFor="pf-summary">{tr("What changed for the client?")}</Label>
             <Textarea id="pf-summary" rows={3} value={summary} onChange={(event) => setSummary(event.target.value)} />
           </div>
           <div className="space-y-1.5">
@@ -90,10 +90,10 @@ function PortfolioPage() {
                 setAdding(false);
               }}
             >
-              Save piece
+              {tr("Save piece")}
             </Button>
             <Button variant="ghost" onClick={() => setAdding(false)}>
-              Cancel
+              {tr("Cancel")}
             </Button>
           </div>
         </Panel>
@@ -101,20 +101,20 @@ function PortfolioPage() {
 
       {added.length ? (
         <Panel variant="brand" className="text-sm">
-          Added in this session: {added.join(", ")}. Publish from the public preview when you are ready.
+          {tr("Added in this session")}{": "}{added.join(", ")}{". "}{tr("Publish from the public preview when you are ready.")}
         </Panel>
       ) : null}
 
       <AsyncState query={portfolio} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => (
           <Section
-            title="Published work"
-            description="This is what clients see on your public profile."
+            title={tr("Published work")}
+            description={tr("This is what clients see on your public profile.")}
             action={
               <Button asChild size="sm" variant="outline">
                 <Link to="/talent">
                   <Eye className="size-4" aria-hidden />
-                  Public preview
+                  {tr("Public preview")}
                 </Link>
               </Button>
             }
@@ -129,7 +129,7 @@ function PortfolioPage() {
                   </div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold">{item.title}</h3>
+                      <h3 className="text-sm font-semibold">{tr(item.title)}</h3>
                       <p className="text-xs text-muted-foreground">
                         {item.client} · {item.year}
                       </p>
@@ -137,7 +137,7 @@ function PortfolioPage() {
                     {item.verified ? (
                       <Badge variant="outline" className="gap-1 border-success/40 text-success">
                         <BadgeCheck className="size-3" aria-hidden />
-                        Verified
+                        {tr("Verified")}
                       </Badge>
                     ) : null}
                   </div>

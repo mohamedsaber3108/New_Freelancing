@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { AppPath } from "@/navigation/nav-config";
+import { useTr } from "@/i18n/provider";
 
 export type ErrorKind =
   | "not-found"
@@ -96,6 +97,7 @@ export function ErrorPage({
   onRetry?: () => void;
   action?: ReactNode;
 }) {
+  const tr = useTr();
   const router = useRouter();
   const entry = config[kind];
   const Icon = entry.icon;
@@ -109,12 +111,12 @@ export function ErrorPage({
         <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {entry.code}
         </p>
-        <h1 className="mt-2 text-balance text-2xl font-semibold tracking-[-0.02em]">{entry.title}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{detail ?? entry.body}</p>
+        <h1 className="mt-2 text-balance text-2xl font-semibold tracking-[-0.02em]">{tr(entry.title)}</h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{detail ?? tr(entry.body)}</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
           {entry.primary ? (
             <Button asChild>
-              <Link to={entry.primary.to}>{entry.primary.label}</Link>
+              <Link to={entry.primary.to}>{tr(entry.primary.label)}</Link>
             </Button>
           ) : null}
           <Button
@@ -124,10 +126,10 @@ export function ErrorPage({
               void router.invalidate();
             }}
           >
-            Try again
+            {tr("Try again")}
           </Button>
           <Button variant="ghost" asChild>
-            <Link to="/">Back to home</Link>
+            <Link to="/">{tr("Back to home")}</Link>
           </Button>
           {action}
         </div>

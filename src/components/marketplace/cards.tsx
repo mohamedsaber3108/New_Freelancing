@@ -57,7 +57,7 @@ function Item({ children, className }: { children: ReactNode; className?: string
 }
 
 export function TalentCard({ provider, compact }: { provider: Provider; compact?: boolean }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const name = locale === "ar" ? provider.nameAr : provider.name;
   const headline = locale === "ar" ? provider.headlineAr : provider.headline;
 
@@ -121,7 +121,7 @@ export function TalentCard({ provider, compact }: { provider: Provider; compact?
               </div>
             </div>
             <Button size="sm">
-              View profile
+              {tr("View profile")}
               <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </Button>
           </div>
@@ -132,7 +132,7 @@ export function TalentCard({ provider, compact }: { provider: Provider; compact?
 }
 
 export function ServiceCard({ service }: { service: Service }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   return (
     <Item>
       <Panel interactive className="flex h-full flex-col gap-3">
@@ -141,7 +141,7 @@ export function ServiceCard({ service }: { service: Service }) {
           <EngagementBadge type={service.engagementType} />
         </div>
         <div className="space-y-1">
-          <p className="font-semibold">{locale === "ar" ? service.titleAr : service.title}</p>
+          <p className="font-semibold">{locale === "ar" ? service.titleAr : tr(service.title)}</p>
           <p className="text-sm text-muted-foreground">{service.summary}</p>
         </div>
         <OutcomeBadge label={service.outcome} />
@@ -149,7 +149,7 @@ export function ServiceCard({ service }: { service: Service }) {
           <PriceDisplay price={service.price} />
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <Clock className="size-3.5" aria-hidden />
-            {service.deliveryDays} days
+            {service.deliveryDays}{" "}{tr("days")}
           </span>
         </div>
       </Panel>
@@ -158,7 +158,7 @@ export function ServiceCard({ service }: { service: Service }) {
 }
 
 export function SolutionCard({ solution }: { solution: Solution }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   return (
     <Item>
       <Panel variant="brand" interactive className="flex h-full flex-col gap-3">
@@ -166,10 +166,10 @@ export function SolutionCard({ solution }: { solution: Solution }) {
           {solution.category}
         </p>
         <p className="text-lg font-semibold">
-          {locale === "ar" ? solution.titleAr : solution.title}
+          {locale === "ar" ? solution.titleAr : tr(solution.title)}
         </p>
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Problem: </span>
+          <span className="font-medium text-foreground">{tr("Problem")}{": "}</span>
           {solution.problem}
         </p>
         <OutcomeBadge label={solution.outcome} />
@@ -183,7 +183,7 @@ export function SolutionCard({ solution }: { solution: Solution }) {
         </ul>
         <div className="mt-auto flex items-center justify-between border-t border-primary/20 pt-4">
           <PriceDisplay price={solution.priceFrom} suffix="from" />
-          <span className="text-xs text-muted-foreground">{solution.durationWeeks} weeks</span>
+          <span className="text-xs text-muted-foreground">{solution.durationWeeks}{" "}{tr("weeks")}</span>
         </div>
       </Panel>
     </Item>
@@ -216,15 +216,15 @@ export function TeamCard({ team }: { team: Team }) {
 }
 
 export function ProofOfWorkCard({ proof }: { proof: ProofOfWork }) {
-  const { formatDate } = useI18n();
+  const { tr, formatDate } = useI18n();
   return (
     <Item>
       <Panel className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="font-medium">{proof.title}</p>
+          <p className="font-medium">{tr(proof.title)}</p>
           <Badge variant="outline" className="gap-1 border-success/30 bg-success/10 text-success">
             <ShieldCheck className="size-3" aria-hidden />
-            Verified
+            {tr("Verified")}
           </Badge>
         </div>
         <p className="text-sm text-muted-foreground">{proof.metric}</p>
@@ -238,7 +238,7 @@ export function ProofOfWorkCard({ proof }: { proof: ProofOfWork }) {
 }
 
 export function ReviewCard({ review }: { review: Review }) {
-  const { formatDate } = useI18n();
+  const { tr, formatDate } = useI18n();
   return (
     <Item>
       <Panel className="space-y-2">
@@ -249,10 +249,10 @@ export function ReviewCard({ review }: { review: Review }) {
           </div>
           <Rating value={review.rating} />
         </div>
-        <p className="text-sm text-muted-foreground">{review.body}</p>
+        <p className="text-sm text-muted-foreground">{tr(review.body)}</p>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>{formatDate(review.at)}</span>
-          {review.outcomeVerified ? <OutcomeBadge label="Outcome verified" /> : null}
+          {review.outcomeVerified ? <OutcomeBadge label={tr("Outcome verified")} /> : null}
         </div>
       </Panel>
     </Item>

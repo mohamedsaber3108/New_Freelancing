@@ -18,8 +18,10 @@ import { useEngagementStore } from "@/stores/engagement-store";
 
 import { hasHostedCheckout, openHostedCheckout } from "./hosted-checkout";
 import { Bullets, ConfirmAction, KeyValue, StepGate, money } from "./journey-kit";
+import { useTr } from "@/i18n/provider";
 
 export function ContractReview() {
+  const tr = useTr();
   const navigate = useNavigate();
   const { contract, quote, contractAccepted, acceptContract, setCheckout } = useEngagementStore();
   const createCheckout = useCreateCheckout();
@@ -28,20 +30,20 @@ export function ContractReview() {
   if (!contract || !quote)
     return (
       <StepGate
-        title="No contract yet"
-        body="Agree the commercial terms first and we will draft the contract for review."
+        title={tr("No contract yet")}
+        body={tr("Agree the commercial terms first and we will draft the contract for review.")}
         to="/discover/proposal"
-        cta="Back to proposal"
+        cta={tr("Back to proposal")}
       />
     );
 
   const clauses = [
     { label: "Payment", value: contract.payment },
-    { label: "Intellectual property", value: contract.ip },
+    { label: tr("Intellectual property"), value: contract.ip },
     { label: "Confidentiality", value: contract.confidentiality },
     { label: "Cancellation", value: contract.cancellation },
     { label: "Acceptance", value: contract.acceptance },
-    { label: "Change policy", value: contract.changePolicy },
+    { label: tr("Change policy"), value: contract.changePolicy },
   ];
 
   const proceed = () => {
@@ -62,21 +64,21 @@ export function ContractReview() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Panel padding="lg" className="space-y-6">
         <SectionHeading
-          eyebrow={`Contract ${contract.reference}`}
+          eyebrow={`${tr("Contract")} ${contract.reference}`}
           title={contract.engagement}
-          description={`Between you and ${contract.providerName}. Review every clause — nothing is binding until you accept it here.`}
-          action={<Badge variant="secondary">Unsigned</Badge>}
+          description={`${tr("Between you and")} ${contract.providerName}. ${tr("Review every clause — nothing is binding until you accept it here.")}`}
+          action={<Badge variant="secondary">{tr("Unsigned")}</Badge>}
         />
         <div>
-          <Text token="label">Scope</Text>
+          <Text token="label">{tr("Scope")}</Text>
           <Bullets items={contract.scope} tone="positive" />
         </div>
         <div>
-          <Text token="label">Deliverables</Text>
+          <Text token="label">{tr("Deliverables")}</Text>
           <Bullets items={contract.deliverables} tone="positive" />
         </div>
         <div>
-          <Text token="label">Milestones and payment schedule</Text>
+          <Text token="label">{tr("Milestones and payment schedule")}</Text>
           <ul className="mt-1 space-y-2">
             {contract.milestones.map((milestone) => (
               <li key={milestone.name} className="rounded-lg border border-border p-3 text-sm">
@@ -95,7 +97,7 @@ export function ContractReview() {
           {clauses.map((clause) => (
             <div key={clause.label}>
               <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {clause.label}
+                {tr(clause.label)}
               </dt>
               <dd className="text-sm text-muted-foreground">{clause.value}</dd>
             </div>
@@ -105,28 +107,28 @@ export function ContractReview() {
 
       <div className="space-y-4">
         <Panel padding="lg" className="space-y-3">
-          <KeyValue label="Provider" value={contract.providerName} />
-          <KeyValue label="Timeline" value={contract.timeline} />
-          <KeyValue label="Contract value" value={<MoneyAmount amount={contract.total} currency={contract.currency} maximumFractionDigits={0} />} />
+          <KeyValue label={tr("Provider")} value={contract.providerName} />
+          <KeyValue label={tr("Timeline")} value={contract.timeline} />
+          <KeyValue label={tr("Contract value")} value={<MoneyAmount amount={contract.total} currency={contract.currency} maximumFractionDigits={0} />} />
           <p className="text-xs text-muted-foreground">
-            Accepting the contract does not move money. Funding is a separate, explicit step.
+            {tr("Accepting the contract does not move money. Funding is a separate, explicit step.")}
           </p>
           <ConfirmAction
             trigger={
               <Button className="w-full" disabled={createCheckout.isPending}>
-                {contractAccepted ? "Continue to funding" : "Accept contract"}
+                {contractAccepted ? tr("Continue to funding") : tr("Accept contract")}
               </Button>
             }
-            title="Accept this contract?"
-            description="You are agreeing to the scope, milestones, payment schedule, IP and cancellation terms above."
+            title={tr("Accept this contract?")}
+            description={tr("You are agreeing to the scope, milestones, payment schedule, IP and cancellation terms above.")}
             details={[
               { label: "Contract", value: contract.reference },
               { label: "Provider", value: contract.providerName },
               { label: "Value", value: <MoneyAmount amount={contract.total} currency={contract.currency} maximumFractionDigits={0} /> },
               { label: "Timeline", value: contract.timeline },
             ]}
-            acknowledgement="I have read the contract and agree to its terms on behalf of my organisation."
-            confirmLabel="Accept contract"
+            acknowledgement={tr("I have read the contract and agree to its terms on behalf of my organisation.")}
+            confirmLabel={tr("Accept contract")}
             pending={createCheckout.isPending}
             error={createCheckout.isError ? "We could not open checkout. Try again." : null}
             onConfirm={proceed}
@@ -151,10 +153,10 @@ export function FundingCheckout() {
   if (!checkout || !contract)
     return (
       <StepGate
-        title="Nothing to fund yet"
-        body="Accept a contract and we will prepare the order summary and payment protection terms."
+        title={tr("Nothing to fund yet")}
+        body={tr("Accept a contract and we will prepare the order summary and payment protection terms.")}
         to="/discover/contract"
-        cta="Review contract"
+        cta={tr("Review contract")}
       />
     );
 
@@ -195,15 +197,15 @@ export function FundingCheckout() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-4">
         <Panel padding="lg" className="space-y-4">
-          <Text token="label">Order summary</Text>
+          <Text token="label">{tr("Order summary")}</Text>
           <div className="grid gap-4 sm:grid-cols-2">
-            <KeyValue label="Provider" value={checkout.providerName} />
-            <KeyValue label="Engagement" value={checkout.engagement} />
-            <KeyValue label="Scope" value={checkout.scopeSummary} />
-            <KeyValue label="Contract" value={contract.reference} />
+            <KeyValue label={tr("Provider")} value={checkout.providerName} />
+            <KeyValue label={tr("Engagement")} value={checkout.engagement} />
+            <KeyValue label={tr("Scope")} value={checkout.scopeSummary} />
+            <KeyValue label={tr("Contract")} value={contract.reference} />
           </div>
           <div>
-            <Text token="label">Milestones funded</Text>
+            <Text token="label">{tr("Milestones funded")}</Text>
             <ul className="mt-1 space-y-2 text-sm">
               {checkout.milestones.map((milestone) => (
                 <li key={milestone.name} className="flex items-center justify-between gap-3">
@@ -218,7 +220,7 @@ export function FundingCheckout() {
         </Panel>
 
         <Panel padding="lg" className="space-y-3">
-          <Text token="label">Payment method</Text>
+          <Text token="label">{tr("Payment method")}</Text>
           <RadioGroup value={method} onValueChange={setMethod} className="space-y-2">
             {checkout.fundingMethods.map((option) => (
               <Label
@@ -228,7 +230,7 @@ export function FundingCheckout() {
               >
                 <RadioGroupItem id={option.id} value={option.id} className="mt-0.5" />
                 <span>
-                  <span className="font-medium">{option.label}</span>
+                  <span className="font-medium">{tr(option.label)}</span>
                   <span className="block text-xs text-muted-foreground">{option.detail}</span>
                 </span>
               </Label>
@@ -254,7 +256,7 @@ export function FundingCheckout() {
         <Panel padding="lg" variant="muted" className="space-y-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="size-4 text-success" aria-hidden />
-            <Text token="label">Payment protection</Text>
+            <Text token="label">{tr("Payment protection")}</Text>
           </div>
           <Bullets items={checkout.paymentProtection} tone="positive" />
           <p className="text-xs text-muted-foreground">{checkout.refundPolicy}</p>
@@ -262,23 +264,23 @@ export function FundingCheckout() {
       </div>
 
       <Panel padding="lg" variant="brand" className="h-fit space-y-3">
-        <Text token="label">Total to fund</Text>
+        <Text token="label">{tr("Total to fund")}</Text>
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Subtotal</dt>
+            <dt className="text-muted-foreground">{tr("Subtotal")}</dt>
             <dd><MoneyAmount amount={checkout.subtotal} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Platform fee</dt>
+            <dt className="text-muted-foreground">{tr("Platform fee")}</dt>
             <dd><MoneyAmount amount={checkout.platformFee} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Taxes</dt>
+            <dt className="text-muted-foreground">{tr("Taxes")}</dt>
             <dd><MoneyAmount amount={checkout.taxes} currency={checkout.currency} maximumFractionDigits={0} /></dd>
           </div>
         </dl>
         <div className="flex items-center justify-between border-t border-border pt-3 text-lg font-semibold">
-          <span>Total</span>
+          <span>{tr("Total")}</span>
           <span>
             <MoneyAmount
               amount={checkout.total}
@@ -295,19 +297,19 @@ export function FundingCheckout() {
         <ConfirmAction
           trigger={
             <Button className="w-full" disabled={fund.isPending}>
-              <Lock className="size-4" aria-hidden /> Fund project
+              <Lock className="size-4" aria-hidden />{" "}{tr("Fund project")}
             </Button>
           }
-          title="Fund this project?"
-          description="Funds move into escrow now. They are released to the provider only as you accept each milestone."
+          title={tr("Fund this project?")}
+          description={tr("Funds move into escrow now. They are released to the provider only as you accept each milestone.")}
           details={[
             { label: "Provider", value: checkout.providerName },
             { label: "Contract", value: contract.reference },
-            { label: "Amount held in escrow", value: <MoneyAmount amount={checkout.total} currency={checkout.currency} maximumFractionDigits={0} /> },
-            { label: "Payment method", value: method },
+            { label: tr("Amount held in escrow"), value: <MoneyAmount amount={checkout.total} currency={checkout.currency} maximumFractionDigits={0} /> },
+            { label: tr("Payment method"), value: method },
           ]}
-          acknowledgement="I authorise this payment into escrow and understand the refund policy."
-          confirmLabel={`Fund ${money(checkout.total, checkout.currency)}`}
+          acknowledgement={tr("I authorise this payment into escrow and understand the refund policy.")}
+          confirmLabel={`${tr("Fund")} ${money(checkout.total, checkout.currency)}`}
           pending={fund.isPending}
           error={fund.isError ? "The payment could not be authorised. No funds were taken." : null}
           onConfirm={submit}
@@ -319,11 +321,11 @@ export function FundingCheckout() {
         )}
         {confirming && (
           <p role="status" className="text-sm text-muted-foreground">
-            Your payment is being confirmed. The project is funded once it clears.
+            {tr("Your payment is being confirmed. The project is funded once it clears.")}
           </p>
         )}
         <p className="text-xs text-muted-foreground">
-          You will see a final confirmation before anything is charged.
+          {tr("You will see a final confirmation before anything is charged.")}
         </p>
         <PaymentTermsNotice className="pt-1" />
       </Panel>
@@ -332,15 +334,16 @@ export function FundingCheckout() {
 }
 
 export function FundingSuccess() {
+  const tr = useTr();
   const { funding, reset } = useEngagementStore();
 
   if (!funding)
     return (
       <StepGate
-        title="No funded project yet"
-        body="Once a project is funded, its confirmation and next steps appear here."
+        title={tr("No funded project yet")}
+        body={tr("Once a project is funded, its confirmation and next steps appear here.")}
         to="/discover"
-        cta="Start a new brief"
+        cta={tr("Start a new brief")}
       />
     );
 
@@ -349,31 +352,30 @@ export function FundingSuccess() {
       <CheckCircle2 className="mx-auto size-10 text-success" aria-hidden />
       <div className="space-y-2">
         <Text as="h2" token="h3">
-          Project created and funded
+          {tr("Project created and funded")}
         </Text>
         <Text className="text-sm text-muted-foreground">
-          {funding.providerName} has been notified. Funds are held in escrow until you accept the first
-          milestone.
+          {funding.providerName}{" "}{tr("has been notified. Funds are held in escrow until you accept the first milestone.")}
         </Text>
       </div>
       <dl className="grid gap-4 text-start sm:grid-cols-2">
-        <KeyValue label="Project ID" value={funding.projectId} />
-        <KeyValue label="Payment reference" value={funding.reference} />
-        <KeyValue label="Provider" value={funding.providerName} />
-        <KeyValue label="Engagement" value={funding.engagement} />
-        <KeyValue label="Funded" value={<MoneyAmount amount={funding.fundedAmount} currency={funding.currency} maximumFractionDigits={0} />} />
-        <KeyValue label="Kickoff" value={new Date(funding.startDate).toLocaleDateString()} />
-        <KeyValue label="First milestone" value={funding.firstMilestone} />
-        <KeyValue label="Next step" value={funding.nextStep} />
+        <KeyValue label={tr("Project ID")} value={funding.projectId} />
+        <KeyValue label={tr("Payment reference")} value={funding.reference} />
+        <KeyValue label={tr("Provider")} value={funding.providerName} />
+        <KeyValue label={tr("Engagement")} value={funding.engagement} />
+        <KeyValue label={tr("Funded")} value={<MoneyAmount amount={funding.fundedAmount} currency={funding.currency} maximumFractionDigits={0} />} />
+        <KeyValue label={tr("Kickoff")} value={new Date(funding.startDate).toLocaleDateString()} />
+        <KeyValue label={tr("First milestone")} value={funding.firstMilestone} />
+        <KeyValue label={tr("Next step")} value={funding.nextStep} />
       </dl>
       <div className="flex flex-wrap justify-center gap-3">
         <Button asChild>
           <Link to="/client/projects/$id" params={{ id: funding.projectId }}>
-            Open the project workspace
+            {tr("Open the project workspace")}
           </Link>
         </Button>
         <Button variant="outline" asChild onClick={() => reset()}>
-          <Link to="/discover">Start another brief</Link>
+          <Link to="/discover">{tr("Start another brief")}</Link>
         </Button>
       </div>
     </Panel>

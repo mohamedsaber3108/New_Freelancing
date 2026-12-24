@@ -13,6 +13,7 @@ import type {
 } from "@/types/discovery";
 
 import { searchModes, sortOptions } from "./filter-config";
+import { useTr } from "@/i18n/provider";
 
 const intelligenceModes: { value: SearchIntelligence; label: string }[] = [
   { value: "keyword", label: "Keyword" },
@@ -41,6 +42,7 @@ export function DiscoverySearchBar({
   onViewChange: (value: ResultView) => void;
   onOpenFilters: () => void;
 }) {
+  const tr = useTr();
   const [draft, setDraft] = useState(filters.query ?? "");
 
   useEffect(() => {
@@ -52,9 +54,9 @@ export function DiscoverySearchBar({
     "What are you trying to accomplish?";
 
   const views: { value: ResultView; label: string; icon: typeof LayoutGrid }[] = [
-    { value: "grid", label: "Grid view", icon: LayoutGrid },
-    { value: "list", label: "List view", icon: List },
-    { value: "compact", label: "Compact view", icon: Rows3 },
+    { value: "grid", label: tr("Grid view"), icon: LayoutGrid },
+    { value: "list", label: tr("List view"), icon: List },
+    { value: "compact", label: tr("Compact view"), icon: Rows3 },
   ];
 
   return (
@@ -76,14 +78,14 @@ export function DiscoverySearchBar({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={placeholder}
-              aria-label="Search"
+              aria-label={tr("Search")}
               className="h-11 ps-9"
             />
           </div>
           <div className="flex gap-2">
             <Button type="submit" className="h-11 flex-1 sm:flex-none">
               <Sparkles className="size-4" aria-hidden />
-              Search
+              {tr("Search")}
             </Button>
             <Button
               type="button"
@@ -92,7 +94,7 @@ export function DiscoverySearchBar({
               onClick={onOpenFilters}
             >
               <SlidersHorizontal className="size-4" aria-hidden />
-              Filters
+              {tr("Filters")}
               {activeFilterCount > 0 ? (
                 <Badge variant="secondary" className="ms-1">
                   {activeFilterCount}
@@ -105,7 +107,7 @@ export function DiscoverySearchBar({
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="tablist"
-            aria-label="Search mode"
+            aria-label={tr("Search mode")}
             className="flex flex-wrap gap-1 rounded-full bg-muted p-1"
           >
             {searchModes.map((mode) => (
@@ -122,7 +124,7 @@ export function DiscoverySearchBar({
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {mode.label}
+                {tr(mode.label)}
               </button>
             ))}
           </div>
@@ -141,7 +143,7 @@ export function DiscoverySearchBar({
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {mode.label}
+                {tr(mode.label)}
               </button>
             ))}
           </div>
@@ -154,12 +156,12 @@ export function DiscoverySearchBar({
               onChange={(event) =>
                 onSortChange(event.target.value as NonNullable<DiscoveryFilters["sort"]>)
               }
-              aria-label="Sort results"
+              aria-label={tr("Sort results")}
               className="h-9 w-[168px] cursor-pointer rounded-md border border-input bg-transparent px-3 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {tr(option.label)}
                 </option>
               ))}
             </select>
@@ -169,7 +171,7 @@ export function DiscoverySearchBar({
                 <button
                   key={item.value}
                   type="button"
-                  aria-label={item.label}
+                  aria-label={tr(item.label)}
                   aria-pressed={view === item.value}
                   onClick={() => onViewChange(item.value)}
                   className={cn(

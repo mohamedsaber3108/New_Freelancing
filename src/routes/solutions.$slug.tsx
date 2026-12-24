@@ -27,6 +27,8 @@ import { SolutionConfigurator } from "@/features/offering/solution-configurator"
 import { useSolutionOffering } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/solutions/$slug")({
   validateSearch: validateLangSearch,
@@ -35,7 +37,7 @@ export const Route = createFileRoute("/solutions/$slug")({
   staleTime: CATALOG_STALE_MS,
   head: ({ loaderData }) =>
     catalogHead(loaderData, {
-      title: "Solution — scope, plan, price and accepted outcome",
+      title: headText("Solution — scope, plan, price and accepted outcome"),
       description: "A packaged solution with milestones, team shape, pricing bands, assumptions, risks and acceptance criteria.",
     }),
   component: SolutionDetailPage,
@@ -53,6 +55,7 @@ const nav = [
 ];
 
 function SolutionDetailPage() {
+  const tr = useTr();
   const { slug } = Route.useParams();
   const query = useSolutionOffering(slug);
 
@@ -64,25 +67,25 @@ function SolutionDetailPage() {
             <Section className="pb-6">
               <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <div className="space-y-5">
-                  <Badge variant="secondary">Managed solution</Badge>
+                  <Badge variant="secondary">{tr("Managed solution")}</Badge>
                   <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-                    {solution.title}
+                    {tr(solution.title)}
                   </h1>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Panel className="space-y-1.5">
-                      <p className="text-xs uppercase tracking-wide text-muted-foreground">The problem</p>
+                      <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("The problem")}</p>
                       <p className="text-sm">{solution.problem}</p>
                     </Panel>
                     <Panel className="space-y-1.5">
-                      <p className="text-xs uppercase tracking-wide text-muted-foreground">The outcome</p>
+                      <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("The outcome")}</p>
                       <p className="text-sm">{solution.desiredOutcome}</p>
                     </Panel>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button asChild size="lg">
-                      <a href="#configure">Configure this solution</a>
+                      <a href="#configure">{tr("Configure this solution")}</a>
                     </Button>
-                    <ContactActions label="Talk to the solution lead" />
+                    <ContactActions label={tr("Talk to the solution lead")} />
                     <AskAiButton
                       subject={solution.title}
                       context={[
@@ -95,11 +98,11 @@ function SolutionDetailPage() {
                 </div>
 
                 <Panel padding="lg" className="h-fit space-y-4">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Indicative price</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Indicative price")}</p>
                   <PriceDisplay price={solution.pricing.base} suffix={solution.pricing.model} />
                   <EstimatePanel solutionId={solution.id} />
                   <p className="text-sm text-muted-foreground">
-                    Typical range ${solution.pricing.band.low.amount.toLocaleString()} – $
+                    {tr("Typical range $")}{solution.pricing.band.low.amount.toLocaleString()} – $
                     {solution.pricing.band.high.amount.toLocaleString()}
                   </p>
                   <MetaRow
@@ -119,43 +122,43 @@ function SolutionDetailPage() {
 
             <DetailSection
               id="recommendation"
-              title="Why this is recommended"
-              description="Written against the problem, not against a template."
+              title={tr("Why this is recommended")}
+              description={tr("Written against the problem, not against a template.")}
             >
               <Panel padding="lg" className="space-y-6">
                 <p className="text-sm">{solution.recommendation}</p>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {solution.expectedOutcome.map((outcome) => (
-                    <StatCard key={outcome.label} label={outcome.label} value={outcome.value} />
+                    <StatCard key={outcome.label} label={tr(outcome.label)} value={outcome.value} />
                   ))}
                 </div>
                 <div className="grid gap-6 md:grid-cols-2">
-                  <List label="Assumptions" items={solution.assumptions} />
-                  <List label="Dependencies on you" items={solution.dependencies} />
+                  <List label={tr("Assumptions")} items={solution.assumptions} />
+                  <List label={tr("Dependencies on you")} items={solution.dependencies} />
                 </div>
               </Panel>
             </DetailSection>
 
             <DetailSection
               id="configure"
-              title="Configure the solution"
-              description="Change scope, team size, priority and included services — cost, timeline and risk respond."
+              title={tr("Configure the solution")}
+              description={tr("Change scope, team size, priority and included services — cost, timeline and risk respond.")}
               muted
             >
               <SolutionConfigurator solution={solution} />
             </DetailSection>
 
-            <DetailSection id="plan" title="Milestones">
+            <DetailSection id="plan" title={tr("Milestones")}>
               <ol className="space-y-4">
                 {solution.milestones.map((milestone, index) => (
                   <li key={milestone.id}>
                     <Panel padding="lg" className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="font-medium">
-                          <span className="text-primary">M{index + 1}</span> · {milestone.label}
+                          <span className="text-primary">M{index + 1}</span> · {tr(milestone.label)}
                         </p>
                         <Badge variant="outline" className="text-[11px]">
-                          {milestone.weeks} weeks
+                          {milestone.weeks}{" "}{tr("weeks")}
                         </Badge>
                       </div>
                       <p className="inline-flex gap-2 text-sm text-muted-foreground">
@@ -175,25 +178,25 @@ function SolutionDetailPage() {
               </ol>
             </DetailSection>
 
-            <DetailSection id="team" title="Who delivers it" muted>
+            <DetailSection id="team" title={tr("Who delivers it")} muted>
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <div className="grid gap-4 sm:grid-cols-2">
                   {solution.roles.map((role) => (
                     <Panel key={role.role} className="space-y-1.5">
                       <p className="font-medium">{role.role}</p>
                       <p className="text-sm text-muted-foreground">
-                        {role.count} × {role.allocationPct}% allocation
+                        {role.count} × {role.allocationPct}{"% "}{tr("allocation")}
                       </p>
                     </Panel>
                   ))}
                 </div>
                 <Panel padding="lg" className="h-fit space-y-3">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Lead team</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Lead team")}</p>
                   <p className="font-semibold">{solution.team.name}</p>
                   <p className="text-sm text-muted-foreground">{solution.team.focus}</p>
                   <Button asChild variant="outline" size="sm">
                     <Link to="/teams/$teamId" params={{ teamId: solution.team.teamId }}>
-                      View the team
+                      {tr("View the team")}
                     </Link>
                   </Button>
                 </Panel>
@@ -206,7 +209,7 @@ function SolutionDetailPage() {
                       params={{ slug: service.slug }}
                       className="focus-ring text-sm font-medium hover:underline"
                     >
-                      {service.title}
+                      {tr(service.title)}
                     </Link>
                     <PriceDisplay price={service.price} size="sm" />
                   </Panel>
@@ -214,14 +217,14 @@ function SolutionDetailPage() {
               </div>
             </DetailSection>
 
-            <DetailSection id="pricing" title="Pricing model">
+            <DetailSection id="pricing" title={tr("Pricing model")}>
               <Panel padding="lg" className="space-y-4">
                 <p className="text-sm text-muted-foreground">{solution.pricing.model}</p>
                 <MetaRow
                   items={[
                     { label: "Base", value: `$${solution.pricing.base.amount.toLocaleString()}` },
-                    { label: "Low band", value: `$${solution.pricing.band.low.amount.toLocaleString()}` },
-                    { label: "High band", value: `$${solution.pricing.band.high.amount.toLocaleString()}` },
+                    { label: tr("Low band"), value: `$${solution.pricing.band.low.amount.toLocaleString()}` },
+                    { label: tr("High band"), value: `$${solution.pricing.band.high.amount.toLocaleString()}` },
                     { label: "Add-ons", value: solution.addons.length },
                   ]}
                 />
@@ -230,16 +233,16 @@ function SolutionDetailPage() {
 
             <DetailSection
               id="acceptance"
-              title="Acceptance criteria"
-              description="Payment releases against these, not against effort."
+              title={tr("Acceptance criteria")}
+              description={tr("Payment releases against these, not against effort.")}
               muted
             >
               <Panel padding="lg">
-                <List label="Accepted when" items={solution.acceptanceCriteria} />
+                <List label={tr("Accepted when")} items={solution.acceptanceCriteria} />
               </Panel>
             </DetailSection>
 
-            <DetailSection id="risks" title="Risks and mitigations">
+            <DetailSection id="risks" title={tr("Risks and mitigations")}>
               <div className="grid gap-4 md:grid-cols-2">
                 {solution.risks.map((risk) => (
                   <Panel key={risk.label} className="space-y-2">
@@ -255,7 +258,7 @@ function SolutionDetailPage() {
                         )}
                         aria-hidden
                       />
-                      {risk.label}
+                      {tr(risk.label)}
                     </p>
                     <p className="text-sm text-muted-foreground">{risk.mitigation}</p>
                   </Panel>
@@ -263,8 +266,8 @@ function SolutionDetailPage() {
               </div>
             </DetailSection>
 
-            <DetailSection id="related" title="Related solutions" muted>
-              <SimilarRail title="Solution" items={solution.related} />
+            <DetailSection id="related" title={tr("Related solutions")} muted>
+              <SimilarRail title={tr("Solution")} items={solution.related} />
             </DetailSection>
           </>
         )}

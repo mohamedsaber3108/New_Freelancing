@@ -83,16 +83,15 @@ function DalelPage() {
           <div className="max-w-3xl animate-fade-in">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium">
               <DalelMark className="size-4 text-primary" tone="brand" />
-              Dalel
+              {tr("Dalel")}
             </div>
             <h1
               className="mt-6 text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.03]"
             >
-              Meet Dalel.
+              {tr("Meet Dalel.")}
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              Your intelligent guide to finding the right way to get work done. Tell it the goal —
-              it does the routing.
+              {tr("Your intelligent guide to finding the right way to get work done. Tell it the goal — it does the routing.")}
             </p>
 
             <div className="mt-9">
@@ -104,22 +103,22 @@ function DalelPage() {
                 className="rounded-lg border border-border bg-background p-3 shadow-soft"
               >
                 <label htmlFor="dalel-input" className="sr-only">
-                  What are you trying to achieve?
+                  {tr("What are you trying to achieve?")}
                 </label>
                 <Textarea
                   id="dalel-input"
                   rows={3}
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="What are you trying to achieve?"
+                  placeholder={tr("What are you trying to achieve?")}
                   className="resize-none border-0 bg-transparent px-1 text-base shadow-none focus-visible:ring-0"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-2">
                   <p className="text-xs text-muted-foreground">
-                    Nothing is committed. You approve every step.
+                    {tr("Nothing is committed. You approve every step.")}
                   </p>
                   <Button type="submit" disabled={!value.trim() || analyze.isPending}>
-                    {analyze.isPending ? "Thinking…" : "Ask Dalel"}
+                    {analyze.isPending ? tr("Thinking…") : tr("Ask Dalel")}
                     <CornerDownLeft className="size-4 rtl:-scale-x-100" aria-hidden />
                   </Button>
                 </div>
@@ -146,34 +145,34 @@ function DalelPage() {
         <Section id="dalel-answer">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">You said</p>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">{tr("You said")}</p>
               <p className="mt-3 text-2xl font-semibold tracking-[-0.02em]">{asked}</p>
             </div>
             <Button variant="ghost" size="sm" onClick={reset}>
               <RotateCcw className="size-4" aria-hidden />
-              Start over
+              {tr("Start over")}
             </Button>
           </div>
 
           {analyze.isPending ? (
             <Card className="mt-10 flex items-center gap-3 rounded-lg border-border px-5 py-4 text-sm text-muted-foreground shadow-none">
               <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
-              Understanding → structuring → recommending
+              {tr("Understanding → structuring → recommending")}
             </Card>
           ) : null}
 
           {analyze.isError ? (
             <Card className="mt-10 rounded-lg border-border p-6 shadow-none">
-              <p className="text-sm font-semibold">Dalel could not read that just now.</p>
+              <p className="text-sm font-semibold">{tr("Dalel could not read that just now.")}</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                It happens. Try again, or continue into discovery and describe it there.
+                {tr("It happens. Try again, or continue into discovery and describe it there.")}
               </p>
               <div className="mt-4 flex gap-2">
                 <Button size="sm" onClick={() => ask(asked)}>
-                  Try again
+                  {tr("Try again")}
                 </Button>
                 <Button size="sm" variant="outline" onClick={handoff}>
-                  Continue in discovery
+                  {tr("Continue in discovery")}
                 </Button>
               </div>
             </Card>
@@ -185,7 +184,7 @@ function DalelPage() {
               <Card className="rounded-lg border-border p-6 shadow-none">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-sm font-semibold uppercase tracking-[0.12em]">
-                    What Dalel understood
+                    {tr("What Dalel understood")}
                   </h3>
                   <Badge variant="secondary">{tr("AI confidence")}: {tr(briefConfidenceLabel(brief.confidence))}</Badge>
                 </div>
@@ -204,7 +203,7 @@ function DalelPage() {
                     ["Expected outcome", brief.expectedOutcome],
                   ].map(([label, text]) => (
                     <div key={label} className="grid grid-cols-[8rem_1fr] gap-3">
-                      <dt className="text-muted-foreground">{label}</dt>
+                      <dt className="text-muted-foreground">{tr(label)}</dt>
                       <dd className="font-medium">
                         <bdi>{text}</bdi>
                       </dd>
@@ -213,7 +212,7 @@ function DalelPage() {
                 </dl>
                 {brief.clarifications.length ? (
                   <div className="mt-6 border-t border-border pt-5">
-                    <p className="text-sm font-medium">Dalel still wants to know</p>
+                    <p className="text-sm font-medium">{tr("Dalel still wants to know")}</p>
                     <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                       {brief.clarifications.map((q) => (
                         <li key={q} className="flex gap-2">
@@ -225,7 +224,7 @@ function DalelPage() {
                   </div>
                 ) : null}
                 <Button className="mt-6 w-full" onClick={handoff}>
-                  Answer these in discovery
+                  {tr("Answer these in discovery")}
                   <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                 </Button>
               </Card>
@@ -233,10 +232,10 @@ function DalelPage() {
               {/* how it could be delivered */}
               <div>
                 <h3 className="text-sm font-semibold uppercase tracking-[0.12em]">
-                  Ways Dalel would deliver this
+                  {tr("Ways Dalel would deliver this")}
                 </h3>
                 {routing.isPending ? (
-                  <p className="mt-5 text-sm text-muted-foreground">Weighing the options…</p>
+                  <p className="mt-5 text-sm text-muted-foreground">{tr("Weighing the options…")}</p>
                 ) : null}
                 <ul className="mt-5 space-y-3">
                   {(routing.data?.results ?? []).map((option) => (
@@ -245,9 +244,9 @@ function DalelPage() {
                       className="rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-semibold">{option.title}</p>
+                        <p className="font-semibold">{tr(option.title)}</p>
                         <div className="flex items-center gap-2">
-                          {option.recommended ? <Badge>Recommended</Badge> : null}
+                          {option.recommended ? <Badge>{tr("Recommended")}</Badge> : null}
                           <span className="text-xs text-muted-foreground">{tr("Estimated confidence")}: {tr(confidenceLabel(option))}
                           </span>
                         </div>
@@ -281,7 +280,7 @@ function DalelPage() {
                   ))}
                 </ul>
                 <Button variant="outline" className="mt-5" onClick={handoff}>
-                  Continue with this plan
+                  {tr("Continue with this plan")}
                   <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                 </Button>
               </div>
@@ -293,15 +292,15 @@ function DalelPage() {
       {/* What Dalel does */}
       <Section muted>
         <SectionIntro
-          eyebrow="How it guides"
-          title="A consultant, not a chatbot."
-          body="Dalel is built around one job: turning a sentence into a plan you can fund."
+          eyebrow={tr("How it guides")}
+          title={tr("A consultant, not a chatbot.")}
+          body={tr("Dalel is built around one job: turning a sentence into a plan you can fund.")}
         />
         <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {CAPABILITIES.map((item) => (
             <div key={item.title} className="bg-card p-6">
-              <h3 className="text-sm font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+              <h3 className="text-sm font-semibold">{tr(item.title)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tr(item.body)}</p>
             </div>
           ))}
         </div>
@@ -312,18 +311,17 @@ function DalelPage() {
         <Card className="grid items-center gap-8 rounded-lg border-border p-8 shadow-none lg:grid-cols-[1.2fr_0.8fr] lg:p-12">
           <div>
             <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em]">
-              Dalel stays with you after the plan.
+              {tr("Dalel stays with you after the plan.")}
             </h2>
             <p className="mt-4 max-w-xl text-muted-foreground">
-              It explains why a person matches, whether a price is reasonable, what should happen
-              next on a project, and what is at risk before it costs you.
+              {tr("It explains why a person matches, whether a price is reasonable, what should happen next on a project, and what is at risk before it costs you.")}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link to="/discover">Start with a problem</Link>
+                <Link to="/discover">{tr("Start with a problem")}</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/explore">Explore instead</Link>
+                <Link to="/explore">{tr("Explore instead")}</Link>
               </Button>
             </div>
           </div>

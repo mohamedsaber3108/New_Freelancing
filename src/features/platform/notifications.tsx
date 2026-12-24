@@ -19,6 +19,7 @@ import {
 } from "@/hooks/use-platform";
 import { cn } from "@/lib/utils";
 import type { NotificationCategory } from "@/types/platform";
+import { useTr } from "@/i18n/provider";
 
 const CATEGORIES: { id: NotificationCategory | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -35,6 +36,7 @@ const CATEGORIES: { id: NotificationCategory | "all"; label: string }[] = [
 ];
 
 export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const notifications = useNotifications();
   const update = useUpdateNotification();
   const readAll = useReadAllNotifications();
@@ -54,8 +56,8 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
   return (
     <PlatformSurface
       persona={persona}
-      title="Notifications"
-      description="Everything that needs your attention, grouped by what it affects."
+      title={tr("Notifications")}
+      description={tr("Everything that needs your attention, grouped by what it affects.")}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
@@ -67,15 +69,15 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
               onClick={() => setCategory(option.id)}
               aria-pressed={category === option.id}
             >
-              {option.label}
+              {tr(option.label)}
             </Button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{unread} unread</Badge>
+          <Badge variant="secondary">{unread}{" "}{tr("unread")}</Badge>
           <Button size="sm" variant="outline" onClick={() => setShowArchived((value) => !value)}>
             {showArchived ? <Inbox className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />}
-            {showArchived ? "Show inbox" : "Show archived"}
+            {showArchived ? tr("Show inbox") : tr("Show archived")}
           </Button>
           <Button
             size="sm"
@@ -83,7 +85,7 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
             disabled={readAll.isPending || !unread}
           >
             <CheckCheck className="size-4" aria-hidden />
-            Mark all read
+            {tr("Mark all read")}
           </Button>
         </div>
       </div>
@@ -102,13 +104,13 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium">{item.title}</p>
+                        <p className="font-medium">{tr(item.title)}</p>
                         <Badge variant="outline" className="capitalize">
                           {item.category}
                         </Badge>
-                        {item.important ? <Badge variant="destructive">Important</Badge> : null}
+                        {item.important ? <Badge variant="destructive">{tr("Important")}</Badge> : null}
                       </div>
-                      <p className="text-sm text-muted-foreground">{item.body}</p>
+                      <p className="text-sm text-muted-foreground">{tr(item.body)}</p>
                       <p className="text-xs text-muted-foreground">{item.at}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -117,14 +119,14 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
                         variant="outline"
                         onClick={() => update.mutate({ id: item.id, read: !item.read })}
                       >
-                        Mark {item.read ? "unread" : "read"}
+                        {tr("Mark")}{" "}{item.read ? tr("unread") : tr("read")}
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => update.mutate({ id: item.id, archived: !item.archived })}
                       >
-                        {item.archived ? "Restore" : "Archive"}
+                        {item.archived ? tr("Restore") : tr("Archive")}
                       </Button>
                     </div>
                   </Panel>
@@ -133,8 +135,8 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
             </ul>
           ) : (
             <EmptyState
-              title={showArchived ? "Nothing archived" : "You are all caught up"}
-              body="New activity for this category will appear here."
+              title={showArchived ? tr("Nothing archived") : tr("You are all caught up")}
+              body={tr("New activity for this category will appear here.")}
             />
           )
         }
@@ -146,13 +148,14 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
 }
 
 export function NotificationPreferencesPanel() {
+  const tr = useTr();
   const prefs = useNotificationPreferences();
   const save = useSaveNotificationPreferences();
 
   return (
     <Section
-      title="Notification preferences"
-      description="Choose how each kind of update reaches you. SMS is ready for when you add a verified number."
+      title={tr("Notification preferences")}
+      description={tr("Choose how each kind of update reaches you. SMS is ready for when you add a verified number.")}
     >
       <AsyncState query={prefs} skeleton={<CardSkeleton rows={4} />}>
         {(data) => (
@@ -199,7 +202,7 @@ export function NotificationPreferencesPanel() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Panel className="space-y-3">
-                <Text token="label">Digest</Text>
+                <Text token="label">{tr("Digest")}</Text>
                 <div className="flex flex-wrap gap-2">
                   {(["off", "daily", "weekly"] as const).map((option) => (
                     <Button
@@ -216,14 +219,14 @@ export function NotificationPreferencesPanel() {
                 </div>
               </Panel>
               <Panel className="space-y-3">
-                <Text token="label">Quiet hours</Text>
+                <Text token="label">{tr("Quiet hours")}</Text>
                 <label className="flex items-center justify-between gap-3 text-sm">
                   <span className="text-muted-foreground">
-                    Mute non-urgent alerts {data.quietHours.from}–{data.quietHours.to} ({data.quietHours.timezone})
+                    {tr("Mute non-urgent alerts")}{" "}{data.quietHours.from}–{data.quietHours.to} ({data.quietHours.timezone})
                   </span>
                   <Switch
                     checked={data.quietHours.enabled}
-                    aria-label="Quiet hours"
+                    aria-label={tr("Quiet hours")}
                     onCheckedChange={(checked) =>
                       save.mutate({ quietHours: { ...data.quietHours, enabled: checked } })
                     }
@@ -234,7 +237,7 @@ export function NotificationPreferencesPanel() {
             <WhatsAppOptIn />
             {save.isError ? (
               <p className="text-sm text-destructive">
-                We could not save that. Try again in a moment.
+                {tr("We could not save that. Try again in a moment.")}
               </p>
             ) : null}
           </div>

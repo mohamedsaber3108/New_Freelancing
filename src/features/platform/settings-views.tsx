@@ -23,8 +23,10 @@ import {
   useSavePrivacySettings,
   useSaveProfileSettings,
 } from "@/hooks/use-platform";
+import { useTr } from "@/i18n/provider";
 
 export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const profile = useProfileSettings();
   const save = useSaveProfileSettings();
   const [form, setForm] = useState({ fullName: "", headline: "", bio: "", location: "", timezone: "", pronouns: "" });
@@ -48,8 +50,8 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
   return (
     <PlatformSurface
       persona={persona}
-      title="Profile settings"
-      description="How you appear to clients, providers and the matching engine."
+      title={tr("Profile settings")}
+      description={tr("How you appear to clients, providers and the matching engine.")}
     >
       <AsyncState query={profile} skeleton={<CardSkeleton rows={5} />}>
         {(data) => (
@@ -63,13 +65,13 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
                 )}
               </span>
               <div className="space-y-1">
-                <Text token="label">Profile photo</Text>
+                <Text token="label">{tr("Profile photo")}</Text>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline">
-                    Upload new
+                    {tr("Upload new")}
                   </Button>
                   <Button size="sm" variant="ghost">
-                    Remove
+                    {tr("Remove")}
                   </Button>
                 </div>
               </div>
@@ -78,7 +80,7 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
             <Panel className="grid gap-4 sm:grid-cols-2">
               {(
                 [
-                  { id: "fullName", label: "Full name" },
+                  { id: "fullName", label: tr("Full name") },
                   { id: "headline", label: "Headline" },
                   { id: "location", label: "Location" },
                   { id: "timezone", label: "Timezone" },
@@ -86,7 +88,7 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
                 ] as const
               ).map((field) => (
                 <div key={field.id} className="space-y-1">
-                  <Label htmlFor={field.id}>{field.label}</Label>
+                  <Label htmlFor={field.id}>{tr(field.label)}</Label>
                   <Input
                     id={field.id}
                     value={form[field.id]}
@@ -95,7 +97,7 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
                 </div>
               ))}
               <div className="space-y-1 sm:col-span-2">
-                <Label htmlFor="bio">Bio</Label>
+                <Label htmlFor="bio">{tr("Bio")}</Label>
                 <Textarea
                   id="bio"
                   rows={4}
@@ -105,7 +107,7 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
               </div>
             </Panel>
 
-            <Section title="Skills">
+            <Section title={tr("Skills")}>
               <Panel className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   {skills.map((skill) => (
@@ -113,7 +115,7 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
                       {skill}
                       <button
                         type="button"
-                        aria-label={`Remove ${skill}`}
+                        aria-label={`${tr("Remove")} ${skill}`}
                         onClick={() => setSkills((prev) => prev.filter((item) => item !== skill))}
                       >
                         ×
@@ -125,8 +127,8 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
                   <Input
                     value={skillDraft}
                     onChange={(event) => setSkillDraft(event.target.value)}
-                    placeholder="Add a skill"
-                    aria-label="Add a skill"
+                    placeholder={tr("Add a skill")}
+                    aria-label={tr("Add a skill")}
                   />
                   <Button
                     variant="outline"
@@ -137,13 +139,13 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
                       setSkillDraft("");
                     }}
                   >
-                    Add
+                    {tr("Add")}
                   </Button>
                 </div>
               </Panel>
             </Section>
 
-            <Section title="Languages">
+            <Section title={tr("Languages")}>
               <Panel>
                 <KeyValue
                   items={data.languages.map((language) => ({ label: language.name, value: language.level }))}
@@ -152,12 +154,12 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
             </Section>
 
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
-            {save.isSuccess ? <p className="text-sm font-medium text-success">Profile saved.</p> : null}
+            {save.isSuccess ? <p className="text-sm font-medium text-success">{tr("Profile saved.")}</p> : null}
             {save.isError ? (
               <div className="space-y-2">
-                <p className="text-sm text-destructive">We could not save your profile.</p>
+                <p className="text-sm text-destructive">{tr("We could not save your profile.")}</p>
                 <Button size="sm" variant="outline" onClick={() => save.reset()}>
-                  Try again
+                  {tr("Try again")}
                 </Button>
               </div>
             ) : null}
@@ -165,14 +167,14 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
               disabled={save.isPending}
               onClick={() => {
                 if (form.fullName.trim().length < 2) {
-                  setError("Your name needs at least two characters.");
+                  setError(tr("Your name needs at least two characters."));
                   return;
                 }
                 setError(null);
                 save.mutate({ ...form, skills });
               }}
             >
-              {save.isPending ? "Saving…" : "Save profile"}
+              {save.isPending ? tr("Saving…") : tr("Save profile")}
             </Button>
           </div>
         )}
@@ -182,6 +184,7 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
 }
 
 export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const privacy = usePrivacySettings();
   const save = useSavePrivacySettings();
   const [deleted, setDeleted] = useState(false);
@@ -189,15 +192,15 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
   return (
     <PlatformSurface
       persona={persona}
-      title="Privacy"
-      description="Who can see you, what data the platform may use, and how to leave."
+      title={tr("Privacy")}
+      description={tr("Who can see you, what data the platform may use, and how to leave.")}
     >
       <AsyncState query={privacy} skeleton={<CardSkeleton rows={5} />}>
         {(data) => (
           <div className="space-y-6">
             <PrivacyConsentSection />
 
-            <Section title="Profile visibility">
+            <Section title={tr("Profile visibility")}>
               <Panel className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   {(["public", "clients_only", "private"] as const).map((option) => (
@@ -214,25 +217,25 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
                   ))}
                 </div>
                 <label className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-muted-foreground">Allow search engines to index my profile</span>
+                  <span className="text-muted-foreground">{tr("Allow search engines to index my profile")}</span>
                   <Switch
                     checked={data.searchIndexing}
-                    aria-label="Search indexing"
+                    aria-label={tr("Search indexing")}
                     onCheckedChange={(checked) => save.mutate({ searchIndexing: checked })}
                   />
                 </label>
                 <label className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-muted-foreground">Show earnings on my public profile</span>
+                  <span className="text-muted-foreground">{tr("Show earnings on my public profile")}</span>
                   <Switch
                     checked={data.showEarnings}
-                    aria-label="Show earnings"
+                    aria-label={tr("Show earnings")}
                     onCheckedChange={(checked) => save.mutate({ showEarnings: checked })}
                   />
                 </label>
               </Panel>
             </Section>
 
-            <Section title="Data permissions">
+            <Section title={tr("Data permissions")}>
               <TogglePanel
                 items={data.dataPermissions}
                 onToggle={(id, enabled) =>
@@ -245,7 +248,7 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
               />
             </Section>
 
-            <Section title="Portfolio permissions">
+            <Section title={tr("Portfolio permissions")}>
               <TogglePanel
                 items={data.portfolioPermissions}
                 onToggle={(id, enabled) =>
@@ -258,32 +261,31 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
               />
             </Section>
 
-            <Section title="Delete account" description="This cannot be undone.">
+            <Section title={tr("Delete account")} description={tr("This cannot be undone.")}>
               <Panel variant="muted" className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  Deleting removes your profile, portfolio and memory. Contracts, invoices and proof of work
-                  are kept for legal and tax reasons.
+                  {tr("Deleting removes your profile, portfolio and memory. Contracts, invoices and proof of work are kept for legal and tax reasons.")}
                 </p>
                 {deleted ? (
                   <p className="text-sm font-medium text-destructive">
-                    Deletion scheduled. You have 14 days to cancel by signing in again.
+                    {tr("Deletion scheduled. You have 14 days to cancel by signing in again.")}
                   </p>
                 ) : (
                   <ConfirmAction
                     trigger={
                       <Button variant="destructive">
                         <Trash2 className="size-4" aria-hidden />
-                        Delete my account
+                        {tr("Delete my account")}
                       </Button>
                     }
-                    title="Delete your account"
-                    description="Your account enters a 14-day grace period, then everything eligible is erased."
+                    title={tr("Delete your account")}
+                    description={tr("Your account enters a 14-day grace period, then everything eligible is erased.")}
                     details={[
                       { label: "Removed", value: "Profile, portfolio, AI memory" },
                       { label: "Kept", value: "Contracts, invoices, proof of work" },
                     ]}
-                    acknowledgement="I understand this permanently deletes my account after 14 days."
-                    confirmLabel="Schedule deletion"
+                    acknowledgement={tr("I understand this permanently deletes my account after 14 days.")}
+                    confirmLabel={tr("Schedule deletion")}
                     onConfirm={() => setDeleted(true)}
                   />
                 )}
@@ -303,6 +305,7 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
  * existing flows / pending backend, rather than faking a request pipeline that does not exist yet.
  */
 function PrivacyConsentSection() {
+  const tr = useTr();
   const openPreferences = useConsentStore((s) => s.openPreferences);
   const choices = useConsentStore((s) => s.choices);
   const decidedAt = useConsentStore((s) => s.decidedAt);
@@ -317,32 +320,32 @@ function PrivacyConsentSection() {
 
   return (
     <>
-      <Section title="Cookie preferences" description="Control optional analytics and marketing technologies.">
+      <Section title={tr("Cookie preferences")} description={tr("Control optional analytics and marketing technologies.")}>
         <Panel className="space-y-3">
           <p className="text-sm text-muted-foreground">
             {decidedAt
               ? activeOptional.length > 0
-                ? `Optional cookies allowed: ${activeOptional.join(", ")}.`
-                : "All optional cookies are currently rejected. Only strictly-necessary technologies run."
-              : "You have not set cookie preferences yet. Strictly-necessary technologies run; optional ones stay off until you allow them."}
+                ? `${tr("Optional cookies allowed")}: ${activeOptional.join(", ")}.`
+                : tr("All optional cookies are currently rejected. Only strictly-necessary technologies run.")
+              : tr("You have not set cookie preferences yet. Strictly-necessary technologies run; optional ones stay off until you allow them.")}
           </p>
           <div>
             <Button size="sm" variant="outline" onClick={() => openPreferences()}>
-              Manage cookie preferences
+              {tr("Manage cookie preferences")}
             </Button>
           </div>
         </Panel>
       </Section>
 
-      <Section title="Marketing preferences" description="Marketing messages are optional and separate from essential account, security, project and payment messages.">
+      <Section title={tr("Marketing preferences")} description={tr("Marketing messages are optional and separate from essential account, security, project and payment messages.")}>
         <Panel>
           <label className="flex items-center justify-between gap-3 text-sm">
             <span className="text-muted-foreground">
-              Send me product news, offers and marketing communications
+              {tr("Send me product news, offers and marketing communications")}
             </span>
             <Switch
               checked={marketingOptIn}
-              aria-label="Marketing communications"
+              aria-label={tr("Marketing communications")}
               onCheckedChange={(checked) => {
                 setMarketingOptIn(checked === true);
                 void pushMarketingOptIn(checked === true);
@@ -352,40 +355,37 @@ function PrivacyConsentSection() {
         </Panel>
       </Section>
 
-      <Section title="Legal documents" description="The policies that apply to your account.">
+      <Section title={tr("Legal documents")} description={tr("The policies that apply to your account.")}>
         <Panel className="grid gap-2 sm:grid-cols-2">
           {[
-            { label: "Legal & Privacy Center", to: "/legal" },
-            { label: "Terms of Service", to: "/legal/terms" },
-            { label: "Privacy Notice", to: "/legal/privacy" },
-            { label: "AI & Data Use", to: "/legal/ai-data-use" },
-            { label: "Your Data Rights", to: "/legal/data-rights" },
-            { label: "Payment & Refund Terms", to: "/legal/payments-refunds" },
+            { label: tr("Legal & Privacy Center"), to: "/legal" },
+            { label: tr("Terms of Service"), to: "/legal/terms" },
+            { label: tr("Privacy Notice"), to: "/legal/privacy" },
+            { label: tr("AI & Data Use"), to: "/legal/ai-data-use" },
+            { label: tr("Your Data Rights"), to: "/legal/data-rights" },
+            { label: tr("Payment & Refund Terms"), to: "/legal/payments-refunds" },
           ].map((doc) => (
             <a
               key={doc.to}
               href={doc.to}
               className="focus-ring rounded text-sm text-primary underline-offset-4 hover:underline"
             >
-              {doc.label}
+              {tr(doc.label)}
             </a>
           ))}
         </Panel>
       </Section>
 
-      <Section title="Your data" description="Request a copy of your data or ask us to correct or delete it.">
+      <Section title={tr("Your data")} description={tr("Request a copy of your data or ask us to correct or delete it.")}>
         <Panel variant="muted" className="space-y-2">
           <p className="text-sm text-muted-foreground">
-            Data export and formal privacy requests are handled through a secure, identity-verified
-            workflow. This workflow is being connected to the backend; in the meantime, account
-            data export, correction and deletion are available from the Security centre and the
-            Delete account control below.
+            {tr("Data export and formal privacy requests are handled through a secure, identity-verified workflow. This workflow is being connected to the backend; in the meantime, account data export, correction and deletion are available from the Security centre and the Delete account control below.")}
           </p>
           <a
             href="/legal/data-rights"
             className="focus-ring inline-block rounded text-sm text-primary underline-offset-4 hover:underline"
           >
-            Learn about your data rights
+            {tr("Learn about your data rights")}
           </a>
         </Panel>
       </Section>
@@ -400,17 +400,18 @@ function TogglePanel({
   items: { id: string; label: string; description: string; enabled: boolean }[];
   onToggle: (id: string, enabled: boolean) => void;
 }) {
+  const tr = useTr();
   return (
     <Panel className="space-y-4">
       {items.map((item) => (
         <label key={item.id} className="flex items-start justify-between gap-4 text-sm">
           <span>
-            <span className="font-medium">{item.label}</span>
-            <span className="block text-muted-foreground">{item.description}</span>
+            <span className="font-medium">{tr(item.label)}</span>
+            <span className="block text-muted-foreground">{tr(item.description)}</span>
           </span>
           <Switch
             checked={item.enabled}
-            aria-label={item.label}
+            aria-label={tr(item.label)}
             onCheckedChange={(checked) => onToggle(item.id, checked)}
           />
         </label>
@@ -420,6 +421,7 @@ function TogglePanel({
 }
 
 export function AIMemoryView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const memory = useAIMemory();
   const save = useSaveAIMemory();
   const forget = useForgetMemory();
@@ -427,38 +429,38 @@ export function AIMemoryView({ persona }: { persona?: SurfacePersona }) {
   return (
     <PlatformSurface
       persona={persona}
-      title="AI memory"
-      description="Decide what the AI is allowed to remember about you, your projects and your clients."
+      title={tr("AI memory")}
+      description={tr("Decide what the AI is allowed to remember about you, your projects and your clients.")}
     >
       <AsyncState query={memory} skeleton={<CardSkeleton rows={5} />}>
         {(data) => (
           <div className="space-y-6">
             <Panel className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <Text token="label">AI memory</Text>
+                <Text token="label">{tr("AI memory")}</Text>
                 <p className="text-sm text-muted-foreground">
-                  When off, every AI feature starts from scratch each time.
+                  {tr("When off, every AI feature starts from scratch each time.")}
                 </p>
               </div>
               <Switch
                 checked={data.enabled}
-                aria-label="AI memory enabled"
+                aria-label={tr("AI memory enabled")}
                 onCheckedChange={(checked) => save.mutate({ enabled: checked })}
               />
             </Panel>
 
-            <Section title="What it may remember">
+            <Section title={tr("What it may remember")}>
               <div className="grid gap-3 md:grid-cols-2">
                 {data.scopes.map((scope) => (
                   <Panel key={scope.id} className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="font-medium">{scope.label}</p>
-                        <p className="text-sm text-muted-foreground">{scope.description}</p>
+                        <p className="font-medium">{tr(scope.label)}</p>
+                        <p className="text-sm text-muted-foreground">{tr(scope.description)}</p>
                       </div>
                       <Switch
                         checked={scope.enabled}
-                        aria-label={scope.label}
+                        aria-label={tr(scope.label)}
                         onCheckedChange={(checked) =>
                           save.mutate({
                             scopes: data.scopes.map((item) =>
@@ -469,14 +471,14 @@ export function AIMemoryView({ persona }: { persona?: SurfacePersona }) {
                       />
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {scope.items} items · kept for {scope.retention}
+                      {scope.items}{" "}{tr("items · kept for")}{" "}{scope.retention}
                     </p>
                   </Panel>
                 ))}
               </div>
             </Section>
 
-            <Section title="What it may access">
+            <Section title={tr("What it may access")}>
               <TogglePanel
                 items={data.access}
                 onToggle={(id, enabled) =>
@@ -487,7 +489,7 @@ export function AIMemoryView({ persona }: { persona?: SurfacePersona }) {
               />
             </Section>
 
-            <Section title="Recent memories" description="Remove anything you would rather it forgot.">
+            <Section title={tr("Recent memories")} description={tr("Remove anything you would rather it forgot.")}>
               <div className="space-y-3">
                 {data.recentMemories.map((item) => (
                   <Panel key={item.id} className="flex flex-wrap items-start justify-between gap-3">
@@ -499,14 +501,14 @@ export function AIMemoryView({ persona }: { persona?: SurfacePersona }) {
                     <ConfirmAction
                       trigger={
                         <Button size="sm" variant="outline">
-                          Forget
+                          {tr("Forget")}
                         </Button>
                       }
-                      title="Forget this memory"
-                      description="The AI will no longer use this when suggesting scopes, matches or replies."
+                      title={tr("Forget this memory")}
+                      description={tr("The AI will no longer use this when suggesting scopes, matches or replies.")}
                       details={[{ label: "Memory", value: item.summary }]}
-                      acknowledgement="I want this permanently removed."
-                      confirmLabel="Forget it"
+                      acknowledgement={tr("I want this permanently removed.")}
+                      confirmLabel={tr("Forget it")}
                       pending={forget.isPending}
                       onConfirm={() => forget.mutate({ id: item.id })}
                     />

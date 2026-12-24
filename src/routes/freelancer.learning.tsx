@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/design-system/primitives";
 import { FreelancerShell, MetricBar, Section, StatusPill } from "@/features/freelancer/kit";
 import { useLearningPlan } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/learning")({
   head: () =>
@@ -17,37 +18,38 @@ export const Route = createFileRoute("/freelancer/learning")({
 });
 
 function LearningPage() {
+  const tr = useTr();
   const learning = useLearningPlan();
 
   return (
     <FreelancerShell
-      title="Learning"
-      description="A roadmap tied to the work you want next, not generic courses."
+      title={tr("Learning")}
+      description={tr("A roadmap tied to the work you want next, not generic courses.")}
     >
       <AsyncState query={learning} skeleton={<GridSkeleton count={3} />}>
         {(data) =>
           data.roadmap.length + data.assessments.length + data.resources.length === 0 ? (
             <EmptyState
-              title="No learning plan yet"
-              body="Learning plans are not connected yet, so nothing is shown instead of made-up courses."
+              title={tr("No learning plan yet")}
+              body={tr("Learning plans are not connected yet, so nothing is shown instead of made-up courses.")}
             />
           ) : (
             <div className="space-y-8">
               <Panel>
-                <MetricBar label="Roadmap progress" value={data.progressPct} />
+                <MetricBar label={tr("Roadmap progress")} value={data.progressPct} />
               </Panel>
 
-              <Section title="Roadmap">
+              <Section title={tr("Roadmap")}>
                 <ol className="space-y-3">
                   {data.roadmap.map((step) => (
                     <li key={step.id}>
                       <Panel className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <h3 className="text-sm font-semibold">{step.title}</h3>
+                          <h3 className="text-sm font-semibold">{tr(step.title)}</h3>
                           <p className="text-sm text-muted-foreground">{step.outcome}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline">{step.weeks} weeks</Badge>
+                          <Badge variant="outline">{step.weeks}{" "}{tr("weeks")}</Badge>
                           <StatusPill status={step.status} />
                         </div>
                       </Panel>
@@ -56,7 +58,7 @@ function LearningPage() {
                 </ol>
               </Section>
 
-              <Section title="Skill assessments">
+              <Section title={tr("Skill assessments")}>
                 <Panel>
                   <ul className="divide-y divide-border">
                     {data.assessments.map((assessment) => (
@@ -68,7 +70,7 @@ function LearningPage() {
                         <span className="text-muted-foreground">
                           {assessment.takenAt
                             ? `${assessment.score}% · ${assessment.takenAt}`
-                            : "Not taken yet"}
+                            : tr("Not taken yet")}
                         </span>
                       </li>
                     ))}
@@ -76,11 +78,11 @@ function LearningPage() {
                 </Panel>
               </Section>
 
-              <Section title="Recommended resources">
+              <Section title={tr("Recommended resources")}>
                 <div className="grid gap-3 md:grid-cols-2">
                   {data.resources.map((resource) => (
                     <Panel key={resource.title} className="space-y-1">
-                      <h3 className="text-sm font-semibold">{resource.title}</h3>
+                      <h3 className="text-sm font-semibold">{tr(resource.title)}</h3>
                       <p className="text-sm text-muted-foreground">
                         {resource.type} · {resource.provider} · {resource.hours}h
                       </p>

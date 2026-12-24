@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { VIRTUALISE_FROM, nearBottom, windowFor } from "@/lib/virtual-window";
+import { useTr } from "@/i18n/provider";
 
 const ESTIMATE = 88;
 
@@ -15,6 +16,7 @@ export function VirtualThread<T extends { id: string }>({
   render: (item: T) => ReactNode;
   label: string;
 }) {
+  const tr = useTr();
   const box = useRef<HTMLDivElement>(null);
   const heights = useRef(new Map<string, number>());
   const [, bump] = useState(0);
@@ -61,7 +63,7 @@ export function VirtualThread<T extends { id: string }>({
     <div
       ref={box}
       role="log"
-      aria-label={label}
+      aria-label={tr(label)}
       className="max-h-[70vh] overflow-y-auto"
       onScroll={(e) => {
         const el = e.currentTarget;

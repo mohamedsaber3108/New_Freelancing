@@ -7,6 +7,7 @@ import { Panel } from "@/design-system/primitives";
 import { ClientControls, NewClientForm } from "@/features/freelancer/crm-forms";
 import { Bullets, FreelancerShell, KeyValue, RiskBadge, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerClients } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/clients")({
   head: () =>
@@ -15,9 +16,10 @@ export const Route = createFileRoute("/freelancer/clients")({
 });
 
 function ClientsPage() {
+  const tr = useTr();
   const clients = useFreelancerClients();
   return (
-    <FreelancerShell title="Clients" description="The relationships that make repeat work possible.">
+    <FreelancerShell title={tr("Clients")} description={tr("The relationships that make repeat work possible.")}>
       <NewClientForm />
       <AsyncState query={clients} skeleton={<GridSkeleton count={3} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => (
@@ -28,7 +30,7 @@ function ClientsPage() {
                   <div>
                     <h2 className="text-base font-semibold">{client.name}</h2>
                     <p className="text-sm text-muted-foreground">
-                      {client.company} · client since {client.since}
+                      {client.company}{" · "}{tr("client since")}{" "}{client.since}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
@@ -39,8 +41,8 @@ function ClientsPage() {
                 <KeyValue
                   items={[
                     { label: "Projects", value: `${client.projects}` },
-                    { label: "Lifetime value", value: <MoneyAmount amount={client.lifetimeValue} currency="USD" maximumFractionDigits={0} /> },
-                    { label: "Last engagement", value: client.lastEngagement },
+                    { label: tr("Lifetime value"), value: <MoneyAmount amount={client.lifetimeValue} currency="USD" maximumFractionDigits={0} /> },
+                    { label: tr("Last engagement"), value: client.lastEngagement },
                     { label: "Satisfaction", value: `${client.satisfaction} / 5` },
                   ]}
                 />

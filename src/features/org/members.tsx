@@ -10,10 +10,12 @@ import { Panel, Text } from "@/design-system/primitives";
 import { ConfirmAction, DataTable, KeyValue, OrgShell, Section } from "@/features/org/kit";
 import { useInviteMember, useOrgDirectory, useOrgMembers } from "@/hooks/use-org";
 import type { OrgMember, OrgPersona } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 const ROLES: OrgMember["role"][] = ["owner", "admin", "manager", "member", "viewer", "finance", "procurement"];
 
 export function MembersView({ persona }: { persona: OrgPersona }) {
+  const tr = useTr();
   const members = useOrgMembers();
   const directory = useOrgDirectory();
   const invite = useInviteMember();
@@ -43,7 +45,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
   };
 
   return (
-    <OrgShell persona={persona} title="Members and roles" description="Who has access, what they can do, and who invited them.">
+    <OrgShell persona={persona} title={tr("Members and roles")} description={tr("Who has access, what they can do, and who invited them.")}>
       <div className="space-y-8">
         {receipt ? (
           <Panel variant="muted" className="text-sm">
@@ -51,7 +53,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
           </Panel>
         ) : null}
 
-        <Section title="Organisation structure">
+        <Section title={tr("Organisation structure")}>
           <AsyncState query={directory} skeleton={<CardSkeleton rows={3} />}>
             {(data) => (
               <Panel className="space-y-3">
@@ -73,7 +75,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
           </AsyncState>
         </Section>
 
-        <Section title="Members" description="Roles decide what each person can approve, spend and see.">
+        <Section title={tr("Members")} description={tr("Roles decide what each person can approve, spend and see.")}>
           <AsyncState query={members} skeleton={<CardSkeleton rows={5} />}>
             {(data) => (
               <div className="space-y-4">
@@ -92,7 +94,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
                         <p className="font-medium">{member.name}</p>
                         <Badge variant="secondary">{member.role}</Badge>
                       </div>
-                      <Text token="label">Permissions</Text>
+                      <Text token="label">{tr("Permissions")}</Text>
                       <div className="flex flex-wrap gap-1">
                         {member.permissions.map((permission) => (
                           <Badge key={permission} variant="outline">
@@ -104,13 +106,13 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
                         <ConfirmAction
                           trigger={
                             <Button size="sm" variant="outline">
-                              Revoke access
+                              {tr("Revoke access")}
                             </Button>
                           }
-                          title={`Revoke access for ${member.name}`}
-                          description="They lose access to every workspace, project and document immediately."
-                          acknowledgement={`I want to remove ${member.name}'s access.`}
-                          confirmLabel="Revoke access"
+                          title={`${tr("Revoke access for")} ${member.name}`}
+                          description={tr("They lose access to every workspace, project and document immediately.")}
+                          acknowledgement={`${tr("I want to remove")} ${member.name}'${tr("s access.")}`}
+                          confirmLabel={tr("Revoke access")}
                           onConfirm={() => setReceipt(`${member.name}'s access was revoked.`)}
                         />
                       ) : null}
@@ -122,11 +124,11 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
           </AsyncState>
         </Section>
 
-        <Section title="Invite a member">
+        <Section title={tr("Invite a member")}>
           <Panel className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="member-name">Full name</Label>
+                <Label htmlFor="member-name">{tr("Full name")}</Label>
                 <Input
                   id="member-name"
                   value={form.name}
@@ -136,7 +138,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
                 {errors['name'] ? <p className="text-xs text-destructive">{errors['name']}</p> : null}
               </div>
               <div className="space-y-1">
-                <Label htmlFor="member-email">Work email</Label>
+                <Label htmlFor="member-email">{tr("Work email")}</Label>
                 <Input
                   id="member-email"
                   type="email"
@@ -147,7 +149,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
                 {errors['email'] ? <p className="text-xs text-destructive">{errors['email']}</p> : null}
               </div>
               <div className="space-y-1">
-                <Label htmlFor="member-department">Department</Label>
+                <Label htmlFor="member-department">{tr("Department")}</Label>
                 <Input
                   id="member-department"
                   value={form.department}
@@ -157,7 +159,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
                 {errors['department'] ? <p className="text-xs text-destructive">{errors['department']}</p> : null}
               </div>
               <div className="space-y-1">
-                <Label htmlFor="member-team">Team</Label>
+                <Label htmlFor="member-team">{tr("Team")}</Label>
                 <Input
                   id="member-team"
                   value={form.team}
@@ -168,7 +170,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
               </div>
             </div>
             <div className="space-y-1">
-              <Text token="label">Role</Text>
+              <Text token="label">{tr("Role")}</Text>
               <div className="flex flex-wrap gap-2">
                 {ROLES.map((role) => (
                   <Button
@@ -186,20 +188,20 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
             </div>
             {invite.isError ? (
               <p className="text-sm text-destructive">
-                We could not send that invitation. Check the details and try again.
+                {tr("We could not send that invitation. Check the details and try again.")}
               </p>
             ) : null}
             <ConfirmAction
-              trigger={<Button type="button">Send invitation</Button>}
-              title="Send this invitation"
-              description="The person receives access to your workspace with the role you selected."
+              trigger={<Button type="button">{tr("Send invitation")}</Button>}
+              title={tr("Send this invitation")}
+              description={tr("The person receives access to your workspace with the role you selected.")}
               details={[
                 { label: "Name", value: form.name || "—" },
                 { label: "Email", value: form.email || "—" },
                 { label: "Role", value: form.role },
               ]}
-              acknowledgement="I confirm this person should have access at this role."
-              confirmLabel="Send invitation"
+              acknowledgement={tr("I confirm this person should have access at this role.")}
+              confirmLabel={tr("Send invitation")}
               pending={invite.isPending}
               onConfirm={submit}
             />

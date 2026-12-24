@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AnimatedGrid } from "@/components/marketplace/cards";
 import { AsyncState, EmptyState, GridSkeleton, PartialDataBanner } from "@/components/states/state-views";
 import type { Paginated } from "@/types";
+import { useTr } from "@/i18n/provider";
 
 interface CatalogSectionProps<T> {
   query: {
@@ -28,12 +29,13 @@ export function CatalogSection<T>({
   render,
   keyOf,
 }: CatalogSectionProps<T>) {
+  const tr = useTr();
   return (
     <AsyncState
       query={query}
       skeleton={<GridSkeleton count={limit ?? 6} />}
       isEmpty={(page) => page.results.length === 0}
-      empty={<EmptyState title={emptyTitle ?? "Nothing here yet"} />}
+      empty={<EmptyState title={emptyTitle ?? tr("Nothing here yet")} />}
     >
       {(page) => {
         const items = limit ? page.results.slice(0, limit) : page.results;

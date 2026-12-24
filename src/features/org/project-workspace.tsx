@@ -105,7 +105,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
   };
 
   return (
-    <OrgShell persona={persona} title="Project workspace" description="Shared with your provider — one source of truth.">
+    <OrgShell persona={persona} title={tr("Project workspace")} description={tr("Shared with your provider — one source of truth.")}>
       <AsyncState query={project} skeleton={<CardSkeleton rows={6} />}>
         {(data) => (
           <div className="space-y-6">
@@ -114,7 +114,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                 <div>
                   <h2 className="text-xl font-semibold tracking-[-0.01em]">{data.name}</h2>
                   <p className="text-sm text-muted-foreground">
-                    {data.engagementType} · {data.provider} · for {data.client}
+                    {data.engagementType} · {data.provider}{" · "}{tr("for")}{" "}{data.client}
                   </p>
                 </div>
                 <HealthBadge health={data.health} />
@@ -135,7 +135,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                   <TabsTrigger value="delivery">{wsFor(locale).tabDelivery}</TabsTrigger>
                   {TABS.map((tab) => (
                     <TabsTrigger key={tab} value={tab}>
-                      {LABELS[tab]}
+                      {tr(LABELS[tab])}
                     </TabsTrigger>
                   ))}
                 </TabsList>
@@ -148,7 +148,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
 
               <TabsContent value="overview" className="space-y-6 pt-4">
                 <MetricGrid items={data.metrics} />
-                <Section title="Summary">
+                <Section title={tr("Summary")}>
                   <Panel className="space-y-3">
                     <p className="text-sm text-muted-foreground">{data.summary}</p>
                     <KeyValue
@@ -161,13 +161,13 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                     />
                   </Panel>
                 </Section>
-                <AIPanel title="Health explanation">
+                <AIPanel title={tr("Health explanation")}>
                   <p className="text-sm">{data.healthExplanation}</p>
                 </AIPanel>
               </TabsContent>
 
               <TabsContent value="timeline" className="pt-4">
-                <BlockView block={{ kind: "timeline", title: "Delivery timeline", items: data.timeline }} />
+                <BlockView block={{ kind: "timeline", title: tr("Delivery timeline"), items: data.timeline }} />
               </TabsContent>
 
               <TabsContent value="tasks" className="pt-4">
@@ -207,7 +207,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                       <div>
                         <p className="font-medium">{milestone.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          Due {milestone.due} · {milestone.amount}
+                          {tr("Due")}{" "}{milestone.due} · {milestone.amount}
                         </p>
                       </div>
                       <div className="flex gap-2">
@@ -216,19 +216,19 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                       </div>
                     </div>
                     <Progress value={milestone.progress} />
-                    <p className="text-xs text-muted-foreground">Deliverables: {milestone.deliverables.join(", ")}</p>
+                    <p className="text-xs text-muted-foreground">{tr("Deliverables")}{": "}{milestone.deliverables.join(", ")}</p>
                     {milestone.payment === "unfunded" ? (
                       <ConfirmAction
-                        trigger={<Button size="sm">Fund this milestone</Button>}
-                        title={`Fund ${milestone.name}`}
-                        description="Funds move into escrow now and are released only when you accept the milestone."
+                        trigger={<Button size="sm">{tr("Fund this milestone")}</Button>}
+                        title={`${tr("Fund")} ${milestone.name}`}
+                        description={tr("Funds move into escrow now and are released only when you accept the milestone.")}
                         details={[
                           { label: "Amount", value: milestone.amount },
-                          { label: "Release condition", value: "Your acceptance" },
+                          { label: tr("Release condition"), value: "Your acceptance" },
                           { label: "Refundable", value: "Yes, until work starts" },
                         ]}
-                        acknowledgement={`I authorise moving ${milestone.amount} into escrow.`}
-                        confirmLabel={`Fund ${milestone.amount}`}
+                        acknowledgement={`${tr("I authorise moving")} ${milestone.amount} ${tr("into escrow.")}`}
+                        confirmLabel={`${tr("Fund")} ${milestone.amount}`}
                         pending={fundMilestone.isPending}
                         onConfirm={() =>
                           fundMilestone.mutate(
@@ -251,12 +251,12 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                       />
                     ) : accepted ? (
                       <p className="text-xs text-muted-foreground">
-                        Accepted{invoice ? ` · invoice ${invoice.id} ${invoice.status === "paid" ? "paid" : "issued"}` : ""}. See Finance for the payment record.
+                        {tr("Accepted")}{invoice ? ` · ${tr("invoice")} ${invoice.id} ${invoice.status === "paid" ? "paid" : "issued"}` : ""}{". "}{tr("See Finance for the payment record.")}
                       </p>
                     ) : pendingDeliverables.length > 0 ? (
                       <Panel variant="muted" className="text-xs text-muted-foreground">
-                        Waiting on {pendingDeliverables.length} deliverable
-                        {pendingDeliverables.length === 1 ? "" : "s"} to be accepted first:{" "}
+                        {tr("Waiting on")}{" "}{pendingDeliverables.length}{" "}{tr("deliverable")}
+                        {pendingDeliverables.length === 1 ? "" : "s"}{" "}{tr("to be accepted first")}{":"}{" "}
                         {pendingDeliverables.map((deliverable) => deliverable.name).join(", ")}.
                       </Panel>
                     ) : (
@@ -275,15 +275,15 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         </Button>
                       ) : null}
                       <ConfirmAction
-                        trigger={<Button size="sm">Accept milestone and release payment</Button>}
-                        title={`Accept ${milestone.name}`}
-                        description="Acceptance issues the invoice and releases the escrowed payment to the provider. The revision window closes."
+                        trigger={<Button size="sm">{tr("Accept milestone and release payment")}</Button>}
+                        title={`${tr("Accept")} ${milestone.name}`}
+                        description={tr("Acceptance issues the invoice and releases the escrowed payment to the provider. The revision window closes.")}
                         details={[
                           { label: "Release", value: milestone.amount },
-                          { label: "Revisions after acceptance", value: "None" },
+                          { label: tr("Revisions after acceptance"), value: "None" },
                         ]}
-                        acknowledgement={`I accept this milestone and authorise releasing ${milestone.amount}.`}
-                        confirmLabel="Accept and release"
+                        acknowledgement={`${tr("I accept this milestone and authorise releasing")} ${milestone.amount}.`}
+                        confirmLabel={tr("Accept and release")}
                         onConfirm={() => {
                           const issued = acceptMilestone(id, {
                             id: milestone.id,
@@ -304,8 +304,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
 
               <TabsContent value="deliverables" className="space-y-4 pt-4">
                 <Panel variant="muted" className="text-sm text-muted-foreground">
-                  A milestone can only be accepted — and its payment released — once every deliverable
-                  under it has been accepted here.
+                  {tr("A milestone can only be accepted — and its payment released — once every deliverable under it has been accepted here.")}
                 </Panel>
                 {data.deliverables.map((deliverable) => (
                   <Panel key={deliverable.id} className="space-y-2">
@@ -313,7 +312,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                       <div>
                         <p className="font-medium">{deliverable.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {deliverable.milestone} · submitted {deliverable.submittedAt}
+                          {deliverable.milestone}{" · "}{tr("submitted")}{" "}{deliverable.submittedAt}
                         </p>
                       </div>
                       <StatusPill status={deliverableStatus(deliverable.id, deliverable.status)} />
@@ -323,11 +322,11 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                     deliverableStatus(deliverable.id, deliverable.status) === "in_review" ? (
                       <div className="flex flex-wrap gap-2">
                         <ConfirmAction
-                          trigger={<Button size="sm">Accept deliverable</Button>}
-                          title={`Accept ${deliverable.name}`}
-                          description="Acceptance is final and counts towards milestone completion."
-                          acknowledgement="I have reviewed this deliverable and accept it."
-                          confirmLabel="Accept"
+                          trigger={<Button size="sm">{tr("Accept deliverable")}</Button>}
+                          title={`${tr("Accept")} ${deliverable.name}`}
+                          description={tr("Acceptance is final and counts towards milestone completion.")}
+                          acknowledgement={tr("I have reviewed this deliverable and accept it.")}
+                          confirmLabel={tr("Accept")}
                           onConfirm={() => {
                             decideDeliverable(id, deliverable.id, "accepted");
                             setReceipt(`${deliverable.name} accepted.`);
@@ -336,25 +335,25 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         <ConfirmAction
                           trigger={
                             <Button size="sm" variant="outline">
-                              Request revision
+                              {tr("Request revision")}
                             </Button>
                           }
-                          title={`Request a revision of ${deliverable.name}`}
-                          description="The provider is notified and the acceptance window restarts when they resubmit."
-                          acknowledgement="I understand this uses one of the included revision rounds."
-                          confirmLabel="Request revision"
+                          title={`${tr("Request a revision of")} ${deliverable.name}`}
+                          description={tr("The provider is notified and the acceptance window restarts when they resubmit.")}
+                          acknowledgement={tr("I understand this uses one of the included revision rounds.")}
+                          confirmLabel={tr("Request revision")}
                           onConfirm={() => setReceipt(`Revision requested for ${deliverable.name}.`)}
                         />
                         <ConfirmAction
                           trigger={
                             <Button size="sm" variant="outline">
-                              Request revision
+                              {tr("Request revision")}
                             </Button>
                           }
-                          title={`Request a revision on ${deliverable.name}`}
-                          description="The provider reworks this deliverable. Its milestone stays unpaid until you accept."
-                          acknowledgement="I am sending this deliverable back for revision."
-                          confirmLabel="Request revision"
+                          title={`${tr("Request a revision on")} ${deliverable.name}`}
+                          description={tr("The provider reworks this deliverable. Its milestone stays unpaid until you accept.")}
+                          acknowledgement={tr("I am sending this deliverable back for revision.")}
+                          confirmLabel={tr("Request revision")}
                           onConfirm={() => {
                             decideDeliverable(id, deliverable.id, "revision_requested");
                             setReceipt(`${deliverable.name} sent back for revision.`);
@@ -377,7 +376,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
 
               <TabsContent value="data-room" className="space-y-4 pt-4">
                 <Panel variant="muted" className="text-sm text-muted-foreground">
-                  Data room files are restricted. Access is logged and can be revoked at any time.
+                  {tr("Data room files are restricted. Access is logged and can be revoked at any time.")}
                 </Panel>
                 <DataTable
                   columns={["File", "Size", "Owner", "Added"]}
@@ -394,7 +393,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                       <p className="text-sm font-medium">{message.author}</p>
                       <span className="text-xs text-muted-foreground">{message.at}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">{message.body}</p>
+                    <p className="text-sm text-muted-foreground">{tr(message.body)}</p>
                   </Panel>
                 ))}
               </TabsContent>
@@ -414,20 +413,20 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                 {data.approvals.map((approval) => (
                   <Panel key={approval.id} className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="font-medium">{approval.title}</p>
+                      <p className="font-medium">{tr(approval.title)}</p>
                       <p className="text-sm text-muted-foreground">
-                        Requested by {approval.requestedBy} · due {approval.due}
+                        {tr("Requested by")}{" "}{approval.requestedBy}{" · "}{tr("due")}{" "}{approval.due}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusPill status={approval.status} />
                       {approval.status === "pending" ? (
                         <ConfirmAction
-                          trigger={<Button size="sm">Decide</Button>}
-                          title={`Approve ${approval.title}`}
-                          description="Approval is recorded against your name and may commit budget or timeline."
-                          acknowledgement="I approve this item on behalf of my organisation."
-                          confirmLabel="Approve"
+                          trigger={<Button size="sm">{tr("Decide")}</Button>}
+                          title={`${tr("Approve")} ${approval.title}`}
+                          description={tr("Approval is recorded against your name and may commit budget or timeline.")}
+                          acknowledgement={tr("I approve this item on behalf of my organisation.")}
+                          confirmLabel={tr("Approve")}
                           onConfirm={() => setReceipt(`${approval.title} approved.`)}
                         />
                       ) : null}
@@ -442,45 +441,45 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-medium">
-                          {change.id} — {change.title}
+                          {change.id} — {tr(change.title)}
                         </p>
-                        <p className="text-sm text-muted-foreground">Raised by {change.raisedBy}</p>
+                        <p className="text-sm text-muted-foreground">{tr("Raised by")}{" "}{change.raisedBy}</p>
                       </div>
                       <StatusPill status={change.status} />
                     </div>
                     <KeyValue
                       items={[
-                        { label: "Original scope", value: change.originalScope },
-                        { label: "Requested change", value: change.requestedChange },
-                        { label: "Timeline impact", value: change.timelineImpact },
-                        { label: "Budget impact", value: change.budgetImpact },
+                        { label: tr("Original scope"), value: change.originalScope },
+                        { label: tr("Requested change"), value: change.requestedChange },
+                        { label: tr("Timeline impact"), value: change.timelineImpact },
+                        { label: tr("Budget impact"), value: change.budgetImpact },
                         { label: "Dependencies", value: change.dependencies.join(", ") },
                       ]}
                     />
                     {change.status === "pending" ? (
                       <div className="flex flex-wrap gap-2">
                         <ConfirmAction
-                          trigger={<Button size="sm">Approve change</Button>}
-                          title={`Approve ${change.id}`}
-                          description="Approving changes the contract scope, the timeline and the amount you will pay."
+                          trigger={<Button size="sm">{tr("Approve change")}</Button>}
+                          title={`${tr("Approve")} ${change.id}`}
+                          description={tr("Approving changes the contract scope, the timeline and the amount you will pay.")}
                           details={[
-                            { label: "Timeline impact", value: change.timelineImpact },
-                            { label: "Budget impact", value: change.budgetImpact },
+                            { label: tr("Timeline impact"), value: change.timelineImpact },
+                            { label: tr("Budget impact"), value: change.budgetImpact },
                           ]}
-                          acknowledgement={`I approve the additional ${change.budgetImpact} and ${change.timelineImpact}.`}
-                          confirmLabel="Approve change request"
+                          acknowledgement={`${tr("I approve the additional")} ${change.budgetImpact} ${tr("and")} ${change.timelineImpact}.`}
+                          confirmLabel={tr("Approve change request")}
                           onConfirm={() => setReceipt(`${change.id} approved. Scope and contract updated.`)}
                         />
                         <ConfirmAction
                           trigger={
                             <Button size="sm" variant="outline">
-                              Reject change
+                              {tr("Reject change")}
                             </Button>
                           }
-                          title={`Reject ${change.id}`}
-                          description="The provider continues with the original scope."
-                          acknowledgement="I understand the original scope and timeline stay in force."
-                          confirmLabel="Reject change request"
+                          title={`${tr("Reject")} ${change.id}`}
+                          description={tr("The provider continues with the original scope.")}
+                          acknowledgement={tr("I understand the original scope and timeline stay in force.")}
+                          confirmLabel={tr("Reject change request")}
                           onConfirm={() => setReceipt(`${change.id} rejected. Original scope stands.`)}
                         />
                       </div>
@@ -500,10 +499,10 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                 {data.risks.map((risk) => (
                   <Panel key={risk.id} className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-medium">{risk.title}</p>
+                      <p className="font-medium">{tr(risk.title)}</p>
                       <div className="flex items-center gap-2">
                         <RiskBadge risk={risk.severity} />
-                        <Badge variant="secondary">{Math.round(risk.probability * 100)}% likely</Badge>
+                        <Badge variant="secondary">{Math.round(risk.probability * 100)}{"% "}{tr("likely")}</Badge>
                       </div>
                     </div>
                     <KeyValue
@@ -513,7 +512,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         { label: "Mitigation", value: risk.mitigation },
                       ]}
                     />
-                    <AIPanel title="AI recommendation">
+                    <AIPanel title={tr("AI recommendation")}>
                       <p className="text-sm">{risk.aiRecommendation}</p>
                     </AIPanel>
                   </Panel>
@@ -537,12 +536,12 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
 
               <TabsContent value="updates" className="space-y-4 pt-4">
                 <Panel className="space-y-3">
-                  <h3 className="text-sm font-medium">Post a status update</h3>
+                  <h3 className="text-sm font-medium">{tr("Post a status update")}</h3>
                   <Textarea
                     value={updateDraft}
                     onChange={(event) => setUpdateDraft(event.target.value)}
-                    placeholder="What moved, what is next, anything the other side should know."
-                    aria-label="New status update"
+                    placeholder={tr("What moved, what is next, anything the other side should know.")}
+                    aria-label={tr("New status update")}
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     {(["on_track", "at_risk", "blocked", "completed"] as const).map((state) => (
@@ -566,14 +565,14 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         setReceipt("Status update posted to the project.");
                       }}
                     >
-                      Post update
+                      {tr("Post update")}
                     </Button>
                   </div>
                 </Panel>
 
                 {execution.updates.length === 0 ? (
                   <Panel variant="muted" className="text-sm text-muted-foreground">
-                    No status updates yet. Accepting a milestone or clearing a payment also records one here.
+                    {tr("No status updates yet. Accepting a milestone or clearing a payment also records one here.")}
                   </Panel>
                 ) : (
                   execution.updates.map((update) => (
@@ -587,7 +586,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                           {new Date(update.at).toLocaleString()}
                         </span>
                       </div>
-                      <p className="text-sm text-muted-foreground">{update.body}</p>
+                      <p className="text-sm text-muted-foreground">{tr(update.body)}</p>
                     </Panel>
                   ))
                 )}
@@ -598,33 +597,33 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
               </TabsContent>
 
               <TabsContent value="ai-pm" className="space-y-6 pt-4">
-                <AIPanel title="Project summary">
+                <AIPanel title={tr("Project summary")}>
                   <p className="text-sm">{data.aiPm.summary}</p>
                 </AIPanel>
                 <div className="grid gap-4 md:grid-cols-2">
                   <Panel className="space-y-2">
-                    <Text token="label">What changed</Text>
+                    <Text token="label">{tr("What changed")}</Text>
                     <Bullets items={data.aiPm.changed} />
                   </Panel>
                   <Panel className="space-y-2">
-                    <Text token="label">What is late</Text>
+                    <Text token="label">{tr("What is late")}</Text>
                     <Bullets items={data.aiPm.late} />
                   </Panel>
                   <Panel className="space-y-2">
-                    <Text token="label">What is blocked</Text>
+                    <Text token="label">{tr("What is blocked")}</Text>
                     <Bullets items={data.aiPm.blocked} />
                   </Panel>
                   <Panel className="space-y-2">
-                    <Text token="label">Recommended actions</Text>
+                    <Text token="label">{tr("Recommended actions")}</Text>
                     <Bullets items={data.aiPm.recommendedActions} />
                   </Panel>
                 </div>
                 <Panel>
                   <KeyValue
                     items={[
-                      { label: "Risk prediction", value: data.aiPm.riskPrediction },
-                      { label: "Resource issue", value: data.aiPm.resourceIssue },
-                      { label: "Deadline prediction", value: data.aiPm.deadlinePrediction },
+                      { label: tr("Risk prediction"), value: data.aiPm.riskPrediction },
+                      { label: tr("Resource issue"), value: data.aiPm.resourceIssue },
+                      { label: tr("Deadline prediction"), value: data.aiPm.deadlinePrediction },
                     ]}
                   />
                 </Panel>
@@ -643,17 +642,17 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                   <Bullets items={data.contract.terms} />
                 </Panel>
                 <ConfirmAction
-                  trigger={<Button variant="outline">Request contract change</Button>}
-                  title="Request a contract change"
-                  description="A contract change is drafted for both parties to sign. Nothing changes until both sign."
-                  acknowledgement="I understand this starts a formal contract amendment."
-                  confirmLabel="Request amendment"
+                  trigger={<Button variant="outline">{tr("Request contract change")}</Button>}
+                  title={tr("Request a contract change")}
+                  description={tr("A contract change is drafted for both parties to sign. Nothing changes until both sign.")}
+                  acknowledgement={tr("I understand this starts a formal contract amendment.")}
+                  confirmLabel={tr("Request amendment")}
                   onConfirm={() => setReceipt("Contract amendment requested. Both parties must sign.")}
                 />
               </TabsContent>
 
               <TabsContent value="finance" className="space-y-6 pt-4">
-                <Section title="Milestones">
+                <Section title={tr("Milestones")}>
                   <DataTable
                     columns={["Milestone", "Amount"]}
                     rows={data.finance.milestones.map((item, index) => ({
@@ -663,7 +662,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                     }))}
                   />
                 </Section>
-                <Section title="Invoices">
+                <Section title={tr("Invoices")}>
                   <DataTable
                     columns={["Invoice", "Amount", "Due"]}
                     rows={[
@@ -690,19 +689,19 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                                 {invoice.id} · {invoice.amount}
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                {invoice.milestoneName} · issued {invoice.issuedAt} · due {invoice.due}
+                                {invoice.milestoneName}{" · "}{tr("issued")}{" "}{invoice.issuedAt}{" · "}{tr("due")}{" "}{invoice.due}
                               </p>
                             </div>
                             <ConfirmAction
-                              trigger={<Button size="sm">Release payment</Button>}
-                              title={`Clear ${invoice.id}`}
-                              description="The escrowed amount moves to the provider and the payment is recorded against this project."
+                              trigger={<Button size="sm">{tr("Release payment")}</Button>}
+                              title={`${tr("Clear")} ${invoice.id}`}
+                              description={tr("The escrowed amount moves to the provider and the payment is recorded against this project.")}
                               details={[
                                 { label: "Amount", value: invoice.amount },
                                 { label: "Milestone", value: invoice.milestoneName },
                               ]}
-                              acknowledgement={`I authorise paying ${invoice.amount} against ${invoice.id}.`}
-                              confirmLabel="Release payment"
+                              acknowledgement={`${tr("I authorise paying")} ${invoice.amount} ${tr("against")} ${invoice.id}.`}
+                              confirmLabel={tr("Release payment")}
                               onConfirm={() => {
                                 payInvoice(id, invoice.id);
                                 setReceipt(`${invoice.amount} released against ${invoice.id}.`);
@@ -713,7 +712,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                     </div>
                   ) : null}
                 </Section>
-                <Section title="Payments">
+                <Section title={tr("Payments")}>
                   <DataTable
                     columns={["Payment", "Amount", "Method", "Date"]}
                     rows={[
@@ -763,20 +762,20 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                     ]}
                   />
                   <div>
-                    <Text token="label">Evidence</Text>
+                    <Text token="label">{tr("Evidence")}</Text>
                     <Bullets items={data.outcome.evidence} />
                   </div>
                   <ConfirmAction
-                    trigger={<Button>Verify outcome</Button>}
-                    title="Verify this outcome"
-                    description="Verification is published as proof of work for both parties and cannot be edited afterwards."
+                    trigger={<Button>{tr("Verify outcome")}</Button>}
+                    title={tr("Verify this outcome")}
+                    description={tr("Verification is published as proof of work for both parties and cannot be edited afterwards.")}
                     details={[
                       { label: "Metric", value: data.outcome.metric },
                       { label: "Current", value: data.outcome.current },
                       { label: "Target", value: data.outcome.target },
                     ]}
-                    acknowledgement="I confirm the evidence supports this outcome and agree to publish it."
-                    confirmLabel="Verify and publish"
+                    acknowledgement={tr("I confirm the evidence supports this outcome and agree to publish it.")}
+                    confirmLabel={tr("Verify and publish")}
                     onConfirm={() => setReceipt("Outcome verified and published as proof of work.")}
                   />
                 </Panel>

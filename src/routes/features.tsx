@@ -64,10 +64,10 @@ function FeaturesPage() {
               </span>
               <div>
                 <h2 className="text-2xl font-semibold tracking-[-0.02em]">
-                  {locale === "ar" ? category.labelAr : category.label}
+                  {locale === "ar" ? category.labelAr : tr(category.label)}
                 </h2>
                 <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                  {locale === "ar" ? category.descriptionAr : category.description}
+                  {locale === "ar" ? category.descriptionAr : tr(category.description)}
                 </p>
               </div>
             </div>

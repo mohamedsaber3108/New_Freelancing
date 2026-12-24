@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/design-system/primitives";
 import { FreelancerShell, KeyValue, MetricBar, Section } from "@/features/freelancer/kit";
 import { useReputation } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/reputation")({
   head: () =>
@@ -18,10 +19,11 @@ export const Route = createFileRoute("/freelancer/reputation")({
 });
 
 function ReputationPage() {
+  const tr = useTr();
   const reputation = useReputation();
 
   return (
-    <FreelancerShell title="Reputation" description="Earned from delivered outcomes, not from star-rating averages.">
+    <FreelancerShell title={tr("Reputation")} description={tr("Earned from delivered outcomes, not from star-rating averages.")}>
       <AsyncState query={reputation} skeleton={<GridSkeleton count={3} />}>
         {(data) => {
           const maxScore = Math.max(...data.history.map((h) => h.score), 100);
@@ -29,31 +31,31 @@ function ReputationPage() {
             <div className="space-y-8">
               <div className="grid gap-4 md:grid-cols-3">
                 <Panel className="space-y-1">
-                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Overall</p>
+                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr("Overall")}</p>
                   <p className="text-3xl font-semibold">{data.score}</p>
                   <Badge variant="outline">{data.level}</Badge>
                 </Panel>
                 <Panel className="space-y-1">
-                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Complexity adjusted</p>
+                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr("Complexity adjusted")}</p>
                   <p className="text-3xl font-semibold">{data.complexityAdjusted}</p>
-                  <p className="text-sm text-muted-foreground">Weighted for how hard the work was.</p>
+                  <p className="text-sm text-muted-foreground">{tr("Weighted for how hard the work was.")}</p>
                 </Panel>
                 <Panel className="space-y-1">
-                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">Client satisfaction</p>
+                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr("Client satisfaction")}</p>
                   <p className="text-3xl font-semibold">{data.clientSatisfaction}%</p>
-                  <p className="text-sm text-muted-foreground">Verification: {data.verification}</p>
+                  <p className="text-sm text-muted-foreground">{tr("Verification")}{": "}{data.verification}</p>
                 </Panel>
               </div>
 
-              <Section title="Breakdown">
+              <Section title={tr("Breakdown")}>
                 <Panel className="space-y-3">
                   {data.breakdown.map((item) => (
-                    <MetricBar key={item.label} label={item.label} value={item.value} />
+                    <MetricBar key={item.label} label={tr(item.label)} value={item.value} />
                   ))}
                 </Panel>
               </Section>
 
-              <Section title="Trend">
+              <Section title={tr("Trend")}>
                 <Panel>
                   <div className="flex h-40 items-end gap-3">
                     {data.history.map((point) => (
@@ -71,7 +73,7 @@ function ReputationPage() {
                 </Panel>
               </Section>
 
-              <Section title="Signals">
+              <Section title={tr("Signals")}>
                 <div className="grid gap-3 md:grid-cols-2">
                   {data.signals.map((signal) => (
                     <Panel key={signal.label} className="flex gap-3">
@@ -81,7 +83,7 @@ function ReputationPage() {
                         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
                       )}
                       <div>
-                        <p className="text-sm font-medium">{signal.label}</p>
+                        <p className="text-sm font-medium">{tr(signal.label)}</p>
                         <p className="text-sm text-muted-foreground">{signal.detail}</p>
                       </div>
                     </Panel>
@@ -90,8 +92,8 @@ function ReputationPage() {
               </Section>
 
               <Section
-                title="Client feedback"
-                description="What clients wrote after each engagement closed, with the outcome it produced."
+                title={tr("Client feedback")}
+                description={tr("What clients wrote after each engagement closed, with the outcome it produced.")}
               >
                 <div className="space-y-3">
                   {data.reviews.map((review) => (
@@ -107,16 +109,16 @@ function ReputationPage() {
                           <Badge variant="secondary">{review.outcome}</Badge>
                           <span
                             className="text-sm font-medium"
-                            aria-label={`Rated ${review.rating} out of 5`}
+                            aria-label={`${tr("Rated")} ${review.rating} ${tr("out of")} 5`}
                           >
                             {review.rating.toFixed(1)} / 5
                           </span>
                         </div>
                       </div>
-                      <p className="text-sm text-muted-foreground">{review.body}</p>
+                      <p className="text-sm text-muted-foreground">{tr(review.body)}</p>
                       {review.reply ? (
                         <p className="border-s-2 border-border ps-3 text-sm text-muted-foreground">
-                          <span className="font-medium text-foreground">Your reply: </span>
+                          <span className="font-medium text-foreground">{tr("Your reply")}{": "}</span>
                           {review.reply}
                         </p>
                       ) : null}
@@ -127,8 +129,8 @@ function ReputationPage() {
 
               <KeyValue
                 items={[
-                  { label: "Verification level", value: data.verification },
-                  { label: "Reputation level", value: data.level },
+                  { label: tr("Verification level"), value: data.verification },
+                  { label: tr("Reputation level"), value: data.level },
                 ]}
               />
             </div>

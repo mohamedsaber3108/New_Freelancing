@@ -22,7 +22,7 @@ function NewServicePage() {
   const id = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("template");
   const text = id ? TEMPLATE_TEXT[id] : undefined;
   return (
-    <FreelancerShell title="Create a service" description="Scope it once, sell it many times.">
+    <FreelancerShell title={tr("Create a service")} description={tr("Scope it once, sell it many times.")}>
       <ServiceForm
         mode="create"
         {...(text ? { starter: { title: tr(text.title), description: tr(text.body) } } : {})}

@@ -12,6 +12,7 @@
  * the text color. The teal accent stays constant so the mark reads on any background.
  */
 import { cn } from "@/lib/utils";
+import { useTr } from "@/i18n/provider";
 
 export type LogoTone = "auto" | "light" | "dark";
 
@@ -30,6 +31,7 @@ export function UsamLogo({
   /** Set false to render a fully static mark. */
   animated?: boolean;
 }) {
+  const tr = useTr();
   return (
     <span
       className={cn(
@@ -43,7 +45,7 @@ export function UsamLogo({
     >
       <svg
         role="img"
-        aria-label={title}
+        aria-label={tr(title)}
         viewBox="0 0 150 44"
         className={cn(
           "usam-logo__svg block h-full w-auto select-none overflow-visible",
@@ -54,7 +56,7 @@ export function UsamLogo({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <title>{title}</title>
+        <title>{tr(title)}</title>
 
         {/* Teal spark above the first letter (brand accent) */}
         <g className="usam-logo__spark">

@@ -110,7 +110,7 @@ export function PaymentLinksPanel() {
               {data.results.map((link) => (
                 <li key={link.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{link.title}</p>
+                    <p className="truncate font-medium">{tr(link.title)}</p>
                     <p className="truncate text-xs text-muted-foreground" dir="ltr">
                       {urlFor(link.token)}
                     </p>

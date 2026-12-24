@@ -23,20 +23,22 @@ import {
   useTalent,
 } from "@/hooks/use-platform-data";
 import { AppShell } from "@/layouts/app-shell";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/workspace")({
   head: () => ({
     meta: [
-      { title: "Workspace — USAM outcome platform" },
+      { title: headText("Workspace — USAM outcome platform") },
       {
         name: "description",
         content:
-          "Track scoped work, milestones, AI monitoring and verified outcomes across every engagement in one workspace.",
+          headText("Track scoped work, milestones, AI monitoring and verified outcomes across every engagement in one workspace."),
       },
-      { property: "og:title", content: "Workspace — USAM outcome platform" },
+      { property: "og:title", content: headText("Workspace — USAM outcome platform") },
       {
         property: "og:description",
-        content: "Milestones, AI monitoring and verified outcomes in one workspace.",
+        content: headText("Milestones, AI monitoring and verified outcomes in one workspace."),
       },
     ],
   }),
@@ -44,6 +46,7 @@ export const Route = createFileRoute("/workspace")({
 });
 
 function WorkspacePage() {
+  const tr = useTr();
   const projects = useProjects();
   const talent = useTalent();
   const activity = useActivity();
@@ -53,12 +56,12 @@ function WorkspacePage() {
 
   return (
     <AppShell
-      title="Delivery workspace"
-      description="Every engagement, from AI discovery to verified outcome."
+      title={tr("Delivery workspace")}
+      description={tr("Every engagement, from AI discovery to verified outcome.")}
       actions={
         <Button size="sm">
           <Plus className="size-4" aria-hidden />
-          New problem
+          {tr("New problem")}
         </Button>
       }
     >
@@ -71,22 +74,22 @@ function WorkspacePage() {
         {[
           // Only numbers we can count from loaded data. No made-up trends.
           {
-            label: "Active engagements",
+            label: tr("Active engagements"),
             value: projects.data ? String(projects.data.results.length) : "—",
             delta: "",
           },
         ].map((stat) => (
           <motion.div key={stat.label} variants={item}>
-            <StatCard label={stat.label} value={stat.value} delta={stat.delta} />
+            <StatCard label={tr(stat.label)} value={stat.value} delta={stat.delta} />
           </motion.div>
         ))}
       </motion.div>
 
       <Tabs defaultValue="delivery">
         <TabsList>
-          <TabsTrigger value="delivery">Delivery</TabsTrigger>
-          <TabsTrigger value="ai">AI monitoring</TabsTrigger>
-          <TabsTrigger value="talent">Talent</TabsTrigger>
+          <TabsTrigger value="delivery">{tr("Delivery")}</TabsTrigger>
+          <TabsTrigger value="ai">{tr("AI monitoring")}</TabsTrigger>
+          <TabsTrigger value="talent">{tr("Talent")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="delivery" className="space-y-6 pt-4">
@@ -102,13 +105,13 @@ function WorkspacePage() {
                   <ProjectHeader project={project} />
                   <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
                     <div className="space-y-4">
-                      <SectionHeading title="Milestones" />
+                      <SectionHeading title={tr("Milestones")} />
                       <MilestoneTimeline milestones={project.milestones} />
                     </div>
                     <div className="space-y-4">
                       <OutcomeTracker project={project} />
                       <Panel className="space-y-4">
-                        <SectionHeading title="Activity" />
+                        <SectionHeading title={tr("Activity")} />
                         <AsyncState
                           query={activity}
                           isEmpty={(d) => d.results.length === 0}

@@ -1,3 +1,4 @@
+import { currentLocale, loadArabic } from "@/i18n/locale";
 import { createRouter } from "@tanstack/react-router";
 import { RouteErrorBoundary } from "@/components/states/route-error";
 import { PageSkeleton } from "@/components/states/state-views";
@@ -16,6 +17,11 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    // Arabic text must be there before React hydrates, or the first render would be English.
+    dehydrate: () => ({}),
+    hydrate: async () => {
+      if (currentLocale() === "ar") await loadArabic(window.location.pathname);
+    },
     defaultErrorComponent: RouteErrorBoundary,
     defaultPendingComponent: PageSkeleton,
   });

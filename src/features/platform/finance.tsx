@@ -7,6 +7,7 @@ import { ServerMoney } from "@/design-system/money-amount";
 import { MetricGrid, DataTable, Section } from "@/features/org/kit";
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
 import { useFinanceOverview, useFinanceRows } from "@/hooks/use-platform";
+import { useTr } from "@/i18n/provider";
 
 export type FinanceTab = "invoices" | "payments" | "payouts" | "refunds" | "credits" | "history";
 
@@ -20,14 +21,15 @@ const TABS: { id: FinanceTab; label: string; to: string }[] = [
 ];
 
 function FinanceTabs({ active }: { active?: FinanceTab }) {
+  const tr = useTr();
   return (
-    <nav aria-label="Finance sections" className="flex flex-wrap gap-2">
+    <nav aria-label={tr("Finance sections")} className="flex flex-wrap gap-2">
       <Button size="sm" variant={active ? "outline" : "default"} asChild>
-        <Link to="/finance">Overview</Link>
+        <Link to="/finance">{tr("Overview")}</Link>
       </Button>
       {TABS.map((tab) => (
         <Button key={tab.id} size="sm" variant={active === tab.id ? "default" : "outline"} asChild>
-          <Link to={tab.to}>{tab.label}</Link>
+          <Link to={tab.to}>{tr(tab.label)}</Link>
         </Button>
       ))}
     </nav>
@@ -35,13 +37,14 @@ function FinanceTabs({ active }: { active?: FinanceTab }) {
 }
 
 export function FinanceOverviewView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const overview = useFinanceOverview();
 
   return (
     <PlatformSurface
       persona={persona}
-      title="Finance"
-      description="Balance, escrow, invoices, fees and payouts across every engagement."
+      title={tr("Finance")}
+      description={tr("Balance, escrow, invoices, fees and payouts across every engagement.")}
     >
       <FinanceTabs />
       <AsyncState query={overview} skeleton={<CardSkeleton rows={4} />}>
@@ -49,13 +52,13 @@ export function FinanceOverviewView({ persona }: { persona?: SurfacePersona }) {
           <div className="space-y-8">
             <MetricGrid
               items={[
-                { label: "Available balance", value: <ServerMoney value={data.balance} currency={data.currency} />, hint: data.currency },
-                { label: "Pending / in escrow", value: <ServerMoney value={data.pending} currency={data.currency} /> },
-                { label: "Paid to date", value: <ServerMoney value={data.paid} currency={data.currency} /> },
-                { label: "Next payout", value: data.nextPayout },
+                { label: tr("Available balance"), value: <ServerMoney value={data.balance} currency={data.currency} />, hint: data.currency },
+                { label: tr("Pending / in escrow"), value: <ServerMoney value={data.pending} currency={data.currency} /> },
+                { label: tr("Paid to date"), value: <ServerMoney value={data.paid} currency={data.currency} /> },
+                { label: tr("Next payout"), value: data.nextPayout },
               ]}
             />
-            <Section title="Where the money sits">
+            <Section title={tr("Where the money sits")}>
               <MetricGrid
                 items={data.breakdown.map((row) => ({
                   label: row.label,
@@ -64,11 +67,11 @@ export function FinanceOverviewView({ persona }: { persona?: SurfacePersona }) {
                 }))}
               />
             </Section>
-            <Section title="Fees and credits">
+            <Section title={tr("Fees and credits")}>
               <MetricGrid
                 items={[
-                  { label: "Platform fees", value: <ServerMoney value={data.fees} currency={data.currency} /> },
-                  { label: "Credits available", value: <ServerMoney value={data.credits} currency={data.currency} /> },
+                  { label: tr("Platform fees"), value: <ServerMoney value={data.fees} currency={data.currency} /> },
+                  { label: tr("Credits available"), value: <ServerMoney value={data.credits} currency={data.currency} /> },
                 ]}
               />
             </Section>
@@ -89,11 +92,12 @@ const TAB_COPY: Record<FinanceTab, { title: string; description: string }> = {
 };
 
 export function FinanceLedgerView({ tab, persona }: { tab: FinanceTab; persona?: SurfacePersona }) {
+  const tr = useTr();
   const rows = useFinanceRows(tab);
   const copy = TAB_COPY[tab];
 
   return (
-    <PlatformSurface persona={persona} title={copy.title} description={copy.description}>
+    <PlatformSurface persona={persona} title={tr(copy.title)} description={tr(copy.description)}>
       <FinanceTabs active={tab} />
       <AsyncState query={rows} skeleton={<CardSkeleton rows={5} />}>
         {(data) => (
@@ -111,7 +115,7 @@ export function FinanceLedgerView({ tab, persona }: { tab: FinanceTab; persona?:
               ],
               status: row.status,
             }))}
-            emptyLabel={`No ${copy.title.toLowerCase()} yet.`}
+            emptyLabel={`${tr("No")} ${copy.title.toLowerCase()} ${tr("yet.")}`}
           />
         )}
       </AsyncState>

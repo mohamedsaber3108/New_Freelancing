@@ -4,6 +4,8 @@ import { CTABanner, PageHero, Section, meta } from "@/components/marketing/page-
 import { NotFoundState } from "@/components/states/state-views";
 import { Badge } from "@/components/ui/badge";
 import { PublicShell } from "@/layouts/public-shell";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/blog/$slug")({
   // Loaded with the route, so the marketing content module is not part of every page's main chunk.
@@ -15,7 +17,7 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Article unavailable" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: headText("Article unavailable") }, { name: "robots", content: "noindex" }] };
     }
     return meta(`${loaderData.post.title} — USAM blog`, loaderData.post.excerpt);
   },
@@ -34,6 +36,7 @@ function ArticleNotFound() {
 }
 
 function BlogPostPage() {
+  const tr = useTr();
   const { post } = Route.useLoaderData();
   return (
     <PublicShell>
@@ -52,7 +55,7 @@ function BlogPostPage() {
             ))}
           </div>
           <Link to="/blog" className="focus-ring mt-10 inline-block rounded text-sm text-primary">
-            ← Back to all writing
+            {tr("← Back to all writing")}
           </Link>
         </article>
       </Section>

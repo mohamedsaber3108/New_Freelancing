@@ -90,7 +90,7 @@ export function PayoutDestinationsView({ now = Date.now() }: { now?: number }) {
                     <div className="space-y-1">
                       <p className="text-sm font-medium">
                         {d.kind === "wallet" ? tr("Mobile wallet") : tr("Bank account")}
-                        {d.label ? <> · {d.label}</> : null}
+                        {d.label ? <> · {tr(d.label)}</> : null}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         <bdi dir="ltr">{d.mask}</bdi>

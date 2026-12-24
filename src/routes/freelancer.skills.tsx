@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Panel } from "@/design-system/primitives";
 import { Bullets, FreelancerShell, MetricBar, Section } from "@/features/freelancer/kit";
 import { useSkillRecords } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/skills")({
   head: () =>
@@ -16,21 +17,22 @@ export const Route = createFileRoute("/freelancer/skills")({
 });
 
 function SkillsPage() {
+  const tr = useTr();
   const skills = useSkillRecords();
 
   return (
     <FreelancerShell
-      title="Skills"
-      description="Verified skills win better work — and command a higher rate."
+      title={tr("Skills")}
+      description={tr("Verified skills win better work — and command a higher rate.")}
       actions={
         <Button asChild size="sm" variant="outline">
-          <Link to="/freelancer/learning">Learning plan</Link>
+          <Link to="/freelancer/learning">{tr("Learning plan")}</Link>
         </Button>
       }
     >
       <AsyncState query={skills} skeleton={<GridSkeleton count={4} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => (
-          <Section title="Your skills" description="Demand index is relative to the whole category.">
+          <Section title={tr("Your skills")} description={tr("Demand index is relative to the whole category.")}>
             <div className="grid gap-4 md:grid-cols-2">
               {data.results.map((skill) => (
                 <Panel key={skill.id} className="space-y-3">
@@ -42,15 +44,15 @@ function SkillsPage() {
                     {skill.verified ? (
                       <Badge variant="outline" className="gap-1 border-success/40 text-success">
                         <BadgeCheck className="size-3" aria-hidden />
-                        Verified
+                        {tr("Verified")}
                       </Badge>
                     ) : (
-                      <Badge variant="outline">Unverified</Badge>
+                      <Badge variant="outline">{tr("Unverified")}</Badge>
                     )}
                   </div>
-                  <MetricBar label="Market demand" value={skill.demandIndex} />
+                  <MetricBar label={tr("Market demand")} value={skill.demandIndex} />
                   <p className="text-sm text-muted-foreground">
-                    Rate premium: <span className="font-medium text-foreground">+{skill.ratePremiumPct}%</span>
+                    {tr("Rate premium")}{": "}<span className="font-medium text-foreground">+{skill.ratePremiumPct}%</span>
                   </p>
                   <Bullets items={skill.evidence} />
                 </Panel>

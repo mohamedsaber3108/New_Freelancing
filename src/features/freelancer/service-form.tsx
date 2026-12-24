@@ -11,6 +11,7 @@ import { Panel, Text } from "@/design-system/primitives";
 import { AIPanel, Bullets, ConfirmAction, KeyValue, MetricBar, Section, money } from "@/features/freelancer/kit";
 import { usePricingIntelligence, useSaveService } from "@/hooks/use-freelancer";
 import type { FreelancerService, ServicePackage } from "@/types/freelancer";
+import { useTr } from "@/i18n/provider";
 
 type Draft = {
   title: string;
@@ -54,6 +55,7 @@ export function ServiceForm({
   starter?: { title: string; description: string };
   onSaved?: (saved: FreelancerService) => void;
 }) {
+  const tr = useTr();
   const [draft, setDraft] = useState<Draft>(() =>
     service
       ? {
@@ -116,18 +118,18 @@ export function ServiceForm({
         }}
         noValidate
       >
-        <Section title="The offer" description="Written as a product a client can buy, not a job application.">
+        <Section title={tr("The offer")} description={tr("Written as a product a client can buy, not a job application.")}>
           <Panel className="space-y-4">
             <Field
               id="title"
-              label="Title"
+              label={tr("Title")}
               error={touched ? errors.title : null}
               value={draft.title}
               onChange={(value) => set("title", value)}
-              placeholder="Conversion-focused checkout redesign"
+              placeholder={tr("Conversion-focused checkout redesign")}
             />
             <div className="space-y-1.5">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">{tr("Description")}</Label>
               <Textarea
                 id="description"
                 rows={5}
@@ -140,51 +142,51 @@ export function ServiceForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
                 id="category"
-                label="Category"
+                label={tr("Category")}
                 error={touched ? errors.category : null}
                 value={draft.category}
                 onChange={(value) => set("category", value)}
-                placeholder="Product design"
+                placeholder={tr("Product design")}
               />
               <Field
                 id="timeline"
-                label="Typical timeline"
+                label={tr("Typical timeline")}
                 value={draft.timeline}
                 onChange={(value) => set("timeline", value)}
-                placeholder="3–5 weeks"
+                placeholder={tr("3–5 weeks")}
               />
             </div>
-            <TextList id="skills" label="Skills (one per line)" value={draft.skills} onChange={(v) => set("skills", v)} />
+            <TextList id="skills" label={tr("Skills (one per line)")} value={draft.skills} onChange={(v) => set("skills", v)} />
             <TextList
               id="deliverables"
-              label="Deliverables (one per line)"
+              label={tr("Deliverables (one per line)")}
               value={draft.deliverables}
               onChange={(v) => set("deliverables", v)}
               error={touched ? errors.deliverables : null}
             />
             <TextList
               id="requirements"
-              label="What you need from the client (one per line)"
+              label={tr("What you need from the client (one per line)")}
               value={draft.requirements}
               onChange={(v) => set("requirements", v)}
             />
             <TextList
               id="faq"
-              label="FAQ (one per line, question :: answer)"
+              label={tr("FAQ (one per line, question :: answer)")}
               value={draft.faq}
               onChange={(v) => set("faq", v)}
             />
           </Panel>
         </Section>
 
-        <Section title="Packages" description="Give clients a small, honest set of choices.">
+        <Section title={tr("Packages")} description={tr("Give clients a small, honest set of choices.")}>
           <div className="space-y-3">
             {draft.packages.map((pkg, index) => (
               <Panel key={pkg.id} className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-4">
                   <Field
                     id={`pkg-name-${index}`}
-                    label="Name"
+                    label={tr("Name")}
                     value={pkg.name}
                     onChange={(value) =>
                       set(
@@ -195,7 +197,7 @@ export function ServiceForm({
                   />
                   <NumberField
                     id={`pkg-price-${index}`}
-                    label="Price"
+                    label={tr("Price")}
                     value={pkg.price}
                     onChange={(value) =>
                       set(
@@ -206,7 +208,7 @@ export function ServiceForm({
                   />
                   <NumberField
                     id={`pkg-days-${index}`}
-                    label="Delivery days"
+                    label={tr("Delivery days")}
                     value={pkg.deliveryDays}
                     onChange={(value) =>
                       set(
@@ -217,7 +219,7 @@ export function ServiceForm({
                   />
                   <NumberField
                     id={`pkg-rev-${index}`}
-                    label="Revisions"
+                    label={tr("Revisions")}
                     value={pkg.revisions}
                     onChange={(value) =>
                       set(
@@ -229,7 +231,7 @@ export function ServiceForm({
                 </div>
                 <TextList
                   id={`pkg-includes-${index}`}
-                  label="Includes (one per line)"
+                  label={tr("Includes (one per line)")}
                   value={pkg.includes.join("\n")}
                   onChange={(value) =>
                     set(
@@ -246,7 +248,7 @@ export function ServiceForm({
                     onClick={() => set("packages", draft.packages.filter((_, i) => i !== index))}
                   >
                     <Trash2 className="size-4" aria-hidden />
-                    Remove package
+                    {tr("Remove package")}
                   </Button>
                 ) : null}
               </Panel>
@@ -270,7 +272,7 @@ export function ServiceForm({
               }
             >
               <Plus className="size-4" aria-hidden />
-              Add package
+              {tr("Add package")}
             </Button>
           </div>
         </Section>
@@ -279,18 +281,18 @@ export function ServiceForm({
           <ConfirmAction
             trigger={
               <Button type="button" disabled={save.isPending}>
-                {mode === "create" ? "Publish service" : "Save and republish"}
+                {mode === "create" ? tr("Publish service") : tr("Save and republish")}
               </Button>
             }
-            title={mode === "create" ? "Publish this service" : "Republish this service"}
-            description="A published service is visible to clients and can be bought at the prices shown here."
+            title={mode === "create" ? tr("Publish this service") : tr("Republish this service")}
+            description={tr("A published service is visible to clients and can be bought at the prices shown here.")}
             details={[
               { label: "Title", value: draft.title || "Untitled" },
               { label: "Packages", value: `${draft.packages.length}` },
               { label: "From", value: <MoneyAmount amount={Math.min(...draft.packages.map((p) => p.price))} currency="USD" maximumFractionDigits={0} /> },
             ]}
-            acknowledgement="I confirm the scope and prices are correct and can be shown publicly."
-            confirmLabel={mode === "create" ? "Publish" : "Republish"}
+            acknowledgement={tr("I confirm the scope and prices are correct and can be shown publicly.")}
+            confirmLabel={mode === "create" ? tr("Publish") : tr("Republish")}
             pending={save.isPending}
             onConfirm={() => {
               setTouched(true);
@@ -299,25 +301,25 @@ export function ServiceForm({
             }}
           />
           <Button type="submit" variant="outline" disabled={save.isPending}>
-            {save.isPending ? "Saving…" : "Save draft"}
+            {save.isPending ? tr("Saving…") : tr("Save draft")}
           </Button>
-          {!valid && touched ? <p className="text-sm text-error">Fix the highlighted fields first.</p> : null}
+          {!valid && touched ? <p className="text-sm text-error">{tr("Fix the highlighted fields first.")}</p> : null}
           {save.isError ? (
             <p className="text-sm text-error">
-              Saving failed.{" "}
+              {tr("Saving failed.")}{" "}
               <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => save.reset()}>
-                Try again
+                {tr("Try again")}
               </Button>
             </p>
           ) : null}
-          {save.isSuccess ? <p className="text-sm text-success">Service saved.</p> : null}
+          {save.isSuccess ? <p className="text-sm text-success">{tr("Service saved.")}</p> : null}
         </div>
       </form>
 
       <div className="space-y-4">
-        <AIPanel title="AI-assisted generation">
+        <AIPanel title={tr("AI-assisted generation")}>
           <p className="text-sm text-muted-foreground">
-            Start from your past work. The assistant fills the description, deliverables and FAQ; you edit everything.
+            {tr("Start from your past work. The assistant fills the description, deliverables and FAQ; you edit everything.")}
           </p>
           <Button
             type="button"
@@ -336,12 +338,12 @@ export function ServiceForm({
             }
           >
             <Sparkles className="size-4" aria-hidden />
-            Suggest content
+            {tr("Suggest content")}
           </Button>
         </AIPanel>
 
         <Panel className="space-y-4">
-          <Text token="label">Pricing intelligence</Text>
+          <Text token="label">{tr("Pricing intelligence")}</Text>
           <Button
             type="button"
             size="sm"
@@ -354,13 +356,13 @@ export function ServiceForm({
               })
             }
           >
-            {pricing.isPending ? "Checking market…" : "Get a recommendation"}
+            {pricing.isPending ? tr("Checking market…") : tr("Get a recommendation")}
           </Button>
           {pricing.isError ? (
             <p className="text-sm text-error">
-              Could not reach pricing data.{" "}
+              {tr("Could not reach pricing data.")}{" "}
               <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => pricing.reset()}>
-                Retry
+                {tr("Retry")}
               </Button>
             </p>
           ) : null}
@@ -369,18 +371,18 @@ export function ServiceForm({
               <KeyValue
                 items={[
                   {
-                    label: "Suggested range",
+                    label: tr("Suggested range"),
                     value: `${money(pricing.data.suggestedRange.min)} – ${money(pricing.data.suggestedRange.max)}`,
                   },
                   { label: "Recommended", value: <MoneyAmount amount={pricing.data.recommended} currency="USD" maximumFractionDigits={0} /> },
-                  { label: "Market percentile", value: `${pricing.data.marketPercentile}th` },
-                  { label: "Historic win rate", value: `${pricing.data.historicalWinRatePct}%` },
+                  { label: tr("Market percentile"), value: `${pricing.data.marketPercentile}th` },
+                  { label: tr("Historic win rate"), value: `${pricing.data.historicalWinRatePct}%` },
                 ]}
               />
-              <MetricBar label="Demand" value={pricing.data.demandIndex} />
-              <MetricBar label="Complexity" value={pricing.data.complexityIndex} />
-              <MetricBar label="Urgency" value={pricing.data.urgencyIndex} />
-              <MetricBar label="Your availability" value={pricing.data.availabilityIndex} />
+              <MetricBar label={tr("Demand")} value={pricing.data.demandIndex} />
+              <MetricBar label={tr("Complexity")} value={pricing.data.complexityIndex} />
+              <MetricBar label={tr("Urgency")} value={pricing.data.urgencyIndex} />
+              <MetricBar label={tr("Your availability")} value={pricing.data.availabilityIndex} />
               <Bullets items={pricing.data.drivers.map((d) => `${d.label}: ${d.effect}`)} />
               <p className="text-sm text-muted-foreground">{pricing.data.reasoning}</p>
               <Button
@@ -395,10 +397,10 @@ export function ServiceForm({
                   )
                 }
               >
-                Use <MoneyAmount amount={pricing.data.recommended} currency={"USD"} maximumFractionDigits={0} />
+                {tr("Use")}{" "}<MoneyAmount amount={pricing.data.recommended} currency={"USD"} maximumFractionDigits={0} />
               </Button>
               <p className="text-xs text-muted-foreground">
-                This is a suggestion. Your price is always yours to set.
+                {tr("This is a suggestion. Your price is always yours to set.")}
               </p>
             </div>
           ) : null}
@@ -423,9 +425,10 @@ function Field({
   placeholder?: string;
   error?: string | null;
 }) {
+  const tr = useTr();
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>{tr(label)}</Label>
       <Input
         id={id}
         value={value}
@@ -449,9 +452,10 @@ function NumberField({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const tr = useTr();
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>{tr(label)}</Label>
       <Input id={id} type="number" min={0} value={value} onChange={(event) => onChange(Number(event.target.value))} />
     </div>
   );
@@ -470,9 +474,10 @@ function TextList({
   onChange: (value: string) => void;
   error?: string | null;
 }) {
+  const tr = useTr();
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>{tr(label)}</Label>
       <Textarea
         id={id}
         rows={4}

@@ -84,7 +84,7 @@ export function PolicyReacceptance() {
               ) : null}
             </p>
             {version.body ? (
-              <p className="mt-2 text-muted-foreground">{version.body}</p>
+              <p className="mt-2 text-muted-foreground">{tr(version.body)}</p>
             ) : null}
           </div>
           <a

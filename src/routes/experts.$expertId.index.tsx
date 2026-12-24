@@ -25,6 +25,8 @@ import {
 } from "@/features/offering/offering-kit";
 import { useExpertProfile } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/experts/$expertId/")({
   validateSearch: validateLangSearch,
@@ -33,7 +35,7 @@ export const Route = createFileRoute("/experts/$expertId/")({
   staleTime: CATALOG_STALE_MS,
   head: ({ loaderData }) =>
     catalogHead(loaderData, {
-      title: "Expert — consultations, credentials and availability",
+      title: headText("Expert — consultations, credentials and availability"),
       description: "Book a diagnosis session with a verified expert and leave with a written recommendation and next steps.",
     }),
   component: ExpertDetailPage,
@@ -49,6 +51,7 @@ const nav = [
 ];
 
 function ExpertDetailPage() {
+  const tr = useTr();
   const { expertId } = Route.useParams();
   const query = useExpertProfile(expertId);
 
@@ -68,7 +71,7 @@ function ExpertDetailPage() {
                     </Avatar>
                     <div className="space-y-2">
                       <h1 className="text-3xl font-semibold tracking-[-0.03em]">{expert.name}</h1>
-                      <p className="text-muted-foreground">{expert.title}</p>
+                      <p className="text-muted-foreground">{tr(expert.title)}</p>
                       <div className="flex flex-wrap items-center gap-2">
                         <VerificationBadge level={expert.verification} />
                         <Badge variant="secondary">{expert.specialty}</Badge>
@@ -103,17 +106,17 @@ function ExpertDetailPage() {
                 </div>
 
                 <Panel padding="lg" className="h-fit space-y-3">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Book a session</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Book a session")}</p>
                   <PriceDisplay
                     price={expert.consultationTypes[0]?.price ?? null}
                     suffix={`/${expert.consultationTypes[0]?.durationMinutes ?? 45} min`}
                   />
                   <Button asChild size="lg" className="w-full">
                     <Link to="/experts/$expertId/book" params={{ expertId: expert.slug }}>
-                      Choose a time
+                      {tr("Choose a time")}
                     </Link>
                   </Button>
-                  <ContactActions label="Ask a question first" />
+                  <ContactActions label={tr("Ask a question first")} />
                   <AskAiButton
                     subject={expert.name}
                     context={[
@@ -128,7 +131,7 @@ function ExpertDetailPage() {
 
             <SectionNav items={nav} />
 
-            <DetailSection id="about" title="About">
+            <DetailSection id="about" title={tr("About")}>
               <Panel padding="lg" className="space-y-4">
                 <p className="text-sm text-muted-foreground">{expert.about}</p>
                 <div className="flex flex-wrap gap-2">
@@ -143,23 +146,23 @@ function ExpertDetailPage() {
 
             <DetailSection
               id="consultations"
-              title="Session types"
-              description="Every session ends with a written deliverable, not just a conversation."
+              title={tr("Session types")}
+              description={tr("Every session ends with a written deliverable, not just a conversation.")}
               muted
             >
               <div className="grid gap-4 md:grid-cols-3">
                 {expert.consultationTypes.map((type) => (
                   <Panel key={type.id} className="flex h-full flex-col gap-3">
-                    <p className="font-medium">{type.label}</p>
+                    <p className="font-medium">{tr(type.label)}</p>
                     <PriceDisplay price={type.price} suffix={`/${type.durationMinutes} min`} />
-                    <p className="text-sm text-muted-foreground">{type.description}</p>
+                    <p className="text-sm text-muted-foreground">{tr(type.description)}</p>
                     <p className="mt-auto inline-flex gap-2 text-xs text-success">
                       <MessageSquare className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                       {type.deliverable}
                     </p>
                     <Button asChild size="sm">
                       <Link to="/experts/$expertId/book" params={{ expertId: expert.slug }}>
-                        Book this
+                        {tr("Book this")}
                       </Link>
                     </Button>
                   </Panel>
@@ -167,11 +170,11 @@ function ExpertDetailPage() {
               </div>
             </DetailSection>
 
-            <DetailSection id="availability" title="Next available times">
+            <DetailSection id="availability" title={tr("Next available times")}>
               <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
                 {expert.availability.map((day) => (
                   <Panel key={day.date} className="space-y-2">
-                    <p className="text-sm font-medium">{day.label}</p>
+                    <p className="text-sm font-medium">{tr(day.label)}</p>
                     <ul className="space-y-1.5">
                       {day.slots.map((slot) => (
                         <li
@@ -191,23 +194,23 @@ function ExpertDetailPage() {
               </div>
             </DetailSection>
 
-            <DetailSection id="credentials" title="Credentials" muted>
+            <DetailSection id="credentials" title={tr("Credentials")} muted>
               <div className="grid gap-4 md:grid-cols-2">
                 {expert.credentials.map((credential) => (
                   <Panel key={credential.label} className="space-y-1.5">
-                    <p className="font-medium">{credential.label}</p>
+                    <p className="font-medium">{tr(credential.label)}</p>
                     <p className="text-sm text-muted-foreground">{credential.detail}</p>
                   </Panel>
                 ))}
               </div>
             </DetailSection>
 
-            <DetailSection id="reviews" title="What clients said">
+            <DetailSection id="reviews" title={tr("What clients said")}>
               <ReviewList reviews={expert.reviews} />
             </DetailSection>
 
-            <DetailSection id="related" title="Similar experts" muted>
-              <SimilarRail title="Expert" items={expert.related} />
+            <DetailSection id="related" title={tr("Similar experts")} muted>
+              <SimilarRail title={tr("Expert")} items={expert.related} />
             </DetailSection>
           </>
         )}

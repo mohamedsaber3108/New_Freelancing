@@ -14,6 +14,8 @@ import {
 } from "@/features/auth/form-parts";
 import { resetPasswordSchema, type ResetPasswordValues } from "@/features/auth/schemas";
 import { useResetPassword, useServerErrors } from "@/hooks/use-auth";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 type Search = { token?: string | undefined };
 
@@ -23,10 +25,10 @@ export const Route = createFileRoute("/reset-password")({
   }),
   head: () => ({
     meta: [
-      { title: "Choose a new password — USAM" },
-      { name: "description", content: "Set a new password for your USAM account." },
-      { property: "og:title", content: "Choose a new password — USAM" },
-      { property: "og:description", content: "Set a new password and sign back in." },
+      { title: headText("Choose a new password — USAM") },
+      { name: "description", content: headText("Set a new password for your USAM account.") },
+      { property: "og:title", content: headText("Choose a new password — USAM") },
+      { property: "og:description", content: headText("Set a new password and sign back in.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -35,6 +37,7 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPasswordPage() {
+  const tr = useTr();
   const { token } = Route.useSearch();
   const navigate = useNavigate();
   const resetPassword = useResetPassword();
@@ -57,9 +60,9 @@ function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <AuthShell title="This link isn't valid" subtitle="The reset link is missing or incomplete.">
+      <AuthShell title={tr("This link isn't valid")} subtitle={tr("The reset link is missing or incomplete.")}>
         <Button asChild size="lg">
-          <Link to="/forgot-password">Request a new link</Link>
+          <Link to="/forgot-password">{tr("Request a new link")}</Link>
         </Button>
       </AuthShell>
     );
@@ -67,11 +70,11 @@ function ResetPasswordPage() {
 
   if (resetPassword.isSuccess) {
     return (
-      <AuthShell title="Password updated" subtitle="You can sign in with your new password now.">
+      <AuthShell title={tr("Password updated")} subtitle={tr("You can sign in with your new password now.")}>
         <div className="space-y-5">
-          <FormSuccess title="All set" body="For safety, we signed out every other device." />
+          <FormSuccess title={tr("All set")} body={tr("For safety, we signed out every other device.")} />
           <Button size="lg" className="w-full" onClick={() => void navigate({ to: "/login" })}>
-            Go to sign in
+            {tr("Go to sign in")}
           </Button>
         </div>
       </AuthShell>
@@ -79,30 +82,30 @@ function ResetPasswordPage() {
   }
 
   return (
-    <AuthShell title="Choose a new password" subtitle="Use at least 10 characters with a mix of cases and numbers.">
+    <AuthShell title={tr("Choose a new password")} subtitle={tr("Use at least 10 characters with a mix of cases and numbers.")}>
       <div className="space-y-5">
         <FormError error={error} />
         {error ? (
           <Button asChild variant="outline">
-            <Link to="/forgot-password">Request a new link</Link>
+            <Link to="/forgot-password">{tr("Request a new link")}</Link>
           </Button>
         ) : null}
         <form onSubmit={onSubmit} noValidate className="space-y-5">
-          <Field label="New password" htmlFor="password" error={form.formState.errors.password?.message}>
+          <Field label={tr("New password")} htmlFor="password" error={form.formState.errors.password?.message}>
             <PasswordInput id="password" autoComplete="new-password" {...form.register("password")} />
           </Field>
           <PasswordMeter value={form.watch("password")} />
           <Field
-            label="Confirm password"
+            label={tr("Confirm password")}
             htmlFor="confirmPassword"
             error={form.formState.errors.confirmPassword?.message}
           >
             <PasswordInput id="confirmPassword" autoComplete="new-password" {...form.register("confirmPassword")} />
           </Field>
-          <SubmitButton pending={resetPassword.isPending}>Update password</SubmitButton>
+          <SubmitButton pending={resetPassword.isPending}>{tr("Update password")}</SubmitButton>
         </form>
         <p className="text-xs text-muted-foreground">
-          Demo hint: open this page with <code>?token=expired</code> to see the expired-link state.
+          {tr("Demo hint: open this page with")}{" "}<code>?token=expired</code>{" "}{tr("to see the expired-link state.")}
         </p>
       </div>
     </AuthShell>

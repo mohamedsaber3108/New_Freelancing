@@ -53,6 +53,7 @@ import { Panel, Text } from "@/design-system/primitives";
 import { AIPanel, Bullets, ConfirmAction, KeyValue, MetricBar, RiskBadge, Section, StatusPill } from "@/features/freelancer/kit";
 import { cn } from "@/lib/utils";
 import type { Block, Health, OrgPersona } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 export { AIPanel, Bullets, ConfirmAction, KeyValue, MetricBar, RiskBadge, Section, StatusPill };
 
@@ -213,9 +214,10 @@ const PERSONA = {
 } satisfies Record<OrgPersona, { label: string; nav: NavGroup[]; home: NavTo }>;
 
 function NavList({ persona, onNavigate }: { persona: OrgPersona; onNavigate?: () => void }) {
+  const tr = useTr();
   const pathname = useLocation({ select: (l) => l.pathname });
   return (
-    <nav aria-label={`${PERSONA[persona].label} navigation`} className="space-y-5 p-3">
+    <nav aria-label={`${PERSONA[persona].label} ${tr("navigation")}`} className="space-y-5 p-3">
       {PERSONA[persona].nav.map((group) => (
         <div key={group.group} className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
@@ -237,7 +239,7 @@ function NavList({ persona, onNavigate }: { persona: OrgPersona; onNavigate?: ()
                 )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden />
-                <span className="flex-1 text-start">{item.label}</span>
+                <span className="flex-1 text-start">{tr(item.label)}</span>
               </Link>
             );
           })}
@@ -245,7 +247,7 @@ function NavList({ persona, onNavigate }: { persona: OrgPersona; onNavigate?: ()
       ))}
       <div className="border-t border-border pt-3">
         <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-          Switch workspace
+          {tr("Switch workspace")}
         </p>
         {(Object.keys(PERSONA) as OrgPersona[])
           .filter((key) => key !== persona)
@@ -257,7 +259,7 @@ function NavList({ persona, onNavigate }: { persona: OrgPersona; onNavigate?: ()
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <Building2 className="size-4 shrink-0" aria-hidden />
-              {PERSONA[key].label}
+              {tr(PERSONA[key].label)}
             </Link>
           ))}
       </div>
@@ -278,6 +280,7 @@ export function OrgShell({
   actions?: ReactNode | undefined;
   children: ReactNode;
 }) {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   return (
     <div className="flex min-h-screen bg-muted/30">
@@ -288,7 +291,7 @@ export function OrgShell({
           </span>
           USAM
           <Badge variant="secondary" className="ms-auto text-[10px]">
-            {PERSONA[persona].label}
+            {tr(PERSONA[persona].label)}
           </Badge>
         </Link>
         <ScrollArea className="h-[calc(100vh-4rem)]">
@@ -301,20 +304,20 @@ export function OrgShell({
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Open navigation" className="min-h-11 min-w-11 lg:hidden">
+                <Button variant="ghost" size="icon" aria-label={tr("Open navigation")} className="min-h-11 min-w-11 lg:hidden">
                   <Menu className="size-5" aria-hidden />
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
-                <SheetTitle className="px-5 py-4">{PERSONA[persona].label}</SheetTitle>
+                <SheetTitle className="px-5 py-4">{tr(PERSONA[persona].label)}</SheetTitle>
                 <ScrollArea className="h-[calc(100vh-4rem)]">
                   <NavList persona={persona} onNavigate={() => setOpen(false)} />
                 </ScrollArea>
               </SheetContent>
             </Sheet>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-base font-semibold">{title}</h1>
-              {description ? <p className="truncate text-xs text-muted-foreground">{description}</p> : null}
+              <h1 className="truncate text-base font-semibold">{tr(title)}</h1>
+              {description ? <p className="truncate text-xs text-muted-foreground">{tr(description)}</p> : null}
             </div>
             {actions}
           </div>
@@ -335,6 +338,7 @@ const HEALTH_LABEL: Record<Health, string> = {
 };
 
 export function HealthBadge({ health }: { health: Health }) {
+  const tr = useTr();
   return (
     <Badge
       variant="outline"
@@ -345,21 +349,22 @@ export function HealthBadge({ health }: { health: Health }) {
         health === "critical" && "border-error/60 bg-error/10 text-error",
       )}
     >
-      {HEALTH_LABEL[health]}
+      {tr(HEALTH_LABEL[health])}
     </Badge>
   );
 }
 
 export function MetricGrid({ items }: { items: { label: string; value: ReactNode; hint?: string; trend?: string }[] }) {
+  const tr = useTr();
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => (
         <Panel key={item.label} className="space-y-1">
           <Text token="label" className="text-muted-foreground">
-            {item.label}
+            {tr(item.label)}
           </Text>
           <p className="text-2xl font-semibold tracking-[-0.02em]">{item.value}</p>
-          {item.hint ? <p className="text-xs text-muted-foreground">{item.hint}</p> : null}
+          {item.hint ? <p className="text-xs text-muted-foreground">{tr(item.hint)}</p> : null}
           {item.trend ? <p className="text-xs font-medium text-primary">{item.trend}</p> : null}
         </Panel>
       ))}
@@ -383,6 +388,7 @@ export function DataTable({
   rows: OrgRow[];
   emptyLabel?: string | undefined;
 }) {
+  const tr = useTr();
   const cols: DataTableColumn<OrgRow>[] = [
     ...columns.map((header, index) => ({
       id: `c${index}`,
@@ -406,7 +412,7 @@ export function DataTable({
       columns={cols}
       rowId={(row) => row.id}
       caption={columns.join(", ")}
-      emptyTitle={emptyLabel}
+      emptyTitle={tr(emptyLabel)}
     />
   );
 }
@@ -414,10 +420,11 @@ export function DataTable({
 /* ------------------------------ block renderer ----------------------------- */
 
 export function BlockView({ block, onAction }: { block: Block; onAction?: (id: string) => void }) {
+  const tr = useTr();
   switch (block.kind) {
     case "metrics":
       return block.title ? (
-        <Section title={block.title}>
+        <Section title={tr(block.title)}>
           <MetricGrid items={block.items} />
         </Section>
       ) : (
@@ -426,7 +433,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "keyvalues":
       return (
-        <Section title={block.title} description={block.description}>
+        <Section title={tr(block.title)} description={tr(block.description)}>
           <Panel>
             <KeyValue items={block.items} />
           </Panel>
@@ -435,7 +442,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "list":
       return (
-        <Section title={block.title} description={block.description}>
+        <Section title={tr(block.title)} description={tr(block.description)}>
           {block.items.length ? (
             <div className="grid gap-3">
               {block.items.map((item) => {
@@ -443,8 +450,8 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
                   <Panel className="space-y-2 transition-colors hover:border-primary/40">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="font-medium">{item.title}</p>
-                        {item.subtitle ? <p className="text-sm text-muted-foreground">{item.subtitle}</p> : null}
+                        <p className="font-medium">{tr(item.title)}</p>
+                        {item.subtitle ? <p className="text-sm text-muted-foreground">{tr(item.subtitle)}</p> : null}
                       </div>
                       <div className="flex items-center gap-2">
                         {item.risk ? <RiskBadge risk={item.risk} /> : null}
@@ -468,7 +475,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
             </div>
           ) : (
             <Panel variant="muted" className="text-sm text-muted-foreground">
-              {block.emptyLabel ?? "Nothing here yet."}
+              {tr(block.emptyLabel) ?? tr("Nothing here yet.")}
             </Panel>
           )}
         </Section>
@@ -476,17 +483,17 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "table":
       return (
-        <Section title={block.title} description={block.description}>
-          <DataTable columns={block.columns} rows={block.rows} emptyLabel={block.emptyLabel ?? "Nothing here yet."} />
+        <Section title={tr(block.title)} description={tr(block.description)}>
+          <DataTable columns={block.columns} rows={block.rows} emptyLabel={tr(block.emptyLabel) ?? tr("Nothing here yet.")} />
         </Section>
       );
 
     case "bars":
       return (
-        <Section title={block.title} description={block.description}>
+        <Section title={tr(block.title)} description={tr(block.description)}>
           <Panel className="space-y-4">
             {block.items.map((item) => (
-              <MetricBar key={item.label} label={item.label} value={item.value} max={item.max} hint={item.hint} />
+              <MetricBar key={item.label} label={tr(item.label)} value={item.value} max={item.max} hint={tr(item.hint)} />
             ))}
           </Panel>
         </Section>
@@ -494,13 +501,13 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "timeline":
       return (
-        <Section title={block.title}>
+        <Section title={tr(block.title)}>
           <Panel>
             <ol className="relative space-y-4 ps-5">
               {block.items.map((item) => (
                 <li key={item.id} className="relative">
                   <span className="absolute -start-5 top-1.5 size-2 rounded-full bg-primary" aria-hidden />
-                  <p className="text-sm font-medium">{item.title}</p>
+                  <p className="text-sm font-medium">{tr(item.title)}</p>
                   <p className="text-xs text-muted-foreground">
                     {item.at} — {item.detail}
                   </p>
@@ -513,7 +520,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "ai":
       return (
-        <AIPanel title={block.title}>
+        <AIPanel title={tr(block.title)}>
           <p className="text-sm">{block.summary}</p>
           <Bullets items={block.points} />
         </AIPanel>
@@ -521,7 +528,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "notes":
       return (
-        <Section title={block.title}>
+        <Section title={tr(block.title)}>
           <Panel>
             <Bullets items={block.items} />
           </Panel>
@@ -532,17 +539,17 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
       // Without a handler that calls the server, a button here could only pretend to work.
       if (!onAction) return null;
       return (
-        <Section title={block.title} description={block.description}>
+        <Section title={tr(block.title)} description={tr(block.description)}>
           <Panel className="flex flex-wrap gap-3">
             {block.items.map((action) => (
               <ConfirmAction
                 key={action.id}
-                trigger={<Button variant="outline">{action.label}</Button>}
-                title={action.title}
-                description={action.description}
+                trigger={<Button variant="outline">{tr(action.label)}</Button>}
+                title={tr(action.title)}
+                description={tr(action.description)}
                 details={action.details}
-                acknowledgement={action.acknowledgement}
-                confirmLabel={action.confirmLabel}
+                acknowledgement={tr(action.acknowledgement)}
+                confirmLabel={tr(action.confirmLabel)}
                 onConfirm={() => onAction(action.id)}
               />
             ))}
@@ -552,7 +559,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "kanban":
       return (
-        <Section title={block.title}>
+        <Section title={tr(block.title)}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {block.columns.map((column) => (
               <Panel key={column.name} className="space-y-3">
@@ -562,15 +569,15 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
                 </div>
                 {column.cards.map((card) => (
                   <div key={card.id} className="space-y-1 rounded-lg border border-border bg-background p-3">
-                    <p className="text-sm font-medium">{card.title}</p>
+                    <p className="text-sm font-medium">{tr(card.title)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {card.assignee} · due {card.due}
+                      {card.assignee}{" · "}{tr("due")}{" "}{card.due}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       <StatusPill status={card.priority} />
                       {card.dependsOn ? (
                         <Badge variant="outline" className="text-[10px]">
-                          depends on {card.dependsOn}
+                          {tr("depends on")}{" "}{card.dependsOn}
                         </Badge>
                       ) : null}
                     </div>
@@ -584,12 +591,12 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
 
     case "integrations":
       return (
-        <Section title={block.title} description={block.description}>
+        <Section title={tr(block.title)} description={tr(block.description)}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {block.items.map((integration) => (
               <Panel key={integration.id} className="space-y-2">
                 <p className="font-medium">{integration.name}</p>
-                <p className="text-sm text-muted-foreground">{integration.description}</p>
+                <p className="text-sm text-muted-foreground">{tr(integration.description)}</p>
                 <StatusPill status={integration.status} />
               </Panel>
             ))}

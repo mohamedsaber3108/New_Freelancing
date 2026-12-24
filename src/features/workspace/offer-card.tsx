@@ -14,7 +14,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import type { OfferPayload } from "@/types/platform";
 
 export function OfferCard({ messageId, offer, mine }: { messageId: string; offer: OfferPayload; mine: boolean }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const w = wsFor(locale);
   const [status, setStatus] = useState(offer.status);
   const [contractId, setContractId] = useState(offer.contractId);
@@ -26,9 +26,9 @@ export function OfferCard({ messageId, offer, mine }: { messageId: string; offer
     <div className="mt-3 space-y-2 rounded-lg border border-border p-3 text-sm" role="group" aria-label={w.offer}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">
-          {w.offer}: {offer.title}
+          {w.offer}: {tr(offer.title)}
         </p>
-        <Badge variant="outline">{label}</Badge>
+        <Badge variant="outline">{tr(label)}</Badge>
       </div>
       <p className="text-muted-foreground">{offer.scope}</p>
       <ul className="list-disc ps-5">

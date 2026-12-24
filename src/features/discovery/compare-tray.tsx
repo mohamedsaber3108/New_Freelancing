@@ -81,9 +81,9 @@ export function ComparisonTable({ items }: { items: DiscoveryItem[] }) {
             </th>
             {items.map((item) => (
               <th key={item.id} className="p-2 text-start align-bottom">
-                <span className="block font-semibold">{item.title}</span>
+                <span className="block font-semibold">{tr(item.title)}</span>
                 <span className="block text-xs font-normal text-muted-foreground">
-                  {item.subtitle}
+                  {tr(item.subtitle)}
                 </span>
               </th>
             ))}
@@ -130,7 +130,7 @@ export function CompareTray() {
                 key={item.id}
                 className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs"
               >
-                {item.title}
+                {tr(item.title)}
                 <button
                   type="button"
                   className="focus-ring rounded-full"

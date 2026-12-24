@@ -13,10 +13,12 @@ import {
 } from "@/components/ui/breadcrumb";
 import { ChevronRight } from "lucide-react";
 import { Fragment } from "react";
+import { useTr } from "@/i18n/provider";
 
 export type Crumb = { label: string; href?: string };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const tr = useTr();
   return (
     <Breadcrumb>
       <BreadcrumbList>
@@ -29,9 +31,9 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
             <Fragment key={`${item.label}-${index}`}>
               <BreadcrumbItem>
                 {isLink ? (
-                  <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
+                  <BreadcrumbLink href={item.href}>{tr(item.label)}</BreadcrumbLink>
                 ) : (
-                  <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                  <BreadcrumbPage>{tr(item.label)}</BreadcrumbPage>
                 )}
               </BreadcrumbItem>
               {isLink ? (

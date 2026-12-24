@@ -4,6 +4,7 @@ import { Panel } from "@/design-system/primitives";
 import { BlockView, OrgShell } from "@/features/org/kit";
 import { useOrgSection } from "@/hooks/use-org";
 import type { OrgPersona } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 export function OrgSectionPage({
   persona,
@@ -18,10 +19,11 @@ export function OrgSectionPage({
   description: string;
   children?: React.ReactNode;
 }) {
+  const tr = useTr();
   const section = useOrgSection(persona, sectionKey);
 
   return (
-    <OrgShell persona={persona} title={title} description={description}>
+    <OrgShell persona={persona} title={tr(title)} description={tr(description)}>
       {children}
       <AsyncState query={section} skeleton={<GridSkeleton count={4} />}>
         {(data) => (
@@ -32,7 +34,7 @@ export function OrgSectionPage({
               ))
             ) : (
               <Panel variant="muted" className="text-sm text-muted-foreground">
-                Nothing to show here yet.
+                {tr("Nothing to show here yet.")}
               </Panel>
             )}
           </div>

@@ -34,6 +34,8 @@ import { ServiceCustomizer } from "@/features/offering/service-customizer";
 import { useServiceOffering } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
 import type { ServicePackage } from "@/types/offering";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/services/$slug")({
   validateSearch: validateLangSearch,
@@ -42,7 +44,7 @@ export const Route = createFileRoute("/services/$slug")({
   staleTime: CATALOG_STALE_MS,
   head: ({ loaderData }) =>
     catalogHead(loaderData, {
-      title: "Service — packages, scope and delivery",
+      title: headText("Service — packages, scope and delivery"),
       description: "A productised service with clear packages, add-ons, requirements, process, examples and reviews.",
     }),
   component: ServiceDetailPage,
@@ -60,6 +62,7 @@ const nav = [
 ];
 
 function ServiceDetailPage() {
+  const tr = useTr();
   const { slug } = Route.useParams();
   const query = useServiceOffering(slug);
   const [packageId, setPackageId] = useState<ServicePackage["id"]>("standard");
@@ -74,21 +77,21 @@ function ServiceDetailPage() {
                 <div className="space-y-5">
                   <Badge variant="secondary">{service.category}</Badge>
                   <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-                    {service.title}
+                    {tr(service.title)}
                   </h1>
                   <p className="max-w-2xl text-muted-foreground">{service.summary}</p>
                   <div className="flex flex-wrap items-center gap-3">
                     <Rating value={service.rating} count={service.reviewCount} />
                     <Badge variant="outline" className="text-[11px]">
                       <Clock className="size-3.5" aria-hidden />
-                      From {service.packages[0]?.deliveryDays ?? 7} days
+                      {tr("From")}{" "}{service.packages[0]?.deliveryDays ?? 7}{" "}{tr("days")}
                     </Badge>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button asChild size="lg">
-                      <a href="#configure">Configure and price it</a>
+                      <a href="#configure">{tr("Configure and price it")}</a>
                     </Button>
-                    <ContactActions label="Message the provider" />
+                    <ContactActions label={tr("Message the provider")} />
                     <AskAiButton
                       subject={service.title}
                       context={[
@@ -104,14 +107,14 @@ function ServiceDetailPage() {
                         key={item.id}
                         className="flex h-28 items-end rounded-xl border border-border bg-gradient-to-br from-primary/10 to-muted p-3 text-xs text-muted-foreground"
                       >
-                        {item.caption}
+                        {tr(item.caption)}
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <Panel padding="lg" className="h-fit space-y-4">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Provider</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Provider")}</p>
                   <div className="space-y-1">
                     <Link
                       to="/talent/$username"
@@ -120,14 +123,14 @@ function ServiceDetailPage() {
                     >
                       {service.provider.name}
                     </Link>
-                    <p className="text-sm text-muted-foreground">{service.provider.title}</p>
+                    <p className="text-sm text-muted-foreground">{tr(service.provider.title)}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <VerificationBadge level={service.provider.verification} />
                     <Rating value={service.provider.rating} count={service.provider.reviewCount} />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Typically responds in {service.provider.responseTime}.
+                    {tr("Typically responds in")}{" "}{service.provider.responseTime}.
                   </p>
                 </Panel>
               </div>
@@ -137,8 +140,8 @@ function ServiceDetailPage() {
 
             <DetailSection
               id="configure"
-              title="Build your scope"
-              description="Pick a package, adjust the quantity, timeline and add-ons. The price updates as you go."
+              title={tr("Build your scope")}
+              description={tr("Pick a package, adjust the quantity, timeline and add-ons. The price updates as you go.")}
             >
               <ServiceCustomizer
                 offering={service}
@@ -147,45 +150,45 @@ function ServiceDetailPage() {
               />
             </DetailSection>
 
-            <DetailSection id="included" title="What's included" muted>
+            <DetailSection id="included" title={tr("What's included")} muted>
               <div className="grid gap-6 md:grid-cols-2">
-                <List label="Deliverables" items={service.deliverables} />
+                <List label={tr("Deliverables")} items={service.deliverables} />
                 <div className="space-y-2">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Description</p>
-                  <p className="text-sm text-muted-foreground">{service.description}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Description")}</p>
+                  <p className="text-sm text-muted-foreground">{tr(service.description)}</p>
                 </div>
               </div>
             </DetailSection>
 
             <DetailSection
               id="requirements"
-              title="What the provider needs from you"
-              description="Missing inputs are the most common reason delivery slips."
+              title={tr("What the provider needs from you")}
+              description={tr("Missing inputs are the most common reason delivery slips.")}
             >
               <Panel padding="lg">
-                <List label="Before kickoff" items={service.requirements} />
+                <List label={tr("Before kickoff")} items={service.requirements} />
               </Panel>
             </DetailSection>
 
-            <DetailSection id="process" title="How delivery runs" muted>
+            <DetailSection id="process" title={tr("How delivery runs")} muted>
               <ol className="grid gap-4 md:grid-cols-2">
                 {service.process.map((step, index) => (
                   <li key={step.label}>
                     <Panel className="h-full space-y-2">
-                      <span className="text-xs font-semibold text-primary">Step {index + 1}</span>
-                      <p className="font-medium">{step.label}</p>
-                      <p className="text-sm text-muted-foreground">{step.body}</p>
+                      <span className="text-xs font-semibold text-primary">{tr("Step")}{" "}{index + 1}</span>
+                      <p className="font-medium">{tr(step.label)}</p>
+                      <p className="text-sm text-muted-foreground">{tr(step.body)}</p>
                     </Panel>
                   </li>
                 ))}
               </ol>
             </DetailSection>
 
-            <DetailSection id="examples" title="Past deliveries">
+            <DetailSection id="examples" title={tr("Past deliveries")}>
               <div className="grid gap-4 md:grid-cols-3">
                 {service.examples.map((example) => (
                   <Panel key={example.id} className="space-y-2">
-                    <p className="font-medium">{example.title}</p>
+                    <p className="font-medium">{tr(example.title)}</p>
                     <p className="inline-flex gap-2 text-sm text-success">
                       <Star className="mt-0.5 size-4 shrink-0" aria-hidden />
                       {example.result}
@@ -197,26 +200,26 @@ function ServiceDetailPage() {
 
             <DetailSection
               id="reviews"
-              title="Reviews"
-              description={`${service.reviewCount} verified buyers rated this service ${service.rating.toFixed(1)}.`}
+              title={tr("Reviews")}
+              description={`${service.reviewCount} ${tr("verified buyers rated this service")} ${service.rating.toFixed(1)}.`}
               muted
             >
               <ReviewList reviews={service.reviews} />
             </DetailSection>
 
-            <DetailSection id="faq" title="Questions buyers ask">
+            <DetailSection id="faq" title={tr("Questions buyers ask")}>
               <Accordion type="single" collapsible className="max-w-3xl">
                 {service.faq.map((entry, index) => (
                   <AccordionItem key={entry.question} value={`faq-${index}`}>
-                    <AccordionTrigger>{entry.question}</AccordionTrigger>
-                    <AccordionContent>{entry.answer}</AccordionContent>
+                    <AccordionTrigger>{tr(entry.question)}</AccordionTrigger>
+                    <AccordionContent>{tr(entry.answer)}</AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
             </DetailSection>
 
-            <DetailSection id="related" title="Related services" muted>
-              <SimilarRail title="Service" items={service.related} />
+            <DetailSection id="related" title={tr("Related services")} muted>
+              <SimilarRail title={tr("Service")} items={service.related} />
               <div className="mt-6">
                 <MetaRow
                   items={[

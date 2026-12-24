@@ -16,7 +16,7 @@ export function LegalPage({ docKey }: { docKey: keyof typeof legalDocuments }) {
 
   return (
     <PublicShell>
-      <PageHero eyebrow={tr("Legal")} title={title} body={intro} />
+      <PageHero eyebrow={tr("Legal")} title={tr(title)} body={intro} />
       <Section>
         {requiresLegalReview ? (
           <div
@@ -75,8 +75,8 @@ export function LegalPage({ docKey }: { docKey: keyof typeof legalDocuments }) {
                   key={section.heading}
                   id={section.heading.toLowerCase().replace(/\s+/g, "-")}
                 >
-                  <h2 className="text-xl font-semibold tracking-[-0.02em]">{heading}</h2>
-                  <p className="mt-3 leading-relaxed text-muted-foreground">{body}</p>
+                  <h2 className="text-xl font-semibold tracking-[-0.02em]">{tr(heading)}</h2>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{tr(body)}</p>
                 </section>
               );
             })}

@@ -11,6 +11,7 @@ import { Panel } from "@/design-system/primitives";
 import { ConfirmAction, FreelancerShell, Section } from "@/features/freelancer/kit";
 import { useFreelancerAgent } from "@/hooks/use-freelancer";
 import type { AgentMessage } from "@/types/freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/ai-agent")({
   head: () =>
@@ -30,6 +31,7 @@ const prompts = [
 ];
 
 function AgentPage() {
+  const tr = useTr();
   const ask = useFreelancerAgent();
   const [messages, setMessages] = useState<AgentMessage[]>([]);
   const [prompt, setPrompt] = useState("");
@@ -50,15 +52,15 @@ function AgentPage() {
 
   return (
     <FreelancerShell
-      title="AI agent"
-      description="It knows your pipeline, capacity and rates. Every high-impact action still needs your approval."
+      title={tr("AI agent")}
+      description={tr("It knows your pipeline, capacity and rates. Every high-impact action still needs your approval.")}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="space-y-4">
           <Panel className="min-h-64 space-y-4">
             {messages.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Ask anything about your work. Nothing is sent to a client without your confirmation.
+                {tr("Ask anything about your work. Nothing is sent to a client without your confirmation.")}
               </p>
             ) : null}
 
@@ -80,17 +82,17 @@ function AgentPage() {
                           key={action.id}
                           trigger={
                             <Button size="sm" variant="outline">
-                              {action.title}
+                              {tr(action.title)}
                             </Button>
                           }
-                          title={action.title}
+                          title={tr(action.title)}
                           description={action.rationale}
                           details={[
                             { label: "Type", value: action.kind.replace(/_/g, " ") },
                             { label: "Impact", value: action.impact },
                           ]}
-                          acknowledgement="I have read what this does and I approve it."
-                          confirmLabel="Approve action"
+                          acknowledgement={tr("I have read what this does and I approve it.")}
+                          confirmLabel={tr("Approve action")}
                           onConfirm={() => undefined}
                         />
                       ))}
@@ -100,34 +102,34 @@ function AgentPage() {
               </div>
             ))}
 
-            {ask.isPending ? <p className="text-sm text-muted-foreground">Thinking…</p> : null}
+            {ask.isPending ? <p className="text-sm text-muted-foreground">{tr("Thinking…")}</p> : null}
             {ask.isError ? (
               <p className="text-sm text-error">
-                The assistant could not answer.{" "}
+                {tr("The assistant could not answer.")}{" "}
                 <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => ask.reset()}>
-                  Try again
+                  {tr("Try again")}
                 </Button>
               </p>
             ) : null}
           </Panel>
 
           <Panel className="space-y-3">
-            <Label htmlFor="agent-prompt">Ask the agent</Label>
+            <Label htmlFor="agent-prompt">{tr("Ask the agent")}</Label>
             <Textarea
               id="agent-prompt"
               rows={3}
               value={prompt}
-              placeholder="Should I raise my rate for the next contract?"
+              placeholder={tr("Should I raise my rate for the next contract?")}
               onChange={(event) => setPrompt(event.target.value)}
             />
             <Button onClick={() => send(prompt)} disabled={ask.isPending || prompt.trim().length === 0}>
               <Send className="size-4" aria-hidden />
-              Send
+              {tr("Send")}
             </Button>
           </Panel>
         </div>
 
-        <Section title="Starting points">
+        <Section title={tr("Starting points")}>
           <div className="flex flex-col gap-2">
             {prompts.map((item) => (
               <Button key={item} variant="outline" size="sm" className="h-auto justify-start py-2 text-start" onClick={() => send(item)}>
@@ -135,7 +137,7 @@ function AgentPage() {
               </Button>
             ))}
             <Badge variant="outline" className="mt-2 justify-center">
-              Mock responses in this build
+              {tr("Mock responses in this build")}
             </Badge>
           </div>
         </Section>

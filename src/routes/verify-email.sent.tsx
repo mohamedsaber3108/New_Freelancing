@@ -6,14 +6,16 @@ import { AuthShell } from "@/features/auth/auth-shell";
 import { FormError, FormSuccess } from "@/features/auth/form-parts";
 import { useResendVerification, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/verify-email/sent")({
   head: () => ({
     meta: [
-      { title: "Confirm your email — USAM" },
-      { name: "description", content: "We sent a confirmation link to your inbox. Confirm your email to activate your workspace." },
-      { property: "og:title", content: "Confirm your email — USAM" },
-      { property: "og:description", content: "Confirm your email to activate your workspace." },
+      { title: headText("Confirm your email — USAM") },
+      { name: "description", content: headText("We sent a confirmation link to your inbox. Confirm your email to activate your workspace.") },
+      { property: "og:title", content: headText("Confirm your email — USAM") },
+      { property: "og:description", content: headText("Confirm your email to activate your workspace.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -22,6 +24,7 @@ export const Route = createFileRoute("/verify-email/sent")({
 });
 
 function VerifySentPage() {
+  const tr = useTr();
   const email = useAuthStore((s) => s.user?.email ?? "your inbox");
   const resend = useResendVerification();
   const { error, capture, reset } = useServerErrors();
@@ -37,37 +40,37 @@ function VerifySentPage() {
 
   return (
     <AuthShell
-      title="Confirm your email"
-      subtitle={`We sent a confirmation link to ${email}. It stays valid for 24 hours.`}
+      title={tr("Confirm your email")}
+      subtitle={`${tr("We sent a confirmation link to")} ${email}. ${tr("It stays valid for 24 hours.")}`}
     >
       <div className="space-y-5">
         <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
           <MailCheck className="mt-0.5 size-5 text-primary" aria-hidden />
           <p className="text-sm text-muted-foreground">
-            Open the link on any device. Until then you can browse, but contracts and funding stay locked.
+            {tr("Open the link on any device. Until then you can browse, but contracts and funding stay locked.")}
           </p>
         </div>
 
         <FormError error={error} />
         {resend.isSuccess && !error ? (
-          <FormSuccess title="Link sent again" body="Give it a minute, then check spam." />
+          <FormSuccess title={tr("Link sent again")} body={tr("Give it a minute, then check spam.")} />
         ) : null}
 
         <div className="flex flex-wrap gap-3">
           <Button onClick={() => void onResend()} disabled={resend.isPending}>
-            {resend.isPending ? "Sending…" : "Resend link"}
+            {resend.isPending ? tr("Sending…") : tr("Resend link")}
           </Button>
           <Button asChild variant="outline">
             <Link to="/verify-email" search={{ token: "demo" }}>
-              Open the demo link
+              {tr("Open the demo link")}
             </Link>
           </Button>
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Wrong address?{" "}
+          {tr("Wrong address?")}{" "}
           <Link to="/register" className="text-primary underline-offset-4 hover:underline">
-            Start again
+            {tr("Start again")}
           </Link>
           .
         </p>

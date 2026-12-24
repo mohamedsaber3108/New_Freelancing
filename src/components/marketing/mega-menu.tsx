@@ -123,7 +123,7 @@ export function MegaMenu() {
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={tr("Primary")}
       className="hidden lg:block"
       onMouseLeave={() => schedule(null)}
       onKeyDown={(e) => {

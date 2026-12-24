@@ -24,6 +24,7 @@ import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { useDiscoveryStore } from "@/stores/discovery-store";
 import type { DiscoveryItem, ResultView } from "@/types/discovery";
+import { useTr } from "@/i18n/provider";
 
 const ctaFor: Record<DiscoveryItem["kind"], string> = {
   talent: "View profile",
@@ -34,6 +35,7 @@ const ctaFor: Record<DiscoveryItem["kind"], string> = {
 };
 
 function ItemActions({ item }: { item: DiscoveryItem }) {
+  const tr = useTr();
   const saved = useDiscoveryStore((s) => s.saved.some((entry) => entry.id === item.id));
   const comparing = useDiscoveryStore((s) => s.compare.some((entry) => entry.id === item.id));
   const toggleSave = useDiscoveryStore((s) => s.toggleSave);
@@ -46,7 +48,7 @@ function ItemActions({ item }: { item: DiscoveryItem }) {
         size="icon"
         variant="ghost"
         aria-pressed={saved}
-        aria-label={saved ? `Remove ${item.title} from saved` : `Save ${item.title}`}
+        aria-label={saved ? `${tr("Remove")} ${item.title} ${tr("from saved")}` : `${tr("Save")} ${item.title}`}
         onClick={() => toggleSave(item)}
       >
         {saved ? (
@@ -61,7 +63,7 @@ function ItemActions({ item }: { item: DiscoveryItem }) {
         variant="ghost"
         aria-pressed={comparing}
         aria-label={
-          comparing ? `Remove ${item.title} from compare` : `Add ${item.title} to compare`
+          comparing ? `${tr("Remove")} ${item.title} ${tr("from compare")}` : `${tr("Add")} ${item.title} ${tr("to compare")}`
         }
         onClick={() => toggleCompare(item)}
       >
@@ -72,6 +74,7 @@ function ItemActions({ item }: { item: DiscoveryItem }) {
 }
 
 function KindDetail({ item }: { item: DiscoveryItem }) {
+  const tr = useTr();
   if (item.talent) {
     return (
       <div className="space-y-2 text-xs text-muted-foreground">
@@ -80,8 +83,8 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
             <MapPin className="size-3.5" aria-hidden />
             {item.facets.location}
           </span>
-          <span>{item.facets.experienceYears} yrs</span>
-          <span>{item.talent.completedProjects} projects</span>
+          <span>{item.facets.experienceYears}{" "}{tr("yrs")}</span>
+          <span>{item.talent.completedProjects}{" "}{tr("projects")}</span>
           <span>{item.facets.languages.join(", ")}</span>
         </div>
         <CapacityIndicator pct={item.talent.capacityPct} />
@@ -105,7 +108,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
   if (item.solution) {
     return (
       <div className="space-y-2 text-xs text-muted-foreground">
-        <p className="text-foreground">Problem: {item.solution.problem}</p>
+        <p className="text-foreground">{tr("Problem")}{": "}{item.solution.problem}</p>
         <div className="flex flex-wrap gap-1.5">
           {item.solution.capabilities.slice(0, 4).map((cap) => (
             <Badge key={cap} variant="outline" className="text-[11px]">
@@ -114,8 +117,8 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
           ))}
         </div>
         <p>
-          {item.solution.teamRoles.join(" · ")} · {item.solution.timelineWeeks} weeks ·{" "}
-          {item.solution.risk} risk
+          {item.solution.teamRoles.join(" · ")} · {item.solution.timelineWeeks}{" "}{tr("weeks")}{" ·"}{" "}
+          {item.solution.risk}{" "}{tr("risk")}
         </p>
       </div>
     );
@@ -126,7 +129,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1">
             <Users className="size-3.5" aria-hidden />
-            {item.facets.teamSize} people
+            {item.facets.teamSize}{" "}{tr("people")}
           </span>
           <div className="flex -space-x-2 rtl:space-x-reverse">
             {item.team.members.slice(0, 5).map((member, index) => (
@@ -138,7 +141,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
         </div>
         <p>{item.team.members.map((m) => m.role).join(" · ")}</p>
         <CapacityIndicator pct={item.team.capacityPct} />
-        <p>Past work: {item.team.pastWork.join(", ")}</p>
+        <p>{tr("Past work")}{": "}{item.team.pastWork.join(", ")}</p>
       </div>
     );
   }
@@ -147,7 +150,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
       <div className="space-y-1 text-xs text-muted-foreground">
         <p className="text-foreground">{item.expert.specialty}</p>
         <p>
-          {item.facets.experienceYears} years · {item.expert.responseTime}
+          {item.facets.experienceYears}{" "}{tr("years")}{" · "}{item.expert.responseTime}
         </p>
       </div>
     );
@@ -156,6 +159,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
 }
 
 export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view: ResultView }) {
+  const tr = useTr();
   if (view === "compact") {
     return (
       <Card className="flex items-center gap-3 border-border px-4 py-3 shadow-none">
@@ -164,10 +168,10 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
         </Avatar>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 truncate text-sm font-medium">
-            {item.title}
+            {tr(item.title)}
             {item.promoted ? <PromotedBadge /> : null}
           </p>
-          <p className="truncate text-xs text-muted-foreground">{item.subtitle}</p>
+          <p className="truncate text-xs text-muted-foreground">{tr(item.subtitle)}</p>
         </div>
         <div className="hidden items-center gap-3 sm:flex">
           <Rating value={item.rating} count={item.reviewCount} />
@@ -195,9 +199,9 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h3 className="truncate text-base font-semibold tracking-[-0.01em]">
-                  {item.title}
+                  {tr(item.title)}
                 </h3>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{item.subtitle}</p>
+                <p className="line-clamp-2 text-sm text-muted-foreground">{tr(item.subtitle)}</p>
               </div>
               <ItemActions item={item} />
             </div>
@@ -247,6 +251,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
 }
 
 function DetailLink({ item, label }: { item: DiscoveryItem; label: string }) {
+  const tr = useTr();
   const slug = slugForItem(item);
   const button = (child: ReactNode) => (
     <Button asChild className="w-full">
@@ -257,31 +262,31 @@ function DetailLink({ item, label }: { item: DiscoveryItem; label: string }) {
     case "talent":
       return button(
         <Link to="/talent/$username" params={{ username: slug }}>
-          {label}
+          {tr(label)}
         </Link>,
       );
     case "service":
       return button(
         <Link to="/services/$slug" params={{ slug }}>
-          {label}
+          {tr(label)}
         </Link>,
       );
     case "solution":
       return button(
         <Link to="/solutions/$slug" params={{ slug }}>
-          {label}
+          {tr(label)}
         </Link>,
       );
     case "team":
       return button(
         <Link to="/teams/$teamId" params={{ teamId: slug }}>
-          {label}
+          {tr(label)}
         </Link>,
       );
     case "expert":
       return button(
         <Link to="/experts/$expertId" params={{ expertId: slug }}>
-          {label}
+          {tr(label)}
         </Link>,
       );
   }

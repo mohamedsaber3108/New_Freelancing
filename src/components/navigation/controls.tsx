@@ -32,6 +32,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
+import { useTr } from "@/i18n/provider";
 
 export { LocaleToggle, ThemeToggle } from "./toggles";
 
@@ -55,7 +56,7 @@ export function CommandTrigger() {
 }
 
 export function NotificationCenter() {
-  const { t, formatDate } = useI18n();
+  const { tr, t, formatDate } = useI18n();
   const query = useNotifications();
   const unread = query.data?.results.filter((n) => !n.read).length ?? 0;
 
@@ -77,7 +78,7 @@ export function NotificationCenter() {
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <p className="text-sm font-semibold">{t("common.notifications")}</p>
-          <Badge variant="secondary">{unread} new</Badge>
+          <Badge variant="secondary">{unread}{" "}{tr("new")}</Badge>
         </div>
         <ScrollArea className="max-h-80">
           <div className="p-2">
@@ -96,8 +97,8 @@ export function NotificationCenter() {
                         n.read ? "opacity-70" : "bg-muted/50",
                       )}
                     >
-                      <p className="font-medium">{n.title}</p>
-                      <p className="text-xs text-muted-foreground">{n.body}</p>
+                      <p className="font-medium">{tr(n.title)}</p>
+                      <p className="text-xs text-muted-foreground">{tr(n.body)}</p>
                       <p className="pt-1 text-[11px] text-muted-foreground">{formatDate(n.at)}</p>
                     </li>
                   ))}
@@ -122,6 +123,7 @@ const roleLabels: Record<Role, string> = {
 };
 
 export function WorkspaceSwitcher() {
+  const tr = useTr();
   const user = useAuthStore((s) => s.user);
   const switchRole = useAuthStore((s) => s.switchRole);
 
@@ -131,13 +133,13 @@ export function WorkspaceSwitcher() {
         <Button variant="outline" size="sm" className="justify-between gap-2">
           <span className="inline-flex items-center gap-2">
             <Building className="size-4" aria-hidden />
-            {user ? roleLabels[user.role] : "Workspace"}
+            {user ? roleLabels[user.role] : tr("Workspace")}
           </span>
           <ChevronsUpDown className="size-3.5" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">
-        <DropdownMenuLabel>Switch workspace / role</DropdownMenuLabel>
+        <DropdownMenuLabel>{tr("Switch workspace / role")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {(["individual_client", "freelancer", "business_owner", "enterprise_admin"] as Role[]).map(
           (role) => (

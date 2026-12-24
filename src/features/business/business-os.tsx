@@ -27,6 +27,7 @@ import { useI18n } from "@/i18n/provider";
 import { businessDownloads } from "@/services";
 import type { SpendGroup } from "@/types/business";
 import type { OrgPersona } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 /** Resolves the organization, then renders the page body for it. */
 function WithOrg({
@@ -84,11 +85,12 @@ async function download(path: string, filename: string, onFail: () => void) {
 
 // ── Approvals ─────────────────────────────────────────────────────────────────────────────
 export function ApprovalsPage({ persona }: { persona: OrgPersona }) {
+  const tr = useTr();
   return (
     <WithOrg
       persona={persona}
-      title="Approvals"
-      description="Payments above a limit wait here until a person with the right role decides."
+      title={tr("Approvals")}
+      description={tr("Payments above a limit wait here until a person with the right role decides.")}
     >
       {(org) => (
         <div className="space-y-8">
@@ -285,11 +287,12 @@ function PolicyEditor({ org }: { org: string }) {
 
 // ── Spend: budgets, analytics, consolidated invoice ───────────────────────────────────────
 export function SpendPage({ persona }: { persona: OrgPersona }) {
+  const tr = useTr();
   return (
     <WithOrg
       persona={persona}
-      title="Spend"
-      description="Budgets, money spent and the monthly invoice summary, from funded milestones."
+      title={tr("Spend")}
+      description={tr("Budgets, money spent and the monthly invoice summary, from funded milestones.")}
     >
       {(org) => (
         <div className="space-y-8">
@@ -458,10 +461,10 @@ function SpendBreakdown({ org }: { org: string }) {
       <AsyncState query={spend} skeleton={<CardSkeleton rows={2} />}>
         {(data) => (
           <div className="grid gap-3 md:grid-cols-2">
-            <Groups title="By month" rows={data.byMonth} />
-            <Groups title="By provider" rows={data.byProvider} />
-            <Groups title="By category" rows={data.byCategory} />
-            <Groups title="By project" rows={data.byProject} />
+            <Groups title={tr("By month")} rows={data.byMonth} />
+            <Groups title={tr("By provider")} rows={data.byProvider} />
+            <Groups title={tr("By category")} rows={data.byCategory} />
+            <Groups title={tr("By project")} rows={data.byProject} />
             <p className="text-xs text-muted-foreground md:col-span-2">
               {tr("Spend by team is not shown: projects are not linked to teams yet.")}
             </p>
@@ -548,11 +551,12 @@ function MonthlyInvoice({ org }: { org: string }) {
 
 // ── Private talent pool ───────────────────────────────────────────────────────────────────
 export function PrivatePoolPage({ persona }: { persona: OrgPersona }) {
+  const tr = useTr();
   return (
     <WithOrg
       persona={persona}
-      title="Private talent pool"
-      description="Providers your organization prefers. Search shows them first."
+      title={tr("Private talent pool")}
+      description={tr("Providers your organization prefers. Search shows them first.")}
     >
       {(org) => <PoolBody org={org} />}
     </WithOrg>

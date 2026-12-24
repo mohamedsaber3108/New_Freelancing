@@ -87,7 +87,7 @@ function Taking({ attempt, onDone }: { attempt: AttemptView; onDone: (r: Attempt
               </legend>
               {q.type === "short" ? (
                 <Input
-                  aria-label={body}
+                  aria-label={tr(body)}
                   value={(answers[q.id] as string) ?? ""}
                   maxLength={2000}
                   onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}

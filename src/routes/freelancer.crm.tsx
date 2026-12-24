@@ -8,6 +8,7 @@ import { Panel, StatCard } from "@/design-system/primitives";
 import { LeadControls, NewLeadForm } from "@/features/freelancer/crm-forms";
 import { Bullets, FreelancerShell, Section, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerClients, useInvoices, useFreelancerProjects, useLeads } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/crm")({
   head: () =>
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/freelancer/crm")({
 const stages = ["new", "qualified", "proposal", "negotiation", "won", "lost"] as const;
 
 function CrmPage() {
+  const tr = useTr();
   const leads = useLeads();
   const clients = useFreelancerClients();
   const projects = useFreelancerProjects();
@@ -28,11 +30,11 @@ function CrmPage() {
 
   return (
     <FreelancerShell
-      title="CRM"
-      description="Your pipeline from first conversation to paid invoice."
+      title={tr("CRM")}
+      description={tr("Your pipeline from first conversation to paid invoice.")}
       actions={
         <Button asChild size="sm" variant="outline">
-          <Link to="/freelancer/clients">Client list</Link>
+          <Link to="/freelancer/clients">{tr("Client list")}</Link>
         </Button>
       }
     >
@@ -40,21 +42,21 @@ function CrmPage() {
         <AsyncState query={leads} skeleton={<GridSkeleton count={1} />}>
           {(data) => (
             <StatCard
-              label="Open leads"
+              label={tr("Open leads")}
               value={`${data.results.filter((lead) => !["won", "lost"].includes(lead.stage)).length}`}
             />
           )}
         </AsyncState>
         <AsyncState query={clients} skeleton={<GridSkeleton count={1} />}>
-          {(data) => <StatCard label="Clients" value={`${data.results.length}`} />}
+          {(data) => <StatCard label={tr("Clients")} value={`${data.results.length}`} />}
         </AsyncState>
         <AsyncState query={projects} skeleton={<GridSkeleton count={1} />}>
-          {(data) => <StatCard label="Active projects" value={`${data.results.length}`} />}
+          {(data) => <StatCard label={tr("Active projects")} value={`${data.results.length}`} />}
         </AsyncState>
         <AsyncState query={invoices} skeleton={<GridSkeleton count={1} />}>
           {(data) => (
             <StatCard
-              label="Awaiting payment"
+              label={tr("Awaiting payment")}
               value={<MoneyAmount amount={data.results.filter((inv) => inv.status !== "paid").reduce((sum, inv) => sum + inv.amount, 0)} currency="USD" maximumFractionDigits={0} />}
               tone="warning"
             />
@@ -64,7 +66,7 @@ function CrmPage() {
 
       <NewLeadForm />
 
-      <Section title="Pipeline" description="Drag-free and honest: every lead has one next step.">
+      <Section title={tr("Pipeline")} description={tr("Drag-free and honest: every lead has one next step.")}>
         <AsyncState
           query={leads}
           skeleton={<GridSkeleton count={3} />}
@@ -82,7 +84,7 @@ function CrmPage() {
                     </div>
                     {items.length === 0 ? (
                       <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
-                        Nothing here.
+                        {tr("Nothing here.")}
                       </p>
                     ) : (
                       items.map((lead) => (
@@ -91,7 +93,7 @@ function CrmPage() {
                           <p className="text-xs text-muted-foreground">{lead.company}</p>
                           <p className="text-sm font-semibold"><MoneyAmount amount={lead.value} currency={"USD"} maximumFractionDigits={0} /></p>
                           <p className="text-xs text-muted-foreground">
-                            Next: {lead.nextStep} · {lead.nextStepAt}
+                            {tr("Next")}{": "}{lead.nextStep} · {lead.nextStepAt}
                           </p>
                           <Bullets items={lead.notes.slice(-2)} />
                           <LeadControls lead={lead} />
@@ -106,7 +108,7 @@ function CrmPage() {
         </AsyncState>
       </Section>
 
-      <Section title="Follow-ups due" description="Sorted by what goes cold first.">
+      <Section title={tr("Follow-ups due")} description={tr("Sorted by what goes cold first.")}>
         <AsyncState query={leads} skeleton={<GridSkeleton count={2} />}>
           {(data) => (
             <Panel>
@@ -125,7 +127,7 @@ function CrmPage() {
         </AsyncState>
       </Section>
 
-      <Section title="Invoices and payment status">
+      <Section title={tr("Invoices and payment status")}>
         <AsyncState query={invoices} skeleton={<GridSkeleton count={2} />}>
           {(data) => (
             <Panel>
@@ -135,7 +137,7 @@ function CrmPage() {
                     <span className="font-medium">{invoice.number}</span>
                     <span className="text-muted-foreground">{invoice.client}</span>
                     <span><MoneyAmount amount={invoice.amount} currency={invoice.currency} maximumFractionDigits={0} /></span>
-                    <span className="text-muted-foreground">Due {invoice.dueAt}</span>
+                    <span className="text-muted-foreground">{tr("Due")}{" "}{invoice.dueAt}</span>
                     <StatusPill status={invoice.status} />
                   </li>
                 ))}

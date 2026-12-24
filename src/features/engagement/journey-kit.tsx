@@ -21,6 +21,7 @@ import {
 import { useI18n } from "@/i18n/provider";
 import { JOURNEY_STEPS } from "@/stores/engagement-store";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/i18n/provider";
 
 export { money };
 
@@ -39,6 +40,7 @@ export function JourneyPage({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const tr = useTr();
   return (
     <PublicShell>
       <div className="border-b border-border bg-muted/30 py-6">
@@ -51,9 +53,9 @@ export function JourneyPage({
           <div className="space-y-8">
             <SectionHeading
               titleAs="h1"
-              eyebrow={eyebrow}
-              title={title}
-              description={description}
+              eyebrow={tr(eyebrow)}
+              title={tr(title)}
+              description={tr(description)}
               {...(action ? { action } : {})}
             />
             {children}
@@ -76,16 +78,17 @@ export function StepGate({
   to: "/discover" | "/discover/matches" | "/discover/shortlist" | "/discover/proposal" | "/discover/contract";
   cta: string;
 }) {
+  const tr = useTr();
   return (
     <Panel variant="outline" padding="lg" className="space-y-3 text-center">
       <AlertTriangle className="mx-auto size-6 text-warning" aria-hidden />
       <Text as="h3" token="h4">
-        {title}
+        {tr(title)}
       </Text>
-      <Text className="mx-auto max-w-md text-sm text-muted-foreground">{body}</Text>
+      <Text className="mx-auto max-w-md text-sm text-muted-foreground">{tr(body)}</Text>
       <Button asChild>
         <Link to={to}>
-          {cta} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+          {tr(cta)} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
         </Link>
       </Button>
     </Panel>
@@ -93,9 +96,10 @@ export function StepGate({
 }
 
 export function KeyValue({ label, value }: { label: string; value: ReactNode }) {
+  const tr = useTr();
   return (
     <div className="space-y-1">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{tr(label)}</p>
       <div className="text-sm text-foreground">{value}</div>
     </div>
   );
@@ -145,6 +149,7 @@ export function ConfirmAction({
   onConfirm: () => void;
   tone?: "primary" | "destructive";
 }) {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   const [checked, setChecked] = useState(false);
 
@@ -162,13 +167,13 @@ export function ConfirmAction({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            <DialogTitle>{tr(title)}</DialogTitle>
+            <DialogDescription>{tr(description)}</DialogDescription>
           </DialogHeader>
           <dl className="space-y-2 rounded-lg border border-border bg-muted/40 p-4">
             {details.map((detail) => (
               <div key={detail.label} className="flex items-start justify-between gap-6 text-sm">
-                <dt className="text-muted-foreground">{detail.label}</dt>
+                <dt className="text-muted-foreground">{tr(detail.label)}</dt>
                 <dd className="text-end font-medium">{detail.value}</dd>
               </div>
             ))}
@@ -177,9 +182,9 @@ export function ConfirmAction({
             <Checkbox
               checked={checked}
               onCheckedChange={(value) => setChecked(value === true)}
-              aria-label={acknowledgement}
+              aria-label={tr(acknowledgement)}
             />
-            <span className="text-muted-foreground">{acknowledgement}</span>
+            <span className="text-muted-foreground">{tr(acknowledgement)}</span>
           </label>
           {error ? (
             <p role="alert" className="text-sm text-error">
@@ -188,14 +193,14 @@ export function ConfirmAction({
           ) : null}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button
               variant={tone === "destructive" ? "destructive" : "default"}
               disabled={!checked || pending}
               onClick={onConfirm}
             >
-              {pending ? "Processing…" : confirmLabel}
+              {pending ? tr("Processing…") : tr(confirmLabel)}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -12,6 +12,7 @@ import { Panel } from "@/design-system/primitives";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { AIMessage, AISuggestion, AISuggestionKind } from "@/types";
+import { useTr } from "@/i18n/provider";
 
 const kindConfig: Record<
   AISuggestionKind,
@@ -59,6 +60,7 @@ export function AISuggestionCard({
   suggestion: AISuggestion;
   onAccept?: ((id: string) => void) | undefined;
 }) {
+  const tr = useTr();
   const item = useMotionVariants(fadeUp);
   const needsApproval = suggestion.kind === "approval_required";
   return (
@@ -71,10 +73,10 @@ export function AISuggestionCard({
       >
         <div className="flex items-start justify-between gap-2">
           <AIKindBadge kind={suggestion.kind} />
-          <span className="text-xs text-muted-foreground">{suggestion.confidence}% confidence</span>
+          <span className="text-xs text-muted-foreground">{suggestion.confidence}{"% "}{tr("confidence")}</span>
         </div>
         <div className="space-y-1">
-          <p className="font-medium leading-snug">{suggestion.title}</p>
+          <p className="font-medium leading-snug">{tr(suggestion.title)}</p>
           <p className="text-sm text-muted-foreground">{suggestion.detail}</p>
         </div>
         <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
@@ -84,7 +86,7 @@ export function AISuggestionCard({
             variant={needsApproval ? "outline" : "default"}
             onClick={() => onAccept?.(suggestion.id)}
           >
-            {needsApproval ? "Review & approve" : "Apply"}
+            {needsApproval ? tr("Review & approve") : tr("Apply")}
             <Check className="size-4" aria-hidden />
           </Button>
         </div>
@@ -135,6 +137,7 @@ export function AIThinkingState() {
 }
 
 export function AIChatBubble({ message }: { message: AIMessage }) {
+  const tr = useTr();
   const isUser = message.role === "user";
   return (
     <div className={cn("flex gap-3", isUser && "flex-row-reverse")}>
@@ -142,7 +145,7 @@ export function AIChatBubble({ message }: { message: AIMessage }) {
         <AvatarFallback
           className={cn(isUser ? "bg-secondary" : "bg-gradient-brand text-primary-foreground")}
         >
-          {isUser ? "You" : <Bot className="size-4" aria-hidden />}
+          {isUser ? tr("You") : <Bot className="size-4" aria-hidden />}
         </AvatarFallback>
       </Avatar>
       <div
@@ -168,6 +171,7 @@ export function AIComposer({
   isPending?: boolean;
   placeholder?: string;
 }) {
+  const tr = useTr();
   const [value, setValue] = useState("");
 
   function handleSubmit(event: FormEvent) {
@@ -180,22 +184,22 @@ export function AIComposer({
   return (
     <form onSubmit={handleSubmit} className="space-y-2">
       <label htmlFor="ai-composer" className="sr-only">
-        Describe your problem
+        {tr("Describe your problem")}
       </label>
       <Textarea
         id="ai-composer"
         rows={3}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder={placeholder ?? "Describe the problem or goal in your own words…"}
+        placeholder={placeholder ?? tr("Describe the problem or goal in your own words…")}
         className="resize-none"
       />
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
-          AI drafts scope and pricing. You always approve before anything is committed.
+          {tr("AI drafts scope and pricing. You always approve before anything is committed.")}
         </p>
         <Button type="submit" size="sm" disabled={isPending || !value.trim()}>
-          {isPending ? "Analysing…" : "Send"}
+          {isPending ? tr("Analysing…") : tr("Send")}
           <CornerDownLeft className="size-4 rtl:-scale-x-100" aria-hidden />
         </Button>
       </div>

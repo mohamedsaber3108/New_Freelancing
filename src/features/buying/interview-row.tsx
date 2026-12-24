@@ -17,7 +17,7 @@ import { buyingService, type Interview } from "@/services/buying";
 import { interviewActions, interviewJoin, isHttps } from "./buying-logic";
 
 export function InterviewRow({ i }: { i: Interview }) {
-  const { locale, formatDate } = useI18n();
+  const { tr, locale, formatDate } = useI18n();
   const b = buyingFor(locale);
   const client = useQueryClient();
   const [link, setLink] = useState(i.link);
@@ -36,7 +36,7 @@ export function InterviewRow({ i }: { i: Interview }) {
         <p className="font-medium">
           {b.ivWith} <bdi dir="auto">{i.myRole === "client" ? i.providerName : i.clientName}</bdi>
         </p>
-        <Badge variant="secondary">{label}</Badge>
+        <Badge variant="secondary">{tr(label)}</Badge>
       </div>
       {i.note ? <p className="text-muted-foreground"><bdi dir="auto">{i.note}</bdi></p> : null}
       {i.status === "confirmed" && i.chosenStart ? (

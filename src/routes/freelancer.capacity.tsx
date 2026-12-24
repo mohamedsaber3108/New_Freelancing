@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Panel } from "@/design-system/primitives";
 import { AIPanel, Bullets, FreelancerShell, MetricBar, Section } from "@/features/freelancer/kit";
 import { useCapacity } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/capacity")({
   head: () =>
@@ -15,14 +16,15 @@ export const Route = createFileRoute("/freelancer/capacity")({
 });
 
 function CapacityPage() {
+  const tr = useTr();
   const capacity = useCapacity();
   return (
     <FreelancerShell
-      title="Capacity"
-      description="What you have already promised, week by week."
+      title={tr("Capacity")}
+      description={tr("What you have already promised, week by week.")}
       actions={
         <Button asChild size="sm" variant="outline">
-          <Link to="/freelancer/availability">Edit availability</Link>
+          <Link to="/freelancer/availability">{tr("Edit availability")}</Link>
         </Button>
       }
     >
@@ -32,27 +34,27 @@ function CapacityPage() {
             {data.overbooked ? (
               <Panel variant="muted" className="flex items-start gap-2 text-sm">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                You are overbooked. Something will slip unless you move a deadline or decline new work.
+                {tr("You are overbooked. Something will slip unless you move a deadline or decline new work.")}
               </Panel>
             ) : null}
 
-            <MetricBar label="Utilisation" value={data.utilisationPct} />
+            <MetricBar label={tr("Utilisation")} value={data.utilisationPct} />
 
-            <Section title="Current workload">
+            <Section title={tr("Current workload")}>
               <Panel>
                 <ul className="divide-y divide-border">
                   {data.workload.map((item) => (
                     <li key={item.project} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                       <span className="font-medium">{item.project}</span>
-                      <span className="text-muted-foreground">{item.hoursPerWeek}h per week</span>
-                      <span className="text-muted-foreground">until {item.until}</span>
+                      <span className="text-muted-foreground">{item.hoursPerWeek}{tr("h per week")}</span>
+                      <span className="text-muted-foreground">{tr("until")}{" "}{item.until}</span>
                     </li>
                   ))}
                 </ul>
               </Panel>
             </Section>
 
-            <Section title="Forecast" description="Committed hours against your capacity.">
+            <Section title={tr("Forecast")} description={tr("Committed hours against your capacity.")}>
               <Panel className="space-y-3">
                 {data.forecast.map((week) => (
                   <MetricBar
@@ -60,13 +62,13 @@ function CapacityPage() {
                     label={week.week}
                     value={week.committed}
                     max={week.capacity}
-                    hint={`${week.committed}h of ${week.capacity}h`}
+                    hint={`${week.committed}${tr("h of")} ${week.capacity}h`}
                   />
                 ))}
               </Panel>
             </Section>
 
-            <AIPanel title="Capacity advice">
+            <AIPanel title={tr("Capacity advice")}>
               <Bullets items={data.advice} />
             </AIPanel>
           </div>

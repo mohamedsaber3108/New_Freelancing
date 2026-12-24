@@ -9,6 +9,7 @@ import { Panel } from "@/design-system/primitives";
 import { DetailSection, List } from "@/features/offering/offering-kit";
 import { useConsultationOutcome } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/consultation-outcome/$reference")({
   head: () =>
@@ -29,6 +30,7 @@ const pathLink: Record<string, { label: string; to: "/talent" | "/services" | "/
 };
 
 function ConsultationOutcomePage() {
+  const tr = useTr();
   const { reference } = Route.useParams();
   const query = useConsultationOutcome(reference);
 
@@ -41,39 +43,39 @@ function ConsultationOutcomePage() {
               <div className="space-y-4">
                 <Badge variant="secondary">
                   <ClipboardList className="size-3.5" aria-hidden />
-                  Reference {outcome.reference}
+                  {tr("Reference")}{" "}{outcome.reference}
                 </Badge>
                 <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-                  Your consultation outcome
+                  {tr("Your consultation outcome")}
                 </h1>
                 <p className="max-w-2xl text-muted-foreground">{outcome.summary}</p>
               </div>
             </Section>
 
-            <DetailSection id="notes" title="Session notes">
+            <DetailSection id="notes" title={tr("Session notes")}>
               <Panel padding="lg">
-                <List label="What we established" items={outcome.notes} />
+                <List label={tr("What we established")} items={outcome.notes} />
               </Panel>
             </DetailSection>
 
-            <DetailSection id="recommendations" title="Recommendations" muted>
+            <DetailSection id="recommendations" title={tr("Recommendations")} muted>
               <div className="grid gap-4 md:grid-cols-2">
                 {outcome.recommendations.map((item) => (
                   <Panel key={item.id} className="space-y-2">
-                    <p className="font-medium">{item.label}</p>
-                    <p className="text-sm text-muted-foreground">{item.body}</p>
+                    <p className="font-medium">{tr(item.label)}</p>
+                    <p className="text-sm text-muted-foreground">{tr(item.body)}</p>
                   </Panel>
                 ))}
               </div>
             </DetailSection>
 
-            <DetailSection id="next-steps" title="Next steps">
+            <DetailSection id="next-steps" title={tr("Next steps")}>
               <div className="grid gap-4 md:grid-cols-3">
                 {outcome.nextSteps.map((step) => (
                   <Panel key={step.id} className="space-y-1.5">
-                    <p className="font-medium">{step.label}</p>
+                    <p className="font-medium">{tr(step.label)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {step.owner} · due {step.due}
+                      {step.owner}{" · "}{tr("due")}{" "}{step.due}
                     </p>
                   </Panel>
                 ))}
@@ -82,8 +84,8 @@ function ConsultationOutcomePage() {
 
             <DetailSection
               id="paths"
-              title="How you can proceed"
-              description="Same problem, different levels of ownership. Pick the one that matches your capacity."
+              title={tr("How you can proceed")}
+              description={tr("Same problem, different levels of ownership. Pick the one that matches your capacity.")}
               muted
             >
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -91,11 +93,11 @@ function ConsultationOutcomePage() {
                   const target = pathLink[option.id] ?? pathLink["expert"]!;
                   return (
                     <Panel key={option.id} className="flex h-full flex-col gap-3">
-                      <p className="font-medium">{option.label}</p>
-                      <p className="text-sm text-muted-foreground">{option.body}</p>
+                      <p className="font-medium">{tr(option.label)}</p>
+                      <p className="text-sm text-muted-foreground">{tr(option.body)}</p>
                       <Button asChild variant="outline" size="sm" className="mt-auto">
                         <Link to={target.to}>
-                          {option.cta}
+                          {tr(option.cta)}
                           <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                         </Link>
                       </Button>

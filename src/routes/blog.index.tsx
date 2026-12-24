@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { blogPosts } from "@/features/marketing/content";
 import { PublicShell } from "@/layouts/public-shell";
 import { Reveal } from "@/components/motion/reveal";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/blog/")({
   head: () =>
@@ -16,15 +17,16 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogIndexPage() {
+  const tr = useTr();
   return (
     <PublicShell>
       <PageHero
-        eyebrow="Blog"
-        title="Writing on problem-first work."
-        body="Short, practical pieces from the people building the platform."
+        eyebrow={tr("Blog")}
+        title={tr("Writing on problem-first work.")}
+        body={tr("Short, practical pieces from the people building the platform.")}
       />
       <Section>
-        <SectionIntro title="Latest" />
+        <SectionIntro title={tr("Latest")} />
         <Reveal as="ul" className="mt-10 grid gap-4 lg:grid-cols-3">
           {blogPosts.map((post) => (
             <li key={post.slug}>

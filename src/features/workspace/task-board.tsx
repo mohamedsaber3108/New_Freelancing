@@ -31,6 +31,7 @@ import { useBoard, useEngagementMutation, usePatchTask } from "@/hooks/use-engag
 import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type Board, type Task } from "@/services/engagement";
+import { useTr } from "@/i18n/provider";
 
 type Column = Board["columns"][number];
 
@@ -66,6 +67,7 @@ function Card({
   onDelete: () => void;
   onLink: (milestoneId: string | null) => void;
 }) {
+  const tr = useTr();
   const {
     attributes,
     listeners,
@@ -97,7 +99,7 @@ function Card({
         >
           ⠿
         </button>
-        <p className="font-medium">{task.title}</p>
+        <p className="font-medium">{tr(task.title)}</p>
       </div>
       <p className="text-xs text-muted-foreground">
         {w.assignee}: {assigneeLabel(w, task.assignee)}

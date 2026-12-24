@@ -98,7 +98,7 @@ function LegalCenterPage() {
                   className="group focus-ring flex h-full flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-base font-semibold">{doc.title}</h3>
+                    <h3 className="text-base font-semibold">{tr(doc.title)}</h3>
                     {review ? (
                       <Badge variant="outline" className="rounded-full border-transparent bg-warning/15 px-2 py-0.5 text-[10px] font-normal uppercase tracking-wide">
                         {tr("Review")}
