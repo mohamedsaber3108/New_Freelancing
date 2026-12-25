@@ -119,7 +119,9 @@ for (const locale of LOCALES) {
     await startRunningTour(page, locale);
     await page.goto("/dalel");
     await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("dialog", { name: "Product tour" })).toBeVisible();
+    await expect(
+      page.getByRole("dialog", { name: /^(Product tour|جولة في المنصة)$/ }),
+    ).toBeVisible();
     const first = page.url();
     const searchLink = page.locator("a[href='/search']:visible").first();
     // On a narrow viewport the header links sit behind the menu button.
