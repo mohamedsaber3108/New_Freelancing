@@ -21,10 +21,10 @@ export const Route = createFileRoute("/freelancer/settings")({
   component: SettingsPage,
 });
 
-function saveErrorText(raw: unknown): string {
+function saveErrorText(raw: unknown, tr: (text: string) => string): string {
   const error = toApiError(raw);
   const first = error.fieldErrors ? Object.values(error.fieldErrors).flat()[0] : null;
-  return first ? `Not saved. ${first}` : `Not saved. ${error.message}`;
+  return `${tr("Not saved.")} ${first ?? error.message}`;
 }
 
 function SettingsPage() {
@@ -124,7 +124,7 @@ function SettingsPage() {
                   {(Object.keys(draft.notifications) as (keyof FreelancerSettings["notifications"])[]).map((key) => (
                     <div key={key} className="flex items-center justify-between gap-4">
                       <Label htmlFor={`notify-${key}`} className="capitalize">
-                        {key.replace(/([A-Z])/g, " $1").toLowerCase()}
+                        {tr(key.replace(/([A-Z])/g, " $1").toLowerCase())}
                       </Label>
                       <Switch
                         id={`notify-${key}`}
@@ -143,7 +143,7 @@ function SettingsPage() {
                   {(Object.keys(draft.privacy) as (keyof FreelancerSettings["privacy"])[]).map((key) => (
                     <div key={key} className="flex items-center justify-between gap-4">
                       <Label htmlFor={`privacy-${key}`} className="capitalize">
-                        {key.replace(/([A-Z])/g, " $1").toLowerCase()}
+                        {tr(key.replace(/([A-Z])/g, " $1").toLowerCase())}
                       </Label>
                       <Switch
                         id={`privacy-${key}`}
@@ -193,7 +193,7 @@ function SettingsPage() {
                 ) : null}
                 {save.isError ? (
                   <p className="text-sm text-error" role="alert">
-                    {saveErrorText(save.error)}
+                    {saveErrorText(save.error, tr)}
                   </p>
                 ) : null}
               </div>

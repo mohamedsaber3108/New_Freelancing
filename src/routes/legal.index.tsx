@@ -106,7 +106,7 @@ function LegalCenterPage() {
                     ) : null}
                   </div>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                    {doc.intro}
+                    {tr(doc.intro)}
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
                     {tr("Read")}

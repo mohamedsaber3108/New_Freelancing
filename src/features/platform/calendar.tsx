@@ -49,7 +49,7 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
               aria-pressed={mode === option}
               className="capitalize"
             >
-              {option}
+              {tr(option[0]!.toUpperCase() + option.slice(1))}
             </Button>
           ))}
         </div>

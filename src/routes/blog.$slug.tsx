@@ -40,18 +40,18 @@ function BlogPostPage() {
   const { post } = Route.useLoaderData();
   return (
     <PublicShell>
-      <PageHero eyebrow={post.category} title={post.title} body={post.excerpt} />
+      <PageHero eyebrow={tr(post.category)} title={tr(post.title)} body={tr(post.excerpt)} />
       <Section>
         <article className="mx-auto max-w-2xl">
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <Badge variant="secondary">{post.category}</Badge>
+            <Badge variant="secondary">{tr(post.category)}</Badge>
             <span>
-              {post.date} · {post.readingTime}
+              {post.date} · {tr(post.readingTime)}
             </span>
           </div>
           <div className="mt-8 space-y-6 text-base leading-relaxed text-muted-foreground">
             {post.body.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+              <p key={paragraph.slice(0, 24)}>{tr(paragraph)}</p>
             ))}
           </div>
           <Link to="/blog" className="focus-ring mt-10 inline-block rounded text-sm text-primary">

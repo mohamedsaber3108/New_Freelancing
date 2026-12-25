@@ -68,7 +68,7 @@ function SettingsPage() {
                 className="capitalize"
               >
                 <Moon className="size-4" aria-hidden />
-                {mode}
+                {tr(mode[0].toUpperCase() + mode.slice(1))}
               </Button>
             ))}
           </div>
@@ -88,16 +88,15 @@ function SettingsPage() {
           />
           <ul className="space-y-3 text-sm">
             {[
-              { icon: KeyRound, label: tr("Password & reset"), value: "Last changed 42 days ago" },
-              { icon: ShieldCheck, label: tr("Email verification"), value: "Verified" },
-              { icon: ShieldCheck, label: tr("Two-factor authentication"), value: "Not enabled" },
+              { icon: KeyRound, label: tr("Password & reset") },
+              { icon: ShieldCheck, label: tr("Email verification") },
+              { icon: ShieldCheck, label: tr("Two-factor authentication") },
             ].map((row) => (
               <li key={row.label} className="flex items-center justify-between gap-4">
                 <span className="inline-flex items-center gap-2">
                   <row.icon className="size-4 text-muted-foreground" aria-hidden />
                   {tr(row.label)}
                 </span>
-                <span className="text-muted-foreground">{row.value}</span>
               </li>
             ))}
           </ul>

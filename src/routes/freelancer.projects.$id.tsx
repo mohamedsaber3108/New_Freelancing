@@ -146,7 +146,7 @@ function ProjectDetailPage() {
                     <KeyValue
                       key={target.metric}
                       items={[
-                        { label: target.metric, value: `Target ${target.target}` },
+                        { label: target.metric, value: `${tr("Target")} ${target.target}` },
                         { label: "Now", value: target.current },
                       ]}
                     />

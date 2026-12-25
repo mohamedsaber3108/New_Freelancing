@@ -256,12 +256,13 @@ export function KeyValue({ items }: { items: { label: string; value: ReactNode }
 }
 
 export function Bullets({ items, icon: Icon = ChevronRight }: { items: string[]; icon?: LucideIcon }) {
+  const tr = useTr();
   return (
     <ul className="space-y-1.5 text-sm text-muted-foreground">
       {items.map((item) => (
         <li key={item} className="flex gap-2">
           <Icon className="mt-0.5 size-4 shrink-0 text-primary rtl:rotate-180" aria-hidden />
-          <span>{item}</span>
+          <span>{tr(item)}</span>
         </li>
       ))}
     </ul>

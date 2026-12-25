@@ -95,10 +95,10 @@ export function QuickAssistantPopover({
             <li key={prompt}>
               <button
                 type="button"
-                onClick={() => go(prompt)}
+                onClick={() => go(tr(prompt))}
                 className="focus-ring w-full rounded-md px-2 py-1.5 text-start text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                {prompt}
+                {tr(prompt)}
               </button>
             </li>
           ))}

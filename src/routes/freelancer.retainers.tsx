@@ -52,7 +52,7 @@ function RetainersPage() {
                   <KeyValue
                     items={[
                       { label: "Renews", value: retainer.renewsAt },
-                      { label: tr("Overage rate"), value: `${money(retainer.overageRate, retainer.currency)} / hour` },
+                      { label: tr("Overage rate"), value: `${money(retainer.overageRate, retainer.currency)} / ${tr("hour")}` },
                       {
                         label: tr("Overage this month"),
                         value:

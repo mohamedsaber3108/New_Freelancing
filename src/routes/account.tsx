@@ -124,7 +124,7 @@ function DeletionCard() {
               {data.consequences.map((line) => (
                 <li key={line} className="flex gap-2">
                   <span aria-hidden>•</span>
-                  {line}
+                  {tr(line)}
                 </li>
               ))}
             </ul>

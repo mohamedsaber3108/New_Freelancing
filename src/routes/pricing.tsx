@@ -47,16 +47,16 @@ function PricingPage() {
               )}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{plan.name}</h2>
+                <h2 className="text-lg font-semibold">{tr(plan.name)}</h2>
               </div>
-              <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]">{plan.price}</p>
-              <p className="text-sm text-muted-foreground">{plan.period}</p>
+              <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]">{tr(plan.price)}</p>
+              <p className="text-sm text-muted-foreground">{tr(plan.period)}</p>
               <p className="mt-4 text-sm text-muted-foreground">{tr(plan.body)}</p>
               <ul className="mt-6 flex-1 space-y-3">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex gap-2 text-sm">
                     <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                    {feature}
+                    {tr(feature)}
                   </li>
                 ))}
               </ul>
@@ -72,8 +72,8 @@ function PricingPage() {
         <Accordion type="single" collapsible className="mt-8 max-w-3xl">
           {pricingFaqs.map((faq) => (
             <AccordionItem key={faq.q} value={faq.q}>
-              <AccordionTrigger>{faq.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{faq.a}</AccordionContent>
+              <AccordionTrigger>{tr(faq.q)}</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">{tr(faq.a)}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

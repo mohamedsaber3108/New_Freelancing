@@ -36,14 +36,14 @@ function BlogIndexPage() {
                 className="focus-ring flex h-full flex-col rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
               >
                 <Badge variant="secondary" className="w-fit">
-                  {post.category}
+                  {tr(post.category)}
                 </Badge>
-                <h2 className="mt-4 text-lg font-semibold tracking-[-0.02em]">{post.title}</h2>
+                <h2 className="mt-4 text-lg font-semibold tracking-[-0.02em]">{tr(post.title)}</h2>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {post.excerpt}
+                  {tr(post.excerpt)}
                 </p>
                 <p className="mt-5 text-xs text-muted-foreground">
-                  {post.date} · {post.readingTime}
+                  {post.date} · {tr(post.readingTime)}
                 </p>
               </Link>
             </li>

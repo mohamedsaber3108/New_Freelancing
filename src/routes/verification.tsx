@@ -63,7 +63,7 @@ function VerificationPage() {
                       <Badge variant={item.status === "verified" ? "default" : "secondary"}>{tr(meta.label)}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">{tr(item.body)}</p>
-                    {item.note ? <Text token="caption">{item.note}</Text> : null}
+                    {item.note ? <Text token="caption">{tr(item.note)}</Text> : null}
                   </div>
                   {actionable ? (
                     <Button

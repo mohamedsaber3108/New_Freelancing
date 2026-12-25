@@ -68,7 +68,7 @@ export function WorkGraph({ className }: { className?: string }) {
               <li key={step} className="min-w-0">
                 <span className="block h-0.5 w-full rounded-full bg-primary-foreground/35" />
                 <span className="mt-2 block truncate text-[10px] font-medium tracking-tight opacity-90">
-                  {String(index + 1).padStart(2, "0")} {step}
+                  {String(index + 1).padStart(2, "0")} {tr(step)}
                 </span>
               </li>
             ))}
@@ -91,7 +91,7 @@ export function WorkGraph({ className }: { className?: string }) {
               <span className="min-w-0">
                 <span className="block truncate text-xs font-semibold">{tr(module.label)}</span>
                 <span className="block truncate text-[11px] text-muted-foreground">
-                  {module.meta}
+                  {tr(module.meta)}
                 </span>
               </span>
             </div>

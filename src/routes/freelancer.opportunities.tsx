@@ -133,7 +133,7 @@ function OpportunityCard({
   onAction: (kind: "accept" | "save" | "ignore") => void;
   pending: boolean;
 }) {
-  const { tr } = useI18n();
+  const { tr, formatDate } = useI18n();
   const agent = useFreelancerAgent();
   const [question, setQuestion] = useState("");
 
@@ -144,7 +144,7 @@ function OpportunityCard({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-semibold">{tr(opportunity.title)}</h3>
             <StatusPill status={opportunity.status} />
-            <Badge variant="secondary">{opportunity.engagementType}</Badge>
+            <Badge variant="secondary">{tr(opportunity.engagementType)}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">{opportunity.summary}</p>
         </div>
@@ -162,12 +162,12 @@ function OpportunityCard({
               ? opportunity.budget.text
               : `${money(opportunity.budget.min, opportunity.budget.currency)} – ${money(opportunity.budget.max, opportunity.budget.currency)} · ${opportunity.budget.model}`,
           },
-          { label: "Timeline", value: `${opportunity.timeline} · starts ${opportunity.startsAt}` },
+          { label: "Timeline", value: `${opportunity.timeline} · ${tr("starts")} ${opportunity.startsAt}` },
           {
             label: "Client",
             value: clientLine(opportunity.client, tr),
           },
-          { label: "Posted", value: opportunity.postedAt },
+          { label: "Posted", value: formatDate(opportunity.postedAt) },
         ]}
       />
 

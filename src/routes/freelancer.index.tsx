@@ -167,7 +167,7 @@ function FreelancerDashboard() {
                     {data.recommendations.map((rec) => (
                       <AIPanel key={rec.id} title={tr(rec.title)}>
                         <p className="text-sm text-muted-foreground">{rec.rationale}</p>
-                        <Bullets items={[rec.impact, `Confidence ${Math.round(rec.confidence * 100)}%`]} />
+                        <Bullets items={[rec.impact, `${tr("Confidence")} ${Math.round(rec.confidence * 100)}%`]} />
                         {rec.requiresConfirmation ? (
                           <ConfirmAction
                             trigger={

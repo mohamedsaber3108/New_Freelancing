@@ -71,7 +71,7 @@ function ServiceDetailPage() {
                     </div>
                     <KeyValue
                       items={[
-                        { label: "Delivery", value: `${pkg.deliveryDays} days` },
+                        { label: "Delivery", value: `${pkg.deliveryDays} ${tr("days")}` },
                         { label: "Revisions", value: `${pkg.revisions}` },
                       ]}
                     />

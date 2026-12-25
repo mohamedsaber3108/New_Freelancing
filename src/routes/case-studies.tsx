@@ -33,8 +33,8 @@ function CaseStudiesPage() {
             <article key={study.slug} className="rounded-lg border border-border bg-card p-7">
               <div className="flex flex-wrap items-center gap-3">
                 <Badge variant="outline">{tr("Example")}</Badge>
-                <Badge variant="secondary">{study.sector}</Badge>
-                <span className="text-sm font-medium text-primary">{study.metric}</span>
+                <Badge variant="secondary">{tr(study.sector)}</Badge>
+                <span className="text-sm font-medium text-primary">{tr(study.metric)}</span>
               </div>
               <h2 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{tr(study.title)}</h2>
               <dl className="mt-6 grid gap-6 sm:grid-cols-4">
@@ -48,7 +48,7 @@ function CaseStudiesPage() {
                     <dt className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
                       {tr(label)}
                     </dt>
-                    <dd className="mt-2 text-sm leading-relaxed">{value}</dd>
+                    <dd className="mt-2 text-sm leading-relaxed">{tr(value)}</dd>
                   </div>
                 ))}
               </dl>

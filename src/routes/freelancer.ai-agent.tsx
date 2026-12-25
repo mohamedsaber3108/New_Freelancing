@@ -132,8 +132,8 @@ function AgentPage() {
         <Section title={tr("Starting points")}>
           <div className="flex flex-col gap-2">
             {prompts.map((item) => (
-              <Button key={item} variant="outline" size="sm" className="h-auto justify-start py-2 text-start" onClick={() => send(item)}>
-                {item}
+              <Button key={item} variant="outline" size="sm" className="h-auto justify-start py-2 text-start" onClick={() => send(tr(item))}>
+                {tr(item)}
               </Button>
             ))}
             <Badge variant="outline" className="mt-2 justify-center">

@@ -212,7 +212,7 @@ export function PrivacySettingsView({ persona }: { persona?: SurfacePersona }) {
                       aria-pressed={data.profileVisibility === option}
                       className="capitalize"
                     >
-                      {option.replace("_", " ")}
+                      {tr(option.replace("_", " "))}
                     </Button>
                   ))}
                 </div>

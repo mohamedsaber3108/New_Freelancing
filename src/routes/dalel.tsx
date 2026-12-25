@@ -127,8 +127,8 @@ function DalelPage() {
               <ul className="mt-4 flex flex-wrap gap-2">
                 {EXAMPLES.map((example) => (
                   <li key={example}>
-                    <Button variant="outline" size="sm" onClick={() => ask(example)}>
-                      {example}
+                    <Button variant="outline" size="sm" onClick={() => ask(tr(example))}>
+                      {tr(example)}
                     </Button>
                   </li>
                 ))}

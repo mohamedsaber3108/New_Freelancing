@@ -50,9 +50,9 @@ function ExplorePage() {
               "Activation is stuck at 19%",
             ].map((example) => (
               <li key={example}>
-                <Button variant="outline" size="sm" onClick={() => setProblem(example)}>
+                <Button variant="outline" size="sm" onClick={() => setProblem(tr(example))}>
                   <Sparkles className="size-3.5" aria-hidden />
-                  {example}
+                  {tr(example)}
                 </Button>
               </li>
             ))}

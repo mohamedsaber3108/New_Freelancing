@@ -32,7 +32,7 @@ function CategoriesPage() {
                 className="focus-ring block h-full rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40"
               >
                 <category.icon className="size-5 text-primary" aria-hidden />
-                <h2 className="mt-4 text-sm font-semibold">{category.name}</h2>
+                <h2 className="mt-4 text-sm font-semibold">{tr(category.name)}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{category.count}{" "}{tr("providers")}</p>
               </Link>
             </li>
