@@ -33,7 +33,7 @@ function ReputationPage() {
                 <Panel className="space-y-1">
                   <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr("Overall")}</p>
                   <p className="text-3xl font-semibold">{data.score}</p>
-                  <Badge variant="outline">{data.level}</Badge>
+                  <Badge variant="outline">{tr(data.level)}</Badge>
                 </Panel>
                 <Panel className="space-y-1">
                   <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr("Complexity adjusted")}</p>

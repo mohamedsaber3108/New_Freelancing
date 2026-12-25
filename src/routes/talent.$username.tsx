@@ -176,7 +176,7 @@ function TalentProfilePage() {
                 <div className="flex flex-wrap gap-1.5">
                   {profile.skills.map((skill) => (
                     <Badge key={skill} variant="secondary">
-                      {skill}
+                      {tr(skill)}
                     </Badge>
                   ))}
                 </div>
@@ -184,7 +184,7 @@ function TalentProfilePage() {
                   {profile.verifiedSkills.map((skill) => (
                     <div key={skill.name} className="space-y-1.5">
                       <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium">{skill.name}</span>
+                        <span className="font-medium">{tr(skill.name)}</span>
                         <span className="text-xs text-muted-foreground">{skill.verifiedBy}</span>
                       </div>
                       <Progress value={skill.level} />
@@ -211,7 +211,7 @@ function TalentProfilePage() {
                 {profile.portfolio.map((piece) => (
                   <Panel key={piece.id} interactive className="space-y-2">
                     <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                      {piece.category}
+                      {tr(piece.category)}
                     </p>
                     <p className="text-sm font-medium">{tr(piece.title)}</p>
                     <p className="text-xs text-muted-foreground">{piece.summary}</p>

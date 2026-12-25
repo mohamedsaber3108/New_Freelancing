@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { LazyTooltip } from "@/components/ui/lazy-tooltip";
 import { typography, type TypographyToken } from "@/design-system/tokens";
-import { useI18n } from "@/i18n/provider";
+import { useI18n, useTr } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { Availability, EngagementType, Money, ProviderType, VerificationLevel } from "@/types";
 
@@ -141,11 +141,12 @@ const verificationCopy: Record<VerificationLevel, string> = {
 };
 
 export function VerificationBadge({ level }: { level: VerificationLevel }) {
+  const tr = useTr();
   if (level === "unverified") {
     return (
       <Badge variant="outline" className="gap-1 text-muted-foreground">
         <CircleDot className="size-3" aria-hidden />
-        {verificationCopy[level]}
+        {tr(verificationCopy[level])}
       </Badge>
     );
   }
@@ -153,7 +154,7 @@ export function VerificationBadge({ level }: { level: VerificationLevel }) {
     <LazyTooltip content="Checked by the platform trust layer">
       <Badge variant="outline" className="gap-1 border-info/30 bg-info/10 text-info">
         <BadgeCheck className="size-3" aria-hidden />
-        {verificationCopy[level]}
+        {tr(verificationCopy[level])}
       </Badge>
     </LazyTooltip>
   );
@@ -170,10 +171,11 @@ const providerLabels: Record<ProviderType, string> = {
 };
 
 export function ProviderBadge({ type }: { type: ProviderType }) {
+  const tr = useTr();
   return (
     <Badge variant="secondary" className="gap-1">
       <Building2 className="size-3" aria-hidden />
-      {providerLabels[type]}
+      {tr(providerLabels[type])}
     </Badge>
   );
 }
@@ -191,18 +193,20 @@ const engagementLabels: Record<EngagementType, string> = {
 };
 
 export function EngagementBadge({ type }: { type: EngagementType }) {
+  const tr = useTr();
   return (
     <Badge variant="outline" className="border-primary/25 bg-primary/8 text-primary">
-      {engagementLabels[type]}
+      {tr(engagementLabels[type])}
     </Badge>
   );
 }
 
 export function OutcomeBadge({ label }: { label: string }) {
+  const tr = useTr();
   return (
     <Badge variant="outline" className="gap-1 border-success/30 bg-success/10 text-success">
       <Sparkles className="size-3" aria-hidden />
-      {label}
+      {tr(label)}
     </Badge>
   );
 }
@@ -215,23 +219,25 @@ const availabilityCopy: Record<Availability, { label: string; className: string 
 };
 
 export function AvailabilityIndicator({ status }: { status: Availability }) {
+  const tr = useTr();
   const config = availabilityCopy[status];
   return (
     <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
       <span className={cn("size-2 rounded-full", config.className)} aria-hidden />
-      {config.label}
+      {tr(config.label)}
     </span>
   );
 }
 
 export function CapacityIndicator({ pct }: { pct: number }) {
+  const tr = useTr();
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Capacity used</span>
+        <span>{tr("Capacity used")}</span>
         <span>{pct}%</span>
       </div>
-      <Progress value={pct} aria-label={`Capacity ${pct}%`} />
+      <Progress value={pct} aria-label={`${tr("Capacity")} ${pct}%`} />
     </div>
   );
 }
@@ -255,8 +261,8 @@ export function PriceDisplay({
   suffix?: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const { formatMoney } = useI18n();
-  if (!price) return <span className="text-sm text-muted-foreground">Custom pricing</span>;
+  const { formatMoney, tr } = useI18n();
+  if (!price) return <span className="text-sm text-muted-foreground">{tr("Custom pricing")}</span>;
   return (
     <span
       className={cn(
@@ -267,7 +273,7 @@ export function PriceDisplay({
       )}
     >
       {formatMoney(price.amount, price.currency)}
-      {suffix ? <span className="text-xs font-normal text-muted-foreground"> {suffix}</span> : null}
+      {suffix ? <span className="text-xs font-normal text-muted-foreground"> {tr(suffix)}</span> : null}
     </span>
   );
 }
@@ -275,6 +281,7 @@ export function PriceDisplay({
 export function MatchScore({ score, size = "md" }: { score: number; size?: "sm" | "md" }) {
   const tone =
     score >= 85 ? "text-success" : score >= 70 ? "text-warning" : "text-muted-foreground";
+  const tr = useTr();
   return (
     <div className="flex items-center gap-2">
       <div
@@ -293,18 +300,19 @@ export function MatchScore({ score, size = "md" }: { score: number; size?: "sm" 
           {score}
         </span>
       </div>
-      <span className="text-xs text-muted-foreground">AI match</span>
+      <span className="text-xs text-muted-foreground">{tr("AI match")}</span>
     </div>
   );
 }
 
 export function MatchExplanation({ reasons }: { reasons: string[] }) {
+  const tr = useTr();
   return (
     <ul className="space-y-1.5">
       {reasons.map((reason) => (
         <li key={reason} className="flex gap-2 text-xs text-muted-foreground">
           <Sparkles className="mt-0.5 size-3 shrink-0 text-primary" aria-hidden />
-          <span>{reason}</span>
+          <span>{tr(reason)}</span>
         </li>
       ))}
     </ul>

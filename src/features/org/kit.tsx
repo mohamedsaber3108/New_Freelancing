@@ -363,7 +363,7 @@ export function MetricGrid({ items }: { items: { label: string; value: ReactNode
           <Text token="label" className="text-muted-foreground">
             {tr(item.label)}
           </Text>
-          <p className="text-2xl font-semibold tracking-[-0.02em]">{item.value}</p>
+          <p className="text-2xl font-semibold tracking-[-0.02em]">{typeof item.value === "string" ? tr(item.value) : item.value}</p>
           {item.hint ? <p className="text-xs text-muted-foreground">{tr(item.hint)}</p> : null}
           {item.trend ? <p className="text-xs font-medium text-primary">{item.trend}</p> : null}
         </Panel>
@@ -393,7 +393,11 @@ export function DataTable({
     ...columns.map((header, index) => ({
       id: `c${index}`,
       header,
-      cell: (row: OrgRow) => row.cells[index] ?? null,
+      // Tables mix names with fixed words such as "approved": only known words change.
+      cell: (row: OrgRow) => {
+        const cell = row.cells[index] ?? null;
+        return typeof cell === "string" ? tr(cell) : cell;
+      },
       value: (row: OrgRow) => {
         const cell = row.cells[index];
         return typeof cell === "string" || typeof cell === "number" ? cell : "";
@@ -459,7 +463,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
                       </div>
                     </div>
                     {item.meta?.length ? (
-                      <p className="text-xs text-muted-foreground">{item.meta.join(" · ")}</p>
+                      <p className="text-xs text-muted-foreground">{item.meta.map(tr).join(" · ")}</p>
                     ) : null}
                     {typeof item.progress === "number" ? <Progress value={item.progress} /> : null}
                   </Panel>

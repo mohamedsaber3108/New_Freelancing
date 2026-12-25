@@ -69,7 +69,7 @@ function QuestionField({
                 )}
               >
                 {active ? <Check className="me-1.5 inline size-3.5" aria-hidden /> : null}
-                {option}
+                {tr(option)}
               </button>
             );
           })}
@@ -92,7 +92,7 @@ function QuestionField({
           <SelectContent>
             {(question.options ?? []).map((option) => (
               <SelectItem key={option} value={option}>
-                {option}
+                {tr(option)}
               </SelectItem>
             ))}
           </SelectContent>

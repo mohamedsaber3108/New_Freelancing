@@ -92,13 +92,13 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
                     <Panel key={`${member.id}-perms`} className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-medium">{member.name}</p>
-                        <Badge variant="secondary">{member.role}</Badge>
+                        <Badge variant="secondary">{tr(member.role)}</Badge>
                       </div>
                       <Text token="label">{tr("Permissions")}</Text>
                       <div className="flex flex-wrap gap-1">
                         {member.permissions.map((permission) => (
                           <Badge key={permission} variant="outline">
-                            {permission}
+                            {tr(permission)}
                           </Badge>
                         ))}
                       </div>
@@ -181,7 +181,7 @@ export function MembersView({ persona }: { persona: OrgPersona }) {
                     onClick={() => setForm((prev) => ({ ...prev, role }))}
                     aria-pressed={form.role === role}
                   >
-                    {role}
+                    {tr(role)}
                   </Button>
                 ))}
               </div>

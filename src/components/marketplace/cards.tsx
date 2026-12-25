@@ -88,7 +88,7 @@ export function TalentCard({ provider, compact }: { provider: Provider; compact?
             <div className="flex flex-wrap gap-1.5">
               {provider.skills.slice(0, 4).map((skill) => (
                 <Badge key={skill} variant="secondary" className="font-normal">
-                  {skill}
+                  {tr(skill)}
                 </Badge>
               ))}
             </div>
@@ -137,7 +137,7 @@ export function ServiceCard({ service }: { service: Service }) {
     <Item>
       <Panel interactive className="flex h-full flex-col gap-3">
         <div className="flex items-start justify-between gap-2">
-          <Badge variant="secondary">{service.category}</Badge>
+          <Badge variant="secondary">{tr(service.category)}</Badge>
           <EngagementBadge type={service.engagementType} />
         </div>
         <div className="space-y-1">
@@ -163,7 +163,7 @@ export function SolutionCard({ solution }: { solution: Solution }) {
     <Item>
       <Panel variant="brand" interactive className="flex h-full flex-col gap-3">
         <p className="text-xs font-medium uppercase tracking-[0.08em] text-primary">
-          {solution.category}
+          {tr(solution.category)}
         </p>
         <p className="text-lg font-semibold">
           {locale === "ar" ? solution.titleAr : tr(solution.title)}
@@ -177,7 +177,7 @@ export function SolutionCard({ solution }: { solution: Solution }) {
           {solution.includedRoles.map((role) => (
             <li key={role} className="flex items-center gap-2">
               <Users className="size-3.5" aria-hidden />
-              {role}
+              {tr(role)}
             </li>
           ))}
         </ul>

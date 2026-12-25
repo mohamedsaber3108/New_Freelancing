@@ -106,7 +106,7 @@ export function NotificationsView({ persona }: { persona?: SurfacePersona }) {
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-medium">{tr(item.title)}</p>
                         <Badge variant="outline" className="capitalize">
-                          {item.category}
+                          {tr(item.category)}
                         </Badge>
                         {item.important ? <Badge variant="destructive">{tr("Important")}</Badge> : null}
                       </div>
@@ -170,7 +170,7 @@ export function NotificationPreferencesPanel() {
                         scope="col"
                         className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground"
                       >
-                        {column}
+                        {tr(column)}
                       </th>
                     ))}
                   </tr>
@@ -178,7 +178,7 @@ export function NotificationPreferencesPanel() {
                 <tbody>
                   {data.channels.map((row) => (
                     <tr key={row.category} className="border-b border-border last:border-0">
-                      <td className="px-4 py-3 font-medium capitalize">{row.category}</td>
+                      <td className="px-4 py-3 font-medium capitalize">{tr(row.category)}</td>
                       {(["email", "push", "inApp", "sms"] as const).map((channel) => (
                         <td key={channel} className="px-4 py-3">
                           <Switch
@@ -213,7 +213,7 @@ export function NotificationPreferencesPanel() {
                       aria-pressed={data.digest === option}
                       className="capitalize"
                     >
-                      {option}
+                      {tr(option)}
                     </Button>
                   ))}
                 </div>

@@ -68,7 +68,7 @@ export function SupportView({ persona }: { persona?: SurfacePersona }) {
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {articles.map((article) => (
                     <Panel key={article.id} className="space-y-2">
-                      <Badge variant="outline">{article.category}</Badge>
+                      <Badge variant="outline">{tr(article.category)}</Badge>
                       <p className="font-medium">{article.title}</p>
                       <p className="text-sm text-muted-foreground">{article.excerpt}</p>
                       <Button size="sm" variant="outline" onClick={() => setArticleId(article.id)}>
@@ -108,7 +108,7 @@ export function SupportView({ persona }: { persona?: SurfacePersona }) {
                         <p className="font-medium">{ticket.subject}</p>
                         <div className="flex gap-2">
                           <Badge variant="outline" className="capitalize">
-                            {ticket.priority}
+                            {tr(ticket.priority)}
                           </Badge>
                           <StatusPill status={ticket.status} />
                         </div>
@@ -175,7 +175,7 @@ export function SupportView({ persona }: { persona?: SurfacePersona }) {
                     >
                       {["payments", "contracts", "projects", "account", "trust", "other"].map((option) => (
                         <option key={option} value={option}>
-                          {option}
+                          {tr(option)}
                         </option>
                       ))}
                     </select>
@@ -194,7 +194,7 @@ export function SupportView({ persona }: { persona?: SurfacePersona }) {
                         aria-pressed={priority === option}
                         className="capitalize"
                       >
-                        {option}
+                        {tr(option)}
                       </Button>
                     ))}
                   </div>

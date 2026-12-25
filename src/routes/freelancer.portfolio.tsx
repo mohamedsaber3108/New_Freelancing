@@ -146,7 +146,7 @@ function PortfolioPage() {
                   <div className="flex flex-wrap gap-2">
                     {item.skills.map((skill) => (
                       <Badge key={skill} variant="outline">
-                        {skill}
+                        {tr(skill)}
                       </Badge>
                     ))}
                   </div>

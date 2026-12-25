@@ -183,7 +183,7 @@ function SolutionDetailPage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   {solution.roles.map((role) => (
                     <Panel key={role.role} className="space-y-1.5">
-                      <p className="font-medium">{role.role}</p>
+                      <p className="font-medium">{tr(role.role)}</p>
                       <p className="text-sm text-muted-foreground">
                         {role.count} × {role.allocationPct}{"% "}{tr("allocation")}
                       </p>

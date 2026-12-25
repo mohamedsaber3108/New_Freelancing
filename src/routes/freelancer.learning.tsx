@@ -66,7 +66,7 @@ function LearningPage() {
                         key={assessment.skill}
                         className="flex items-center justify-between gap-3 py-3 text-sm"
                       >
-                        <span className="font-medium">{assessment.skill}</span>
+                        <span className="font-medium">{tr(assessment.skill)}</span>
                         <span className="text-muted-foreground">
                           {assessment.takenAt
                             ? `${assessment.score}% · ${assessment.takenAt}`

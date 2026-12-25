@@ -41,14 +41,14 @@ function ServiceDetailPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-semibold">{tr(data.title)}</h2>
                 <StatusPill status={servicePillStatus(data)} />
-                <Badge variant="secondary">{data.category}</Badge>
+                <Badge variant="secondary">{tr(data.category)}</Badge>
               </div>
               <ModerationNotice service={data} />
               <p className="text-sm text-muted-foreground">{tr(data.description)}</p>
               <div className="flex flex-wrap gap-2">
                 {data.skills.map((skill) => (
                   <Badge key={skill} variant="outline">
-                    {skill}
+                    {tr(skill)}
                   </Badge>
                 ))}
               </div>

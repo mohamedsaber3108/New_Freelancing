@@ -553,7 +553,7 @@ export function ProjectWorkspaceView({ persona, id }: { persona: OrgPersona; id:
                         aria-pressed={updateState === state}
                         onClick={() => setUpdateState(state)}
                       >
-                        {state.replace(/_/g, " ")}
+                        {tr(state.replace(/_/g, " "))}
                       </Button>
                     ))}
                     <Button

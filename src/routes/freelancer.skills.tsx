@@ -38,8 +38,8 @@ function SkillsPage() {
                 <Panel key={skill.id} className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold">{skill.name}</h3>
-                      <p className="text-xs capitalize text-muted-foreground">{skill.level}</p>
+                      <h3 className="text-sm font-semibold">{tr(skill.name)}</h3>
+                      <p className="text-xs capitalize text-muted-foreground">{tr(skill.level)}</p>
                     </div>
                     {skill.verified ? (
                       <Badge variant="outline" className="gap-1 border-success/40 text-success">

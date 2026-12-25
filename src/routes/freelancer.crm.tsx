@@ -79,7 +79,7 @@ function CrmPage() {
                 return (
                   <div key={stage} className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold capitalize">{stage}</h3>
+                      <h3 className="text-sm font-semibold capitalize">{tr(stage)}</h3>
                       <span className="text-xs text-muted-foreground">{items.length}</span>
                     </div>
                     {items.length === 0 ? (

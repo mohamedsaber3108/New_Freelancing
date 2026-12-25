@@ -108,7 +108,7 @@ function MatchesPage() {
                             );
                           }}
                         >
-                          {option}
+                          {tr(option)}
                         </Button>
                       );
                     })}

@@ -61,7 +61,7 @@ function AvailabilityPage() {
                           className="capitalize"
                           onClick={() => setStatus(option)}
                         >
-                          {option}
+                          {tr(option)}
                         </Button>
                       ))}
                     </div>
@@ -163,7 +163,7 @@ function AvailabilityPage() {
                 <div className="flex flex-wrap gap-2">
                   {data.preferredEngagements.map((item) => (
                     <Badge key={item} variant="secondary">
-                      {item}
+                      {tr(item)}
                     </Badge>
                   ))}
                 </div>

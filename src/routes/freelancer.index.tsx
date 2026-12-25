@@ -109,7 +109,7 @@ function FreelancerDashboard() {
                         <Link to="/freelancer/projects" className="font-medium hover:underline">
                           {project.name}
                         </Link>
-                        <Badge variant="outline">{project.state}</Badge>
+                        <Badge variant="outline">{tr(project.state)}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">{project.client}</p>
                       <MetricBar label={tr("Progress")} value={project.progress} />

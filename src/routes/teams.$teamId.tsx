@@ -129,7 +129,7 @@ function TeamDetailPage() {
                     <div className="flex flex-wrap gap-1.5">
                       {member.skills.map((skill) => (
                         <Badge key={skill} variant="secondary" className="text-[11px]">
-                          {skill}
+                          {tr(skill)}
                         </Badge>
                       ))}
                     </div>
@@ -142,7 +142,7 @@ function TeamDetailPage() {
               <div className="flex flex-wrap gap-2">
                 {team.skills.map((skill) => (
                   <Badge key={skill} variant="outline">
-                    {skill}
+                    {tr(skill)}
                   </Badge>
                 ))}
               </div>
@@ -158,7 +158,7 @@ function TeamDetailPage() {
                         {project.duration}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground">{project.industry}</p>
+                    <p className="text-xs text-muted-foreground">{tr(project.industry)}</p>
                     <p className="text-sm text-success">{project.outcome}</p>
                   </Panel>
                 ))}

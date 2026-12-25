@@ -69,7 +69,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                     variant={folder === item.name ? "default" : "outline"}
                     onClick={() => setFolder(item.name)}
                   >
-                    {item.name} ({item.count})
+                    {tr(item.name)} ({item.count})
                   </Button>
                 ))}
               </div>
@@ -86,7 +86,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                   variant={tag === item ? "secondary" : "ghost"}
                   onClick={() => setTag(item)}
                 >
-                  #{item}
+                  #{tr(item)}
                 </Button>
               ))}
             </div>
@@ -102,7 +102,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                       <div className="min-w-0">
                         <p className="truncate font-medium">{file.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {file.folder} · {file.type} · {file.size}
+                          {tr(file.folder)} · {file.type} · {file.size}
                         </p>
                       </div>
                       {file.restricted ? (
@@ -115,7 +115,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                     <div className="flex flex-wrap gap-1">
                       {file.tags.map((item) => (
                         <Badge key={item} variant="secondary">
-                          #{item}
+                          #{tr(item)}
                         </Badge>
                       ))}
                     </div>

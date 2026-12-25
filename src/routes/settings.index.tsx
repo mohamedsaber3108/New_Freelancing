@@ -68,7 +68,7 @@ function SettingsPage() {
                 className="capitalize"
               >
                 <Moon className="size-4" aria-hidden />
-                {tr(mode[0].toUpperCase() + mode.slice(1))}
+                {tr(mode[0]!.toUpperCase() + mode.slice(1))}
               </Button>
             ))}
           </div>

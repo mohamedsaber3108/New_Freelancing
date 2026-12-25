@@ -73,7 +73,7 @@ function OpportunitiesPage() {
             variant={filter === item ? "default" : "outline"}
             onClick={() => setFilter(item)}
           >
-            {item}
+            {tr(item)}
           </Button>
         ))}
       </div>
@@ -200,7 +200,7 @@ function OpportunityCard({
       <div className="flex flex-wrap gap-2">
         {opportunity.skills.map((skill) => (
           <Badge key={skill} variant="outline">
-            {skill}
+            {tr(skill)}
           </Badge>
         ))}
       </div>

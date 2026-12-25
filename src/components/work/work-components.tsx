@@ -156,7 +156,7 @@ export function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
               <div className="text-end">
                 <PriceDisplay price={milestone.amount} size="sm" />
                 <p className="text-xs text-muted-foreground capitalize">
-                  {milestone.status.replace("_", " ")}
+                  {tr(milestone.status.replace("_", " "))}
                 </p>
               </div>
             </Panel>
@@ -209,7 +209,7 @@ export function TaskBoard({ tasks }: { tasks: Task[] }) {
                         task.priority === "medium" && "border-warning/30 text-warning",
                       )}
                     >
-                      {task.priority}
+                      {tr(task.priority)}
                     </Badge>
                   </div>
                 </Panel>
@@ -244,7 +244,7 @@ export function RiskCard({
         <p className="text-xs text-muted-foreground">{tr("Owner")}{": "}{risk.owner}</p>
       </div>
       <Badge variant="outline" className="capitalize">
-        {risk.severity}
+        {tr(risk.severity)}
       </Badge>
     </Panel>
   );
@@ -288,7 +288,7 @@ export function ContractSummary({ contract }: { contract: Contract }) {
           <p className="text-xs text-muted-foreground">{contract.parties.join(" · ")}</p>
         </div>
         <Badge variant="secondary" className="capitalize">
-          {contract.status}
+          {tr(contract.status)}
         </Badge>
       </div>
       <ul className="space-y-1.5 text-sm text-muted-foreground">

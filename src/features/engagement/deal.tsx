@@ -380,7 +380,7 @@ export function NegotiationThread() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-medium">{entry.authorName}</span>
                 <Badge variant={statusTone[entry.status] as "default" | "secondary" | "outline" | "destructive"} className="capitalize">
-                  {entry.status}
+                  {tr(entry.status)}
                 </Badge>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{entry.message}</p>

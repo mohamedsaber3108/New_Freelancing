@@ -19,7 +19,8 @@ import {
   useServerErrors,
   useSignOutAllDevices,
 } from "@/hooks/use-auth";
-import { useI18n, useTr } from "@/i18n/provider";
+import { useTr } from "@/i18n/provider";
+import { useWhen } from "@/i18n/use-when";
 import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/security")({
@@ -89,12 +90,6 @@ function ChangePasswordCard() {
       <p className="text-xs text-muted-foreground">{tr("Demo hint: current password")}{" "}<code>wrongpass</code>{" "}{tr("returns a field error.")}</p>
     </Panel>
   );
-}
-
-/** The server sends a time stamp; the demo data also sends phrases such as "2 hours ago". */
-function useWhen() {
-  const { tr, formatDate } = useI18n();
-  return (value: string) => (/^\d{4}-\d{2}-\d{2}/.test(value) ? formatDate(value) : tr(value));
 }
 
 function SecurityPage() {

@@ -88,7 +88,7 @@ function AgentPage() {
                           title={tr(action.title)}
                           description={action.rationale}
                           details={[
-                            { label: "Type", value: action.kind.replace(/_/g, " ") },
+                            { label: "Type", value: tr(action.kind.replace(/_/g, " ")) },
                             { label: "Impact", value: action.impact },
                           ]}
                           acknowledgement={tr("I have read what this does and I approve it.")}

@@ -26,6 +26,7 @@ import {
 import { WorkspacePanel } from "@/features/workspace/workspace-panel";
 import { useFreelancerProject } from "@/hooks/use-freelancer";
 import { useI18n } from "@/i18n/provider";
+import { useWhen } from "@/i18n/use-when";
 import { wsFor } from "@/i18n/workspace";
 
 export const Route = createFileRoute("/freelancer/projects/$id")({
@@ -40,6 +41,7 @@ function ProjectDetailPage() {
   const { id } = Route.useParams();
   const project = useFreelancerProject(id);
   const { tr, locale } = useI18n();
+  const when = useWhen();
   const execution = useProjectExecutionStore((state) => state.byProject[id] ?? EMPTY_EXECUTION);
   const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
   const [draft, setDraft] = useState("");
@@ -55,8 +57,8 @@ function ProjectDetailPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-semibold">{data.name}</h2>
                 <StatusPill status={data.state} />
-                <Badge variant="outline">{data.health.replace("_", " ")}</Badge>
-                <Badge variant="secondary">{data.engagementType}</Badge>
+                <Badge variant="outline">{tr(data.health.replace("_", " "))}</Badge>
+                <Badge variant="secondary">{tr(data.engagementType)}</Badge>
               </div>
               <p className="text-sm text-muted-foreground">{data.client}</p>
               <MetricBar label={tr("Progress")} value={data.progress} />
@@ -176,7 +178,7 @@ function ProjectDetailPage() {
                       variant={updateState === state ? "default" : "outline"}
                       onClick={() => setUpdateState(state)}
                     >
-                      {state.replace("_", " ")}
+                      {tr(state.replace("_", " "))}
                     </Button>
                   ))}
                   <Button
@@ -202,8 +204,8 @@ function ProjectDetailPage() {
                       <li key={update.id} className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <span className="font-medium text-foreground">{update.author}</span>
-                          <Badge variant="outline">{update.state.replace("_", " ")}</Badge>
-                          <span>{new Date(update.at).toLocaleString()}</span>
+                          <Badge variant="outline">{tr(update.state.replace("_", " "))}</Badge>
+                          <span>{when(update.at)}</span>
                         </div>
                         <p className="text-sm">{tr(update.body)}</p>
                       </li>
@@ -218,7 +220,7 @@ function ProjectDetailPage() {
                 <ol className="space-y-3">
                   {data.activity.map((entry) => (
                     <li key={`${entry.at}-${entry.text}`} className="flex gap-3 text-sm">
-                      <span className="w-24 shrink-0 text-xs text-muted-foreground">{entry.at}</span>
+                      <span className="w-24 shrink-0 text-xs text-muted-foreground">{when(entry.at)}</span>
                       <span>{entry.text}</span>
                     </li>
                   ))}

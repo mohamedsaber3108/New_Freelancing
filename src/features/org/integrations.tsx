@@ -46,7 +46,7 @@ export function IntegrationsView({ persona }: { persona: OrgPersona }) {
               {Object.entries(grouped(data.results)).map(([category, items]) => (
                 <section key={category} className="space-y-3">
                   <Text token="label" className="uppercase tracking-[0.12em] text-muted-foreground">
-                    {category.replace(/_/g, " ")}
+                    {tr(category.replace(/_/g, " "))}
                   </Text>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {items.map((integration) => {
@@ -79,7 +79,7 @@ export function IntegrationsView({ persona }: { persona: OrgPersona }) {
                                 : tr("This grants the tool access to the data described above for everyone in this workspace.")
                             }
                             details={[
-                              { label: "Category", value: integration.category.replace(/_/g, " ") },
+                              { label: "Category", value: tr(integration.category.replace(/_/g, " ")) },
                               { label: "Scope", value: "Workspace-wide" },
                             ]}
                             acknowledgement={

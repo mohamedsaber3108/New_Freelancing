@@ -111,7 +111,7 @@ export function RisksTab({ projectId }: { projectId: string }) {
               {d.results.map((r) => (
                 <li key={r.id} className="rounded-md border border-border p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={r.severity === "high" ? "destructive" : "outline"}>{r.severity}</Badge>
+                    <Badge variant={r.severity === "high" ? "destructive" : "outline"}>{tr(r.severity)}</Badge>
                     <span className="font-medium">{tr(r.title)}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{r.impact}</p>

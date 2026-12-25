@@ -210,7 +210,7 @@ function EventRow({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium">{tr(event.title)}</p>
         <Badge variant="outline" className={cn("capitalize", kindTone[event.kind])}>
-          {event.kind}
+          {tr(event.kind)}
         </Badge>
       </div>
       <p className="text-xs text-muted-foreground">

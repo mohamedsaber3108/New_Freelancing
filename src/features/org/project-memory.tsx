@@ -224,7 +224,7 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
             <Panel key={`${entry.kind}-${entry.id}`} className="space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline">{entry.kind}</Badge>
+                  <Badge variant="outline">{tr(entry.kind)}</Badge>
                   <p className="text-sm font-medium">{tr(entry.title)}</p>
                 </div>
                 <span className="text-xs text-muted-foreground">{entry.at}</span>

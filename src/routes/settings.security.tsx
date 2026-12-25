@@ -20,6 +20,7 @@ import {
   useSignOutAllDevices,
 } from "@/hooks/use-auth";
 import { useTr } from "@/i18n/provider";
+import { useWhen } from "@/i18n/use-when";
 import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/settings/security")({
@@ -93,6 +94,7 @@ function ChangePasswordCard() {
 
 function SecurityPage() {
   const tr = useTr();
+  const when = useWhen();
   const query = useSecurityOverview();
   const revoke = useRevokeSession();
   const signOutAll = useSignOutAllDevices();
@@ -152,7 +154,7 @@ function SecurityPage() {
                           {session.current ? <Badge>{tr("This device")}</Badge> : null}
                         </div>
                         <p className="text-sm text-muted-foreground">
-                          {session.location} · {session.ip}{" · "}{tr("active")}{" "}{session.lastActive}
+                          {session.location} · {session.ip}{" · "}{tr("active")}{" "}{when(session.lastActive)}
                         </p>
                       </div>
                       {!session.current ? (
@@ -177,12 +179,12 @@ function SecurityPage() {
                     {data.loginHistory.map((event) => (
                       <li key={event.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                         <span className="min-w-0">
-                          <span className="block font-medium">{event.at}</span>
+                          <span className="block font-medium">{when(event.at)}</span>
                           <span className="text-muted-foreground">
                             {event.location} · {event.device}
                           </span>
                         </span>
-                        <Badge variant={event.result === "success" ? "secondary" : "destructive"}>{event.result}</Badge>
+                        <Badge variant={event.result === "success" ? "secondary" : "destructive"}>{tr(event.result)}</Badge>
                       </li>
                     ))}
                   </ul>
@@ -218,7 +220,7 @@ function SecurityPage() {
                               <span className="block font-medium">{tr(key.label)}</span>
                               <span className="font-mono text-muted-foreground">{key.masked}</span>
                             </span>
-                            <span className="text-muted-foreground">{key.lastUsed ?? tr("Never used")}</span>
+                            <span className="text-muted-foreground">{(key.lastUsed && when(key.lastUsed)) ?? tr("Never used")}</span>
                           </li>
                         ))}
                       </ul>
@@ -227,7 +229,7 @@ function SecurityPage() {
                 </div>
               </div>
 
-              <Text token="caption">{tr("Password last changed")}{" "}{data.passwordUpdatedAt}.</Text>
+              <Text token="caption">{tr("Password last changed")}{" "}{when(data.passwordUpdatedAt)}.</Text>
             </div>
           )}
         </AsyncState>

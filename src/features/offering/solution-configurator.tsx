@@ -222,7 +222,7 @@ export function SolutionConfigurator({ solution }: { solution: SolutionOffering 
           <div className="flex flex-wrap gap-1.5">
             {result.deliverables.slice(0, 6).map((item) => (
               <Badge key={item} variant="secondary" className="text-[11px]">
-                {item}
+                {tr(item)}
               </Badge>
             ))}
           </div>

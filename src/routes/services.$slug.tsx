@@ -75,7 +75,7 @@ function ServiceDetailPage() {
             <Section className="pb-6">
               <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <div className="space-y-5">
-                  <Badge variant="secondary">{service.category}</Badge>
+                  <Badge variant="secondary">{tr(service.category)}</Badge>
                   <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
                     {tr(service.title)}
                   </h1>

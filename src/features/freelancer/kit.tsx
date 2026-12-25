@@ -248,7 +248,7 @@ export function KeyValue({ items }: { items: { label: string; value: ReactNode }
       {items.map((item) => (
         <div key={item.label} className="space-y-0.5">
           <dt className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr(item.label)}</dt>
-          <dd className="text-sm font-medium">{item.value}</dd>
+          <dd className="text-sm font-medium">{typeof item.value === "string" ? tr(item.value) : item.value}</dd>
         </div>
       ))}
     </dl>

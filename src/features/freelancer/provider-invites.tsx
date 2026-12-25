@@ -28,7 +28,7 @@ function InviteRow({ invite }: { invite: ProviderInvite }) {
       <div className="flex flex-wrap gap-1.5">
         {invite.skills.map((skill) => (
           <Badge key={skill} variant="outline">
-            {skill}
+            {tr(skill)}
           </Badge>
         ))}
       </div>

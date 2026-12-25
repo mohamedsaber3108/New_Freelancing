@@ -56,7 +56,7 @@ function ServicesPage() {
                     >
                       {tr(service.title)}
                     </Link>
-                    <p className="text-sm text-muted-foreground">{service.category}</p>
+                    <p className="text-sm text-muted-foreground">{tr(service.category)}</p>
                   </div>
                   <StatusPill status={servicePillStatus(service)} />
                 </div>
@@ -65,7 +65,7 @@ function ServicesPage() {
                 <div className="flex flex-wrap gap-2">
                   {service.skills.slice(0, 5).map((skill) => (
                     <Badge key={skill} variant="outline">
-                      {skill}
+                      {tr(skill)}
                     </Badge>
                   ))}
                 </div>

@@ -112,7 +112,7 @@ export function ProfileSettingsView({ persona }: { persona?: SurfacePersona }) {
                 <div className="flex flex-wrap gap-2">
                   {skills.map((skill) => (
                     <Badge key={skill} variant="secondary" className="gap-1">
-                      {skill}
+                      {tr(skill)}
                       <button
                         type="button"
                         aria-label={`${tr("Remove")} ${skill}`}
@@ -494,7 +494,7 @@ export function AIMemoryView({ persona }: { persona?: SurfacePersona }) {
                 {data.recentMemories.map((item) => (
                   <Panel key={item.id} className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <Badge variant="outline">{item.scope}</Badge>
+                      <Badge variant="outline">{tr(item.scope)}</Badge>
                       <p className="mt-1 text-sm">{item.summary}</p>
                       <p className="text-xs text-muted-foreground">{item.at}</p>
                     </div>

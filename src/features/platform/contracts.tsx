@@ -45,7 +45,7 @@ export function ContractsView({ persona }: { persona?: SurfacePersona }) {
             aria-pressed={status === option}
             className="capitalize"
           >
-            {option}
+            {tr(option)}
           </Button>
         ))}
       </div>
@@ -64,7 +64,7 @@ export function ContractsView({ persona }: { persona?: SurfacePersona }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium">{contract.title}</p>
                       <StatusPill status={contract.status} />
-                      <Badge variant="outline">{contract.type}</Badge>
+                      <Badge variant="outline">{tr(contract.type)}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
                       {contract.counterparty} · {contract.value} · {contract.startsAt} → {contract.endsAt}

@@ -42,7 +42,7 @@ function ProjectsPage() {
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <StatusPill status={project.state} />
-                    <Badge variant="outline">{project.health.replace("_", " ")}</Badge>
+                    <Badge variant="outline">{tr(project.health.replace("_", " "))}</Badge>
                   </div>
                 </div>
                 <MetricBar label={tr("Progress")} value={project.progress} />

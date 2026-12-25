@@ -547,7 +547,7 @@ export function BriefConfirmation() {
               <div className="flex flex-wrap gap-1.5">
                 {brief.skills.map((skill) => (
                   <Badge key={skill} variant="secondary">
-                    {skill}
+                    {tr(skill)}
                   </Badge>
                 ))}
               </div>
@@ -738,9 +738,9 @@ export function SolutionArchitect() {
                       variant={risk.severity === "high" ? "destructive" : "secondary"}
                       className="capitalize"
                     >
-                      {risk.severity}
+                      {tr(risk.severity)}
                     </Badge>
-                    <span className="font-medium">{risk.risk}</span>
+                    <span className="font-medium">{tr(risk.risk)}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{risk.mitigation}</p>
                 </li>

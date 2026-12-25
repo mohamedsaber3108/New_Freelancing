@@ -94,7 +94,7 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
             {confirmation.agenda.map((item) => (
               <li key={item} className="flex gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                {item}
+                {tr(item)}
               </li>
             ))}
           </ul>

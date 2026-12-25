@@ -45,7 +45,7 @@ export function JourneyPage({
     <PublicShell>
       <div className="border-b border-border bg-muted/30 py-6">
         <Container>
-          <Stepper steps={[...JOURNEY_STEPS]} current={step} />
+          <Stepper steps={JOURNEY_STEPS.map((name) => tr(name))} current={step} />
         </Container>
       </div>
       <section className="py-10">
@@ -100,7 +100,7 @@ export function KeyValue({ label, value }: { label: string; value: ReactNode }) 
   return (
     <div className="space-y-1">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{tr(label)}</p>
-      <div className="text-sm text-foreground">{value}</div>
+      <div className="text-sm text-foreground">{typeof value === "string" ? tr(value) : value}</div>
     </div>
   );
 }

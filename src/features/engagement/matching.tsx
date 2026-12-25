@@ -45,7 +45,7 @@ export function MatchCandidateCard({
             <div className="mt-1 flex flex-wrap items-center gap-3">
               <Rating value={candidate.rating} count={candidate.reviewCount} />
               <Badge variant="secondary" className="capitalize">
-                {candidate.kind}
+                {tr(candidate.kind)}
               </Badge>
             </div>
           </div>
@@ -87,15 +87,15 @@ export function MatchCandidateCard({
       <div className="grid gap-4 rounded-lg border border-border bg-muted/30 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <KeyValue
           label={tr("Outcome history")}
-          value={`${candidate.outcomeHistory.acceptanceRate}% accepted · ${candidate.outcomeHistory.onTimePct}% on time`}
+          value={`${candidate.outcomeHistory.acceptanceRate}% ${tr("accepted")} · ${candidate.outcomeHistory.onTimePct}% ${tr("on time")}`}
         />
         <KeyValue
           label={tr("Availability")}
-          value={`${candidate.availability.replace("_", " ")} · starts in ${candidate.startWithinDays} days`}
+          value={`${tr(candidate.availability.replace("_", " "))} · ${tr("starts in")} ${candidate.startWithinDays} ${tr("days")}`}
         />
         <KeyValue
           label={tr("Budget fit")}
-          value={`${budgetCopy[candidate.budgetFit]} — ${money(candidate.indicativePrice, candidate.currency)}`}
+          value={`${tr(budgetCopy[candidate.budgetFit])} — ${money(candidate.indicativePrice, candidate.currency)}`}
         />
         <KeyValue
           label={tr("Risk")}

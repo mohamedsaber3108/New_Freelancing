@@ -218,7 +218,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
         <div className={cn("flex flex-wrap gap-1.5", item.solution && "hidden")}>
           {item.facets.skills.slice(0, 4).map((skill) => (
             <Badge key={skill} variant="secondary" className="text-[11px]">
-              {skill}
+              {tr(skill)}
             </Badge>
           ))}
         </div>

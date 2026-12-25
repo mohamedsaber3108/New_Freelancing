@@ -107,7 +107,7 @@ function SavedPage() {
                           <Panel key={item.id} className="space-y-3 p-4">
                             <div>
                               <Badge variant="outline" className="mb-2 text-[11px] capitalize">
-                                {item.kind}
+                                {tr(item.kind)}
                               </Badge>
                               <p className="font-medium">{tr(item.title)}</p>
                               <p className="line-clamp-2 text-sm text-muted-foreground">
@@ -128,7 +128,7 @@ function SavedPage() {
                                 <SelectContent>
                                   {collections.map((option) => (
                                     <SelectItem key={option} value={option}>
-                                      {option}
+                                      {tr(option)}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
