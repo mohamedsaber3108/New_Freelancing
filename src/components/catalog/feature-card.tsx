@@ -24,7 +24,7 @@ function StatusBadge({ status }: { status: FeatureEntry["status"] }) {
       variant="secondary"
       className="rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide"
     >
-      {label}
+      {tr(label)}
     </Badge>
   );
 }
@@ -53,7 +53,7 @@ export function FeatureCard({ feature, className }: { feature: FeatureEntry; cla
       </div>
 
       <h3 className="mt-4 text-base font-semibold">{name}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{tr(description)}</p>
 
       {feature.note ? (
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{tr(feature.note)}</p>

@@ -2,14 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { ContractPanel } from "@/features/contracts/contract-panel";
 import { ContractDetailView } from "@/features/platform/contracts";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/contracts/$contractId")({
   head: () => ({
     meta: [
-      { title: "Contract — USAM" },
-      { name: "description", content: "Scope, milestones, terms, signatures and documents for this agreement." },
-      { property: "og:title", content: "Contract — USAM" },
-      { property: "og:description", content: "Scope, milestones, terms, signatures and documents." },
+      { title: headText("Contract — USAM") },
+      { name: "description", content: headText("Scope, milestones, terms, signatures and documents for this agreement.") },
+      { property: "og:title", content: headText("Contract — USAM") },
+      { property: "og:description", content: headText("Scope, milestones, terms, signatures and documents.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

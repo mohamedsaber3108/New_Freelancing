@@ -9,14 +9,16 @@ import { VerificationDecisions } from "@/features/trust/verification-decisions";
 import { AppShell } from "@/layouts/app-shell";
 import { useSubmitVerification, useVerifications } from "@/hooks/use-auth";
 import type { VerificationStatus } from "@/types/auth";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/verification")({
   head: () => ({
     meta: [
-      { title: "Verification levels — USAM" },
-      { name: "description", content: "Basic, identity, professional, skill and advanced verification — each level unlocks more trust and better matches." },
-      { property: "og:title", content: "Verification levels — USAM" },
-      { property: "og:description", content: "Raise your trust level to unlock better matches." },
+      { title: headText("Verification levels — USAM") },
+      { name: "description", content: headText("Basic, identity, professional, skill and advanced verification — each level unlocks more trust and better matches.") },
+      { property: "og:title", content: headText("Verification levels — USAM") },
+      { property: "og:description", content: headText("Raise your trust level to unlock better matches.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -36,13 +38,14 @@ const statusMeta: Record<
 };
 
 function VerificationPage() {
+  const tr = useTr();
   const query = useVerifications();
   const submit = useSubmitVerification();
 
   return (
     <AppShell
-      title="Verification"
-      description="Every level you complete raises your trust signal and how often you're matched."
+      title={tr("Verification")}
+      description={tr("Every level you complete raises your trust signal and how often you're matched.")}
     >
       <AsyncState query={query} skeleton={<CardSkeleton rows={5} />}>
         {(page) => (
@@ -56,11 +59,11 @@ function VerificationPage() {
                   <Icon className={`mt-0.5 size-5 shrink-0 ${meta.className}`} aria-hidden />
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{item.label}</p>
-                      <Badge variant={item.status === "verified" ? "default" : "secondary"}>{meta.label}</Badge>
+                      <p className="font-medium">{tr(item.label)}</p>
+                      <Badge variant={item.status === "verified" ? "default" : "secondary"}>{tr(meta.label)}</Badge>
                     </div>
-                    <p className="text-sm text-muted-foreground">{item.body}</p>
-                    {item.note ? <Text token="caption">{item.note}</Text> : null}
+                    <p className="text-sm text-muted-foreground">{tr(item.body)}</p>
+                    {item.note ? <Text token="caption">{tr(item.note)}</Text> : null}
                   </div>
                   {actionable ? (
                     <Button
@@ -69,7 +72,7 @@ function VerificationPage() {
                       disabled={submit.isPending}
                       onClick={() => submit.mutate({ id: item.id })}
                     >
-                      {item.status === "not_started" ? "Start" : "Resolve"}
+                      {item.status === "not_started" ? tr("Start") : tr("Resolve")}
                     </Button>
                   ) : null}
                 </Panel>

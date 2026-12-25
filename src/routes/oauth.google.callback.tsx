@@ -7,14 +7,16 @@ import { AuthShell } from "@/features/auth/auth-shell";
 import { FormError } from "@/features/auth/form-parts";
 import { useGoogleSignIn, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/oauth/google/callback")({
   head: () => ({
     meta: [
-      { title: "Finishing Google sign-in — USAM" },
-      { name: "description", content: "Completing your Google sign-in and preparing your workspace." },
-      { property: "og:title", content: "Finishing Google sign-in — USAM" },
-      { property: "og:description", content: "Completing your Google sign-in." },
+      { title: headText("Finishing Google sign-in — USAM") },
+      { name: "description", content: headText("Completing your Google sign-in and preparing your workspace.") },
+      { property: "og:title", content: headText("Finishing Google sign-in — USAM") },
+      { property: "og:description", content: headText("Completing your Google sign-in.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/oauth/google/callback")({
 });
 
 function GoogleCallbackPage() {
+  const tr = useTr();
   const google = useGoogleSignIn();
   const intent = useAuthStore((s) => s.intent);
   const { error, capture, reset } = useServerErrors();
@@ -36,7 +39,7 @@ function GoogleCallbackPage() {
   }, [google, intent, capture, reset]);
 
   return (
-    <AuthShell title="Finishing sign-in" subtitle="Connecting your Google account and preparing your workspace.">
+    <AuthShell title={tr("Finishing sign-in")} subtitle={tr("Connecting your Google account and preparing your workspace.")}>
       <div className="space-y-5" aria-live="polite">
         {google.isPending ? (
           <div className="space-y-3">
@@ -49,7 +52,7 @@ function GoogleCallbackPage() {
         <FormError error={error} />
         {error ? (
           <Button asChild size="lg" className="w-full">
-            <Link to="/login">Back to sign in</Link>
+            <Link to="/login">{tr("Back to sign in")}</Link>
           </Button>
         ) : null}
       </div>

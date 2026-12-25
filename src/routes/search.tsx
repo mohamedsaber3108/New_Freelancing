@@ -5,6 +5,7 @@ import { validateSearchParams } from "@/features/discovery/search-params";
 import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
 import type { SearchMode } from "@/types/discovery";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/search")({
   validateSearch: validateSearchParams,
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/search")({
 const modes: SearchMode[] = ["talent", "services", "solutions", "teams", "experts"];
 
 function SearchPage() {
+  const tr = useTr();
   const { q = "", mode = "talent" } = Route.useSearch();
   const safeMode = modes.includes(mode as SearchMode) ? (mode as SearchMode) : "talent";
 
@@ -28,8 +30,8 @@ function SearchPage() {
         key={`${safeMode}-${q}`}
         mode={safeMode}
         initialQuery={q.slice(0, 200)}
-        title="What are you trying to accomplish?"
-        description="One search across talent, services, solutions, teams and experts. Switch the mode and the ranking, filters and evidence change with it."
+        title={tr("What are you trying to accomplish?")}
+        description={tr("One search across talent, services, solutions, teams and experts. Switch the mode and the ranking, filters and evidence change with it.")}
       />
       <CTABanner />
     </PublicShell>

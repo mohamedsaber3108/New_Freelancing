@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Textarea } from "@/components/ui/textarea";
 import { useEngagementStore } from "@/stores/engagement-store";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/i18n/provider";
 
 const PROMPTS = [
   "I need a mobile app for my startup.",
@@ -25,6 +26,7 @@ export function QuickAssistantPopover({
   className?: string;
   defaultOpen?: boolean;
 }) {
+  const tr = useTr();
   const [open, setOpen] = useState(defaultOpen);
   const [value, setValue] = useState("");
   const navigate = useNavigate();
@@ -45,7 +47,7 @@ export function QuickAssistantPopover({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Ask Dalel"
+            aria-label={tr("Ask Dalel")}
             className={cn("min-h-9 min-w-9", className)}
           >
             <DalelMark className="size-4" />
@@ -53,17 +55,17 @@ export function QuickAssistantPopover({
         ) : (
           <Button variant="ghost" size="sm" className={cn("gap-2", className)}>
             <DalelMark className="size-4" />
-            Dalel
+            {tr("Dalel")}
           </Button>
         )}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[22rem] p-4">
         <div className="flex items-center gap-2">
           <DalelMark className="size-4 text-primary" tone="brand" />
-          <p className="text-sm font-semibold">Ask Dalel</p>
+          <p className="text-sm font-semibold">{tr("Ask Dalel")}</p>
         </div>
         <p className="mt-1.5 text-xs text-muted-foreground">
-          What are you trying to achieve? Dalel finds the right way to get it done.
+          {tr("What are you trying to achieve? Dalel finds the right way to get it done.")}
         </p>
         <form
           onSubmit={(e) => {
@@ -73,18 +75,18 @@ export function QuickAssistantPopover({
           className="mt-3"
         >
           <label htmlFor="dalel-quick" className="sr-only">
-            What are you trying to achieve?
+            {tr("What are you trying to achieve?")}
           </label>
           <Textarea
             id="dalel-quick"
             rows={3}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="e.g. I need to redesign my website"
+            placeholder={tr("e.g. I need to redesign my website")}
             className="resize-none text-sm"
           />
           <Button type="submit" size="sm" className="mt-2 w-full" disabled={!value.trim()}>
-            Ask Dalel
+            {tr("Ask Dalel")}
             <CornerDownLeft className="size-4 rtl:-scale-x-100" aria-hidden />
           </Button>
         </form>
@@ -93,16 +95,16 @@ export function QuickAssistantPopover({
             <li key={prompt}>
               <button
                 type="button"
-                onClick={() => go(prompt)}
+                onClick={() => go(tr(prompt))}
                 className="focus-ring w-full rounded-md px-2 py-1.5 text-start text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                {prompt}
+                {tr(prompt)}
               </button>
             </li>
           ))}
         </ul>
         <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => go("", true)}>
-          Open full Dalel
+          {tr("Open full Dalel")}
           <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
         </Button>
       </PopoverContent>

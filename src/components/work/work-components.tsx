@@ -27,6 +27,7 @@ import type {
   ProjectStatus,
   Task,
 } from "@/types";
+import { useTr } from "@/i18n/provider";
 
 const statusCopy: Record<ProjectStatus, string> = {
   discovery: "Discovery",
@@ -51,17 +52,18 @@ const healthCopy: Record<HealthLevel, { label: string; className: string }> = {
 };
 
 export function ProjectHealth({ level }: { level: HealthLevel }) {
+  const tr = useTr();
   const config = healthCopy[level];
   return (
     <Badge variant="outline" className={cn("gap-1", config.className)}>
       <Sparkles className="size-3" aria-hidden />
-      AI health: {config.label}
+      {tr("AI health")}{": "}{tr(config.label)}
     </Badge>
   );
 }
 
 export function ProjectHeader({ project }: { project: Project }) {
-  const { formatDate } = useI18n();
+  const { tr, formatDate } = useI18n();
   return (
     <Panel variant="glass" padding="lg" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -79,7 +81,7 @@ export function ProjectHeader({ project }: { project: Project }) {
         <div className="text-end">
           <PriceDisplay price={project.budget} size="lg" />
           <p className="text-xs text-muted-foreground">
-            Spent{" "}
+            {tr("Spent")}{" "}
             {new Intl.NumberFormat("en-US", {
               style: "currency",
               currency: project.spent.currency,
@@ -90,25 +92,26 @@ export function ProjectHeader({ project }: { project: Project }) {
       </div>
       <div className="space-y-1.5">
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>Delivery progress</span>
+          <span>{tr("Delivery progress")}</span>
           <span>{project.progress}%</span>
         </div>
-        <Progress value={project.progress} aria-label="Delivery progress" />
+        <Progress value={project.progress} aria-label={tr("Delivery progress")} />
       </div>
     </Panel>
   );
 }
 
 export function OutcomeTracker({ project }: { project: Project }) {
+  const tr = useTr();
   return (
     <Panel className="space-y-3">
       <p className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
-        Outcome
+        {tr("Outcome")}
       </p>
       <p className="text-sm font-medium">{project.outcome}</p>
-      <Progress value={project.outcomeProgress} aria-label="Outcome progress" />
+      <Progress value={project.outcomeProgress} aria-label={tr("Outcome progress")} />
       <p className="text-xs text-muted-foreground">
-        {project.outcomeProgress}% toward verified acceptance
+        {project.outcomeProgress}{"% "}{tr("toward verified acceptance")}
       </p>
     </Panel>
   );
@@ -123,7 +126,7 @@ const milestoneIcon = {
 } as const;
 
 export function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
-  const { formatDate } = useI18n();
+  const { tr, formatDate } = useI18n();
   const variants = useMotionVariants(stagger(0.05));
   const item = useMotionVariants(fadeUp);
   return (
@@ -146,14 +149,14 @@ export function MilestoneTimeline({ milestones }: { milestones: Milestone[] }) {
                 <Icon className="size-4" aria-hidden />
               </span>
               <div className="min-w-40 flex-1 space-y-1">
-                <p className="text-sm font-medium">{milestone.title}</p>
-                <p className="text-xs text-muted-foreground">Due {formatDate(milestone.dueDate)}</p>
-                <Progress value={milestone.progress} aria-label={`${milestone.title} progress`} />
+                <p className="text-sm font-medium">{tr(milestone.title)}</p>
+                <p className="text-xs text-muted-foreground">{tr("Due")}{" "}{formatDate(milestone.dueDate)}</p>
+                <Progress value={milestone.progress} aria-label={`${milestone.title} ${tr("progress")}`} />
               </div>
               <div className="text-end">
                 <PriceDisplay price={milestone.amount} size="sm" />
                 <p className="text-xs text-muted-foreground capitalize">
-                  {milestone.status.replace("_", " ")}
+                  {tr(milestone.status.replace("_", " "))}
                 </p>
               </div>
             </Panel>
@@ -172,6 +175,7 @@ const columns: { id: Task["status"]; label: string }[] = [
 ];
 
 export function TaskBoard({ tasks }: { tasks: Task[] }) {
+  const tr = useTr();
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       {columns.map((column) => {
@@ -180,18 +184,18 @@ export function TaskBoard({ tasks }: { tasks: Task[] }) {
           <div key={column.id} className="space-y-2 rounded-xl bg-muted/40 p-3">
             <div className="flex items-center justify-between px-1">
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                {column.label}
+                {tr(column.label)}
               </p>
               <span className="text-xs text-muted-foreground">{items.length}</span>
             </div>
             {items.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
-                No tasks
+                {tr("No tasks")}
               </p>
             ) : (
               items.map((task) => (
                 <Panel key={task.id} padding="sm" className="space-y-2">
-                  <p className="text-sm font-medium leading-snug">{task.title}</p>
+                  <p className="text-sm font-medium leading-snug">{tr(task.title)}</p>
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <User className="size-3" aria-hidden />
@@ -205,7 +209,7 @@ export function TaskBoard({ tasks }: { tasks: Task[] }) {
                         task.priority === "medium" && "border-warning/30 text-warning",
                       )}
                     >
-                      {task.priority}
+                      {tr(task.priority)}
                     </Badge>
                   </div>
                 </Panel>
@@ -223,6 +227,7 @@ export function RiskCard({
 }: {
   risk: { id: string; title: string; severity: "low" | "medium" | "high"; owner: string };
 }) {
+  const tr = useTr();
   return (
     <Panel padding="sm" className="flex items-center gap-3">
       <AlertOctagon
@@ -235,11 +240,11 @@ export function RiskCard({
         aria-hidden
       />
       <div className="flex-1">
-        <p className="text-sm font-medium">{risk.title}</p>
-        <p className="text-xs text-muted-foreground">Owner: {risk.owner}</p>
+        <p className="text-sm font-medium">{tr(risk.title)}</p>
+        <p className="text-xs text-muted-foreground">{tr("Owner")}{": "}{risk.owner}</p>
       </div>
       <Badge variant="outline" className="capitalize">
-        {risk.severity}
+        {tr(risk.severity)}
       </Badge>
     </Panel>
   );
@@ -274,7 +279,7 @@ export function ActivityLog({ items }: { items: ActivityItem[] }) {
 }
 
 export function ContractSummary({ contract }: { contract: Contract }) {
-  const { formatDate } = useI18n();
+  const { tr, formatDate } = useI18n();
   return (
     <Panel className="space-y-3">
       <div className="flex items-start justify-between gap-3">
@@ -283,7 +288,7 @@ export function ContractSummary({ contract }: { contract: Contract }) {
           <p className="text-xs text-muted-foreground">{contract.parties.join(" · ")}</p>
         </div>
         <Badge variant="secondary" className="capitalize">
-          {contract.status}
+          {tr(contract.status)}
         </Badge>
       </div>
       <ul className="space-y-1.5 text-sm text-muted-foreground">
@@ -298,11 +303,11 @@ export function ContractSummary({ contract }: { contract: Contract }) {
         <PriceDisplay price={contract.value} />
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           <CalendarDays className="size-3.5" aria-hidden />
-          {contract.signedAt ? formatDate(contract.signedAt) : "Unsigned"}
+          {contract.signedAt ? formatDate(contract.signedAt) : tr("Unsigned")}
         </span>
       </div>
       <Button variant="outline" size="sm" className="w-full">
-        Open contract
+        {tr("Open contract")}
       </Button>
     </Panel>
   );

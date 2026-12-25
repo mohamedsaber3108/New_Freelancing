@@ -10,12 +10,14 @@ import { useShortlistRequests } from "@/hooks/use-recruiter";
 import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
 import { engagementService, type HandoverPack } from "@/services/engagement";
+import { useTr } from "@/i18n/provider";
 
 function List({ title, items }: { title: string; items: string[] }) {
+  const tr = useTr();
   if (!items.length) return null;
   return (
     <div>
-      <h5 className="text-sm font-semibold">{title}</h5>
+      <h5 className="text-sm font-semibold">{tr(title)}</h5>
       <ul className="list-disc ps-5 text-sm">
         {items.map((i, n) => (
           <li key={`${i}-${n}`}>{i}</li>

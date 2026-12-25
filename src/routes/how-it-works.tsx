@@ -4,6 +4,7 @@ import { WorkGraph } from "@/components/marketing/work-graph";
 import { CTABanner, FeatureGrid, NumberedTimeline, PageHero, Section, SectionIntro, meta } from "@/components/marketing/page-kit";
 import { journeySteps, solveWays, trustPillars } from "@/features/marketing/content";
 import { PublicShell } from "@/layouts/public-shell";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/how-it-works")({
   head: () =>
@@ -15,34 +16,35 @@ export const Route = createFileRoute("/how-it-works")({
 });
 
 function HowItWorksPage() {
+  const tr = useTr();
   return (
     <PublicShell>
       <PageHero
-        eyebrow="How it works"
-        title="Problem in. Verified outcome out."
-        body="Seven steps, each with something written down: scope, price, criteria, evidence. Nothing important is left to memory."
-        primary={{ label: "Start AI discovery", to: "/explore" }}
-        secondary={{ label: "See case studies", to: "/case-studies" }}
+        eyebrow={tr("How it works")}
+        title={tr("Problem in. Verified outcome out.")}
+        body={tr("Seven steps, each with something written down: scope, price, criteria, evidence. Nothing important is left to memory.")}
+        primary={{ label: tr("Start AI discovery"), to: "/explore" }}
+        secondary={{ label: tr("See case studies"), to: "/case-studies" }}
       />
       <Section>
         <SectionIntro
-          eyebrow="The pipeline"
-          title="One spine, from problem to proof"
-          body="Work moves along a single pipeline. Every node is a checkpoint you can see, price and verify."
+          eyebrow={tr("The pipeline")}
+          title={tr("One spine, from problem to proof")}
+          body={tr("Work moves along a single pipeline. Every node is a checkpoint you can see, price and verify.")}
         />
         <WorkGraph className="mx-auto mt-8" />
 
       </Section>
       <Section muted>
-        <SectionIntro title="The journey" body="Every engagement follows the same spine, whatever its size." />
+        <SectionIntro title={tr("The journey")} body={tr("Every engagement follows the same spine, whatever its size.")} />
         <NumberedTimeline steps={journeySteps} />
       </Section>
       <Section>
-        <SectionIntro title="Choose the delivery shape" body="Discovery recommends one, you decide." />
+        <SectionIntro title={tr("Choose the delivery shape")} body={tr("Discovery recommends one, you decide.")} />
         <FeatureGrid items={solveWays.map((w) => ({ title: w.title, body: w.body, icon: w.icon }))} />
       </Section>
       <Section>
-        <SectionIntro title="What protects you throughout" />
+        <SectionIntro title={tr("What protects you throughout")} />
         <FeatureGrid items={trustPillars} />
       </Section>
       <CTABanner />

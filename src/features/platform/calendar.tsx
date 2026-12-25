@@ -11,6 +11,7 @@ import { PlatformSurface, type SurfacePersona } from "@/features/platform/surfac
 import { useCalendar } from "@/hooks/use-platform";
 import { cn } from "@/lib/utils";
 import type { CalendarEvent } from "@/types/platform";
+import { useTr } from "@/i18n/provider";
 
 type ViewMode = "month" | "week" | "day" | "agenda";
 
@@ -26,6 +27,7 @@ const kindTone: Record<CalendarEvent["kind"], string> = {
 };
 
 export function CalendarView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const calendar = useCalendar();
   const [mode, setMode] = useState<ViewMode>("month");
   const [selected, setSelected] = useState<string | null>(null);
@@ -33,8 +35,8 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
   return (
     <PlatformSurface
       persona={persona}
-      title="Calendar"
-      description="Meetings, deadlines, milestones, bookings and your availability in one place."
+      title={tr("Calendar")}
+      description={tr("Meetings, deadlines, milestones, bookings and your availability in one place.")}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
@@ -47,7 +49,7 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
               aria-pressed={mode === option}
               className="capitalize"
             >
-              {option}
+              {tr(option[0]!.toUpperCase() + option.slice(1))}
             </Button>
           ))}
         </div>
@@ -84,7 +86,7 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
               ) : null}
 
               {mode === "day" ? (
-                <Section title={`Day view — ${day}`}>
+                <Section title={`${tr("Day view")} — ${day}`}>
                   {dayList.length ? (
                     <div className="space-y-3">
                       {dayList.map((event) => (
@@ -92,13 +94,13 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
                       ))}
                     </div>
                   ) : (
-                    <EmptyState title="Nothing scheduled" body="Pick another day from the month view." />
+                    <EmptyState title={tr("Nothing scheduled")} body={tr("Pick another day from the month view.")} />
                   )}
                 </Section>
               ) : null}
 
               {mode === "agenda" ? (
-                <Section title="Agenda">
+                <Section title={tr("Agenda")}>
                   <div className="space-y-3">
                     {data.events.map((event) => (
                       <EventRow key={event.id} event={event} detailed showDate />
@@ -107,7 +109,7 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
                 </Section>
               ) : null}
 
-              <Section title="Availability" description="What you are offering to clients this week.">
+              <Section title={tr("Availability")} description={tr("What you are offering to clients this week.")}>
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   {data.availability.map((slot) => (
                     <Panel key={slot.day} className="space-y-1">
@@ -119,7 +121,7 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
                 </div>
               </Section>
 
-              <Section title="Bookings">
+              <Section title={tr("Bookings")}>
                 <DataTable
                   columns={["Booking", "With", "When"]}
                   rows={data.bookings.map((booking) => ({
@@ -127,7 +129,7 @@ export function CalendarView({ persona }: { persona?: SurfacePersona }) {
                     cells: [booking.title, booking.with, booking.at],
                     status: booking.status,
                   }))}
-                  emptyLabel="No bookings yet."
+                  emptyLabel={tr("No bookings yet.")}
                 />
               </Section>
             </div>
@@ -151,6 +153,7 @@ function MonthGrid({
   selected: string;
   onPick: (date: string) => void;
 }) {
+  const tr = useTr();
   const days = useMemo(() => {
     const base = data.today;
     const [year, month] = base.split("-");
@@ -178,11 +181,11 @@ function MonthGrid({
             <ul className="mt-1 space-y-1">
               {dayEvents.slice(0, 2).map((event) => (
                 <li key={event.id} className="truncate text-[11px] text-muted-foreground">
-                  {event.start} {event.title}
+                  {event.start} {tr(event.title)}
                 </li>
               ))}
               {dayEvents.length > 2 ? (
-                <li className="text-[11px] text-primary">+{dayEvents.length - 2} more</li>
+                <li className="text-[11px] text-primary">+{dayEvents.length - 2}{" "}{tr("more")}</li>
               ) : null}
             </ul>
           </button>
@@ -201,12 +204,13 @@ function EventRow({
   detailed?: boolean;
   showDate?: boolean;
 }) {
+  const tr = useTr();
   return (
     <Panel className="space-y-1">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium">{event.title}</p>
+        <p className="text-sm font-medium">{tr(event.title)}</p>
         <Badge variant="outline" className={cn("capitalize", kindTone[event.kind])}>
-          {event.kind}
+          {tr(event.kind)}
         </Badge>
       </div>
       <p className="text-xs text-muted-foreground">
@@ -217,7 +221,7 @@ function EventRow({
         <>
           <p className="text-sm text-muted-foreground">{event.note}</p>
           {event.attendees.length ? (
-            <p className="text-xs text-muted-foreground">With {event.attendees.join(", ")}</p>
+            <p className="text-xs text-muted-foreground">{tr("With")}{" "}{event.attendees.join(", ")}</p>
           ) : null}
           {event.project ? <Badge variant="secondary">{event.project}</Badge> : null}
         </>

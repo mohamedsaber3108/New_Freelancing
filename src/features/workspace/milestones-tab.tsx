@@ -248,6 +248,7 @@ export function ClientActions({ ms, w }: { ms: Ms; w: WsText }) {
 }
 
 function MilestoneRow({ ms, role, projectId, w }: { ms: Ms; role: "client" | "provider"; projectId: string; w: WsText }) {
+  const { tr } = useI18n();
   const [open, setOpen] = useState(false);
   const detail = useMilestoneDetail(ms.id, open);
   const latest = detail.data?.results?.[0];
@@ -262,7 +263,7 @@ function MilestoneRow({ ms, role, projectId, w }: { ms: Ms; role: "client" | "pr
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {ms.state ? <Badge variant="outline">{ms.state.replace("_", " ")}</Badge> : null}
+          {ms.state ? <Badge variant="outline">{tr(ms.state.replace("_", " "))}</Badge> : null}
           <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
             {w.tabMilestones}
           </Button>

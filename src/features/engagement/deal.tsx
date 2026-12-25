@@ -20,6 +20,7 @@ import { useEngagementStore } from "@/stores/engagement-store";
 import type { NegotiationEntry } from "@/types/engagement";
 
 import { Bullets, ConfirmAction, KeyValue, StepGate, money } from "./journey-kit";
+import { useTr } from "@/i18n/provider";
 
 const ADDONS = [
   { id: "addon_analytics", label: "Analytics instrumentation", detail: "Event tracking and dashboards", amount: 1200 },
@@ -28,6 +29,7 @@ const ADDONS = [
 ];
 
 export function ProposalAndQuote() {
+  const tr = useTr();
   const navigate = useNavigate();
   const {
     brief,
@@ -54,19 +56,19 @@ export function ProposalAndQuote() {
   if (!brief || !blueprint)
     return (
       <StepGate
-        title="Design the solution first"
-        body="A proposal needs an approved scope, timeline and budget range to draft against."
+        title={tr("Design the solution first")}
+        body={tr("A proposal needs an approved scope, timeline and budget range to draft against.")}
         to="/discover"
-        cta="Back to discovery"
+        cta={tr("Back to discovery")}
       />
     );
   if (!candidate)
     return (
       <StepGate
-        title="Shortlist a provider"
-        body="Pick who should quote before we draft a proposal."
+        title={tr("Shortlist a provider")}
+        body={tr("Pick who should quote before we draft a proposal.")}
         to="/discover/matches"
-        cta="See matches"
+        cta={tr("See matches")}
       />
     );
 
@@ -97,35 +99,35 @@ export function ProposalAndQuote() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Panel padding="lg" className="space-y-5">
           <SectionHeading
-            eyebrow={`Proposal from ${current.candidateName}`}
-            title="AI-drafted proposal"
-            description="Drafted from your brief and approved solution design. Every line is editable by both sides before anything is signed."
-            action={<Badge variant="secondary">Draft — not binding</Badge>}
+            eyebrow={`${tr("Proposal from")} ${current.candidateName}`}
+            title={tr("AI-drafted proposal")}
+            description={tr("Drafted from your brief and approved solution design. Every line is editable by both sides before anything is signed.")}
+            action={<Badge variant="secondary">{tr("Draft — not binding")}</Badge>}
           />
           <div>
-            <Text token="label">Scope</Text>
+            <Text token="label">{tr("Scope")}</Text>
             <Bullets items={current.scope} tone="positive" />
           </div>
           <div>
-            <Text token="label">Approach</Text>
+            <Text token="label">{tr("Approach")}</Text>
             <Bullets items={current.approach} />
           </div>
           <div>
-            <Text token="label">Deliverables</Text>
+            <Text token="label">{tr("Deliverables")}</Text>
             <Bullets items={current.deliverables} tone="positive" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Text token="label">Assumptions</Text>
+              <Text token="label">{tr("Assumptions")}</Text>
               <Bullets items={current.assumptions} />
             </div>
             <div>
-              <Text token="label">Exclusions</Text>
+              <Text token="label">{tr("Exclusions")}</Text>
               <Bullets items={current.exclusions} />
             </div>
           </div>
           <div>
-            <Text token="label">Risks</Text>
+            <Text token="label">{tr("Risks")}</Text>
             <Bullets items={current.risks} />
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -136,10 +138,10 @@ export function ProposalAndQuote() {
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/30 p-4">
             <Clock className="size-4 text-muted-foreground" aria-hidden />
             <span className="text-sm text-muted-foreground">
-              Valid until {new Date(current.validUntil).toLocaleDateString()}
+              {tr("Valid until")}{" "}{new Date(current.validUntil).toLocaleDateString()}
             </span>
             <Button variant="outline" className="ms-auto" onClick={() => setProposal(current)}>
-              Save this proposal
+              {tr("Save this proposal")}
             </Button>
           </div>
         </Panel>
@@ -148,13 +150,13 @@ export function ProposalAndQuote() {
           <Panel padding="lg" className="space-y-4">
             <div className="flex items-center gap-2">
               <Sparkles className="size-4 text-primary" aria-hidden />
-              <Text token="label">Dynamic quote</Text>
+              <Text token="label">{tr("Dynamic quote")}</Text>
             </div>
             <p className="text-sm text-muted-foreground">
-              No package fits exactly? Adjust the variables and we generate a custom quote.
+              {tr("No package fits exactly? Adjust the variables and we generate a custom quote.")}
             </p>
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Add-ons</legend>
+              <legend className="text-sm font-medium">{tr("Add-ons")}</legend>
               {ADDONS.map((addon) => (
                 <label key={addon.id} className="flex items-start gap-3 text-sm">
                   <Checkbox
@@ -164,10 +166,10 @@ export function ProposalAndQuote() {
                         value === true ? [...prev, addon.id] : prev.filter((id) => id !== addon.id),
                       )
                     }
-                    aria-label={addon.label}
+                    aria-label={tr(addon.label)}
                   />
                   <span>
-                    <span className="font-medium">{addon.label}</span>{" "}
+                    <span className="font-medium">{tr(addon.label)}</span>{" "}
                     <span className="text-muted-foreground">— {addon.detail}</span>
                     <span className="block text-xs text-muted-foreground">
                       +<MoneyAmount amount={addon.amount} currency={current.currency} maximumFractionDigits={0} />
@@ -177,18 +179,18 @@ export function ProposalAndQuote() {
               ))}
             </fieldset>
             <div className="space-y-2">
-              <Label>Complexity adjustment: {complexity}%</Label>
+              <Label>{tr("Complexity adjustment")}{": "}{complexity}%</Label>
               <Slider
                 value={[complexity]}
                 min={0}
                 max={40}
                 step={5}
-                aria-label="Complexity adjustment"
+                aria-label={tr("Complexity adjustment")}
                 onValueChange={([value]) => setComplexity(value ?? 0)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="team">Team size</Label>
+              <Label htmlFor="team">{tr("Team size")}</Label>
               <Input
                 id="team"
                 type="number"
@@ -199,31 +201,31 @@ export function ProposalAndQuote() {
               />
             </div>
             <label className="flex items-center justify-between gap-3 text-sm">
-              <span>Compressed timeline</span>
-              <Switch checked={rush} onCheckedChange={setRush} aria-label="Compressed timeline" />
+              <span>{tr("Compressed timeline")}</span>
+              <Switch checked={rush} onCheckedChange={setRush} aria-label={tr("Compressed timeline")} />
             </label>
             <label className="flex items-center justify-between gap-3 text-sm">
-              <span>Taxes apply in my country</span>
-              <Switch checked={taxable} onCheckedChange={setTaxable} aria-label="Taxes apply" />
+              <span>{tr("Taxes apply in my country")}</span>
+              <Switch checked={taxable} onCheckedChange={setTaxable} aria-label={tr("Taxes apply")} />
             </label>
             <Button className="w-full" onClick={requestQuote} disabled={createQuote.isPending}>
-              {createQuote.isPending ? "Generating…" : "Generate custom quote"}
+              {createQuote.isPending ? tr("Generating…") : tr("Generate custom quote")}
             </Button>
             {createQuote.isError ? (
               <p role="alert" className="text-sm text-error">
-                The quote could not be generated. Try again.
+                {tr("The quote could not be generated. Try again.")}
               </p>
             ) : null}
           </Panel>
 
           {quote ? (
             <Panel padding="lg" variant="brand" className="space-y-3">
-              <Text token="label">Quote breakdown</Text>
+              <Text token="label">{tr("Quote breakdown")}</Text>
               <ul className="space-y-2 text-sm">
                 {quote.lines.map((line) => (
                   <li key={line.id} className="flex items-start justify-between gap-4">
                     <span>
-                      <span className="font-medium">{line.label}</span>
+                      <span className="font-medium">{tr(line.label)}</span>
                       <span className="block text-xs text-muted-foreground">{line.detail}</span>
                     </span>
                     <span className="whitespace-nowrap font-medium">
@@ -233,21 +235,21 @@ export function ProposalAndQuote() {
                 ))}
               </ul>
               <div className="flex items-center justify-between border-t border-border pt-3 text-base font-semibold">
-                <span>Total</span>
+                <span>{tr("Total")}</span>
                 <span><MoneyAmount amount={quote.total} currency={quote.currency} maximumFractionDigits={0} /></span>
               </div>
               <p className="text-xs text-muted-foreground">{quote.note}</p>
               <div className="space-y-2">
-                <Label htmlFor="ask">Counter or comment (optional)</Label>
+                <Label htmlFor="ask">{tr("Counter or comment (optional")}{")"}</Label>
                 <Textarea
                   id="ask"
                   rows={3}
                   value={ask}
                   onChange={(event) => setAsk(event.target.value)}
-                  placeholder="e.g. Can we drop support and land two weeks earlier?"
+                  placeholder={tr("e.g. Can we drop support and land two weeks earlier?")}
                 />
                 <Button variant="outline" className="w-full" onClick={() => void navigate({ to: "/discover/negotiation" })}>
-                  Open negotiation <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+                  {tr("Open negotiation")}{" "}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
                 </Button>
               </div>
             </Panel>
@@ -261,6 +263,7 @@ export function ProposalAndQuote() {
 /* ------------------------------- negotiation ------------------------------ */
 
 export function NegotiationThread() {
+  const tr = useTr();
   const navigate = useNavigate();
   const { quote, setQuote, shortlist, selectedCandidateId, blueprint, acceptNegotiation, negotiationAccepted, setContract } =
     useEngagementStore();
@@ -293,10 +296,10 @@ export function NegotiationThread() {
   if (!quote || !candidate || !blueprint)
     return (
       <StepGate
-        title="Generate a quote first"
-        body="Negotiation tracks changes against a quote, so there has to be one on the table."
+        title={tr("Generate a quote first")}
+        body={tr("Negotiation tracks changes against a quote, so there has to be one on the table.")}
         to="/discover/proposal"
-        cta="Back to proposal"
+        cta={tr("Back to proposal")}
       />
     );
 
@@ -370,23 +373,23 @@ export function NegotiationThread() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Panel padding="lg" className="space-y-4">
-        <Text token="label">Negotiation history</Text>
+        <Text token="label">{tr("Negotiation history")}</Text>
         <ol className="space-y-3">
           {entries.map((entry) => (
             <li key={entry.id} className="rounded-lg border border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-medium">{entry.authorName}</span>
                 <Badge variant={statusTone[entry.status] as "default" | "secondary" | "outline" | "destructive"} className="capitalize">
-                  {entry.status}
+                  {tr(entry.status)}
                 </Badge>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{entry.message}</p>
               <div className="mt-2 flex flex-wrap gap-4 text-sm">
                 <span className="font-semibold"><MoneyAmount amount={entry.amount} currency={entry.currency} maximumFractionDigits={0} /></span>
-                <span className="text-muted-foreground">{entry.weeks} weeks</span>
+                <span className="text-muted-foreground">{entry.weeks}{" "}{tr("weeks")}</span>
                 {entry.expiresAt ? (
                   <span className="text-muted-foreground">
-                    Expires {new Date(entry.expiresAt).toLocaleDateString()}
+                    {tr("Expires")}{" "}{new Date(entry.expiresAt).toLocaleDateString()}
                   </span>
                 ) : null}
               </div>
@@ -397,9 +400,9 @@ export function NegotiationThread() {
 
       <div className="space-y-4">
         <Panel padding="lg" className="space-y-3">
-          <Text token="label">Make a counteroffer</Text>
+          <Text token="label">{tr("Make a counteroffer")}</Text>
           <div className="space-y-1.5">
-            <Label htmlFor="amount">Amount ({quote.currency})</Label>
+            <Label htmlFor="amount">{tr("Amount")}{" ("}{quote.currency})</Label>
             <Input
               id="amount"
               type="number"
@@ -408,7 +411,7 @@ export function NegotiationThread() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="weeks">Timeline (weeks)</Label>
+            <Label htmlFor="weeks">{tr("Timeline (weeks")}{")"}</Label>
             <Input
               id="weeks"
               type="number"
@@ -418,35 +421,35 @@ export function NegotiationThread() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="note">Message</Label>
+            <Label htmlFor="note">{tr("Message")}</Label>
             <Textarea id="note" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} />
           </div>
           <Button variant="outline" className="w-full" onClick={counter}>
-            Send counteroffer
+            {tr("Send counteroffer")}
           </Button>
         </Panel>
 
         <Panel padding="lg" variant="brand" className="space-y-3">
-          <Text token="label">Accept current terms</Text>
+          <Text token="label">{tr("Accept current terms")}</Text>
           <p className="text-sm text-muted-foreground">
-            Accepting generates the contract for review. You still review and sign before any money moves.
+            {tr("Accepting generates the contract for review. You still review and sign before any money moves.")}
           </p>
           <ConfirmAction
             trigger={
               <Button className="w-full" disabled={negotiationAccepted || createContract.isPending}>
                 <FileSignature className="size-4" aria-hidden />
-                {negotiationAccepted ? "Terms accepted" : "Accept terms"}
+                {negotiationAccepted ? tr("Terms accepted") : tr("Accept terms")}
               </Button>
             }
-            title="Accept these terms?"
-            description="This locks the commercial terms and generates a contract for review. No payment is taken at this step."
+            title={tr("Accept these terms?")}
+            description={tr("This locks the commercial terms and generates a contract for review. No payment is taken at this step.")}
             details={[
               { label: "Provider", value: candidate.name },
               { label: "Amount", value: <MoneyAmount amount={latest?.amount ?? quote.total} currency={quote.currency} maximumFractionDigits={0} /> },
               { label: "Timeline", value: `${latest?.weeks ?? quote.weeks} weeks` },
             ]}
-            acknowledgement="I understand this fixes the commercial terms and creates a contract to review."
-            confirmLabel="Accept and generate contract"
+            acknowledgement={tr("I understand this fixes the commercial terms and creates a contract to review.")}
+            confirmLabel={tr("Accept and generate contract")}
             pending={createContract.isPending}
             error={createContract.isError ? "The contract could not be generated. Try again." : null}
             onConfirm={acceptTerms}

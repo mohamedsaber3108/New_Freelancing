@@ -112,7 +112,7 @@ test("example case studies are labelled in English and Arabic", () => {
   const home = readFileSync("src/routes/index.tsx", "utf8");
   const cs = readFileSync("src/routes/case-studies.tsx", "utf8");
   assert.match(home, /tr\("Example"\)/);
-  assert.match(cs, />Example</);
+  assert.match(cs, /tr\("Example"\)/);
   const phrases = readFileSync("src/i18n/phrases.ts", "utf8");
   assert.match(phrases, /"Example":\s*"[^"]*[\u0600-\u06FF]/);
 });

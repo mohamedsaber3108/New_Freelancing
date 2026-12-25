@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import type { ApiError } from "@/types";
+import { useTr } from "@/i18n/provider";
 
 type StateShellProps = {
   icon: ReactNode;
@@ -27,6 +28,7 @@ type StateShellProps = {
 };
 
 function StateShell({ icon, title, body, action, tone = "neutral", className }: StateShellProps) {
+  const tr = useTr();
   return (
     <div
       role="status"
@@ -46,8 +48,8 @@ function StateShell({ icon, title, body, action, tone = "neutral", className }: 
         {icon}
       </span>
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
-        <p className="mx-auto max-w-sm text-sm text-muted-foreground">{body}</p>
+        <p className="text-sm font-semibold text-foreground">{tr(title)}</p>
+        <p className="mx-auto max-w-sm text-sm text-muted-foreground">{tr(body)}</p>
       </div>
       {action}
     </div>
@@ -63,12 +65,12 @@ export function EmptyState({
   body?: string;
   action?: ReactNode;
 }) {
-  const { t } = useI18n();
+  const { tr, t } = useI18n();
   return (
     <StateShell
       icon={<Inbox className="size-5" aria-hidden />}
-      title={title ?? t("state.empty.title")}
-      body={body ?? t("state.empty.body")}
+      title={tr(title) ?? t("state.empty.title")}
+      body={tr(body) ?? t("state.empty.body")}
       action={action}
     />
   );
@@ -248,11 +250,11 @@ export function PageSkeleton({ cards = 3 }: { cards?: number }) {
 }
 
 export function InlineLoading({ label }: { label?: string }) {
-  const { t } = useI18n();
+  const { tr, t } = useI18n();
   return (
     <p className="flex items-center gap-2 text-sm text-muted-foreground">
       <Loader2 className="size-4 animate-spin" aria-hidden />
-      {label ?? t("common.loading")}
+      {tr(label) ?? t("common.loading")}
     </p>
   );
 }

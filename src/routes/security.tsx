@@ -19,14 +19,17 @@ import {
   useServerErrors,
   useSignOutAllDevices,
 } from "@/hooks/use-auth";
+import { useTr } from "@/i18n/provider";
+import { useWhen } from "@/i18n/use-when";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/security")({
   head: () => ({
     meta: [
-      { title: "Security center — USAM" },
-      { name: "description", content: "Manage your password, active sessions, devices, login history, connected accounts and API keys." },
-      { property: "og:title", content: "Security center — USAM" },
-      { property: "og:description", content: "Password, sessions, devices and login history in one place." },
+      { title: headText("Security center — USAM") },
+      { name: "description", content: headText("Manage your password, active sessions, devices, login history, connected accounts and API keys.") },
+      { property: "og:title", content: headText("Security center — USAM") },
+      { property: "og:description", content: headText("Password, sessions, devices and login history in one place.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -35,6 +38,7 @@ export const Route = createFileRoute("/security")({
 });
 
 function ChangePasswordCard() {
+  const tr = useTr();
   const changePassword = useChangePassword();
   const { error, capture, reset } = useServerErrors();
   const form = useForm<ChangePasswordValues>({
@@ -61,40 +65,42 @@ function ChangePasswordCard() {
       <div className="flex items-start gap-3">
         <KeyRound className="mt-0.5 size-5 text-primary" aria-hidden />
         <div>
-          <h2 className="font-semibold">Password</h2>
-          <p className="text-sm text-muted-foreground">Changing it signs out every other device.</p>
+          <h2 className="font-semibold">{tr("Password")}</h2>
+          <p className="text-sm text-muted-foreground">{tr("Changing it signs out every other device.")}</p>
         </div>
       </div>
 
       <FormError error={error} />
-      {changePassword.isSuccess && !error ? <FormSuccess title="Password updated" /> : null}
+      {changePassword.isSuccess && !error ? <FormSuccess title={tr("Password updated")} /> : null}
 
       <form onSubmit={onSubmit} noValidate className="space-y-4 max-w-md">
-        <Field label="Current password" htmlFor="currentPassword" error={form.formState.errors.currentPassword?.message}>
+        <Field label={tr("Current password")} htmlFor="currentPassword" error={form.formState.errors.currentPassword?.message}>
           <PasswordInput id="currentPassword" autoComplete="current-password" {...form.register("currentPassword")} />
         </Field>
-        <Field label="New password" htmlFor="newPassword" error={form.formState.errors.password?.message}>
+        <Field label={tr("New password")} htmlFor="newPassword" error={form.formState.errors.password?.message}>
           <PasswordInput id="newPassword" autoComplete="new-password" {...form.register("password")} />
         </Field>
-        <Field label="Confirm new password" htmlFor="confirmNewPassword" error={form.formState.errors.confirmPassword?.message}>
+        <Field label={tr("Confirm new password")} htmlFor="confirmNewPassword" error={form.formState.errors.confirmPassword?.message}>
           <PasswordInput id="confirmNewPassword" autoComplete="new-password" {...form.register("confirmPassword")} />
         </Field>
         <SubmitButton pending={changePassword.isPending} className="sm:w-auto">
-          Update password
+          {tr("Update password")}
         </SubmitButton>
       </form>
-      <p className="text-xs text-muted-foreground">Demo hint: current password <code>wrongpass</code> returns a field error.</p>
+      <p className="text-xs text-muted-foreground">{tr("Demo hint: current password")}{" "}<code>wrongpass</code>{" "}{tr("returns a field error.")}</p>
     </Panel>
   );
 }
 
 function SecurityPage() {
+  const tr = useTr();
+  const when = useWhen();
   const query = useSecurityOverview();
   const revoke = useRevokeSession();
   const signOutAll = useSignOutAllDevices();
 
   return (
-    <AppShell title="Security center" description="Everything protecting your account, in one place.">
+    <AppShell title={tr("Security center")} description={tr("Everything protecting your account, in one place.")}>
       <div className="space-y-6">
         <ChangePasswordCard />
 
@@ -106,15 +112,15 @@ function SecurityPage() {
                   <div className="flex items-start gap-3">
                     <ShieldCheck className="mt-0.5 size-5 text-primary" aria-hidden />
                     <div>
-                      <h2 className="font-semibold">Two-factor authentication</h2>
+                      <h2 className="font-semibold">{tr("Two-factor authentication")}</h2>
                       <p className="text-sm text-muted-foreground">
-                        {data.twoFactorEnabled ? "Enabled with an authenticator app." : "Add a second step when signing in."}
+                        {data.twoFactorEnabled ? tr("Enabled with an authenticator app.") : tr("Add a second step when signing in.")}
                       </p>
                     </div>
                   </div>
-                  <Switch checked={data.twoFactorEnabled} aria-label="Two-factor authentication" disabled />
+                  <Switch checked={data.twoFactorEnabled} aria-label={tr("Two-factor authentication")} disabled />
                 </div>
-                <Text token="caption">Available once your account connects to the live service.</Text>
+                <Text token="caption">{tr("Available once your account connects to the live service.")}</Text>
               </Panel>
 
               <Panel className="space-y-4">
@@ -122,8 +128,8 @@ function SecurityPage() {
                   <div className="flex items-start gap-3">
                     <Laptop className="mt-0.5 size-5 text-primary" aria-hidden />
                     <div>
-                      <h2 className="font-semibold">Active sessions and devices</h2>
-                      <p className="text-sm text-muted-foreground">Sign out anything you don't recognise.</p>
+                      <h2 className="font-semibold">{tr("Active sessions and devices")}</h2>
+                      <p className="text-sm text-muted-foreground">{tr("Sign out anything you don't recognise.")}</p>
                     </div>
                   </div>
                   <Button
@@ -133,7 +139,7 @@ function SecurityPage() {
                     disabled={signOutAll.isPending}
                   >
                     <LogOut className="size-4" aria-hidden />
-                    Sign out all devices
+                    {tr("Sign out all devices")}
                   </Button>
                 </div>
                 <Separator />
@@ -145,10 +151,10 @@ function SecurityPage() {
                           <p className="font-medium">
                             {session.device} · {session.browser}
                           </p>
-                          {session.current ? <Badge>This device</Badge> : null}
+                          {session.current ? <Badge>{tr("This device")}</Badge> : null}
                         </div>
                         <p className="text-sm text-muted-foreground">
-                          {session.location} · {session.ip} · active {session.lastActive}
+                          {session.location} · {session.ip}{" · "}{tr("active")}{" "}{when(session.lastActive)}
                         </p>
                       </div>
                       {!session.current ? (
@@ -158,7 +164,7 @@ function SecurityPage() {
                           onClick={() => revoke.mutate({ id: session.id })}
                           disabled={revoke.isPending}
                         >
-                          Sign out
+                          {tr("Sign out")}
                         </Button>
                       ) : null}
                     </li>
@@ -168,17 +174,17 @@ function SecurityPage() {
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <Panel className="space-y-3">
-                  <h2 className="font-semibold">Login history</h2>
+                  <h2 className="font-semibold">{tr("Login history")}</h2>
                   <ul className="divide-y divide-border">
                     {data.loginHistory.map((event) => (
                       <li key={event.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                         <span className="min-w-0">
-                          <span className="block font-medium">{event.at}</span>
+                          <span className="block font-medium">{when(event.at)}</span>
                           <span className="text-muted-foreground">
                             {event.location} · {event.device}
                           </span>
                         </span>
-                        <Badge variant={event.result === "success" ? "secondary" : "destructive"}>{event.result}</Badge>
+                        <Badge variant={event.result === "success" ? "secondary" : "destructive"}>{tr(event.result)}</Badge>
                       </li>
                     ))}
                   </ul>
@@ -186,16 +192,16 @@ function SecurityPage() {
 
                 <div className="space-y-6">
                   <Panel className="space-y-3">
-                    <h2 className="font-semibold">Connected accounts</h2>
+                    <h2 className="font-semibold">{tr("Connected accounts")}</h2>
                     <ul className="divide-y divide-border">
                       {data.connectedAccounts.map((account) => (
                         <li key={account.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                           <span className="min-w-0">
-                            <span className="block font-medium">{account.label}</span>
-                            <span className="text-muted-foreground">{account.email ?? "Not connected"}</span>
+                            <span className="block font-medium">{tr(account.label)}</span>
+                            <span className="text-muted-foreground">{account.email ?? tr("Not connected")}</span>
                           </span>
                           <Button variant="ghost" size="sm">
-                            {account.connected ? "Disconnect" : "Connect"}
+                            {account.connected ? tr("Disconnect") : tr("Connect")}
                           </Button>
                         </li>
                       ))}
@@ -203,18 +209,18 @@ function SecurityPage() {
                   </Panel>
 
                   <Panel className="space-y-3">
-                    <h2 className="font-semibold">API keys</h2>
+                    <h2 className="font-semibold">{tr("API keys")}</h2>
                     {data.apiKeys.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">No keys yet. Available with the live service.</p>
+                      <p className="text-sm text-muted-foreground">{tr("No keys yet. Available with the live service.")}</p>
                     ) : (
                       <ul className="divide-y divide-border">
                         {data.apiKeys.map((key) => (
                           <li key={key.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                             <span className="min-w-0">
-                              <span className="block font-medium">{key.label}</span>
+                              <span className="block font-medium">{tr(key.label)}</span>
                               <span className="font-mono text-muted-foreground">{key.masked}</span>
                             </span>
-                            <span className="text-muted-foreground">{key.lastUsed ?? "Never used"}</span>
+                            <span className="text-muted-foreground">{(key.lastUsed && when(key.lastUsed)) ?? tr("Never used")}</span>
                           </li>
                         ))}
                       </ul>
@@ -223,7 +229,7 @@ function SecurityPage() {
                 </div>
               </div>
 
-              <Text token="caption">Password last changed {data.passwordUpdatedAt}.</Text>
+              <Text token="caption">{tr("Password last changed")}{" "}{when(data.passwordUpdatedAt)}.</Text>
             </div>
           )}
         </AsyncState>

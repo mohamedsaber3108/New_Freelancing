@@ -21,7 +21,7 @@ import { helpService } from "@/services/help";
 import { articleText, filterArticles, groupByCategory, humanCategory, type Lang } from "./help-logic";
 
 export function HelpPage() {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const h = helpFor(locale);
   const lang: Lang = locale === "ar" ? "ar" : "en";
   const [query, setQuery] = useState("");
@@ -33,7 +33,7 @@ export function HelpPage() {
 
   return (
     <PublicShell>
-      <PageHero eyebrow={h.eyebrow} title={h.title} body={h.body}>
+      <PageHero eyebrow={tr(h.eyebrow)} title={tr(h.title)} body={tr(h.body)}>
         <div className="relative mt-8 max-w-xl">
           <Search
             className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"

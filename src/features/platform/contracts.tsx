@@ -10,6 +10,7 @@ import { Bullets, ConfirmAction, DataTable, KeyValue, Section, StatusPill } from
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
 import { useContract, useContracts } from "@/hooks/use-platform";
 import type { ContractStatus } from "@/types/platform";
+import { useTr } from "@/i18n/provider";
 
 const STATUSES: (ContractStatus | "all")[] = [
   "all",
@@ -24,14 +25,15 @@ const STATUSES: (ContractStatus | "all")[] = [
 ];
 
 export function ContractsView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const contracts = useContracts();
   const [status, setStatus] = useState<ContractStatus | "all">("all");
 
   return (
     <PlatformSurface
       persona={persona}
-      title="Contracts"
-      description="Every agreement, from first draft to completion — with scope, milestones and signatures."
+      title={tr("Contracts")}
+      description={tr("Every agreement, from first draft to completion — with scope, milestones and signatures.")}
     >
       <div className="flex flex-wrap gap-2">
         {STATUSES.map((option) => (
@@ -43,7 +45,7 @@ export function ContractsView({ persona }: { persona?: SurfacePersona }) {
             aria-pressed={status === option}
             className="capitalize"
           >
-            {option}
+            {tr(option)}
           </Button>
         ))}
       </div>
@@ -52,7 +54,7 @@ export function ContractsView({ persona }: { persona?: SurfacePersona }) {
         {(data) => {
           const rows = data.results.filter((item) => status === "all" || item.status === status);
           if (!rows.length) {
-            return <EmptyState title="No contracts with that status" body="Pick another status to keep looking." />;
+            return <EmptyState title={tr("No contracts with that status")} body={tr("Pick another status to keep looking.")} />;
           }
           return (
             <div className="grid gap-3">
@@ -60,18 +62,18 @@ export function ContractsView({ persona }: { persona?: SurfacePersona }) {
                 <Panel key={contract.id} className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{contract.title}</p>
+                      <p className="font-medium" data-user-content>{contract.title}</p>
                       <StatusPill status={contract.status} />
-                      <Badge variant="outline">{contract.type}</Badge>
+                      <Badge variant="outline">{tr(contract.type)}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
                       {contract.counterparty} · {contract.value} · {contract.startsAt} → {contract.endsAt}
                     </p>
-                    <p className="text-xs text-muted-foreground">Updated {contract.updatedAt}</p>
+                    <p className="text-xs text-muted-foreground">{tr("Updated")}{" "}{contract.updatedAt}</p>
                   </div>
                   <Button size="sm" variant="outline" asChild>
                     <Link to="/contracts/$contractId" params={{ contractId: contract.id }}>
-                      Open contract
+                      {tr("Open contract")}
                     </Link>
                   </Button>
                 </Panel>
@@ -91,21 +93,22 @@ export function ContractDetailView({
   contractId: string;
   persona?: SurfacePersona;
 }) {
+  const tr = useTr();
   const contract = useContract(contractId);
   const [signed, setSigned] = useState(false);
 
   return (
     <PlatformSurface
       persona={persona}
-      title="Contract"
-      description="Read the full agreement before taking any contractual action."
+      title={tr("Contract")}
+      description={tr("Read the full agreement before taking any contractual action.")}
     >
       <AsyncState query={contract} skeleton={<CardSkeleton rows={6} />}>
         {(data) => (
           <div className="space-y-8">
             <Panel className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-semibold">{data.title}</h2>
+                <h2 className="text-xl font-semibold">{tr(data.title)}</h2>
                 <StatusPill status={signed ? "signed" : data.status} />
               </div>
               <KeyValue
@@ -118,13 +121,13 @@ export function ContractDetailView({
               />
             </Panel>
 
-            <Section title="Scope of work">
+            <Section title={tr("Scope of work")}>
               <Panel>
                 <Bullets items={data.scope} />
               </Panel>
             </Section>
 
-            <Section title="Milestones and payments">
+            <Section title={tr("Milestones and payments")}>
               <DataTable
                 columns={["Milestone", "Amount", "Due"]}
                 rows={data.milestones.map((milestone) => ({
@@ -135,13 +138,13 @@ export function ContractDetailView({
               />
             </Section>
 
-            <Section title="Terms">
+            <Section title={tr("Terms")}>
               <Panel>
                 <KeyValue items={data.terms.map((term) => ({ label: term.label, value: term.value }))} />
               </Panel>
             </Section>
 
-            <Section title="Signatures">
+            <Section title={tr("Signatures")}>
               <DataTable
                 columns={["Party", "Name", "Signed"]}
                 rows={data.signatures.map((signature) => ({
@@ -152,7 +155,7 @@ export function ContractDetailView({
               />
             </Section>
 
-            <Section title="Documents">
+            <Section title={tr("Documents")}>
               <DataTable
                 columns={["Document", "Added"]}
                 rows={data.documents.map((doc) => ({ id: doc.id, cells: [doc.name, doc.at] }))}
@@ -160,27 +163,27 @@ export function ContractDetailView({
             </Section>
 
             <Panel variant="muted" className="space-y-3">
-              <Text token="label">Contractual action</Text>
+              <Text token="label">{tr("Contractual action")}</Text>
               <p className="text-sm text-muted-foreground">
-                Signing creates a binding agreement and authorises the payment schedule above.
+                {tr("Signing creates a binding agreement and authorises the payment schedule above.")}
               </p>
               {signed ? (
                 <p className="text-sm font-medium text-success">
-                  You signed this contract. A copy was added to your documents.
+                  {tr("You signed this contract. A copy was added to your documents.")}
                 </p>
               ) : (
                 <ConfirmAction
-                  trigger={<Button>Review and sign</Button>}
-                  title="Sign this contract"
-                  description="This is a binding commitment. Read the scope, milestones and terms before signing."
+                  trigger={<Button>{tr("Review and sign")}</Button>}
+                  title={tr("Sign this contract")}
+                  description={tr("This is a binding commitment. Read the scope, milestones and terms before signing.")}
                   details={[
                     { label: "Contract", value: data.title },
                     { label: "Counterparty", value: data.counterparty },
-                    { label: "Total value", value: data.value },
+                    { label: tr("Total value"), value: data.value },
                     { label: "Period", value: `${data.startsAt} → ${data.endsAt}` },
                   ]}
-                  acknowledgement="I have read the full contract and agree to be bound by it."
-                  confirmLabel="Sign contract"
+                  acknowledgement={tr("I have read the full contract and agree to be bound by it.")}
+                  confirmLabel={tr("Sign contract")}
                   onConfirm={() => setSigned(true)}
                 />
               )}

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { METERING } from "@/features/buying/buying-logic";
 import { buyingFor } from "@/i18n/buying";
 import type { BookingConfirmation, ExpertProfile } from "@/types/offering";
+import { useTr } from "@/i18n/provider";
 
 export function BookingFlow({ expert }: { expert: ExpertProfile }) {
   const { tr, locale } = useI18n();
@@ -71,15 +72,15 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
             <CalendarCheck className="size-5" aria-hidden />
           </span>
           <div>
-            <h2 className="text-lg font-semibold">Session booked</h2>
-            <p className="text-sm text-muted-foreground">Reference {confirmation.reference}</p>
+            <h2 className="text-lg font-semibold">{tr("Session booked")}</h2>
+            <p className="text-sm text-muted-foreground">{tr("Reference")}{" "}{confirmation.reference}</p>
           </div>
         </div>
         <dl className="grid gap-4 sm:grid-cols-2 text-sm">
-          <Row label="Expert" value={confirmation.expertName} />
-          <Row label="Session" value={confirmation.consultationType} />
-          <Row label="When" value={`${confirmation.date} at ${confirmation.time} (${confirmation.timezone})`} />
-          <Row label="Length" value={`${confirmation.durationMinutes} minutes`} />
+          <Row label={tr("Expert")} value={confirmation.expertName} />
+          <Row label={tr("Session")} value={confirmation.consultationType} />
+          <Row label={tr("When")} value={`${confirmation.date} at ${confirmation.time} (${confirmation.timezone})`} />
+          <Row label={tr("Length")} value={`${confirmation.durationMinutes} minutes`} />
         </dl>
         {confirmation.paymentRequired ? (
           <p className="text-sm">
@@ -88,12 +89,12 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
         ) : null}
         {confirmation.agenda.length ? (
         <div className="space-y-2">
-          <Text token="label">Agenda</Text>
+          <Text token="label">{tr("Agenda")}</Text>
           <ul className="space-y-1.5 text-sm">
             {confirmation.agenda.map((item) => (
               <li key={item} className="flex gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                {item}
+                {tr(item)}
               </li>
             ))}
           </ul>
@@ -107,7 +108,7 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
             <Button asChild>
               <a href={confirmation.meetingUrl} target="_blank" rel="noreferrer">
                 <Video className="size-4" aria-hidden />
-                Join link
+                {tr("Join link")}
               </a>
             </Button>
           ) : null}
@@ -117,7 +118,7 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
             </Button>
           ) : null}
           <Button variant="outline" onClick={() => setConfirmation(null)}>
-            Book another session
+            {tr("Book another session")}
           </Button>
         </div>
       </Panel>
@@ -128,8 +129,8 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="space-y-6">
         <Panel padding="lg" className="space-y-3">
-          <Text token="label">1. Session type</Text>
-          <div className="grid gap-3 md:grid-cols-3" role="radiogroup" aria-label="Session type">
+          <Text token="label">{tr("1. Session type")}</Text>
+          <div className="grid gap-3 md:grid-cols-3" role="radiogroup" aria-label={tr("Session type")}>
             {expert.consultationTypes.map((type) => (
               <button
                 key={type.id}
@@ -142,9 +143,9 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
                   type.id === typeId ? "border-primary bg-primary/5" : "border-border hover:border-primary/40",
                 )}
               >
-                <span className="block text-sm font-medium">{type.label}</span>
+                <span className="block text-sm font-medium">{tr(type.label)}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {type.durationMinutes} min · ${type.price.amount.toLocaleString()}
+                  {type.durationMinutes}{" "}{tr("min · $")}{type.price.amount.toLocaleString()}
                 </span>
               </button>
             ))}
@@ -153,11 +154,11 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
         </Panel>
 
         <Panel padding="lg" className="space-y-3">
-          <Text token="label">2. Time</Text>
+          <Text token="label">{tr("2. Time")}</Text>
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {expert.availability.map((day) => (
               <div key={day.date} className="space-y-2">
-                <p className="text-sm font-medium">{day.label}</p>
+                <p className="text-sm font-medium">{tr(day.label)}</p>
                 <div className="space-y-1.5">
                   {day.slots.map((entry) => (
                     <Button
@@ -181,14 +182,14 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
         </Panel>
 
         <Panel padding="lg" className="space-y-4">
-          <Text token="label">3. Before the call</Text>
+          <Text token="label">{tr("3. Before the call")}</Text>
           {expert.preCallQuestions.map((question) => (
             <div key={question.id} className="space-y-1.5">
-              <Label htmlFor={question.id}>{question.label}</Label>
+              <Label htmlFor={question.id}>{tr(question.label)}</Label>
               <Textarea
                 id={question.id}
                 rows={3}
-                placeholder={question.hint}
+                placeholder={tr(question.hint)}
                 value={answers[question.id] ?? ""}
                 aria-invalid={Boolean(errors[question.id])}
                 onChange={(event) =>
@@ -214,7 +215,7 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
             ))}
           </fieldset>
           <div className="space-y-1.5">
-            <Label htmlFor="booking-email">Email for the invite</Label>
+            <Label htmlFor="booking-email">{tr("Email for the invite")}</Label>
             <Input
               id="booking-email"
               type="email"
@@ -229,12 +230,12 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
 
         {booking.isError ? (
           <Alert variant="destructive">
-            <AlertTitle>We could not confirm that time</AlertTitle>
+            <AlertTitle>{tr("We could not confirm that time")}</AlertTitle>
             <AlertDescription className="space-y-3">
-              <p>The slot may have just been taken. Pick another time and try again.</p>
+              <p>{tr("The slot may have just been taken. Pick another time and try again.")}</p>
               <Button variant="outline" size="sm" onClick={() => booking.reset()}>
                 <RefreshCw className="size-4" aria-hidden />
-                Try again
+                {tr("Try again")}
               </Button>
             </AlertDescription>
           </Alert>
@@ -242,24 +243,24 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
       </div>
 
       <Panel padding="lg" className="h-fit space-y-4 lg:sticky lg:top-32">
-        <Text token="label">Summary</Text>
+        <Text token="label">{tr("Summary")}</Text>
         <p className="font-semibold">{expert.name}</p>
-        <p className="text-sm text-muted-foreground">{selectedType?.label}</p>
+        <p className="text-sm text-muted-foreground">{tr(selectedType?.label)}</p>
         {selectedType ? (
           <PriceDisplay price={selectedType.price} suffix={`/${selectedType.durationMinutes} min`} />
         ) : null}
         <Badge variant="secondary" className="text-[11px]">
-          {slot ? `${slot.date} · ${slot.time}` : "No time selected"}
+          {slot ? `${slot.date} · ${slot.time}` : tr("No time selected")}
         </Badge>
         <p className="text-xs text-muted-foreground">
-          {selectedType?.deliverable ?? "Every session ends with a written recommendation."}
+          {selectedType?.deliverable ?? tr("Every session ends with a written recommendation.")}
         </p>
         <Button className="w-full" size="lg" onClick={submit} disabled={booking.isPending}>
           {booking.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-          {booking.isPending ? "Confirming…" : "Confirm booking"}
+          {booking.isPending ? tr("Confirming…") : tr("Confirm booking")}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Free to reschedule up to 12 hours before the session.
+          {tr("Free to reschedule up to 12 hours before the session.")}
         </p>
       </Panel>
     </div>
@@ -267,9 +268,10 @@ export function BookingFlow({ expert }: { expert: ExpertProfile }) {
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const tr = useTr();
   return (
     <div className="space-y-1">
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{tr(label)}</dt>
       <dd className="font-medium">{value}</dd>
     </div>
   );

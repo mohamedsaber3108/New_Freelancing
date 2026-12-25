@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
+import { arabicFor, arabicReady, loadArabic, readLocaleCookie, requestLocale } from "./locale";
 import { messages, type Locale, type MessageKey } from "./messages";
-import { usePreferencesStore } from "@/stores/preferences-store";
+import { savedLocale, usePreferencesStore } from "@/stores/preferences-store";
 
 type I18nValue = {
   locale: Locale;
@@ -20,40 +21,33 @@ type I18nValue = {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-/**
- * The Arabic source-string dictionary (phrases.ts, about 60 KB) is loaded only when the locale is
- * Arabic, so English pages do not download it (spec 14 task 7). Until it arrives `tr()` returns the
- * English text, as it does for a phrase that has no translation.
- */
-let arabicPhrases: Record<string, string> | null = null;
-let arabicLoad: Promise<Record<string, string>> | null = null;
-
-export function loadArabicPhrases(): Promise<Record<string, string>> {
-  arabicLoad ??= import("./phrases").then((mod) => (arabicPhrases = mod.phrasesAr));
-  return arabicLoad;
-}
-
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const locale = usePreferencesStore((s) => s.locale);
+  const stored = usePreferencesStore((s) => s.locale);
   const setLocale = usePreferencesStore((s) => s.setLocale);
+  // The store is shared by all requests on the server, so the server asks the request instead.
+  const locale = typeof document === "undefined" ? (requestLocale() ?? stored) : stored;
   const dir = locale === "ar" ? "rtl" : "ltr";
-  const [phrases, setPhrases] = useState(arabicPhrases);
+  // Goes up when a dictionary arrives after the first paint (language switched in the browser).
+  const [loaded, setLoaded] = useState(0);
 
   useEffect(() => {
-    if (locale !== "ar" || phrases) return;
+    const pathname = window.location.pathname;
+    if (locale !== "ar" || arabicReady(pathname)) return;
     let live = true;
-    void loadArabicPhrases().then((loaded) => live && setPhrases(loaded));
+    void loadArabic(pathname).then(() => live && setLoaded((n) => n + 1));
     return () => {
       live = false;
     };
-  }, [locale, phrases]);
+  }, [locale]);
 
-  // A shared or hreflang link (?lang=ar or ?lang=en) opens the page in that language.
+  // A shared or hreflang link (?lang=ar or ?lang=en) opens the page in that language and keeps it.
+  // A visitor who chose a language before the cookie existed gets that choice back.
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("lang");
-    if ((requested === "ar" || requested === "en") && requested !== usePreferencesStore.getState().locale) {
-      setLocale(requested);
-    }
+    const wanted =
+      requested === "ar" || requested === "en" ? requested : (readLocaleCookie() ?? savedLocale());
+    if (!wanted) return;
+    if (wanted !== usePreferencesStore.getState().locale || readLocaleCookie() !== wanted) setLocale(wanted);
   }, [setLocale]);
 
   useEffect(() => {
@@ -76,11 +70,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const tr = useCallback(
     (english: string | undefined) => {
       if (!english) return english ?? "";
-      if (locale !== "ar" || !phrases) return english;
-      const normalized = english.replace(/\s+/g, " ").trim();
-      return phrases[english] ?? phrases[normalized] ?? english;
+      return locale === "ar" ? arabicFor(english) : english;
     },
-    [locale, phrases],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `loaded` renews tr() for every screen
+    [locale, loaded],
   );
 
   const value = useMemo<I18nValue>(
@@ -112,9 +105,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 }
 
 /** The same text lookup, but returns the English text unchanged outside a provider (shared UI parts). */
-export function useTr(): (english: string) => string {
+export function useTr(): (english: string | undefined) => string {
   const ctx = useContext(I18nContext);
-  return ctx ? (english) => ctx.tr(english) : (english) => english;
+  return ctx ? (english) => ctx.tr(english) : (english) => english ?? "";
 }
 
 export function useI18n() {

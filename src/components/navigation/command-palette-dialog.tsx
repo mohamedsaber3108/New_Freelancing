@@ -20,7 +20,7 @@ export function CommandPaletteDialog() {
   const open = usePreferencesStore((s) => s.commandOpen);
   const setOpen = usePreferencesStore((s) => s.setCommandOpen);
   const navigate = useNavigate();
-  const { t, locale } = useI18n();
+  const { tr, t, locale } = useI18n();
   const { user, isAuthenticated } = useSession();
   const onAdmin = useLocation({
     select: (l) => l.pathname === "/admin" || l.pathname.startsWith("/admin/"),
@@ -57,7 +57,7 @@ export function CommandPaletteDialog() {
             ))}
           </CommandGroup>
         ) : null}
-        <CommandGroup heading="Go to">
+        <CommandGroup heading={tr("Go to")}>
           {workspaceItems.map((item) => (
             <CommandItem
               key={item.id}
@@ -72,7 +72,7 @@ export function CommandPaletteDialog() {
             </CommandItem>
           ))}
         </CommandGroup>
-        <CommandGroup heading="Discover">
+        <CommandGroup heading={tr("Discover")}>
           {publicNav.map((item) => (
             <CommandItem
               key={item.to}
@@ -82,7 +82,7 @@ export function CommandPaletteDialog() {
                 navigate({ to: item.to });
               }}
             >
-              {item.label}
+              {tr(item.label)}
             </CommandItem>
           ))}
         </CommandGroup>

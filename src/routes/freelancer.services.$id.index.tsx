@@ -10,6 +10,7 @@ import { ModerationNotice } from "@/features/freelancer/moderation-notice";
 import { servicePillStatus } from "@/features/freelancer/service-pill-status";
 import { Bullets, FreelancerShell, KeyValue, Section, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerServiceDetail } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/services/$id/")({
   head: () => meta("Service — USAM freelancer", "Packages, add-ons, requirements, FAQ and performance for this service."),
@@ -17,17 +18,18 @@ export const Route = createFileRoute("/freelancer/services/$id/")({
 });
 
 function ServiceDetailPage() {
+  const tr = useTr();
   const { id } = Route.useParams();
   const service = useFreelancerServiceDetail(id);
 
   return (
     <FreelancerShell
-      title="Service"
-      description="How clients see it, and how it performs."
+      title={tr("Service")}
+      description={tr("How clients see it, and how it performs.")}
       actions={
         <Button asChild size="sm" variant="outline">
           <Link to="/freelancer/services/$id/edit" params={{ id }}>
-            Edit service
+            {tr("Edit service")}
           </Link>
         </Button>
       }
@@ -37,39 +39,39 @@ function ServiceDetailPage() {
           <div className="space-y-8">
             <Panel className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-semibold">{data.title}</h2>
+                <h2 className="text-xl font-semibold">{tr(data.title)}</h2>
                 <StatusPill status={servicePillStatus(data)} />
-                <Badge variant="secondary">{data.category}</Badge>
+                <Badge variant="secondary">{tr(data.category)}</Badge>
               </div>
               <ModerationNotice service={data} />
-              <p className="text-sm text-muted-foreground">{data.description}</p>
+              <p className="text-sm text-muted-foreground">{tr(data.description)}</p>
               <div className="flex flex-wrap gap-2">
                 {data.skills.map((skill) => (
                   <Badge key={skill} variant="outline">
-                    {skill}
+                    {tr(skill)}
                   </Badge>
                 ))}
               </div>
             </Panel>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Views" value={`${data.stats.views}`} />
-              <StatCard label="Orders" value={`${data.stats.orders}`} />
-              <StatCard label="Conversion" value={`${data.stats.conversionPct}%`} />
-              <StatCard label="Rating" value={`${data.stats.rating}★`} />
+              <StatCard label={tr("Views")} value={`${data.stats.views}`} />
+              <StatCard label={tr("Orders")} value={`${data.stats.orders}`} />
+              <StatCard label={tr("Conversion")} value={`${data.stats.conversionPct}%`} />
+              <StatCard label={tr("Rating")} value={`${data.stats.rating}★`} />
             </div>
 
-            <Section title="Packages">
+            <Section title={tr("Packages")}>
               <div className="grid gap-4 md:grid-cols-3">
                 {data.packages.map((pkg) => (
                   <Panel key={pkg.id} className="space-y-3">
                     <div className="flex items-baseline justify-between">
-                      <h3 className="font-semibold">{pkg.name}</h3>
+                      <h3 className="font-semibold" data-user-content>{pkg.name}</h3>
                       <span className="text-lg font-semibold text-primary"><MoneyAmount amount={pkg.price} currency={"USD"} maximumFractionDigits={0} /></span>
                     </div>
                     <KeyValue
                       items={[
-                        { label: "Delivery", value: `${pkg.deliveryDays} days` },
+                        { label: "Delivery", value: `${pkg.deliveryDays} ${tr("days")}` },
                         { label: "Revisions", value: `${pkg.revisions}` },
                       ]}
                     />
@@ -80,12 +82,12 @@ function ServiceDetailPage() {
             </Section>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <Section title="Deliverables">
+              <Section title={tr("Deliverables")}>
                 <Panel>
                   <Bullets items={data.deliverables} />
                 </Panel>
               </Section>
-              <Section title="What you need from the client">
+              <Section title={tr("What you need from the client")}>
                 <Panel>
                   <Bullets items={data.requirements} />
                 </Panel>
@@ -93,25 +95,25 @@ function ServiceDetailPage() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <Section title="Add-ons">
+              <Section title={tr("Add-ons")}>
                 <Panel>
                   {data.addOns.length ? (
                     <ul className="divide-y divide-border text-sm">
                       {data.addOns.map((addOn) => (
                         <li key={addOn.name} className="flex justify-between py-2">
                           <span>
-                            {addOn.name} · +{addOn.days} days
+                            {addOn.name} · +{addOn.days}{" "}{tr("days")}
                           </span>
                           <span className="font-medium"><MoneyAmount amount={addOn.price} currency={"USD"} maximumFractionDigits={0} /></span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-muted-foreground">No add-ons yet.</p>
+                    <p className="text-sm text-muted-foreground">{tr("No add-ons yet.")}</p>
                   )}
                 </Panel>
               </Section>
-              <Section title="FAQ">
+              <Section title={tr("FAQ")}>
                 <Panel className="space-y-3">
                   {data.faq.map((item) => (
                     <div key={item.q}>
@@ -123,7 +125,7 @@ function ServiceDetailPage() {
               </Section>
             </div>
 
-            <Section title="Portfolio shown with this service">
+            <Section title={tr("Portfolio shown with this service")}>
               <Panel>
                 <Bullets items={data.portfolio} />
               </Panel>

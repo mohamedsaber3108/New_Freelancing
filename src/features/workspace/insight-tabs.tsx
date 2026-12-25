@@ -9,6 +9,7 @@ import { useProjectActivity, useDigest, useRisks } from "@/hooks/use-engagement"
 import { useI18n } from "@/i18n/provider";
 import { wsFor, type WsText } from "@/i18n/workspace";
 import type { Workspace } from "@/services/engagement";
+import { useTr } from "@/i18n/provider";
 
 export function ActivityTab({ projectId }: { projectId: string }) {
   const { locale, formatDate } = useI18n();
@@ -40,10 +41,11 @@ export function ActivityTab({ projectId }: { projectId: string }) {
 }
 
 function DigestList({ title, items }: { title: string; items: string[] }) {
+  const tr = useTr();
   if (!items.length) return null;
   return (
     <div>
-      <h5 className="text-sm font-semibold">{title}</h5>
+      <h5 className="text-sm font-semibold">{tr(title)}</h5>
       <ul className="list-disc ps-5 text-sm">
         {items.map((i) => (
           <li key={i}>{i}</li>
@@ -89,7 +91,7 @@ function Digest({ projectId, w }: { projectId: string; w: WsText }) {
 }
 
 export function RisksTab({ projectId }: { projectId: string }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const w = wsFor(locale);
   const q = useRisks(projectId);
   return (
@@ -109,8 +111,8 @@ export function RisksTab({ projectId }: { projectId: string }) {
               {d.results.map((r) => (
                 <li key={r.id} className="rounded-md border border-border p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={r.severity === "high" ? "destructive" : "outline"}>{r.severity}</Badge>
-                    <span className="font-medium">{r.title}</span>
+                    <Badge variant={r.severity === "high" ? "destructive" : "outline"}>{tr(r.severity)}</Badge>
+                    <span className="font-medium">{tr(r.title)}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{r.impact}</p>
                 </li>
@@ -125,7 +127,7 @@ export function RisksTab({ projectId }: { projectId: string }) {
 }
 
 export function MoneyTab({ ws }: { ws: Workspace }) {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const w = wsFor(locale);
   return (
     <div className="space-y-3">
@@ -141,7 +143,7 @@ export function MoneyTab({ ws }: { ws: Workspace }) {
         <ul className="divide-y divide-border text-sm">
           {ws.finance.milestones.map((m) => (
             <li key={m.label} className="flex justify-between py-2">
-              <span>{m.label}</span>
+              <span>{tr(m.label)}</span>
               <span className="text-muted-foreground">
                 {m.amount} · {m.status}
               </span>

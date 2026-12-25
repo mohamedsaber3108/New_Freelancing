@@ -4,6 +4,7 @@ import { CTABanner } from "@/components/marketing/page-kit";
 import { listRoute } from "@/components/seo/catalog-head";
 import { DiscoveryExperience } from "@/features/discovery/discovery-page";
 import { PublicShell } from "@/layouts/public-shell";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/talent/")({
   ...listRoute("talent"),
@@ -11,13 +12,14 @@ export const Route = createFileRoute("/talent/")({
 });
 
 function Page() {
+  const tr = useTr();
   return (
     <PublicShell>
       <DiscoveryExperience
         mode="talent"
         lockMode
-        title="People matched to the problem, not to keywords."
-        description="Freelancers, specialists, experts and consultants — ranked by evidence of delivered outcomes, availability and budget fit."
+        title={tr("People matched to the problem, not to keywords.")}
+        description={tr("Freelancers, specialists, experts and consultants — ranked by evidence of delivered outcomes, availability and budget fit.")}
       />
       <CTABanner />
     </PublicShell>

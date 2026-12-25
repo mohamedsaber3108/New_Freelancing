@@ -16,14 +16,16 @@ import { useServerErrors, useSubmitOnboarding } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/utils";
 import type { Intent, OnboardingAnswers } from "@/types/auth";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
-      { title: "Set up your workspace — USAM" },
-      { name: "description", content: "A few questions so discovery, matching and pricing fit the way you work." },
-      { property: "og:title", content: "Set up your workspace — USAM" },
-      { property: "og:description", content: "Tailor discovery, matching and pricing to your needs." },
+      { title: headText("Set up your workspace — USAM") },
+      { name: "description", content: headText("A few questions so discovery, matching and pricing fit the way you work.") },
+      { property: "og:title", content: headText("Set up your workspace — USAM") },
+      { property: "og:description", content: headText("Tailor discovery, matching and pricing to your needs.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -40,13 +42,14 @@ function QuestionField({
   value: string | string[] | undefined;
   onChange: (next: string | string[]) => void;
 }) {
+  const tr = useTr();
   const id = `q-${question.id}`;
 
   if (question.type === "multi") {
     const selected = Array.isArray(value) ? value : [];
     return (
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{question.label}</legend>
+        <legend className="text-sm font-medium">{tr(question.label)}</legend>
         <div className="flex flex-wrap gap-2">
           {(question.options ?? []).map((option) => {
             const active = selected.includes(option);
@@ -66,7 +69,7 @@ function QuestionField({
                 )}
               >
                 {active ? <Check className="me-1.5 inline size-3.5" aria-hidden /> : null}
-                {option}
+                {tr(option)}
               </button>
             );
           })}
@@ -78,18 +81,18 @@ function QuestionField({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>
-        {question.label}
-        {question.optional ? <span className="ms-2 text-xs text-muted-foreground">Optional</span> : null}
+        {tr(question.label)}
+        {question.optional ? <span className="ms-2 text-xs text-muted-foreground">{tr("Optional")}</span> : null}
       </Label>
       {question.type === "select" ? (
         <Select value={typeof value === "string" ? value : ""} onValueChange={onChange}>
           <SelectTrigger id={id}>
-            <SelectValue placeholder="Select an option" />
+            <SelectValue placeholder={tr("Select an option")} />
           </SelectTrigger>
           <SelectContent>
             {(question.options ?? []).map((option) => (
               <SelectItem key={option} value={option}>
-                {option}
+                {tr(option)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -99,12 +102,13 @@ function QuestionField({
       ) : (
         <Input id={id} value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value)} />
       )}
-      {question.hint ? <p className="text-xs text-muted-foreground">{question.hint}</p> : null}
+      {question.hint ? <p className="text-xs text-muted-foreground">{tr(question.hint)}</p> : null}
     </div>
   );
 }
 
 function OnboardingPage() {
+  const tr = useTr();
   const intent: Intent = useAuthStore((s) => s.intent) ?? "hire";
   const navigate = useNavigate();
   const submit = useSubmitOnboarding();
@@ -145,8 +149,8 @@ function OnboardingPage() {
     <div className="min-h-screen bg-muted/30 py-10">
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
         <div className="space-y-2">
-          <Text token="caption">Step {index + 1} of {steps.length}</Text>
-          <Progress value={progress} aria-label="Setup progress" />
+          <Text token="caption">{tr("Step")}{" "}{index + 1}{" "}{tr("of")}{" "}{steps.length}</Text>
+          <Progress value={progress} aria-label={tr("Setup progress")} />
         </div>
 
         <Panel className="mt-6">
@@ -160,8 +164,8 @@ function OnboardingPage() {
               className="space-y-6"
             >
               <div className="space-y-1.5">
-                <h1 className="text-2xl font-semibold tracking-tight">{step.title}</h1>
-                <p className="text-sm text-muted-foreground">{step.body}</p>
+                <h1 className="text-2xl font-semibold tracking-tight">{tr(step.title)}</h1>
+                <p className="text-sm text-muted-foreground">{tr(step.body)}</p>
               </div>
 
               <div className="space-y-5">
@@ -186,21 +190,21 @@ function OnboardingPage() {
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
             <Button variant="ghost" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
               <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
-              Back
+              {tr("Back")}
             </Button>
             <div className="flex items-center gap-3">
               <Button variant="ghost" onClick={() => void navigate({ to: "/profile-setup" })}>
-                Finish later
+                {tr("Finish later")}
               </Button>
               <Button onClick={next} disabled={missing.length > 0 || submit.isPending}>
-                {index === steps.length - 1 ? (submit.isPending ? "Saving…" : "Finish setup") : "Continue"}
+                {index === steps.length - 1 ? (submit.isPending ? tr("Saving…") : tr("Finish setup")) : tr("Continue")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Button>
             </div>
           </div>
           {missing.length > 0 ? (
             <p className="mt-3 text-end text-xs text-muted-foreground">
-              Answer {missing.length} more {missing.length === 1 ? "question" : "questions"} to continue.
+              {tr("Answer")}{" "}{missing.length}{" "}{tr("more")}{" "}{missing.length === 1 ? tr("question") : tr("questions")}{" "}{tr("to continue.")}
             </p>
           ) : null}
         </Panel>

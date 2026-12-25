@@ -33,6 +33,8 @@ import {
 } from "@/features/offering/offering-kit";
 import { useTeamProfile } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/teams/$teamId")({
   validateSearch: validateLangSearch,
@@ -41,7 +43,7 @@ export const Route = createFileRoute("/teams/$teamId")({
   staleTime: CATALOG_STALE_MS,
   head: ({ loaderData }) =>
     catalogHead(loaderData, {
-      title: "Team — members, capacity, track record and pricing",
+      title: headText("Team — members, capacity, track record and pricing"),
       description: "See who is on the squad, what they have shipped, how much capacity is open and what an engagement costs.",
     }),
   component: TeamDetailPage,
@@ -60,6 +62,7 @@ const nav = [
 ];
 
 function TeamDetailPage() {
+  const tr = useTr();
   const { teamId } = Route.useParams();
   const query = useTeamProfile(teamId);
 
@@ -78,8 +81,8 @@ function TeamDetailPage() {
                 <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{team.name}</h1>
                 <p className="max-w-2xl text-muted-foreground">{team.focus}</p>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="lg">Engage this team</Button>
-                  <ContactActions label="Message the team lead" />
+                  <Button size="lg">{tr("Engage this team")}</Button>
+                  <ContactActions label={tr("Message the team lead")} />
                   <AskAiButton
                     subject={team.name}
                     context={[
@@ -94,7 +97,7 @@ function TeamDetailPage() {
 
             <SectionNav items={nav} />
 
-            <DetailSection id="about" title="About the team">
+            <DetailSection id="about" title={tr("About the team")}>
               <Panel padding="lg" className="space-y-5">
                 <p className="text-sm text-muted-foreground">{team.about}</p>
                 <MetaRow
@@ -108,7 +111,7 @@ function TeamDetailPage() {
               </Panel>
             </DetailSection>
 
-            <DetailSection id="members" title="Who you get" muted>
+            <DetailSection id="members" title={tr("Who you get")} muted>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {team.members.map((member) => (
                   <Panel key={member.id} className="space-y-3">
@@ -119,14 +122,14 @@ function TeamDetailPage() {
                       <div>
                         <p className="font-medium">{member.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {member.role} · {member.years} yrs
+                          {member.role} · {member.years}{" "}{tr("yrs")}
                         </p>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {member.skills.map((skill) => (
                         <Badge key={skill} variant="secondary" className="text-[11px]">
-                          {skill}
+                          {tr(skill)}
                         </Badge>
                       ))}
                     </div>
@@ -135,17 +138,17 @@ function TeamDetailPage() {
               </div>
             </DetailSection>
 
-            <DetailSection id="skills" title="Combined capability">
+            <DetailSection id="skills" title={tr("Combined capability")}>
               <div className="flex flex-wrap gap-2">
                 {team.skills.map((skill) => (
                   <Badge key={skill} variant="outline">
-                    {skill}
+                    {tr(skill)}
                   </Badge>
                 ))}
               </div>
             </DetailSection>
 
-            <DetailSection id="projects" title="Past projects" muted>
+            <DetailSection id="projects" title={tr("Past projects")} muted>
               <div className="grid gap-4 md:grid-cols-2">
                 {team.pastProjects.map((project) => (
                   <Panel key={project.id} className="space-y-2">
@@ -155,63 +158,63 @@ function TeamDetailPage() {
                         {project.duration}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground">{project.industry}</p>
+                    <p className="text-xs text-muted-foreground">{tr(project.industry)}</p>
                     <p className="text-sm text-success">{project.outcome}</p>
                   </Panel>
                 ))}
               </div>
             </DetailSection>
 
-            <DetailSection id="capacity" title="Capacity">
+            <DetailSection id="capacity" title={tr("Capacity")}>
               <Panel padding="lg" className="max-w-xl space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Open capacity</span>
+                    <span className="text-muted-foreground">{tr("Open capacity")}</span>
                     <span className="font-medium">{team.capacity.availablePct}%</span>
                   </div>
                   <Progress value={team.capacity.availablePct} />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {team.capacity.hoursPerWeek} hours per week available.
+                  {team.capacity.hoursPerWeek}{" "}{tr("hours per week available.")}
                 </p>
                 <p className="inline-flex items-center gap-2 text-sm">
                   <CalendarClock className="size-4 text-primary" aria-hidden />
-                  Next opening: {team.capacity.nextOpening}
+                  {tr("Next opening")}{": "}{team.capacity.nextOpening}
                 </p>
               </Panel>
             </DetailSection>
 
-            <DetailSection id="pricing" title="Engagement pricing" muted>
+            <DetailSection id="pricing" title={tr("Engagement pricing")} muted>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Panel className="space-y-2">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly retainer</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Monthly retainer")}</p>
                   <PriceDisplay price={team.pricing.monthly} suffix="/month" />
                 </Panel>
                 <Panel className="space-y-2">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Two-week sprint</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Two-week sprint")}</p>
                   <PriceDisplay price={team.pricing.sprint} suffix="/sprint" />
                 </Panel>
                 <Panel className="space-y-2">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Note</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{tr("Note")}</p>
                   <p className="text-sm text-muted-foreground">{team.pricing.note}</p>
                 </Panel>
               </div>
             </DetailSection>
 
-            <DetailSection id="performance" title="Performance">
+            <DetailSection id="performance" title={tr("Performance")}>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {team.performance.map((entry) => (
-                  <StatCard key={entry.label} label={entry.label} value={entry.value} />
+                  <StatCard key={entry.label} label={tr(entry.label)} value={entry.value} />
                 ))}
               </div>
             </DetailSection>
 
-            <DetailSection id="reviews" title="Reviews" muted>
+            <DetailSection id="reviews" title={tr("Reviews")} muted>
               <ReviewList reviews={team.reviews} />
             </DetailSection>
 
-            <DetailSection id="related" title="Similar teams">
-              <SimilarRail title="Team" items={team.related} />
+            <DetailSection id="related" title={tr("Similar teams")}>
+              <SimilarRail title={tr("Team")} items={team.related} />
             </DetailSection>
           </>
         )}

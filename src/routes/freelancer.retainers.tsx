@@ -17,6 +17,7 @@ import {
   StatusPill,
 } from "@/features/freelancer/kit";
 import { useRetainers } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/retainers")({
   head: () =>
@@ -25,10 +26,11 @@ export const Route = createFileRoute("/freelancer/retainers")({
 });
 
 function RetainersPage() {
+  const tr = useTr();
   const retainers = useRetainers();
 
   return (
-    <FreelancerShell title="Retainers" description="Recurring income with clear limits on what is included.">
+    <FreelancerShell title={tr("Retainers")} description={tr("Recurring income with clear limits on what is included.")}>
       <AsyncState query={retainers} skeleton={<GridSkeleton count={2} />} isEmpty={(d) => d.results.length === 0}>
         {(data) => (
           <div className="space-y-6">
@@ -36,23 +38,23 @@ function RetainersPage() {
               <Section
                 key={retainer.id}
                 title={retainer.client}
-                description={`${money(retainer.monthlyValue, retainer.currency)} per month`}
+                description={`${money(retainer.monthlyValue, retainer.currency)} ${tr("per month")}`}
                 action={<StatusPill status={retainer.status} />}
               >
                 <Panel className="space-y-5">
                   <MetricBar
-                    label="Hours used this month"
+                    label={tr("Hours used this month")}
                     value={retainer.hoursUsed}
                     max={retainer.hoursIncluded}
-                    hint={`${retainer.hoursUsed}h of ${retainer.hoursIncluded}h`}
+                    hint={`${retainer.hoursUsed}${tr("h of")} ${retainer.hoursIncluded}h`}
                   />
 
                   <KeyValue
                     items={[
                       { label: "Renews", value: retainer.renewsAt },
-                      { label: "Overage rate", value: `${money(retainer.overageRate, retainer.currency)} / hour` },
+                      { label: tr("Overage rate"), value: `${money(retainer.overageRate, retainer.currency)} / ${tr("hour")}` },
                       {
-                        label: "Overage this month",
+                        label: tr("Overage this month"),
                         value:
                           retainer.overageHours > 0 ? (
                             <Badge variant="outline" className="border-warning/40 text-warning">
@@ -67,7 +69,7 @@ function RetainersPage() {
                   />
 
                   <div>
-                    <h3 className="text-sm font-semibold">Included deliverables</h3>
+                    <h3 className="text-sm font-semibold">{tr("Included deliverables")}</h3>
                     <Bullets items={retainer.deliverables} />
                   </div>
 
@@ -75,34 +77,34 @@ function RetainersPage() {
                     <ConfirmAction
                       trigger={
                         <Button size="sm" variant="outline">
-                          {retainer.status === "paused" ? "Resume retainer" : "Pause retainer"}
+                          {retainer.status === "paused" ? tr("Resume retainer") : tr("Pause retainer")}
                         </Button>
                       }
-                      title={retainer.status === "paused" ? "Resume this retainer?" : "Pause this retainer?"}
-                      description="Pausing stops billing and delivery from the next cycle. The client is notified immediately."
+                      title={retainer.status === "paused" ? tr("Resume this retainer?") : tr("Pause this retainer?")}
+                      description={tr("Pausing stops billing and delivery from the next cycle. The client is notified immediately.")}
                       details={[
                         { label: "Client", value: retainer.client },
-                        { label: "Monthly value", value: <MoneyAmount amount={retainer.monthlyValue} currency={retainer.currency} maximumFractionDigits={0} /> },
+                        { label: tr("Monthly value"), value: <MoneyAmount amount={retainer.monthlyValue} currency={retainer.currency} maximumFractionDigits={0} /> },
                       ]}
-                      acknowledgement="I understand this changes an active agreement and the client will be told."
-                      confirmLabel={retainer.status === "paused" ? "Resume" : "Pause"}
+                      acknowledgement={tr("I understand this changes an active agreement and the client will be told.")}
+                      confirmLabel={retainer.status === "paused" ? tr("Resume") : tr("Pause")}
                       onConfirm={() => undefined}
                     />
                     <ConfirmAction
                       trigger={
                         <Button size="sm" variant="outline">
-                          End retainer
+                          {tr("End retainer")}
                         </Button>
                       }
-                      title="End this retainer?"
-                      description="Termination closes the agreement at the end of the current paid period. This cannot be undone here."
+                      title={tr("End this retainer?")}
+                      description={tr("Termination closes the agreement at the end of the current paid period. This cannot be undone here.")}
                       details={[
                         { label: "Client", value: retainer.client },
-                        { label: "Ends after", value: retainer.renewsAt },
-                        { label: "Recurring income lost", value: `${money(retainer.monthlyValue, retainer.currency)} / month` },
+                        { label: tr("Ends after"), value: retainer.renewsAt },
+                        { label: tr("Recurring income lost"), value: `${money(retainer.monthlyValue, retainer.currency)} / month` },
                       ]}
-                      acknowledgement="I confirm I want to terminate this recurring agreement."
-                      confirmLabel="End retainer"
+                      acknowledgement={tr("I confirm I want to terminate this recurring agreement.")}
+                      confirmLabel={tr("End retainer")}
                       onConfirm={() => undefined}
                     />
                   </div>

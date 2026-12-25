@@ -12,18 +12,20 @@ import { useSession } from "@/hooks/use-session";
 import { tourForRole } from "@/features/onboarding/guidance-config";
 import { roleHome } from "@/navigation/nav-config";
 import { useGuidanceStore } from "@/stores/guidance-store";
+import { useTr } from "@/i18n/provider";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/profile-setup")({
   head: () => ({
     meta: [
-      { title: "Profile setup — USAM" },
+      { title: headText("Profile setup — USAM") },
       {
         name: "description",
         content:
-          "Track your profile completeness and finish the steps that most improve your matches.",
+          headText("Track your profile completeness and finish the steps that most improve your matches."),
       },
-      { property: "og:title", content: "Profile setup — USAM" },
-      { property: "og:description", content: "Finish the steps that most improve your matches." },
+      { property: "og:title", content: headText("Profile setup — USAM") },
+      { property: "og:description", content: headText("Finish the steps that most improve your matches.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -32,6 +34,7 @@ export const Route = createFileRoute("/profile-setup")({
 });
 
 function ProfileSetupPage() {
+  const tr = useTr();
   const query = useProfileCompleteness();
   const navigate = useNavigate();
   const { user } = useSession();
@@ -40,8 +43,8 @@ function ProfileSetupPage() {
 
   return (
     <AppShell
-      title="Profile setup"
-      description="Nothing here is mandatory today. Each step raises how well we can match you."
+      title={tr("Profile setup")}
+      description={tr("Nothing here is mandatory today. Each step raises how well we can match you.")}
       actions={
         <div className="flex flex-wrap gap-2">
           <Button
@@ -52,11 +55,11 @@ function ProfileSetupPage() {
               void navigate({ to: first ? first.to : roleHome[user?.role ?? "guest"] });
             }}
           >
-            Take the tour
+            {tr("Take the tour")}
             <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
           <Button asChild variant="outline">
-            <Link to="/workspace">Skip to workspace</Link>
+            <Link to="/workspace">{tr("Skip to workspace")}</Link>
           </Button>
         </div>
       }
@@ -69,18 +72,18 @@ function ProfileSetupPage() {
               <Panel>
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <Text token="caption">Profile completeness</Text>
+                    <Text token="caption">{tr("Profile completeness")}</Text>
                     <p className="mt-1 text-3xl font-semibold tracking-tight">{data.score}%</p>
                   </div>
                   {next ? (
                     <div className="max-w-sm text-end">
-                      <Text token="caption">Recommended next</Text>
-                      <p className="mt-1 text-sm font-medium">{next.label}</p>
-                      <p className="text-sm text-muted-foreground">{next.body}</p>
+                      <Text token="caption">{tr("Recommended next")}</Text>
+                      <p className="mt-1 text-sm font-medium">{tr(next.label)}</p>
+                      <p className="text-sm text-muted-foreground">{tr(next.body)}</p>
                     </div>
                   ) : null}
                 </div>
-                <Progress value={data.score} className="mt-5" aria-label="Profile completeness" />
+                <Progress value={data.score} className="mt-5" aria-label={tr("Profile completeness")} />
               </Panel>
 
               <div className="grid gap-3">
@@ -98,19 +101,19 @@ function ProfileSetupPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium">{task.label}</p>
-                        {task.optional ? <Badge variant="secondary">Optional</Badge> : null}
+                        <p className="font-medium">{tr(task.label)}</p>
+                        {task.optional ? <Badge variant="secondary">{tr("Optional")}</Badge> : null}
                         <span className="text-xs text-muted-foreground">+{task.weight}%</span>
                       </div>
-                      <p className="text-sm text-muted-foreground">{task.body}</p>
+                      <p className="text-sm text-muted-foreground">{tr(task.body)}</p>
                     </div>
                     {!task.done ? (
                       <Button variant="outline" size="sm" onClick={() => setChecklistOpen(true)}>
-                        Start
+                        {tr("Start")}
                         <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
                       </Button>
                     ) : (
-                      <span className="text-sm text-muted-foreground">Done</span>
+                      <span className="text-sm text-muted-foreground">{tr("Done")}</span>
                     )}
                   </Panel>
                 ))}

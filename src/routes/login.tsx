@@ -21,14 +21,15 @@ import { mfaErrorCode } from "@/services/staff-mfa";
 import { useI18n } from "@/i18n/provider";
 import { useGoogleSignIn, useLogin, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — USAM" },
-      { name: "description", content: "Sign in to your USAM account to manage problems, contracts and outcomes." },
-      { property: "og:title", content: "Sign in — USAM" },
-      { property: "og:description", content: "Access your USAM workspace." },
+      { title: headText("Sign in — USAM") },
+      { name: "description", content: headText("Sign in to your USAM account to manage problems, contracts and outcomes.") },
+      { property: "og:title", content: headText("Sign in — USAM") },
+      { property: "og:description", content: headText("Access your USAM workspace.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -72,8 +73,8 @@ function LoginPage() {
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to pick up your problems, contracts and outcomes."
+      title={tr("Welcome back")}
+      subtitle={tr("Sign in to pick up your problems, contracts and outcomes.")}
       footer={
         <p>
           {tr("New here?")}{" "}

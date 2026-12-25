@@ -33,7 +33,7 @@ export function MobileMenu({ defaultOpen = false }: { defaultOpen?: boolean }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Open menu"
+          aria-label={tr("Open menu")}
           className="min-h-11 min-w-11 lg:hidden"
         >
           <Menu className="size-5" aria-hidden />
@@ -131,7 +131,7 @@ function MegaMenuMobile({ onNavigate }: { onNavigate: () => void }) {
         ))}
       </Accordion>
 
-      <nav aria-label="Mobile" className="flex flex-col">
+      <nav aria-label={tr("Mobile")} className="flex flex-col">
         {direct.map((section) => (
           <Link
             key={section.id}

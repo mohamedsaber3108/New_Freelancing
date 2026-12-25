@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { stepUpText } from "@/services/step-up";
+import { useTr } from "@/i18n/provider";
 
 /** The re-enter-password dialog itself; state and the prompt live in step-up-dialog.tsx. */
 export function StepUpForm({
@@ -30,13 +31,14 @@ export function StepUpForm({
   onSubmit: (event: FormEvent) => void;
   onClose: (token: string | null) => void;
 }) {
+  const tr = useTr();
   return (
     <Dialog open onOpenChange={(next) => (next ? undefined : onClose(null))}>
       <DialogContent>
         <form onSubmit={onSubmit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>{text.title}</DialogTitle>
-            <DialogDescription>{text.description}</DialogDescription>
+            <DialogTitle>{tr(text.title)}</DialogTitle>
+            <DialogDescription>{tr(text.description)}</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <label htmlFor="step-up-password" className="text-sm font-medium">

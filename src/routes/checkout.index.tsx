@@ -4,6 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { FundingCheckout } from "@/features/engagement/contract-checkout";
 import { JourneyPage } from "@/features/engagement/journey-kit";
 import { journeyStep, useEngagementStore } from "@/stores/engagement-store";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/checkout/")({
   head: () =>
@@ -15,14 +16,15 @@ export const Route = createFileRoute("/checkout/")({
 });
 
 function CheckoutPage() {
+  const tr = useTr();
   const state = useEngagementStore();
 
   return (
     <JourneyPage
       step={Math.max(8, journeyStep(state))}
-      eyebrow="Checkout"
-      title="Fund the project"
-      description="Money is held with Payment Protection, not sent to the provider. It is released milestone by milestone, only after you accept the work."
+      eyebrow={tr("Checkout")}
+      title={tr("Fund the project")}
+      description={tr("Money is held with Payment Protection, not sent to the provider. It is released milestone by milestone, only after you accept the work.")}
     >
       <FundingCheckout />
     </JourneyPage>

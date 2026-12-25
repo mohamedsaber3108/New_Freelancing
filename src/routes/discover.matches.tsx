@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { JourneyPage, StepGate } from "@/features/engagement/journey-kit";
 import { MatchResults } from "@/features/engagement/matching";
 import { journeyStep, useEngagementStore } from "@/stores/engagement-store";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/discover/matches")({
   head: () =>
@@ -16,18 +17,19 @@ export const Route = createFileRoute("/discover/matches")({
 });
 
 function MatchesPage() {
+  const tr = useTr();
   const state = useEngagementStore();
 
   return (
     <JourneyPage
       step={Math.max(4, journeyStep(state))}
-      eyebrow="Matching"
-      title="Who should deliver this"
-      description="Ranked against your approved solution design. Every score is explained by evidence, not a black box."
+      eyebrow={tr("Matching")}
+      title={tr("Who should deliver this")}
+      description={tr("Ranked against your approved solution design. Every score is explained by evidence, not a black box.")}
       action={
         state.shortlist.length ? (
           <Button asChild variant="outline">
-            <Link to="/discover/shortlist">Shortlist ({state.shortlist.length})</Link>
+            <Link to="/discover/shortlist">{tr("Shortlist")}{" ("}{state.shortlist.length})</Link>
           </Button>
         ) : undefined
       }
@@ -36,10 +38,10 @@ function MatchesPage() {
         <MatchResults />
       ) : (
         <StepGate
-          title="Approve a solution design first"
-          body="Matching ranks providers against the scope, timeline and budget in your approved design."
+          title={tr("Approve a solution design first")}
+          body={tr("Matching ranks providers against the scope, timeline and budget in your approved design.")}
           to="/discover"
-          cta="Back to discovery"
+          cta={tr("Back to discovery")}
         />
       )}
     </JourneyPage>

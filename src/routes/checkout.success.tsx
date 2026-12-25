@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { meta } from "@/components/marketing/page-kit";
 import { FundingSuccess } from "@/features/engagement/contract-checkout";
 import { JourneyPage } from "@/features/engagement/journey-kit";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/checkout/success")({
   head: () =>
@@ -14,12 +15,13 @@ export const Route = createFileRoute("/checkout/success")({
 });
 
 function SuccessPage() {
+  const tr = useTr();
   return (
     <JourneyPage
       step={9}
-      eyebrow="Success"
-      title="You're funded and ready to start"
-      description="Payment Protection is live, the provider is notified and the workspace is open."
+      eyebrow={tr("Success")}
+      title={tr("You're funded and ready to start")}
+      description={tr("Payment Protection is live, the provider is notified and the workspace is open.")}
     >
       <FundingSuccess />
     </JourneyPage>

@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import type { DiscoveryFilters } from "@/types/discovery";
 
 import { filterGroups, type MultiFilterKey } from "./filter-config";
+import { useTr } from "@/i18n/provider";
 
 type FilterPanelProps = {
   filters: DiscoveryFilters;
@@ -26,35 +27,36 @@ type FilterPanelProps = {
 };
 
 function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: FilterPanelProps) {
+  const tr = useTr();
   const selected = (key: MultiFilterKey) => (filters[key] as string[] | undefined) ?? [];
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold">Filters</p>
+        <p className="text-sm font-semibold">{tr("Filters")}</p>
         {activeCount > 0 ? (
           <Button variant="ghost" size="sm" onClick={onReset}>
             <X className="size-3.5" aria-hidden />
-            Clear {activeCount}
+            {tr("Clear")}{" "}{activeCount}
           </Button>
         ) : null}
       </div>
 
       <Card className="space-y-4 border-border p-4 shadow-none">
         <div className="space-y-2">
-          <Label className="text-xs">Minimum rating: {filters.minRating ?? 0}</Label>
+          <Label className="text-xs">{tr("Minimum rating")}{": "}{filters.minRating ?? 0}</Label>
           <Slider
             value={[filters.minRating ?? 0]}
             min={0}
             max={5}
             step={0.5}
             onValueChange={([value]) => onNumber("minRating", value === 0 ? undefined : value)}
-            aria-label="Minimum rating"
+            aria-label={tr("Minimum rating")}
           />
         </div>
         <div className="space-y-2">
           <Label className="text-xs">
-            Max price / budget: {filters.maxPrice ? `$${filters.maxPrice.toLocaleString()}` : "Any"}
+            {tr("Max price / budget")}{": "}{filters.maxPrice ? `$${filters.maxPrice.toLocaleString()}` : tr("Any")}
           </Label>
           <Slider
             value={[filters.maxPrice ?? 60000]}
@@ -64,12 +66,12 @@ function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: Filte
             onValueChange={([value]) =>
               onNumber("maxPrice", value === undefined || value >= 60000 ? undefined : value)
             }
-            aria-label="Maximum price"
+            aria-label={tr("Maximum price")}
           />
         </div>
         <div className="space-y-2">
           <Label className="text-xs">
-            Max team size: {filters.maxTeamSize ? filters.maxTeamSize : "Any"}
+            {tr("Max team size")}{": "}{filters.maxTeamSize ? filters.maxTeamSize : tr("Any")}
           </Label>
           <Slider
             value={[filters.maxTeamSize ?? 12]}
@@ -79,7 +81,7 @@ function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: Filte
             onValueChange={([value]) =>
               onNumber("maxTeamSize", value === undefined || value >= 12 ? undefined : value)
             }
-            aria-label="Maximum team size"
+            aria-label={tr("Maximum team size")}
           />
         </div>
       </Card>
@@ -91,7 +93,7 @@ function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: Filte
             <AccordionItem key={group.key} value={group.key}>
               <AccordionTrigger className="text-sm">
                 <span className="flex items-center gap-2">
-                  {group.label}
+                  {tr(group.label)}
                   {active.length > 0 ? (
                     <Badge variant="secondary" className="h-5 px-1.5 text-[11px]">
                       {active.length}
@@ -111,7 +113,7 @@ function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: Filte
                           onCheckedChange={() => onToggle(group.key, option.value)}
                         />
                         <Label htmlFor={id} className="text-sm font-normal text-muted-foreground">
-                          {option.label}
+                          {tr(option.label)}
                         </Label>
                       </div>
                     );
@@ -127,8 +129,9 @@ function FilterBody({ filters, activeCount, onToggle, onNumber, onReset }: Filte
 }
 
 export function DiscoveryFilterSidebar(props: FilterPanelProps) {
+  const tr = useTr();
   return (
-    <aside className="hidden w-72 shrink-0 lg:block" aria-label="Result filters">
+    <aside className="hidden w-72 shrink-0 lg:block" aria-label={tr("Result filters")}>
       <div className="sticky top-40 max-h-[calc(100vh-11rem)] overflow-y-auto pe-2">
         <FilterBody {...props} />
       </div>
@@ -141,16 +144,17 @@ export function DiscoveryFilterDrawer({
   onOpenChange,
   ...props
 }: FilterPanelProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const tr = useTr();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto lg:hidden">
         <SheetHeader>
-          <SheetTitle>Refine results</SheetTitle>
+          <SheetTitle>{tr("Refine results")}</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-6">
           <FilterBody {...props} />
           <Button className="mt-4 w-full" onClick={() => onOpenChange(false)}>
-            Show results
+            {tr("Show results")}
           </Button>
         </div>
       </SheetContent>

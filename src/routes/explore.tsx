@@ -50,9 +50,9 @@ function ExplorePage() {
               "Activation is stuck at 19%",
             ].map((example) => (
               <li key={example}>
-                <Button variant="outline" size="sm" onClick={() => setProblem(example)}>
+                <Button variant="outline" size="sm" onClick={() => setProblem(tr(example))}>
                   <Sparkles className="size-3.5" aria-hidden />
-                  {example}
+                  {tr(example)}
                 </Button>
               </li>
             ))}
@@ -62,16 +62,16 @@ function ExplorePage() {
 
       <Section muted>
         <SectionIntro
-          eyebrow="Routing"
-          title="One problem. Multiple ways to solve it."
-          body="Discovery does not force you down a single path. It shows the trade-offs between speed, cost and ownership."
+          eyebrow={tr("Routing")}
+          title={tr("One problem. Multiple ways to solve it.")}
+          body={tr("Discovery does not force you down a single path. It shows the trade-offs between speed, cost and ownership.")}
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {solveWays.map((way) => (
             <Card key={way.id} className="rounded-lg border-border p-5 shadow-none">
               <way.icon className="size-5 text-primary" aria-hidden />
-              <h3 className="mt-4 text-sm font-semibold">{way.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{way.body}</p>
+              <h3 className="mt-4 text-sm font-semibold">{tr(way.title)}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{tr(way.body)}</p>
             </Card>
           ))}
         </div>
@@ -79,9 +79,9 @@ function ExplorePage() {
 
       <Section>
         <SectionIntro
-          eyebrow="Example"
-          title="From a sentence to a funded plan"
-          body="“I need to launch an ecommerce store.” Here is what discovery does with it."
+          eyebrow={tr("Example")}
+          title={tr("From a sentence to a funded plan")}
+          body={tr("“I need to launch an ecommerce store.” Here is what discovery does with it.")}
         />
         <ol className="mt-10 grid gap-3 lg:grid-cols-6">
           {discoverySteps.map((step, i) => (
@@ -89,21 +89,21 @@ function ExplorePage() {
               <span className="text-xs uppercase tracking-[0.14em] text-primary">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <p className="mt-2 text-sm font-semibold">{step.label}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{step.body}</p>
+              <p className="mt-2 text-sm font-semibold">{tr(step.label)}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{tr(step.body)}</p>
             </li>
           ))}
         </ol>
       </Section>
 
       <Section muted>
-        <SectionIntro eyebrow="Browse" title="Everything available right now" />
+        <SectionIntro eyebrow={tr("Browse")} title={tr("Everything available right now")} />
         <Tabs defaultValue="talent" className="mt-8">
           <TabsList>
-            <TabsTrigger value="talent">Talent</TabsTrigger>
-            <TabsTrigger value="services">Services</TabsTrigger>
-            <TabsTrigger value="solutions">Solutions</TabsTrigger>
-            <TabsTrigger value="teams">Teams</TabsTrigger>
+            <TabsTrigger value="talent">{tr("Talent")}</TabsTrigger>
+            <TabsTrigger value="services">{tr("Services")}</TabsTrigger>
+            <TabsTrigger value="solutions">{tr("Solutions")}</TabsTrigger>
+            <TabsTrigger value="teams">{tr("Teams")}</TabsTrigger>
           </TabsList>
           <TabsContent value="talent" className="mt-6">
             <CatalogSection

@@ -7,7 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import interTight400 from "@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff2?url";
@@ -24,6 +24,8 @@ import { CONSENT_VERSION } from "../lib/consent/consent-store";
 import { AppProviders } from "../app/providers";
 import { StepUpDialog } from "@/features/auth/step-up-dialog";
 import { OfflineBanner } from "../components/states/state-views";
+import { currentLocale, headText, loadArabic } from "@/i18n/locale";
+import { useI18n } from "@/i18n/provider";
 import { SessionGate } from "@/components/states/session-gate";
 import { CommandPalette } from "../components/navigation/command-palette";
 
@@ -88,18 +90,21 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: async ({ location }) => {
+    if (currentLocale() === "ar") await loadArabic(location.pathname);
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "USAM — AI talent, services and verified outcomes" },
+      { title: headText("USAM — AI talent, services and verified outcomes") },
       {
         name: "description",
-        content: "Problem-first AI platform for talent, services, solutions and verified outcomes.",
+        content: headText("Problem-first AI platform for talent, services, solutions and verified outcomes."),
       },
 
       { property: "og:title", content: "USAM" },
-      { property: "og:description", content: "Problem-first AI platform for verified outcomes." },
+      { property: "og:description", content: headText("Problem-first AI platform for verified outcomes.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -141,8 +146,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const locale = currentLocale();
   return (
-    <html lang="en">
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <head>
         <HeadContent />
       </head>
@@ -152,6 +158,19 @@ function RootShell({ children }: { children: ReactNode }) {
       </body>
     </html>
   );
+}
+
+/** Titles are made when a route loads, so a language switch has to make them again. */
+function HeadLanguage() {
+  const router = useRouter();
+  const { locale } = useI18n();
+  const shown = useRef(locale);
+  useEffect(() => {
+    if (shown.current === locale) return;
+    shown.current = locale;
+    void router.invalidate();
+  }, [locale, router]);
+  return null;
 }
 
 function RootComponent() {
@@ -164,6 +183,7 @@ function RootComponent() {
         <CommandPalette />
         <StepUpDialog />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <HeadLanguage />
         <SessionGate>
           <Outlet />
         </SessionGate>

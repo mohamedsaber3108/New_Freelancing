@@ -7,6 +7,8 @@ import { Reveal } from "@/components/motion/reveal";
 import type { PublicPath } from "@/navigation/nav-config";
 import { cn } from "@/lib/utils";
 import { serializeJsonLd, type JsonLd } from "@/components/seo/json-ld";
+import { headText } from "@/i18n/locale";
+import { useTr } from "@/i18n/provider";
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("mx-auto w-full max-w-7xl px-4 sm:px-6", className)}>{children}</div>;
@@ -41,17 +43,18 @@ export function SectionIntro({
   body?: string;
   align?: "start" | "center";
 }) {
+  const tr = useTr();
   return (
     <Reveal className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
       {eyebrow ? (
         <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-primary">
-          {eyebrow}
+          {tr(eyebrow)}
         </p>
       ) : null}
       <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-        {title}
+        {tr(title)}
       </h2>
-      {body ? <p className="mt-4 text-base leading-relaxed text-muted-foreground">{body}</p> : null}
+      {body ? <p className="mt-4 text-base leading-relaxed text-muted-foreground">{tr(body)}</p> : null}
     </Reveal>
   );
 }
@@ -71,6 +74,7 @@ export function PageHero({
   secondary?: { label: string; to: PublicPath };
   children?: ReactNode;
 }) {
+  const tr = useTr();
   return (
     <section className="relative overflow-hidden border-b border-border">
       <div className="pointer-events-none absolute inset-0 bg-blueprint" aria-hidden />
@@ -82,26 +86,26 @@ export function PageHero({
           {eyebrow ? (
             <div>
               <Badge variant="secondary" className="mb-4 rounded-full px-3 py-1 text-xs">
-                {eyebrow}
+                {tr(eyebrow)}
               </Badge>
             </div>
           ) : null}
           <h1 className="text-balance text-4xl font-semibold tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-            {title}
+            {tr(title)}
           </h1>
           {body ? (
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{body}</p>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{tr(body)}</p>
           ) : null}
           {primary || secondary ? (
             <div className="mt-8 flex flex-wrap gap-3">
               {primary ? (
                 <Button asChild size="lg">
-                  <Link to={primary.to}>{primary.label}</Link>
+                  <Link to={primary.to}>{tr(primary.label)}</Link>
                 </Button>
               ) : null}
               {secondary ? (
                 <Button asChild size="lg" variant="outline">
-                  <Link to={secondary.to}>{secondary.label}</Link>
+                  <Link to={secondary.to}>{tr(secondary.label)}</Link>
                 </Button>
               ) : null}
             </div>
@@ -120,6 +124,7 @@ export interface FeatureItem {
 }
 
 export function FeatureGrid({ items, columns = 3 }: { items: FeatureItem[]; columns?: 2 | 3 | 4 }) {
+  const tr = useTr();
   const cols =
     columns === 2
       ? "sm:grid-cols-2"
@@ -138,8 +143,8 @@ export function FeatureGrid({ items, columns = 3 }: { items: FeatureItem[]; colu
               <item.icon className="size-5" />
             </span>
           ) : null}
-          <h3 className="text-base font-semibold">{item.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+          <h3 className="text-base font-semibold">{tr(item.title)}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tr(item.body)}</p>
         </li>
       ))}
     </Reveal>
@@ -147,6 +152,7 @@ export function FeatureGrid({ items, columns = 3 }: { items: FeatureItem[]; colu
 }
 
 export function NumberedTimeline({ steps }: { steps: { label: string; body: string }[] }) {
+  const tr = useTr();
   return (
     <Reveal
       as="ol"
@@ -157,8 +163,8 @@ export function NumberedTimeline({ steps }: { steps: { label: string; body: stri
           <span className="text-xs font-medium tabular-nums text-primary">
             {String(index + 1).padStart(2, "0")}
           </span>
-          <h3 className="mt-3 text-sm font-semibold">{step.label}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+          <h3 className="mt-3 text-sm font-semibold">{tr(step.label)}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tr(step.body)}</p>
         </li>
       ))}
     </Reveal>
@@ -176,6 +182,7 @@ export function CTABanner({
   primary?: { label: string; to: PublicPath };
   secondary?: { label: string; to: PublicPath };
 }) {
+  const tr = useTr();
   return (
     <Section>
       <div className="relative overflow-hidden rounded-lg bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
@@ -183,12 +190,12 @@ export function CTABanner({
 
         <div className="relative mx-auto max-w-2xl">
           <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-            {title}
+            {tr(title)}
           </h2>
-          <p className="mt-4 text-primary-foreground/75">{body}</p>
+          <p className="mt-4 text-primary-foreground/75">{tr(body)}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" variant="secondary">
-              <Link to={primary.to}>{primary.label}</Link>
+              <Link to={primary.to}>{tr(primary.label)}</Link>
             </Button>
             <Button
               asChild
@@ -196,7 +203,7 @@ export function CTABanner({
               variant="outline"
               className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
             >
-              <Link to={secondary.to}>{secondary.label}</Link>
+              <Link to={secondary.to}>{tr(secondary.label)}</Link>
             </Button>
           </div>
         </div>
@@ -226,7 +233,9 @@ type MetaOptions = {
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-default.png`;
 
 /** Shared head() builder: title, description, OpenGraph, Twitter, canonical, JSON-LD. */
-export function meta(title: string, description: string, options: MetaOptions = {}) {
+export function meta(englishTitle: string, englishDescription: string, options: MetaOptions = {}) {
+  const title = headText(englishTitle);
+  const description = headText(englishDescription);
   const { path, image = DEFAULT_OG_IMAGE, type = "website", noindex, jsonLd } = options;
   const url = path ? `${SITE_URL}${path}` : undefined;
 

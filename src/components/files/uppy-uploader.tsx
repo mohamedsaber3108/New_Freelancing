@@ -106,7 +106,7 @@ export function UppyUploader({ scope, contextId, label, maxFiles = 10, disabled,
   return (
     <div className="space-y-1">
       <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => handle.current?.open()}>
-        {label}
+        {tr(label)}
       </Button>
       {failed ? (
         <p role="alert" className="text-xs text-destructive">

@@ -16,7 +16,7 @@ const THEME_ICONS: Record<ThemeMode, typeof Sun> = { light: Sun, dark: Moon, sys
 
 /** The theme dropdown. Loaded by ThemeToggle (toggles.tsx) on the first press of its button. */
 export function ThemeMenu({ defaultOpen = false }: { defaultOpen?: boolean }) {
-  const { t } = useI18n();
+  const { tr, t } = useI18n();
   const theme = usePreferencesStore((s) => s.theme);
   const setTheme = usePreferencesStore((s) => s.setTheme);
   const Icon = THEME_ICONS[theme];
@@ -36,9 +36,9 @@ export function ThemeMenu({ defaultOpen = false }: { defaultOpen?: boolean }) {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{t("common.theme")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as ThemeMode)}>
-          <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="light">{tr("Light")}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="dark">{tr("Dark")}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="system">{tr("System")}</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Panel } from "@/design-system/primitives";
 import { Bullets, FreelancerShell, Section, money } from "@/features/freelancer/kit";
 import { useMatchPreferences, useOpportunityFeed } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/matches")({
   head: () =>
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/freelancer/matches")({
 const engagementOptions = ["Talent hire", "Service", "Consultation", "Solution", "Team", "Managed outcome", "Retainer"];
 
 function MatchesPage() {
+  const tr = useTr();
   const prefs = useMatchPreferences();
   const feed = useOpportunityFeed();
   const [minBudget, setMinBudget] = useState(0);
@@ -42,22 +44,22 @@ function MatchesPage() {
 
   return (
     <FreelancerShell
-      title="Get matched"
-      description="Describe the work you want. Matching does the searching."
+      title={tr("Get matched")}
+      description={tr("Describe the work you want. Matching does the searching.")}
       actions={
         <Button asChild size="sm" variant="outline">
-          <Link to="/freelancer/opportunities">View feed</Link>
+          <Link to="/freelancer/opportunities">{tr("View feed")}</Link>
         </Button>
       }
     >
       <AsyncState query={prefs} skeleton={<GridSkeleton count={2} />}>
         {(data) => (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <Section title="Matching preferences" description="Used to rank every opportunity in your feed.">
+            <Section title={tr("Matching preferences")} description={tr("Used to rank every opportunity in your feed.")}>
               <Panel className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="min-budget">Minimum budget (USD)</Label>
+                    <Label htmlFor="min-budget">{tr("Minimum budget (USD")}{")"}</Label>
                     <Input
                       id="min-budget"
                       type="number"
@@ -70,7 +72,7 @@ function MatchesPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="hours">Hours available each week</Label>
+                    <Label htmlFor="hours">{tr("Hours available each week")}</Label>
                     <Input
                       id="hours"
                       type="number"
@@ -86,7 +88,7 @@ function MatchesPage() {
                 </div>
 
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">Engagement types</legend>
+                  <legend className="text-sm font-medium">{tr("Engagement types")}</legend>
                   <div className="flex flex-wrap gap-2">
                     {engagementOptions.map((option) => {
                       const active = types.includes(option);
@@ -106,7 +108,7 @@ function MatchesPage() {
                             );
                           }}
                         >
-                          {option}
+                          {tr(option)}
                         </Button>
                       );
                     })}
@@ -115,9 +117,9 @@ function MatchesPage() {
 
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
                   <div>
-                    <Label htmlFor="auto-match">Automatic matching</Label>
+                    <Label htmlFor="auto-match">{tr("Automatic matching")}</Label>
                     <p className="text-xs text-muted-foreground">
-                      New work arrives in your feed. You still decide on every one.
+                      {tr("New work arrives in your feed. You still decide on every one.")}
                     </p>
                   </div>
                   <Switch
@@ -131,15 +133,15 @@ function MatchesPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <Button onClick={() => setSaved(true)}>Save preferences</Button>
-                  {saved ? <p className="text-sm text-success">Preferences saved.</p> : null}
+                  <Button onClick={() => setSaved(true)}>{tr("Save preferences")}</Button>
+                  {saved ? <p className="text-sm text-success">{tr("Preferences saved.")}</p> : null}
                 </div>
               </Panel>
             </Section>
 
             <div className="space-y-4">
               <Panel className="space-y-3">
-                <h2 className="text-sm font-semibold">Industries you work in</h2>
+                <h2 className="text-sm font-semibold">{tr("Industries you work in")}</h2>
                 <div className="flex flex-wrap gap-2">
                   {data.industries.map((industry) => (
                     <Badge key={industry} variant="outline">
@@ -149,7 +151,7 @@ function MatchesPage() {
                 </div>
               </Panel>
               <Panel className="space-y-3">
-                <h2 className="text-sm font-semibold">What matching looks at</h2>
+                <h2 className="text-sm font-semibold">{tr("What matching looks at")}</h2>
                 <Bullets
                   items={[
                     "Outcomes you have delivered before",
@@ -162,12 +164,12 @@ function MatchesPage() {
               <AsyncState query={feed} skeleton={<GridSkeleton count={1} />}>
                 {(list) => (
                   <Panel variant="brand" className="space-y-2">
-                    <h2 className="text-sm font-semibold">{list.results.length} matched right now</h2>
+                    <h2 className="text-sm font-semibold">{list.results.length}{" "}{tr("matched right now")}</h2>
                     <p className="text-sm text-muted-foreground">
-                      Top match is worth up to {money(Math.max(...list.results.map((item) => item.budget.max)))}.
+                      {tr("Top match is worth up to")}{" "}{money(Math.max(...list.results.map((item) => item.budget.max)))}.
                     </p>
                     <Button asChild size="sm" className="w-full">
-                      <Link to="/freelancer/opportunities">Open the feed</Link>
+                      <Link to="/freelancer/opportunities">{tr("Open the feed")}</Link>
                     </Button>
                   </Panel>
                 )}

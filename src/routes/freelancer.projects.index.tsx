@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/design-system/primitives";
 import { FreelancerShell, KeyValue, MetricBar, StatusPill, money } from "@/features/freelancer/kit";
 import { useFreelancerProjects } from "@/hooks/use-freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/projects/")({
   head: () =>
@@ -15,9 +16,10 @@ export const Route = createFileRoute("/freelancer/projects/")({
 });
 
 function ProjectsPage() {
+  const tr = useTr();
   const projects = useFreelancerProjects();
   return (
-    <FreelancerShell title="Projects" description="Delivery, milestones and money in one view.">
+    <FreelancerShell title={tr("Projects")} description={tr("Delivery, milestones and money in one view.")}>
       <AsyncState
         query={projects}
         skeleton={<GridSkeleton count={3} />}
@@ -40,10 +42,10 @@ function ProjectsPage() {
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <StatusPill status={project.state} />
-                    <Badge variant="outline">{project.health.replace("_", " ")}</Badge>
+                    <Badge variant="outline">{tr(project.health.replace("_", " "))}</Badge>
                   </div>
                 </div>
-                <MetricBar label="Progress" value={project.progress} />
+                <MetricBar label={tr("Progress")} value={project.progress} />
                 <KeyValue
                   items={[
                     { label: "Budget", value: <MoneyAmount amount={project.budget} currency="USD" maximumFractionDigits={0} /> },

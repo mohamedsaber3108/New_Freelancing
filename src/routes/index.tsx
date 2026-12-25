@@ -235,7 +235,7 @@ function LandingPage() {
             <div>
               <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-primary">
                 <DalelMark className="size-4" tone="brand" />
-                Dalel
+                {tr("Dalel")}
               </p>
               <h2 className="mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
                 {tr("An AI guide that answers “what should I actually do?”")}

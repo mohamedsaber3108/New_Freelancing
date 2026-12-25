@@ -215,8 +215,8 @@ export function PortfolioImportPanel() {
         ) : null}
         {preview ? (
           <div className="space-y-2 rounded-lg border border-border p-3 text-sm">
-            <p className="font-medium">{preview.title}</p>
-            {preview.description ? <p className="text-muted-foreground">{preview.description}</p> : null}
+            <p className="font-medium">{tr(preview.title)}</p>
+            {preview.description ? <p className="text-muted-foreground">{tr(preview.description)}</p> : null}
             <p className="text-xs text-muted-foreground" dir="ltr">
               {preview.sourceUrl}
             </p>
@@ -227,7 +227,7 @@ export function PortfolioImportPanel() {
         ) : null}
         {saved ? (
           <p role="status" className="text-sm text-success">
-            {tr("Added to your portfolio")}: {saved.title}
+            {tr("Added to your portfolio")}: {tr(saved.title)}
           </p>
         ) : null}
       </Panel>
@@ -562,7 +562,7 @@ export function ProposalAssistant({ opportunity }: { opportunity: Opportunity })
                 maxLength={3}
                 value={currency}
                 onChange={(event) => setCurrency(event.target.value.toUpperCase())}
-                placeholder="EGP"
+                placeholder={tr("EGP")}
               />
             </div>
             <div className="space-y-1.5">
@@ -654,7 +654,7 @@ export function VacationEditor({
         <ul className="space-y-2 text-sm">
           {vacations.map((v) => (
             <li key={`${v.from}-${v.to}`} className="flex items-center justify-between gap-3">
-              <span>{v.label || tr("Time away")}</span>
+              <span>{tr(v.label) || tr("Time away")}</span>
               <span className="flex items-center gap-2 text-muted-foreground">
                 <bdi>
                   {v.from} → {v.to}

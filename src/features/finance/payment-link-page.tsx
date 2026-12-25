@@ -44,10 +44,10 @@ export function PaymentLinkPage({ token }: { token: string }) {
               {(data) => (
                 <Panel padding="lg" className="space-y-4">
                   <Text as="h1" token="h3">
-                    {data.title}
+                    {tr(data.title)}
                   </Text>
                   {data.description ? (
-                    <Text className="text-sm text-muted-foreground">{data.description}</Text>
+                    <Text className="text-sm text-muted-foreground">{tr(data.description)}</Text>
                   ) : null}
                   <dl className="space-y-1 text-sm">
                     <div className="flex justify-between">

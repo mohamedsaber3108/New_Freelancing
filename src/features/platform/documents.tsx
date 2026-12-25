@@ -11,8 +11,10 @@ import { ConfirmAction, DataTable, KeyValue, Section } from "@/features/org/kit"
 import { PlatformSurface, type SurfacePersona } from "@/features/platform/surface";
 import { useDataRoom, useDocuments } from "@/hooks/use-platform";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/i18n/provider";
 
 export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const documents = useDocuments();
   const [folder, setFolder] = useState<string>("all");
   const [tag, setTag] = useState<string>("all");
@@ -35,8 +37,8 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
   return (
     <PlatformSurface
       persona={persona}
-      title="Documents"
-      description="Files, versions, permissions and activity for every engagement."
+      title={tr("Documents")}
+      description={tr("Files, versions, permissions and activity for every engagement.")}
     >
       <AsyncState query={documents} skeleton={<CardSkeleton rows={6} />}>
         {(data) => (
@@ -47,8 +49,8 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                 <Input
                   value={term}
                   onChange={(event) => setTerm(event.target.value)}
-                  placeholder="Search files"
-                  aria-label="Search files"
+                  placeholder={tr("Search files")}
+                  aria-label={tr("Search files")}
                   className="ps-9"
                 />
               </div>
@@ -58,7 +60,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                   variant={folder === "all" ? "default" : "outline"}
                   onClick={() => setFolder("all")}
                 >
-                  All folders
+                  {tr("All folders")}
                 </Button>
                 {data.folders.map((item) => (
                   <Button
@@ -67,7 +69,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                     variant={folder === item.name ? "default" : "outline"}
                     onClick={() => setFolder(item.name)}
                   >
-                    {item.name} ({item.count})
+                    {tr(item.name)} ({item.count})
                   </Button>
                 ))}
               </div>
@@ -75,7 +77,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
 
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant={tag === "all" ? "secondary" : "ghost"} onClick={() => setTag("all")}>
-                All tags
+                {tr("All tags")}
               </Button>
               {data.tags.map((item) => (
                 <Button
@@ -84,7 +86,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                   variant={tag === item ? "secondary" : "ghost"}
                   onClick={() => setTag(item)}
                 >
-                  #{item}
+                  #{tr(item)}
                 </Button>
               ))}
             </div>
@@ -100,50 +102,50 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                       <div className="min-w-0">
                         <p className="truncate font-medium">{file.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {file.folder} · {file.type} · {file.size}
+                          {tr(file.folder)} · {file.type} · {file.size}
                         </p>
                       </div>
                       {file.restricted ? (
                         <Badge variant="outline" className="gap-1">
                           <Lock className="size-3" aria-hidden />
-                          Restricted
+                          {tr("Restricted")}
                         </Badge>
                       ) : null}
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {file.tags.map((item) => (
                         <Badge key={item} variant="secondary">
-                          #{item}
+                          #{tr(item)}
                         </Badge>
                       ))}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {file.owner} · updated {file.updatedAt}
+                      {file.owner}{" · "}{tr("updated")}{" "}{file.updatedAt}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="outline" onClick={() => setOpenId(file.id)}>
                         <FileText className="size-3.5" aria-hidden />
-                        Preview
+                        {tr("Preview")}
                       </Button>
                       <Button size="sm" variant="ghost">
                         <Download className="size-3.5" aria-hidden />
-                        Download
+                        {tr("Download")}
                       </Button>
                       <ConfirmAction
                         trigger={
                           <Button size="sm" variant="ghost">
                             <Share2 className="size-3.5" aria-hidden />
-                            Share
+                            {tr("Share")}
                           </Button>
                         }
-                        title="Share this file"
-                        description="Anyone you share it with can see the current version and every future update."
+                        title={tr("Share this file")}
+                        description={tr("Anyone you share it with can see the current version and every future update.")}
                         details={[
                           { label: "File", value: file.name },
                           { label: "Access", value: "View only" },
                         ]}
-                        acknowledgement="I understand this makes the file visible outside my team."
-                        confirmLabel="Create share link"
+                        acknowledgement={tr("I understand this makes the file visible outside my team.")}
+                        confirmLabel={tr("Create share link")}
                         onConfirm={() => setShared(file.name)}
                       />
                     </div>
@@ -151,24 +153,24 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                 ))}
               </div>
             ) : (
-              <EmptyState title="No files match" body="Clear the search or pick another folder." />
+              <EmptyState title={tr("No files match")} body={tr("Clear the search or pick another folder.")} />
             )}
 
             {shared ? (
               <Panel variant="muted" className="text-sm">
-                A view-only link for {shared} was created and copied to your clipboard.
+                {tr("A view-only link for")}{" "}{shared}{" "}{tr("was created and copied to your clipboard.")}
               </Panel>
             ) : null}
 
             {active ? (
-              <Section title={`Preview — ${active.name}`}>
+              <Section title={`${tr("Preview")} — ${active.name}`}>
                 <div className="grid gap-4 lg:grid-cols-2">
                   <Panel className="space-y-2">
-                    <Text token="label">Contents</Text>
+                    <Text token="label">{tr("Contents")}</Text>
                     <p className="whitespace-pre-line text-sm text-muted-foreground">{active.previewText}</p>
                   </Panel>
                   <Panel className="space-y-3">
-                    <Text token="label">Permissions</Text>
+                    <Text token="label">{tr("Permissions")}</Text>
                     <KeyValue
                       items={active.permissions.map((permission) => ({
                         label: permission.role,
@@ -179,7 +181,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div>
-                    <Text token="label">Versions</Text>
+                    <Text token="label">{tr("Versions")}</Text>
                     <DataTable
                       columns={["Version", "Author", "When", "Note"]}
                       rows={active.versions.map((version) => ({
@@ -189,7 +191,7 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
                     />
                   </div>
                   <div>
-                    <Text token="label">Activity</Text>
+                    <Text token="label">{tr("Activity")}</Text>
                     <DataTable
                       columns={["When", "Who", "Action"]}
                       rows={active.activity.map((entry) => ({
@@ -209,14 +211,15 @@ export function DocumentsView({ persona }: { persona?: SurfacePersona }) {
 }
 
 export function DataRoomView({ persona }: { persona?: SurfacePersona }) {
+  const tr = useTr();
   const room = useDataRoom();
   const [requested, setRequested] = useState<string | null>(null);
 
   return (
     <PlatformSurface
       persona={persona}
-      title="Secure data room"
-      description="Restricted project files with role-based access, expiry and download control."
+      title={tr("Secure data room")}
+      description={tr("Restricted project files with role-based access, expiry and download control.")}
     >
       <AsyncState query={room} skeleton={<CardSkeleton rows={5} />}>
         {(data) => (
@@ -226,13 +229,13 @@ export function DataRoomView({ persona }: { persona?: SurfacePersona }) {
                 items={[
                   { label: "Project", value: data.project },
                   { label: "Status", value: data.status },
-                  { label: "Access expires", value: data.expiresAt },
-                  { label: "Download control", value: data.downloadControl },
+                  { label: tr("Access expires"), value: data.expiresAt },
+                  { label: tr("Download control"), value: data.downloadControl },
                 ]}
               />
             </Panel>
 
-            <Section title="Restricted files">
+            <Section title={tr("Restricted files")}>
               <DataTable
                 columns={["File", "Classification", "Size"]}
                 rows={data.files.map((file) => ({
@@ -243,7 +246,7 @@ export function DataRoomView({ persona }: { persona?: SurfacePersona }) {
               />
             </Section>
 
-            <Section title="Role permissions">
+            <Section title={tr("Role permissions")}>
               <DataTable
                 columns={["Role", "Access", "People"]}
                 rows={data.roles.map((role) => ({
@@ -254,23 +257,23 @@ export function DataRoomView({ persona }: { persona?: SurfacePersona }) {
             </Section>
 
             <Section
-              title="Access log"
-              description="Every open, download and permission change is recorded."
+              title={tr("Access log")}
+              description={tr("Every open, download and permission change is recorded.")}
               action={
                 <ConfirmAction
-                  trigger={<Button size="sm">Request download access</Button>}
-                  title="Request download access"
-                  description="The project owner reviews this request. Downloads are watermarked with your name."
-                  details={[{ label: "Data room", value: data.project }]}
-                  acknowledgement="I understand my downloads are logged and watermarked."
-                  confirmLabel="Send request"
+                  trigger={<Button size="sm">{tr("Request download access")}</Button>}
+                  title={tr("Request download access")}
+                  description={tr("The project owner reviews this request. Downloads are watermarked with your name.")}
+                  details={[{ label: tr("Data room"), value: data.project }]}
+                  acknowledgement={tr("I understand my downloads are logged and watermarked.")}
+                  confirmLabel={tr("Send request")}
                   onConfirm={() => setRequested(data.project)}
                 />
               }
             >
               {requested ? (
                 <Panel variant="muted" className="mb-3 text-sm">
-                  Request sent for {requested}. You will be notified when the owner decides.
+                  {tr("Request sent for")}{" "}{requested}{". "}{tr("You will be notified when the owner decides.")}
                 </Panel>
               ) : null}
               <DataTable

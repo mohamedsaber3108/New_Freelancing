@@ -11,6 +11,7 @@ import { useEngagementStore } from "@/stores/engagement-store";
 import type { MatchCandidate } from "@/types/engagement";
 
 import { Bullets, KeyValue, money } from "./journey-kit";
+import { useTr } from "@/i18n/provider";
 
 const budgetCopy: Record<MatchCandidate["budgetFit"], string> = {
   under: "Below your range",
@@ -25,6 +26,7 @@ export function MatchCandidateCard({
   candidate: MatchCandidate;
   actions?: boolean;
 }) {
+  const tr = useTr();
   const { isShortlisted, toggleShortlist } = useEngagementStore();
   const saved = isShortlisted(candidate.id);
 
@@ -43,7 +45,7 @@ export function MatchCandidateCard({
             <div className="mt-1 flex flex-wrap items-center gap-3">
               <Rating value={candidate.rating} count={candidate.reviewCount} />
               <Badge variant="secondary" className="capitalize">
-                {candidate.kind}
+                {tr(candidate.kind)}
               </Badge>
             </div>
           </div>
@@ -52,26 +54,26 @@ export function MatchCandidateCard({
       </div>
 
       <div>
-        <Text token="label">Why this match</Text>
+        <Text token="label">{tr("Why this match")}</Text>
         <Bullets items={candidate.why} tone="positive" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Text token="label">Evidence</Text>
+          <Text token="label">{tr("Evidence")}</Text>
           <ul className="mt-1 space-y-1.5 text-sm text-muted-foreground">
             {candidate.evidence.map((item) => (
               <li key={item.label} className="flex gap-2">
                 <BadgeCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
                 <span>
-                  <span className="font-medium text-foreground">{item.label}:</span> {item.detail}
+                  <span className="font-medium text-foreground">{tr(item.label)}:</span> {item.detail}
                 </span>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <Text token="label">Relevant projects</Text>
+          <Text token="label">{tr("Relevant projects")}</Text>
           <ul className="mt-1 space-y-1.5 text-sm text-muted-foreground">
             {candidate.relevantProjects.map((project) => (
               <li key={project.title}>
@@ -84,19 +86,19 @@ export function MatchCandidateCard({
 
       <div className="grid gap-4 rounded-lg border border-border bg-muted/30 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <KeyValue
-          label="Outcome history"
-          value={`${candidate.outcomeHistory.acceptanceRate}% accepted · ${candidate.outcomeHistory.onTimePct}% on time`}
+          label={tr("Outcome history")}
+          value={`${candidate.outcomeHistory.acceptanceRate}% ${tr("accepted")} · ${candidate.outcomeHistory.onTimePct}% ${tr("on time")}`}
         />
         <KeyValue
-          label="Availability"
-          value={`${candidate.availability.replace("_", " ")} · starts in ${candidate.startWithinDays} days`}
+          label={tr("Availability")}
+          value={`${tr(candidate.availability.replace("_", " "))} · ${tr("starts in")} ${candidate.startWithinDays} ${tr("days")}`}
         />
         <KeyValue
-          label="Budget fit"
-          value={`${budgetCopy[candidate.budgetFit]} — ${money(candidate.indicativePrice, candidate.currency)}`}
+          label={tr("Budget fit")}
+          value={`${tr(budgetCopy[candidate.budgetFit])} — ${money(candidate.indicativePrice, candidate.currency)}`}
         />
         <KeyValue
-          label="Risk"
+          label={tr("Risk")}
           value={
             <span className="inline-flex items-center gap-1.5">
               <ShieldAlert
@@ -121,21 +123,21 @@ export function MatchCandidateCard({
           <Button variant={saved ? "secondary" : "default"} onClick={() => toggleShortlist(candidate)}>
             {saved ? (
               <>
-                <BookmarkCheck className="size-4" aria-hidden /> Shortlisted
+                <BookmarkCheck className="size-4" aria-hidden />{" "}{tr("Shortlisted")}
               </>
             ) : (
               <>
-                <Bookmark className="size-4" aria-hidden /> Add to shortlist
+                <Bookmark className="size-4" aria-hidden />{" "}{tr("Add to shortlist")}
               </>
             )}
           </Button>
           <Button variant="outline" asChild>
             <Link to="/discover/interview/$candidateId" params={{ candidateId: candidate.id }}>
-              <MessageSquare className="size-4" aria-hidden /> Interview
+              <MessageSquare className="size-4" aria-hidden />{" "}{tr("Interview")}
             </Link>
           </Button>
           <Button variant="ghost" asChild onClick={() => (saved ? undefined : toggleShortlist(candidate))}>
-            <Link to="/discover/proposal">Get a quote</Link>
+            <Link to="/discover/proposal">{tr("Get a quote")}</Link>
           </Button>
         </div>
       ) : null}
@@ -144,6 +146,7 @@ export function MatchCandidateCard({
 }
 
 export function MatchResults() {
+  const tr = useTr();
   const { brief, path } = useEngagementStore();
   const query = useMatches(brief, path);
 
@@ -155,8 +158,8 @@ export function MatchResults() {
   if (!results.length)
     return (
       <EmptyState
-        title="No provider clears the bar yet"
-        body="Widen the budget or timeline in your brief and we will re-rank."
+        title={tr("No provider clears the bar yet")}
+        body={tr("Widen the budget or timeline in your brief and we will re-rank.")}
       />
     );
 

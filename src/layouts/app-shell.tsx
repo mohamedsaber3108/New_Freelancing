@@ -27,18 +27,18 @@ import { cn } from "@/lib/utils";
 import { roleNav, workspaceNav } from "@/navigation/nav-config";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const { t } = useI18n();
+  const { tr, t } = useI18n();
   const { can, user, isAuthenticated } = useSession();
   const pathname = useLocation({ select: (l) => l.pathname });
   const unread = useUnreadCounts().data?.messages ?? 0;
   const groups = isAuthenticated && user ? (roleNav[user.role] ?? workspaceNav) : workspaceNav;
 
   return (
-    <nav aria-label="Workspace" className="space-y-6 p-3">
+    <nav aria-label={tr("Workspace")} className="space-y-6 p-3">
       {groups.map((group) => (
         <div key={group.id} className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-            {group.label}
+            {tr(group.label)}
           </p>
           {group.items
             .filter((item) => !item.permission || can(item.permission))
@@ -49,7 +49,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 <>
                   <Icon className="size-4 shrink-0" aria-hidden />
                   <span className="flex-1 text-start">
-                    {item.labelKey ? t(item.labelKey) : (item.label ?? item.id)}
+                    {item.labelKey ? t(item.labelKey) : (tr(item.label) ?? item.id)}
                   </span>
                   {item.to === "/messages" && unread > 0 ? (
                     <Badge className="h-5 min-w-5 justify-center px-1 text-[10px]">{unread}</Badge>
@@ -76,7 +76,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   type="button"
                   className={cn(classes, "cursor-not-allowed opacity-60")}
                   aria-disabled
-                  title="Available in a later phase"
+                  title={tr("Available in a later phase")}
                 >
                   {content}
                 </button>
@@ -100,14 +100,14 @@ export function AppShell({
   actions?: ReactNode;
   children: ReactNode;
 }) {
-  const { t } = useI18n();
+  const { tr, t } = useI18n();
   const pathname = useLocation({ select: (l) => l.pathname });
   useRealtimeBridge(); // live messages, unread counts and notifications for every signed-in page
 
   return (
     <div className="flex min-h-dvh bg-muted/30">
       <a href="#workspace-content" className="skip-link">
-        Skip to content
+        {tr("Skip to content")}
       </a>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-e border-border bg-background lg:block">
         <div className="flex h-16 items-center border-b border-border px-5">
@@ -128,7 +128,7 @@ export function AppShell({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Open navigation"
+                  aria-label={tr("Open navigation")}
                   className="min-h-11 min-w-11 lg:hidden"
                 >
                   <Menu className="size-5" aria-hidden />
@@ -170,9 +170,9 @@ export function AppShell({
         >
           <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between">
             <div className="min-w-0 space-y-1">
-              <h1 className="text-balance text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{title}</h1>
+              <h1 className="text-balance text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{tr(title)}</h1>
               {description ? (
-                <p className="text-sm text-muted-foreground">{description}</p>
+                <p className="text-sm text-muted-foreground">{tr(description)}</p>
               ) : null}
             </div>
             {actions}

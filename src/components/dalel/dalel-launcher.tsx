@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
 import { useEngagementStore } from "@/stores/engagement-store";
+import { useTr } from "@/i18n/provider";
 
 type Context = { title: string; body: string; prompts: string[]; personal?: boolean };
 
@@ -94,6 +95,7 @@ function contextFor(pathname: string): Context {
 }
 
 export function DalelLauncher() {
+  const tr = useTr();
   const pathname = useLocation({ select: (l) => l.pathname });
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
@@ -121,20 +123,20 @@ export function DalelLauncher() {
       {open ? (
         <div
           role="dialog"
-          aria-label="Ask Dalel"
+          aria-label={tr("Ask Dalel")}
           className="pointer-events-auto w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border bg-background p-4 shadow-xl"
         >
           <div className="flex items-start gap-2">
             <DalelMark className="mt-0.5 size-4 text-primary" tone="brand" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">{ctx.title}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{ctx.body}</p>
+              <p className="text-sm font-semibold">{tr(ctx.title)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tr(ctx.body)}</p>
             </div>
             <Button
               variant="ghost"
               size="icon"
               className="-me-2 -mt-2 size-8"
-              aria-label="Close Dalel"
+              aria-label={tr("Close Dalel")}
               onClick={() => setOpen(false)}
             >
               <X className="size-4" aria-hidden />
@@ -144,15 +146,14 @@ export function DalelLauncher() {
           {locked ? (
             <div className="mt-3 space-y-2 rounded-lg border border-dashed border-border p-3">
               <p className="text-xs text-muted-foreground">
-                Sign in and Dalel can answer this about your own work. General questions about USAM
-                are always open.
+                {tr("Sign in and Dalel can answer this about your own work. General questions about USAM are always open.")}
               </p>
               <div className="grid gap-2">
                 <Button asChild size="sm">
-                  <Link to="/login">Sign in</Link>
+                  <Link to="/login">{tr("Sign in")}</Link>
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => go("", true)}>
-                  Ask a general question
+                  {tr("Ask a general question")}
                 </Button>
               </div>
             </div>
@@ -166,18 +167,18 @@ export function DalelLauncher() {
                 }}
               >
                 <label htmlFor="dalel-launcher" className="sr-only">
-                  What are you trying to achieve?
+                  {tr("What are you trying to achieve?")}
                 </label>
                 <Textarea
                   id="dalel-launcher"
                   rows={3}
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="Describe it in your own words"
+                  placeholder={tr("Describe it in your own words")}
                   className="resize-none text-sm"
                 />
                 <Button type="submit" size="sm" className="mt-2 w-full" disabled={!value.trim()}>
-                  Ask Dalel
+                  {tr("Ask Dalel")}
                   <CornerDownLeft className="size-4 rtl:-scale-x-100" aria-hidden />
                 </Button>
               </form>
@@ -186,16 +187,16 @@ export function DalelLauncher() {
                   <li key={prompt}>
                     <button
                       type="button"
-                      onClick={() => go(prompt)}
+                      onClick={() => go(tr(prompt))}
                       className="focus-ring w-full rounded-md px-2 py-1.5 text-start text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
-                      {prompt}
+                      {tr(prompt)}
                     </button>
                   </li>
                 ))}
               </ul>
               <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => go("", true)}>
-                Open full Dalel
+                {tr("Open full Dalel")}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
               </Button>
             </>
@@ -207,7 +208,7 @@ export function DalelLauncher() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={open ? "Close Dalel" : "Ask Dalel"}
+        aria-label={open ? tr("Close Dalel") : tr("Ask Dalel")}
         className={cn(
           "pointer-events-auto size-12 rounded-full p-0 shadow-lg",
           "focus-ring transition-transform hover:scale-105",

@@ -8,8 +8,10 @@ import { Panel, Text } from "@/design-system/primitives";
 import { ConfirmAction, OrgShell, StatusPill } from "@/features/org/kit";
 import { useIntegrations, useToggleIntegration } from "@/hooks/use-org";
 import type { Integration, OrgPersona } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 export function IntegrationsView({ persona }: { persona: OrgPersona }) {
+  const tr = useTr();
   const integrations = useIntegrations();
   const toggle = useToggleIntegration();
   const [receipt, setReceipt] = useState<string | null>(null);
@@ -23,8 +25,8 @@ export function IntegrationsView({ persona }: { persona: OrgPersona }) {
   return (
     <OrgShell
       persona={persona}
-      title="Integrations"
-      description="Connect the tools your teams already use. Every connection states what data it can reach."
+      title={tr("Integrations")}
+      description={tr("Connect the tools your teams already use. Every connection states what data it can reach.")}
     >
       <div className="space-y-8">
         {receipt ? (
@@ -34,7 +36,7 @@ export function IntegrationsView({ persona }: { persona: OrgPersona }) {
         ) : null}
         {toggle.isError ? (
           <Panel variant="muted" className="text-sm text-destructive">
-            That change did not go through. Try again in a moment.
+            {tr("That change did not go through. Try again in a moment.")}
           </Panel>
         ) : null}
 
@@ -44,7 +46,7 @@ export function IntegrationsView({ persona }: { persona: OrgPersona }) {
               {Object.entries(grouped(data.results)).map(([category, items]) => (
                 <section key={category} className="space-y-3">
                   <Text token="label" className="uppercase tracking-[0.12em] text-muted-foreground">
-                    {category.replace(/_/g, " ")}
+                    {tr(category.replace(/_/g, " "))}
                   </Text>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {items.map((integration) => {
@@ -56,36 +58,36 @@ export function IntegrationsView({ persona }: { persona: OrgPersona }) {
                               <p className="font-medium">{integration.name}</p>
                               <StatusPill status={integration.status} />
                             </div>
-                            <p className="text-sm text-muted-foreground">{integration.description}</p>
+                            <p className="text-sm text-muted-foreground">{tr(integration.description)}</p>
                             {integration.owner ? (
-                              <Badge variant="outline">Owner: {integration.owner}</Badge>
+                              <Badge variant="outline">{tr("Owner")}{": "}{integration.owner}</Badge>
                             ) : null}
                             {integration.connectedAt ? (
-                              <p className="text-xs text-muted-foreground">Connected {integration.connectedAt}</p>
+                              <p className="text-xs text-muted-foreground">{tr("Connected")}{" "}{integration.connectedAt}</p>
                             ) : null}
                           </div>
                           <ConfirmAction
                             trigger={
                               <Button size="sm" variant={connected ? "outline" : "default"}>
-                                {connected ? "Disconnect" : "Connect"}
+                                {connected ? tr("Disconnect") : tr("Connect")}
                               </Button>
                             }
-                            title={connected ? `Disconnect ${integration.name}` : `Connect ${integration.name}`}
+                            title={connected ? `${tr("Disconnect")} ${integration.name}` : `${tr("Connect")} ${integration.name}`}
                             description={
                               connected
-                                ? "Existing synced data stays, but no new data will move between the two systems."
-                                : "This grants the tool access to the data described above for everyone in this workspace."
+                                ? tr("Existing synced data stays, but no new data will move between the two systems.")
+                                : tr("This grants the tool access to the data described above for everyone in this workspace.")
                             }
                             details={[
-                              { label: "Category", value: integration.category.replace(/_/g, " ") },
+                              { label: "Category", value: tr(integration.category.replace(/_/g, " ")) },
                               { label: "Scope", value: "Workspace-wide" },
                             ]}
                             acknowledgement={
                               connected
-                                ? `I want to stop syncing with ${integration.name}.`
-                                : `I authorise ${integration.name} to access this workspace's data.`
+                                ? `${tr("I want to stop syncing with")} ${integration.name}.`
+                                : `${tr("I authorise")} ${integration.name} ${tr("to access this workspace's data.")}`
                             }
-                            confirmLabel={connected ? "Disconnect" : "Connect"}
+                            confirmLabel={connected ? tr("Disconnect") : tr("Connect")}
                             pending={toggle.isPending}
                             onConfirm={() =>
                               toggle.mutate(

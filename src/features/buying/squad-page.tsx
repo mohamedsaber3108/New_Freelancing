@@ -94,7 +94,7 @@ function Saved({ s }: { s: TeamRequestRow }) {
 }
 
 export function SquadPage() {
-  const { locale, formatMoney } = useI18n();
+  const { tr, locale, formatMoney } = useI18n();
   const b = buyingFor(locale);
   const client = useQueryClient();
   const solutions = useSolutions({});
@@ -131,7 +131,7 @@ export function SquadPage() {
                 <option value="" />
                 {(solutions.data?.results ?? []).map((s) => (
                   <option key={s.id} value={s.id}>
-                    {locale === "ar" && s.titleAr ? s.titleAr : s.title}
+                    {locale === "ar" && s.titleAr ? s.titleAr : tr(s.title)}
                   </option>
                 ))}
               </select>

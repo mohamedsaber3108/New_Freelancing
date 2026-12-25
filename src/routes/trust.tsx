@@ -6,6 +6,7 @@ import { TalentCard } from "@/components/marketplace/cards";
 import { trustPillars } from "@/features/marketing/content";
 import { useTalent } from "@/hooks/use-platform-data";
 import { PublicShell } from "@/layouts/public-shell";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/trust")({
   head: () =>
@@ -17,22 +18,23 @@ export const Route = createFileRoute("/trust")({
 });
 
 function TrustPage() {
+  const tr = useTr();
   const talent = useTalent();
   return (
     <PublicShell>
       <PageHero
-        eyebrow="Trust"
-        title="Trust is a process, not a badge."
-        body="Verification tiers, funded milestones, structured QA and portable proof of work — applied to every engagement, of every size."
-        primary={{ label: "Read the payments policy", to: "/legal/payments" }}
-        secondary={{ label: "Check platform status", to: "/status" }}
+        eyebrow={tr("Trust")}
+        title={tr("Trust is a process, not a badge.")}
+        body={tr("Verification tiers, funded milestones, structured QA and portable proof of work — applied to every engagement, of every size.")}
+        primary={{ label: tr("Read the payments policy"), to: "/legal/payments" }}
+        secondary={{ label: tr("Check platform status"), to: "/status" }}
       />
       <Section muted>
-        <SectionIntro title="Six things working in the background" />
+        <SectionIntro title={tr("Six things working in the background")} />
         <FeatureGrid items={trustPillars} />
       </Section>
       <Section>
-        <SectionIntro title="Verification in practice" body="Every profile shows its verification tier and availability." />
+        <SectionIntro title={tr("Verification in practice")} body={tr("Every profile shows its verification tier and availability.")} />
         <div className="mt-8">
           <CatalogSection query={talent} limit={3} keyOf={(p) => p.id} render={(p) => <TalentCard provider={p} />} />
         </div>

@@ -40,10 +40,13 @@ test("public pages animate with CSS, not the motion library", () => {
 });
 
 test("the Arabic dictionary loads only for Arabic", () => {
-  const provider = code("src/i18n/provider.tsx");
-  assert.ok(!/^import .*"\.\/phrases"/m.test(provider), "no static import of phrases.ts");
-  assert.match(provider, /import\("\.\/phrases"\)/);
-  assert.match(provider, /if \(locale !== "ar" \|\| phrases\) return;/);
+  const locale = code("src/i18n/locale.ts");
+  for (const file of ["src/i18n/locale.ts", "src/i18n/provider.tsx", "src/routes/__root.tsx", "src/router.tsx"]) {
+    assert.ok(!/^import (?!type).*phrases(-app)?"/m.test(code(file)), `${file} has no static import of a dictionary`);
+  }
+  assert.match(locale, /import\("\.\/phrases"\)/);
+  assert.match(locale, /import\("\.\/phrases-app"\)/);
+  assert.match(code("src/routes/__root.tsx"), /=== "ar"[^;]*loadArabic\(/);
 });
 
 test("sonner loads with the first screen that can toast", async () => {
@@ -89,7 +92,7 @@ test("dialogs, menus and popovers of the shell load on first use", () => {
   }
   // The footer currency and the discovery sort are native selects with a label.
   assert.match(read("src/components/marketing/footer.tsx"), /<select\s+defaultValue="EGP"\s+aria-label=\{tr\("Currency"\)\}/);
-  assert.match(read("src/features/discovery/search-bar.tsx"), /aria-label="Sort results"/);
+  assert.match(read("src/features/discovery/search-bar.tsx"), /aria-label=\{tr\("Sort results"\)\}/);
 });
 
 test("the public navbar does not pull the role menus", () => {

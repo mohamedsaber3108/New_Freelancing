@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { OrgShell } from "@/features/org/kit";
 import { AppShell } from "@/layouts/app-shell";
 import type { OrgPersona } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 export type SurfacePersona = OrgPersona | undefined;
 
@@ -22,15 +23,16 @@ export function PlatformSurface({
   description: string;
   children: ReactNode;
 }) {
+  const tr = useTr();
   if (persona) {
     return (
-      <OrgShell persona={persona} title={title} description={description}>
+      <OrgShell persona={persona} title={tr(title)} description={tr(description)}>
         {children}
       </OrgShell>
     );
   }
   return (
-    <AppShell title={title} description={description}>
+    <AppShell title={tr(title)} description={tr(description)}>
       {children}
     </AppShell>
   );

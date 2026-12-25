@@ -24,6 +24,7 @@ import { useI18n } from "@/i18n/provider";
 import { proposalActionText, proposalStatusText } from "@/i18n/proposals";
 import { useGenerateProposal, useProposals, useSendProposal, useWithdrawProposal } from "@/hooks/use-freelancer";
 import type { ProposalDoc } from "@/types/freelancer";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/freelancer/proposals")({
   head: () =>
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/freelancer/proposals")({
 });
 
 function ProposalsPage() {
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
   const proposals = useProposals();
   const generate = useGenerateProposal();
   const [brief, setBrief] = useState("");
@@ -49,10 +50,10 @@ function ProposalsPage() {
   const draft = (picked && proposals.data?.results.find((item) => item.id === picked.id)) || picked;
 
   return (
-    <FreelancerShell title="Proposals" description="Every proposal is scope, evidence and price — not a cover letter.">
+    <FreelancerShell title={tr("Proposals")} description={tr("Every proposal is scope, evidence and price — not a cover letter.")}>
       <div className="grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="space-y-4">
-          <Section title="Your proposals">
+          <Section title={tr("Your proposals")}>
             <AsyncState
               query={proposals}
               skeleton={<GridSkeleton count={3} />}
@@ -85,7 +86,7 @@ function ProposalsPage() {
                           </>
                         ) : null}
                       </p>
-                      <p className="mt-1 text-xs">{proposalStatusText(locale, proposal.status)}</p>
+                      <p className="mt-1 text-xs">{tr(proposalStatusText(locale, proposal.status))}</p>
                     </button>
                   ))}
                 </div>
@@ -93,7 +94,7 @@ function ProposalsPage() {
             </AsyncState>
           </Section>
 
-          <AIPanel title="AI proposal assistant">
+          <AIPanel title={tr("AI proposal assistant")}>
             <form
               className="space-y-3"
               onSubmit={(event) => {
@@ -103,31 +104,31 @@ function ProposalsPage() {
               }}
             >
               <div className="space-y-1.5">
-                <Label htmlFor="brief">What is the client trying to achieve?</Label>
+                <Label htmlFor="brief">{tr("What is the client trying to achieve?")}</Label>
                 <Textarea
                   id="brief"
                   rows={4}
                   value={brief}
                   onChange={(event) => setBrief(event.target.value)}
-                  placeholder="They need a checkout redesign that lifts conversion before Q4."
+                  placeholder={tr("They need a checkout redesign that lifts conversion before Q4.")}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="tone">Tone</Label>
+                <Label htmlFor="tone">{tr("Tone")}</Label>
                 <Input id="tone" value={tone} onChange={(event) => setTone(event.target.value)} />
               </div>
               <Button type="submit" size="sm" disabled={generate.isPending || brief.trim().length < 8}>
                 <Sparkles className="size-4" aria-hidden />
-                {generate.isPending ? "Drafting…" : "Draft proposal"}
+                {generate.isPending ? tr("Drafting…") : tr("Draft proposal")}
               </Button>
               {brief.trim().length > 0 && brief.trim().length < 8 ? (
-                <p className="text-sm text-error">Tell the assistant a little more — at least a sentence.</p>
+                <p className="text-sm text-error">{tr("Tell the assistant a little more — at least a sentence.")}</p>
               ) : null}
               {generate.isError ? (
                 <p className="text-sm text-error">
-                  Drafting failed.{" "}
+                  {tr("Drafting failed.")}{" "}
                   <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => generate.reset()}>
-                    Try again
+                    {tr("Try again")}
                   </Button>
                 </p>
               ) : null}
@@ -157,7 +158,7 @@ function ProposalsPage() {
             />
           ) : (
             <Panel className="grid min-h-64 place-items-center text-center text-sm text-muted-foreground">
-              Choose a proposal on the left, or let the assistant draft a new one.
+              {tr("Choose a proposal on the left, or let the assistant draft a new one.")}
             </Panel>
           )}
         </div>
@@ -189,6 +190,7 @@ function ProposalBuilder({
   onSend: () => void;
   onWithdraw: () => void;
 }) {
+  const tr = useTr();
   const text = proposalActionText[locale];
   const isDraft = proposal.status === "draft";
   const canWithdraw =
@@ -214,17 +216,17 @@ function ProposalBuilder({
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel className="space-y-3">
-          <h3 className="text-sm font-semibold">Scope</h3>
+          <h3 className="text-sm font-semibold">{tr("Scope")}</h3>
           <Bullets items={proposal.scope} />
         </Panel>
         <Panel className="space-y-3">
-          <h3 className="text-sm font-semibold">Approach</h3>
+          <h3 className="text-sm font-semibold">{tr("Approach")}</h3>
           <Bullets items={proposal.approach} />
         </Panel>
       </div>
 
       <Panel className="space-y-3">
-        <h3 className="text-sm font-semibold">Timeline</h3>
+        <h3 className="text-sm font-semibold">{tr("Timeline")}</h3>
         <div className="grid gap-3 sm:grid-cols-3">
           {proposal.timeline.map((phase) => (
             <div key={phase.phase} className="rounded-lg border border-border p-3">
@@ -237,7 +239,7 @@ function ProposalBuilder({
       </Panel>
 
       <Panel className="space-y-3">
-        <h3 className="text-sm font-semibold">Price</h3>
+        <h3 className="text-sm font-semibold">{tr("Price")}</h3>
         <ul className="divide-y divide-border text-sm">
           {proposal.price.map((line) => (
             <li key={line.line} className="flex justify-between py-2">
@@ -246,7 +248,7 @@ function ProposalBuilder({
             </li>
           ))}
           <li className="flex justify-between py-2 text-base font-semibold">
-            <span>Total</span>
+            <span>{tr("Total")}</span>
             <span><MoneyAmount amount={total} currency={proposal.currency} maximumFractionDigits={0} /></span>
           </li>
         </ul>
@@ -254,21 +256,21 @@ function ProposalBuilder({
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Panel className="space-y-3">
-          <h3 className="text-sm font-semibold">Evidence</h3>
+          <h3 className="text-sm font-semibold">{tr("Evidence")}</h3>
           <Bullets items={proposal.evidence} />
         </Panel>
         <Panel className="space-y-3">
-          <h3 className="text-sm font-semibold">Case studies</h3>
+          <h3 className="text-sm font-semibold">{tr("Case studies")}</h3>
           <Bullets items={proposal.caseStudies} />
         </Panel>
         <Panel className="space-y-3">
-          <h3 className="text-sm font-semibold">Terms</h3>
+          <h3 className="text-sm font-semibold">{tr("Terms")}</h3>
           <Bullets items={proposal.terms} />
         </Panel>
       </div>
 
       {proposal.aiNotes.length ? (
-        <AIPanel title="Assistant notes">
+        <AIPanel title={tr("Assistant notes")}>
           <Bullets items={proposal.aiNotes} />
         </AIPanel>
       ) : null}
@@ -278,18 +280,18 @@ function ProposalBuilder({
           trigger={
             <Button disabled={!isDraft || sendPending || withdrawPending}>
               <Send className="size-4" aria-hidden />
-              {sendPending ? text.sending : sent ? "Sent to client" : "Send to client"}
+              {sendPending ? text.sending : sent ? tr("Sent to client") : tr("Send to client")}
             </Button>
           }
-          title="Send this proposal"
-          description="The client sees this document exactly as written, including price and terms. It cannot be unsent."
+          title={tr("Send this proposal")}
+          description={tr("The client sees this document exactly as written, including price and terms. It cannot be unsent.")}
           details={[
             { label: "Client", value: proposal.client },
             { label: "Total", value: <MoneyAmount amount={total} currency={proposal.currency} maximumFractionDigits={0} /> },
             { label: "Phases", value: `${proposal.timeline.length}` },
           ]}
-          acknowledgement="I have reviewed the scope, price and terms and want the client to receive this proposal."
-          confirmLabel="Send proposal"
+          acknowledgement={tr("I have reviewed the scope, price and terms and want the client to receive this proposal.")}
+          confirmLabel={tr("Send proposal")}
           onConfirm={onSend}
           pending={sendPending}
         />

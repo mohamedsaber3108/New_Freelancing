@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/design-system/primitives";
 import { useProjectMemoryStore, type ProjectNote } from "@/stores/project-memory-store";
 import type { ProjectWorkspace } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 const EMPTY_NOTES: ProjectNote[] = [];
 
@@ -87,6 +88,7 @@ function buildEntries(data: ProjectWorkspace): MemoryEntry[] {
 }
 
 export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
+  const tr = useTr();
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -113,7 +115,7 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
     <div className="space-y-6">
       <Panel className="space-y-3">
         <label htmlFor="project-memory-search" className="text-sm font-medium">
-          Search everything on this project
+          {tr("Search everything on this project")}
         </label>
         <div className="relative">
           <Search
@@ -124,22 +126,22 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
             id="project-memory-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Messages, files, payments, deliverables, approvals…"
+            placeholder={tr("Messages, files, payments, deliverables, approvals…")}
             className="ps-9"
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          {filteredEntries.length + filteredNotes.length} of {entries.length + notes.length} records
+          {filteredEntries.length + filteredNotes.length}{" "}{tr("of")}{" "}{entries.length + notes.length}{" "}{tr("records")}
         </p>
       </Panel>
 
       <Panel className="space-y-3">
-        <h3 className="text-sm font-medium">Add a note to the project record</h3>
+        <h3 className="text-sm font-medium">{tr("Add a note to the project record")}</h3>
         <Textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Decisions, context or anything the next person should know."
-          aria-label="New project note"
+          placeholder={tr("Decisions, context or anything the next person should know.")}
+          aria-label={tr("New project note")}
         />
         <div>
           <Button
@@ -150,7 +152,7 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
               setDraft("");
             }}
           >
-            Save note
+            {tr("Save note")}
           </Button>
         </div>
       </Panel>
@@ -160,7 +162,7 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
           {filteredNotes.map((note) => (
             <Panel key={note.id} variant="muted" className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Badge variant="secondary">Note</Badge>
+                <Badge variant="secondary">{tr("Note")}</Badge>
                 <span className="text-xs text-muted-foreground">
                   {note.author} · {new Date(note.at).toLocaleString()}
                 </span>
@@ -170,7 +172,7 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
                   <Textarea
                     value={editingBody}
                     onChange={(event) => setEditingBody(event.target.value)}
-                    aria-label="Edit note"
+                    aria-label={tr("Edit note")}
                   />
                   <div className="flex gap-2">
                     <Button
@@ -180,16 +182,16 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
                         setEditingId(null);
                       }}
                     >
-                      Save
+                      {tr("Save")}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
-                      Cancel
+                      {tr("Cancel")}
                     </Button>
                   </div>
                 </div>
               ) : (
                 <>
-                  <p className="text-sm">{note.body}</p>
+                  <p className="text-sm">{tr(note.body)}</p>
                   <div className="flex gap-2">
                     <Button
                       size="sm"
@@ -199,10 +201,10 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
                         setEditingBody(note.body);
                       }}
                     >
-                      <Pencil className="size-4" aria-hidden /> Edit
+                      <Pencil className="size-4" aria-hidden />{" "}{tr("Edit")}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => removeNote(data.id, note.id)}>
-                      <Trash2 className="size-4" aria-hidden /> Delete
+                      <Trash2 className="size-4" aria-hidden />{" "}{tr("Delete")}
                     </Button>
                   </div>
                 </>
@@ -214,7 +216,7 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
 
       {filteredEntries.length === 0 && filteredNotes.length === 0 ? (
         <Panel className="text-center text-sm text-muted-foreground">
-          Nothing on this project matches “{query}”.
+          {tr("Nothing on this project matches")}{" “"}{query}”.
         </Panel>
       ) : (
         <div className="space-y-3">
@@ -222,8 +224,8 @@ export function ProjectMemory({ data }: { data: ProjectWorkspace }) {
             <Panel key={`${entry.kind}-${entry.id}`} className="space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline">{entry.kind}</Badge>
-                  <p className="text-sm font-medium">{entry.title}</p>
+                  <Badge variant="outline">{tr(entry.kind)}</Badge>
+                  <p className="text-sm font-medium">{tr(entry.title)}</p>
                 </div>
                 <span className="text-xs text-muted-foreground">{entry.at}</span>
               </div>

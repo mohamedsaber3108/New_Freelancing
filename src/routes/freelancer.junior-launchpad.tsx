@@ -26,8 +26,8 @@ function LaunchpadPage() {
 
   return (
     <FreelancerShell
-      title="Junior launchpad"
-      description="Your first steps on USAM, based on what is in your profile today."
+      title={tr("Junior launchpad")}
+      description={tr("Your first steps on USAM, based on what is in your profile today.")}
     >
       <AsyncState query={launchpad} skeleton={<GridSkeleton count={3} />}>
         {(data) => (

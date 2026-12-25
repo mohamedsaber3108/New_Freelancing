@@ -10,6 +10,7 @@ import { Suspense, lazy, useState } from "react";
 import { DalelMark } from "@/components/brand/dalel-mark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/i18n/provider";
 
 const QuickAssistantPopover = lazy(() =>
   import("./quick-assistant-popover").then((mod) => ({ default: mod.QuickAssistantPopover })),
@@ -22,6 +23,7 @@ export function DalelQuickAssistant({
   variant?: "nav" | "icon";
   className?: string;
 }) {
+  const tr = useTr();
   const [requested, setRequested] = useState(false);
   const open = () => setRequested(true);
   const button =
@@ -29,7 +31,7 @@ export function DalelQuickAssistant({
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Ask Dalel"
+        aria-label={tr("Ask Dalel")}
         aria-haspopup="dialog"
         className={cn("min-h-9 min-w-9", className)}
         onClick={open}
@@ -45,7 +47,7 @@ export function DalelQuickAssistant({
         onClick={open}
       >
         <DalelMark className="size-4" />
-        Dalel
+        {tr("Dalel")}
       </Button>
     );
   if (!requested) return button;

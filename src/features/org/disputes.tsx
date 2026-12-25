@@ -11,8 +11,10 @@ import { Panel, Text } from "@/design-system/primitives";
 import { Bullets, ConfirmAction, KeyValue, OrgShell, Section, StatusPill } from "@/features/org/kit";
 import { useDisputes, useOpenDispute } from "@/hooks/use-org";
 import type { OrgPersona } from "@/types/org";
+import { useTr } from "@/i18n/provider";
 
 export function DisputesView({ persona }: { persona: OrgPersona }) {
+  const tr = useTr();
   const disputes = useDisputes();
   const open = useOpenDispute();
   const [form, setForm] = useState({ project: "", reason: "" });
@@ -40,8 +42,8 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
   return (
     <OrgShell
       persona={persona}
-      title="Disputes"
-      description="Raising a dispute pauses payments and brings a neutral reviewer into the project."
+      title={tr("Disputes")}
+      description={tr("Raising a dispute pauses payments and brings a neutral reviewer into the project.")}
     >
       <div className="space-y-8">
         {receipt ? (
@@ -50,10 +52,10 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
           </Panel>
         ) : null}
 
-        <Section title="Open a dispute" description="Use this only after trying to resolve the issue with your provider.">
+        <Section title={tr("Open a dispute")} description={tr("Use this only after trying to resolve the issue with your provider.")}>
           <Panel className="space-y-4">
             <div className="space-y-1">
-              <Label htmlFor="dispute-project">Project</Label>
+              <Label htmlFor="dispute-project">{tr("Project")}</Label>
               <Input
                 id="dispute-project"
                 value={form.project}
@@ -63,7 +65,7 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
               {errors['project'] ? <p className="text-xs text-destructive">{errors['project']}</p> : null}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="dispute-reason">What went wrong</Label>
+              <Label htmlFor="dispute-reason">{tr("What went wrong")}</Label>
               <Textarea
                 id="dispute-reason"
                 rows={4}
@@ -74,25 +76,25 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
               {errors['reason'] ? <p className="text-xs text-destructive">{errors['reason']}</p> : null}
             </div>
             {open.isError ? (
-              <p className="text-sm text-destructive">We could not open that dispute. Please try again.</p>
+              <p className="text-sm text-destructive">{tr("We could not open that dispute. Please try again.")}</p>
             ) : null}
             <ConfirmAction
-              trigger={<Button type="button">Open dispute</Button>}
-              title="Open a formal dispute"
-              description="Payments and releases on this project are frozen until the dispute is resolved. Both sides are notified."
+              trigger={<Button type="button">{tr("Open dispute")}</Button>}
+              title={tr("Open a formal dispute")}
+              description={tr("Payments and releases on this project are frozen until the dispute is resolved. Both sides are notified.")}
               details={[
                 { label: "Project", value: form.project || "—" },
                 { label: "Effect", value: "Payments frozen" },
               ]}
-              acknowledgement="I understand this is a formal dispute and freezes payments on this project."
-              confirmLabel="Open dispute"
+              acknowledgement={tr("I understand this is a formal dispute and freezes payments on this project.")}
+              confirmLabel={tr("Open dispute")}
               pending={open.isPending}
               onConfirm={submit}
             />
           </Panel>
         </Section>
 
-        <Section title="Active and past disputes">
+        <Section title={tr("Active and past disputes")}>
           <AsyncState query={disputes} skeleton={<CardSkeleton rows={5} />}>
             {(data) => (
               <div className="space-y-4">
@@ -111,34 +113,34 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
                     <KeyValue
                       items={[
                         { label: "Opened", value: dispute.openedAt },
-                        { label: "Amount in question", value: dispute.amount },
+                        { label: tr("Amount in question"), value: dispute.amount },
                         { label: "Resolution", value: dispute.resolution },
                       ]}
                     />
                     <div className="grid gap-4 md:grid-cols-2">
                       <div>
-                        <Text token="label">Evidence</Text>
+                        <Text token="label">{tr("Evidence")}</Text>
                         <Bullets items={dispute.evidence} />
                       </div>
                       <div>
-                        <Text token="label">Deliverables in scope</Text>
+                        <Text token="label">{tr("Deliverables in scope")}</Text>
                         <Bullets items={dispute.deliverables} />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Text token="label">Messages</Text>
+                      <Text token="label">{tr("Messages")}</Text>
                       {dispute.messages.map((message) => (
                         <div key={message.id} className="rounded-md border border-border p-3">
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-medium">{message.author}</p>
                             <span className="text-xs text-muted-foreground">{message.at}</span>
                           </div>
-                          <p className="text-sm text-muted-foreground">{message.body}</p>
+                          <p className="text-sm text-muted-foreground">{tr(message.body)}</p>
                         </div>
                       ))}
                     </div>
                     <div className="space-y-2">
-                      <Text token="label">Timeline</Text>
+                      <Text token="label">{tr("Timeline")}</Text>
                       <Timeline
                         items={dispute.timeline.map((entry) => ({
                           id: entry.id,
@@ -153,25 +155,25 @@ export function DisputesView({ persona }: { persona: OrgPersona }) {
                         <ConfirmAction
                           trigger={
                             <Button size="sm" variant="outline">
-                              Escalate to mediation
+                              {tr("Escalate to mediation")}
                             </Button>
                           }
-                          title={`Escalate ${dispute.id}`}
-                          description="A platform mediator reviews all evidence and issues a binding decision."
-                          acknowledgement="I accept that the mediator's decision is binding."
-                          confirmLabel="Escalate"
+                          title={`${tr("Escalate")} ${dispute.id}`}
+                          description={tr("A platform mediator reviews all evidence and issues a binding decision.")}
+                          acknowledgement={tr("I accept that the mediator's decision is binding.")}
+                          confirmLabel={tr("Escalate")}
                           onConfirm={() => setReceipt(`${dispute.id} escalated to mediation.`)}
                         />
                         <ConfirmAction
-                          trigger={<Button size="sm">Accept proposed resolution</Button>}
-                          title={`Close ${dispute.id}`}
-                          description="Accepting the resolution releases the held funds accordingly and closes the case for good."
+                          trigger={<Button size="sm">{tr("Accept proposed resolution")}</Button>}
+                          title={`${tr("Close")} ${dispute.id}`}
+                          description={tr("Accepting the resolution releases the held funds accordingly and closes the case for good.")}
                           details={[
                             { label: "Resolution", value: dispute.resolution },
                             { label: "Amount", value: dispute.amount },
                           ]}
-                          acknowledgement="I accept this resolution and waive further claims on this matter."
-                          confirmLabel="Accept resolution"
+                          acknowledgement={tr("I accept this resolution and waive further claims on this matter.")}
+                          confirmLabel={tr("Accept resolution")}
                           onConfirm={() => setReceipt(`${dispute.id} closed by agreement.`)}
                         />
                       </div>

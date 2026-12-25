@@ -41,15 +41,15 @@ function AvailabilityPage() {
   }, [availability.data]);
 
   return (
-    <FreelancerShell title="Availability" description="Tell the platform when you can work — matching respects it.">
+    <FreelancerShell title={tr("Availability")} description={tr("Tell the platform when you can work — matching respects it.")}>
       <AsyncState query={availability} skeleton={<GridSkeleton count={3} />}>
         {(data) => (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="space-y-6">
-              <Section title="Status and weekly hours">
+              <Section title={tr("Status and weekly hours")}>
                 <Panel className="space-y-5">
                   <fieldset className="space-y-2">
-                    <legend className="text-sm font-medium">Current status</legend>
+                    <legend className="text-sm font-medium">{tr("Current status")}</legend>
                     <div className="flex flex-wrap gap-2">
                       {statuses.map((option) => (
                         <Button
@@ -61,14 +61,14 @@ function AvailabilityPage() {
                           className="capitalize"
                           onClick={() => setStatus(option)}
                         >
-                          {option}
+                          {tr(option)}
                         </Button>
                       ))}
                     </div>
                   </fieldset>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="hours-week">Hours available each week</Label>
+                    <Label htmlFor="hours-week">{tr("Hours available each week")}</Label>
                     <Input
                       id="hours-week"
                       type="number"
@@ -77,7 +77,7 @@ function AvailabilityPage() {
                       value={hours}
                       onChange={(event) => setHours(Number(event.target.value))}
                     />
-                    {hours > 60 ? <p className="text-sm text-error">Keep it under 60 hours a week.</p> : null}
+                    {hours > 60 ? <p className="text-sm text-error">{tr("Keep it under 60 hours a week.")}</p> : null}
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-7">
@@ -109,14 +109,14 @@ function AvailabilityPage() {
                       disabled={save.isPending || hours > 60}
                       onClick={() => save.mutate({ status, hoursPerWeek: hours, weekly })}
                     >
-                      {save.isPending ? "Saving…" : "Save availability"}
+                      {save.isPending ? tr("Saving…") : tr("Save availability")}
                     </Button>
-                    {save.isSuccess ? <p className="text-sm text-success">Availability updated.</p> : null}
+                    {save.isSuccess ? <p className="text-sm text-success">{tr("Availability updated.")}</p> : null}
                     {save.isError ? (
                       <p className="text-sm text-error">
-                        Saving failed.{" "}
+                        {tr("Saving failed.")}{" "}
                         <Button type="button" variant="link" className="h-auto p-0 align-baseline text-inherit underline" onClick={() => save.reset()}>
-                          Try again
+                          {tr("Try again")}
                         </Button>
                       </p>
                     ) : null}
@@ -124,7 +124,7 @@ function AvailabilityPage() {
                 </Panel>
               </Section>
 
-              <Section title="Time away">
+              <Section title={tr("Time away")}>
                 <Panel className="space-y-4">
                   <div>
                     <h3 className="mb-2 text-sm font-semibold">{tr("Vacations")}</h3>
@@ -135,7 +135,7 @@ function AvailabilityPage() {
                     />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold">Blocked dates</h3>
+                    <h3 className="text-sm font-semibold">{tr("Blocked dates")}</h3>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {data.blockedDates.map((date) => (
                         <Badge key={date} variant="outline">
@@ -151,19 +151,19 @@ function AvailabilityPage() {
             <div className="space-y-4">
               <Panel className="space-y-4">
                 <MetricBar
-                  label="Committed"
+                  label={tr("Committed")}
                   value={data.committedHours}
                   max={data.hoursPerWeek}
-                  hint={`${data.committedHours}h of ${data.hoursPerWeek}h`}
+                  hint={`${data.committedHours}${tr("h of")} ${data.hoursPerWeek}h`}
                 />
                 <KeyValue items={[{ label: "Timezone", value: data.timezone }]} />
               </Panel>
               <Panel className="space-y-3">
-                <h2 className="text-sm font-semibold">Preferred engagements</h2>
+                <h2 className="text-sm font-semibold">{tr("Preferred engagements")}</h2>
                 <div className="flex flex-wrap gap-2">
                   {data.preferredEngagements.map((item) => (
                     <Badge key={item} variant="secondary">
-                      {item}
+                      {tr(item)}
                     </Badge>
                   ))}
                 </div>

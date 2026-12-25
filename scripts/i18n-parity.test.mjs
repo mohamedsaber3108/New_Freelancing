@@ -5,6 +5,8 @@ import { test } from "node:test";
 
 // Needs a Node with type stripping (22.6+ with --experimental-strip-types, or 23.6+).
 const { phrasesAr } = await import("../src/i18n/phrases.ts");
+const { phrasesAppAr } = await import("../src/i18n/phrases-app.ts");
+const allPhrases = { ...phrasesAppAr, ...phrasesAr };
 const { messages } = await import("../src/i18n/messages.ts");
 const { glossary, term } = await import("../src/i18n/glossary.ts");
 
@@ -32,7 +34,7 @@ export function trLiterals(file) {
   return out;
 }
 
-const known = (s) => (phrasesAr[s] ?? phrasesAr[normalize(s)]) !== undefined;
+const known = (s) => (allPhrases[s] ?? allPhrases[normalize(s)]) !== undefined;
 const files = walk(SRC);
 const rel = (f) => `src/${f.slice(SRC.length + 1)}`;
 
@@ -45,8 +47,8 @@ test("every tr() literal in src has an Arabic phrase", () => {
   assert.deepEqual(missing, [], `Add these to src/i18n/phrases.ts:\n${missing.join("\n")}`);
 });
 
-test("phrases.ts has no empty Arabic value", () => {
-  const empty = Object.entries(phrasesAr).filter(([, v]) => !String(v).trim()).map(([k]) => k);
+test("no phrase has an empty Arabic value", () => {
+  const empty = Object.entries(allPhrases).filter(([, v]) => !String(v).trim()).map(([k]) => k);
   assert.deepEqual(empty, []);
 });
 

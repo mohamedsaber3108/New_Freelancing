@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { PublicShell } from "@/layouts/public-shell";
 import { DEFAULT_COLLECTION, useDiscoveryStore } from "@/stores/discovery-store";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/saved")({
   head: () =>
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/saved")({
 });
 
 function SavedPage() {
+  const tr = useTr();
   const saved = useDiscoveryStore((s) => s.saved);
   const collections = useDiscoveryStore((s) => s.collections);
   const removeSaved = useDiscoveryStore((s) => s.removeSaved);
@@ -42,14 +44,13 @@ function SavedPage() {
           <div className="mb-8 max-w-2xl space-y-2">
             <Badge variant="secondary" className="gap-1">
               <Bookmark className="size-3" aria-hidden />
-              Saved
+              {tr("Saved")}
             </Badge>
             <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
-              Your shortlists
+              {tr("Your shortlists")}
             </h1>
             <Text className="text-muted-foreground">
-              Group what you saved into collections, then compare them or turn a collection straight
-              into a brief.
+              {tr("Group what you saved into collections, then compare them or turn a collection straight into a brief.")}
             </Text>
           </div>
 
@@ -64,22 +65,22 @@ function SavedPage() {
             <Input
               value={newCollection}
               onChange={(event) => setNewCollection(event.target.value)}
-              placeholder="New collection name"
-              aria-label="New collection name"
+              placeholder={tr("New collection name")}
+              aria-label={tr("New collection name")}
             />
             <Button type="submit" variant="outline">
               <FolderPlus className="size-4" aria-hidden />
-              Create
+              {tr("Create")}
             </Button>
           </form>
 
           {saved.length === 0 ? (
             <EmptyState
-              title="Nothing saved yet"
-              body="Save talent, services, solutions and teams while you explore and they collect here."
+              title={tr("Nothing saved yet")}
+              body={tr("Save talent, services, solutions and teams while you explore and they collect here.")}
               action={
                 <Button asChild>
-                  <Link to="/search">Start exploring</Link>
+                  <Link to="/search">{tr("Start exploring")}</Link>
                 </Button>
               }
             />
@@ -106,11 +107,11 @@ function SavedPage() {
                           <Panel key={item.id} className="space-y-3 p-4">
                             <div>
                               <Badge variant="outline" className="mb-2 text-[11px] capitalize">
-                                {item.kind}
+                                {tr(item.kind)}
                               </Badge>
-                              <p className="font-medium">{item.title}</p>
+                              <p className="font-medium">{tr(item.title)}</p>
                               <p className="line-clamp-2 text-sm text-muted-foreground">
-                                {item.subtitle}
+                                {tr(item.subtitle)}
                               </p>
                             </div>
                             <div className="flex items-center gap-2">
@@ -120,14 +121,14 @@ function SavedPage() {
                               >
                                 <SelectTrigger
                                   className="h-9 flex-1"
-                                  aria-label={`Move ${item.title} to a collection`}
+                                  aria-label={`${tr("Move")} ${item.title} ${tr("to a collection")}`}
                                 >
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {collections.map((option) => (
                                     <SelectItem key={option} value={option}>
-                                      {option}
+                                      {tr(option)}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -135,7 +136,7 @@ function SavedPage() {
                               <Button
                                 size="icon"
                                 variant="ghost"
-                                aria-label={`Remove ${item.title}`}
+                                aria-label={`${tr("Remove")} ${item.title}`}
                                 onClick={() => removeSaved(item.id)}
                               >
                                 <Trash2 className="size-4" aria-hidden />

@@ -80,7 +80,7 @@ function Measured({ data }: { data: SystemStatus }) {
             {data.incidents.map((incident) => (
               <li key={incident.id}>
                 <Card className="rounded-lg border-border p-5 shadow-none">
-                  <p className="font-medium">{incident.title}</p>
+                  <p className="font-medium">{tr(incident.title)}</p>
                   <p className="text-xs text-muted-foreground">
                     {time(incident.startedAt)} · {incident.impact}
                   </p>
@@ -90,7 +90,7 @@ function Measured({ data }: { data: SystemStatus }) {
             {data.maintenance.map((item) => (
               <li key={item.id}>
                 <Card className="rounded-lg border-border p-5 shadow-none">
-                  <p className="font-medium">{item.title}</p>
+                  <p className="font-medium">{tr(item.title)}</p>
                   <p className="text-sm text-muted-foreground">{item.window}</p>
                   <p className="text-xs text-muted-foreground">{item.impact}</p>
                 </Card>

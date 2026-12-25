@@ -15,6 +15,7 @@ import { pricingFaqs } from "@/features/marketing/pricing-faqs";
 import { PublicShell } from "@/layouts/public-shell";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/motion/reveal";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/pricing")({
   head: () =>
@@ -27,12 +28,13 @@ export const Route = createFileRoute("/pricing")({
 });
 
 function PricingPage() {
+  const tr = useTr();
   return (
     <PublicShell>
       <PageHero
-        eyebrow="Pricing"
-        title="Know the fee before you fund."
-        body="No charge for browsing, matching or scoping. The quote shows the platform fee and taxes before you pay."
+        eyebrow={tr("Pricing")}
+        title={tr("Know the fee before you fund.")}
+        body={tr("No charge for browsing, matching or scoping. The quote shows the platform fee and taxes before you pay.")}
       />
       <Section>
         <Reveal className="grid gap-4 lg:grid-cols-3">
@@ -45,33 +47,33 @@ function PricingPage() {
               )}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{plan.name}</h2>
+                <h2 className="text-lg font-semibold">{tr(plan.name)}</h2>
               </div>
-              <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]">{plan.price}</p>
-              <p className="text-sm text-muted-foreground">{plan.period}</p>
-              <p className="mt-4 text-sm text-muted-foreground">{plan.body}</p>
+              <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]">{tr(plan.price)}</p>
+              <p className="text-sm text-muted-foreground">{tr(plan.period)}</p>
+              <p className="mt-4 text-sm text-muted-foreground">{tr(plan.body)}</p>
               <ul className="mt-6 flex-1 space-y-3">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex gap-2 text-sm">
                     <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                    {feature}
+                    {tr(feature)}
                   </li>
                 ))}
               </ul>
               <Button asChild className="mt-7" variant={plan.highlighted ? "default" : "outline"}>
-                <Link to={plan.name === "Individual" ? "/explore" : "/contact"}>{plan.cta}</Link>
+                <Link to={plan.name === "Individual" ? "/explore" : "/contact"}>{tr(plan.cta)}</Link>
               </Button>
             </div>
           ))}
         </Reveal>
       </Section>
       <Section muted>
-        <SectionIntro title="Questions people ask before signing" />
+        <SectionIntro title={tr("Questions people ask before signing")} />
         <Accordion type="single" collapsible className="mt-8 max-w-3xl">
           {pricingFaqs.map((faq) => (
             <AccordionItem key={faq.q} value={faq.q}>
-              <AccordionTrigger>{faq.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{faq.a}</AccordionContent>
+              <AccordionTrigger>{tr(faq.q)}</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">{tr(faq.a)}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

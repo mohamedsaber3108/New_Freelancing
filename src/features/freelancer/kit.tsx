@@ -53,6 +53,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Panel, Text } from "@/design-system/primitives";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/i18n/provider";
 
 type NavTo = NonNullable<LinkProps["to"]>;
 
@@ -113,13 +114,14 @@ export const freelancerNav: { group: string; items: { to: NavTo; label: string; 
 ];
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const tr = useTr();
   const pathname = useLocation({ select: (l) => l.pathname });
   return (
-    <nav aria-label="Freelancer workspace" className="space-y-5 p-3">
+    <nav aria-label={tr("Freelancer workspace")} className="space-y-5 p-3">
       {freelancerNav.map((group) => (
         <div key={group.group} className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-            {group.group}
+            {tr(group.group)}
           </p>
           {group.items.map((item) => {
             const Icon = item.icon;
@@ -137,7 +139,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                 )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden />
-                <span className="flex-1 text-start">{item.label}</span>
+                <span className="flex-1 text-start">{tr(item.label)}</span>
               </Link>
             );
           })}
@@ -159,6 +161,7 @@ export function FreelancerShell({
   actions?: ReactNode | undefined;
   children: ReactNode;
 }) {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   return (
     <div className="flex min-h-screen bg-muted/30">
@@ -169,7 +172,7 @@ export function FreelancerShell({
           </span>
           USAM
           <Badge variant="secondary" className="ms-auto text-[10px]">
-            Freelancer
+            {tr("Freelancer")}
           </Badge>
         </Link>
         <ScrollArea className="h-[calc(100vh-4rem)]">
@@ -182,21 +185,21 @@ export function FreelancerShell({
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Open navigation" className="min-h-11 min-w-11 lg:hidden">
+                <Button variant="ghost" size="icon" aria-label={tr("Open navigation")} className="min-h-11 min-w-11 lg:hidden">
                   <Menu className="size-5" aria-hidden />
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
-                <SheetTitle className="px-5 py-4">Freelancer workspace</SheetTitle>
+                <SheetTitle className="px-5 py-4">{tr("Freelancer workspace")}</SheetTitle>
                 <ScrollArea className="h-[calc(100vh-4rem)]">
                   <NavList onNavigate={() => setOpen(false)} />
                 </ScrollArea>
               </SheetContent>
             </Sheet>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-base font-semibold">{title}</h1>
+              <h1 className="truncate text-base font-semibold">{tr(title)}</h1>
               {description ? (
-                <p className="truncate text-xs text-muted-foreground">{description}</p>
+                <p className="truncate text-xs text-muted-foreground">{tr(description)}</p>
               ) : null}
             </div>
             {actions}
@@ -223,12 +226,13 @@ export function Section({
   action?: ReactNode | undefined;
   children: ReactNode;
 }) {
+  const tr = useTr();
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
-          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+          <h2 className="text-lg font-semibold tracking-[-0.01em]">{tr(title)}</h2>
+          {description ? <p className="text-sm text-muted-foreground">{tr(description)}</p> : null}
         </div>
         {action}
       </div>
@@ -238,12 +242,13 @@ export function Section({
 }
 
 export function KeyValue({ items }: { items: { label: string; value: ReactNode }[] }) {
+  const tr = useTr();
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
       {items.map((item) => (
         <div key={item.label} className="space-y-0.5">
-          <dt className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{item.label}</dt>
-          <dd className="text-sm font-medium">{item.value}</dd>
+          <dt className="text-xs uppercase tracking-[0.08em] text-muted-foreground">{tr(item.label)}</dt>
+          <dd className="text-sm font-medium">{typeof item.value === "string" ? tr(item.value) : item.value}</dd>
         </div>
       ))}
     </dl>
@@ -251,12 +256,13 @@ export function KeyValue({ items }: { items: { label: string; value: ReactNode }
 }
 
 export function Bullets({ items, icon: Icon = ChevronRight }: { items: string[]; icon?: LucideIcon }) {
+  const tr = useTr();
   return (
     <ul className="space-y-1.5 text-sm text-muted-foreground">
       {items.map((item) => (
         <li key={item} className="flex gap-2">
           <Icon className="mt-0.5 size-4 shrink-0 text-primary rtl:rotate-180" aria-hidden />
-          <span>{item}</span>
+          <span>{tr(item)}</span>
         </li>
       ))}
     </ul>
@@ -264,12 +270,13 @@ export function Bullets({ items, icon: Icon = ChevronRight }: { items: string[];
 }
 
 export function MetricBar({ label, value, max = 100, hint }: { label: string; value: number; max?: number | undefined; hint?: string | undefined }) {
+  const tr = useTr();
   const pct = Math.min(100, Math.round((value / max) * 100));
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-sm">
-        <span className="font-medium">{label}</span>
-        <span className="text-muted-foreground">{hint ?? `${pct}%`}</span>
+        <span className="font-medium">{tr(label)}</span>
+        <span className="text-muted-foreground">{tr(hint) ?? `${pct}%`}</span>
       </div>
       <Progress value={pct} />
     </div>
@@ -277,6 +284,7 @@ export function MetricBar({ label, value, max = 100, hint }: { label: string; va
 }
 
 export function RiskBadge({ risk }: { risk: "low" | "medium" | "high" }) {
+  const tr = useTr();
   return (
     <Badge
       variant="outline"
@@ -288,7 +296,7 @@ export function RiskBadge({ risk }: { risk: "low" | "medium" | "high" }) {
       )}
     >
       {risk !== "low" ? <AlertTriangle className="size-3" aria-hidden /> : null}
-      {risk} risk
+      {tr("risk")}{": "}{tr(risk)}
     </Badge>
   );
 }
@@ -318,6 +326,7 @@ export function ConfirmAction({
   onConfirm: () => void;
   pending?: boolean | undefined;
 }) {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   const [ack, setAck] = useState(false);
   return (
@@ -331,8 +340,8 @@ export function ConfirmAction({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{tr(title)}</DialogTitle>
+          <DialogDescription>{tr(description)}</DialogDescription>
         </DialogHeader>
         {details?.length ? (
           <Panel variant="muted" padding="sm">
@@ -340,12 +349,12 @@ export function ConfirmAction({
           </Panel>
         ) : null}
         <label className="flex items-start gap-3 text-sm">
-          <Checkbox checked={ack} onCheckedChange={(v) => setAck(v === true)} aria-label="Acknowledge" />
-          <span className="text-muted-foreground">{acknowledgement}</span>
+          <Checkbox checked={ack} onCheckedChange={(v) => setAck(v === true)} aria-label={tr("Acknowledge")} />
+          <span className="text-muted-foreground">{tr(acknowledgement)}</span>
         </label>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button
             disabled={!ack || pending}
@@ -355,7 +364,7 @@ export function ConfirmAction({
               setAck(false);
             }}
           >
-            {pending ? "Working…" : confirmLabel}
+            {pending ? tr("Working…") : tr(confirmLabel)}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -370,13 +379,14 @@ export function AIPanel({
   title?: string;
   children: ReactNode;
 }) {
+  const tr = useTr();
   return (
     <Panel variant="brand" className="space-y-3">
       <div className="flex items-center gap-2">
         <span className="grid size-7 place-items-center rounded-md bg-primary/15 text-primary">
           <Bot className="size-4" aria-hidden />
         </span>
-        <Text token="label">{title}</Text>
+        <Text token="label">{tr(title)}</Text>
       </div>
       {children}
     </Panel>

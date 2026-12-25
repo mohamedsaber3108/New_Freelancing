@@ -14,8 +14,10 @@ import { useEngagementStore } from "@/stores/engagement-store";
 import type { InterviewDecision, MatchCandidate } from "@/types/engagement";
 
 import { Bullets, StepGate } from "./journey-kit";
+import { useTr } from "@/i18n/provider";
 
 export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
+  const tr = useTr();
   const navigate = useNavigate();
   const { brief, shortlist, interviews, saveInterview, selectCandidate } = useEngagementStore();
   const candidate: MatchCandidate | undefined = shortlist.find((c) => c.id === candidateId);
@@ -39,10 +41,10 @@ export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
   if (!candidate)
     return (
       <StepGate
-        title="Shortlist this provider first"
-        body="Interviews run against shortlisted candidates so notes and scorecards stay with the engagement."
+        title={tr("Shortlist this provider first")}
+        body={tr("Interviews run against shortlisted candidates so notes and scorecards stay with the engagement.")}
         to="/discover/matches"
-        cta="Back to matches"
+        cta={tr("Back to matches")}
       />
     );
 
@@ -69,20 +71,20 @@ export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-4">
         <Panel padding="lg" className="space-y-5">
-          <Text token="label">AI-generated questions</Text>
+          <Text token="label">{tr("AI-generated questions")}</Text>
           {kit.questions.map((question, index) => (
             <div key={question.id} className="space-y-2">
               <Label htmlFor={question.id}>
-                {index + 1}. {question.question}
+                {index + 1}. {tr(question.question)}
               </Label>
               <p className="text-xs text-muted-foreground">
-                Intent: {question.intent} · Look for: {question.signal}
+                {tr("Intent")}{": "}{question.intent}{" · "}{tr("Look for")}{": "}{question.signal}
               </p>
               <Textarea
                 id={question.id}
                 rows={3}
                 value={responses[question.id] ?? ""}
-                placeholder="Capture their answer…"
+                placeholder={tr("Capture their answer…")}
                 onChange={(event) =>
                   setResponses((prev) => ({ ...prev, [question.id]: event.target.value }))
                 }
@@ -92,16 +94,16 @@ export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
         </Panel>
 
         <Panel padding="lg" className="space-y-3">
-          <Label htmlFor="notes">Private notes</Label>
+          <Label htmlFor="notes">{tr("Private notes")}</Label>
           <Textarea
             id="notes"
             rows={4}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
-            placeholder="Impressions, follow-ups, references to check…"
+            placeholder={tr("Impressions, follow-ups, references to check…")}
           />
           <div>
-            <Text token="label">Evidence to request</Text>
+            <Text token="label">{tr("Evidence to request")}</Text>
             <Bullets items={kit.suggestedEvidence} />
           </div>
         </Panel>
@@ -110,7 +112,7 @@ export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
       <div className="space-y-4">
         <Panel padding="lg" className="space-y-4">
           <div className="flex items-center justify-between">
-            <Text token="label">Scorecard</Text>
+            <Text token="label">{tr("Scorecard")}</Text>
             <Badge variant="secondary">{weighted}/100</Badge>
           </div>
           {kit.scorecard.map((item) => (
@@ -136,7 +138,7 @@ export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
         </Panel>
 
         <Panel padding="lg" className="space-y-3">
-          <Text token="label">Decision</Text>
+          <Text token="label">{tr("Decision")}</Text>
           <div className="grid gap-2">
             {(["advance", "hold", "decline"] as InterviewDecision[]).map((option) => (
               <Button
@@ -145,16 +147,16 @@ export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
                 onClick={() => setDecision(option)}
                 className="justify-start capitalize"
               >
-                {option === "advance" ? "Advance to proposal" : option === "hold" ? "Hold" : "Decline"}
+                {option === "advance" ? tr("Advance to proposal") : option === "hold" ? tr("Hold") : tr("Decline")}
               </Button>
             ))}
           </div>
           <Button className="w-full" onClick={() => persist(decision)}>
-            Save interview
+            {tr("Save interview")}
           </Button>
           {saved ? (
             <p role="status" className="text-xs text-success">
-              Interview saved to this engagement.
+              {tr("Interview saved to this engagement.")}
             </p>
           ) : null}
           {decision === "advance" ? (
@@ -167,7 +169,7 @@ export function InterviewWorkspace({ candidateId }: { candidateId: string }) {
                 void navigate({ to: "/discover/proposal" });
               }}
             >
-              Request a proposal from {candidate.name}
+              {tr("Request a proposal from")}{" "}{candidate.name}
             </Button>
           ) : null}
         </Panel>

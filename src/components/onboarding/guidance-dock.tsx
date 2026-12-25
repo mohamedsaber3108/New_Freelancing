@@ -12,8 +12,10 @@ import { checklistForRole, tourForRole } from "@/features/onboarding/guidance-co
 import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
 import { useGuidanceStore } from "@/stores/guidance-store";
+import { useTr } from "@/i18n/provider";
 
 export function GuidanceDock() {
+  const tr = useTr();
   const { user, isAuthenticated } = useSession();
   const role = user?.role ?? "guest";
   const navigate = useNavigate();
@@ -52,12 +54,12 @@ export function GuidanceDock() {
       {running && stop ? (
         <div
           role="dialog"
-          aria-label="Product tour"
+          aria-label={tr("Product tour")}
           className="pointer-events-auto w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border bg-background p-4 shadow-xl"
         >
           <div className="flex items-center justify-between gap-2">
             <Badge variant="secondary" className="text-[10px]">
-              Step {tourStep + 1} of {stops.length}
+              {tr("Step")}{" "}{tourStep + 1}{" "}{tr("of")}{" "}{stops.length}
             </Badge>
             <Button
               variant="ghost"
@@ -65,11 +67,11 @@ export function GuidanceDock() {
               className="h-7 px-2 text-xs"
               onClick={() => endTour("skipped")}
             >
-              Skip tour
+              {tr("Skip tour")}
             </Button>
           </div>
-          <p className="mt-2 text-sm font-semibold">{stop.title}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{stop.body}</p>
+          <p className="mt-2 text-sm font-semibold">{tr(stop.title)}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{tr(stop.body)}</p>
           <div className="mt-3 flex gap-2">
             {tourStep > 0 ? (
               <Button
@@ -81,7 +83,7 @@ export function GuidanceDock() {
                   goToStop(tourStep - 1);
                 }}
               >
-                Back
+                {tr("Back")}
               </Button>
             ) : null}
             <Button
@@ -97,7 +99,7 @@ export function GuidanceDock() {
                 }
               }}
             >
-              {tourStep + 1 >= stops.length ? "Finish" : "Next"}
+              {tourStep + 1 >= stops.length ? tr("Finish") : tr("Next")}
               <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
             </Button>
           </div>
@@ -107,21 +109,21 @@ export function GuidanceDock() {
       {checklistOpen ? (
         <div
           role="dialog"
-          aria-label="Getting started checklist"
+          aria-label={tr("Getting started checklist")}
           className="pointer-events-auto max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-background p-4 shadow-xl"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-semibold">Getting started</p>
+              <p className="text-sm font-semibold">{tr("Getting started")}</p>
               <p className="text-xs text-muted-foreground">
-                {done} of {tasks.length} done
+                {done}{" "}{tr("of")}{" "}{tasks.length}{" "}{tr("done")}
               </p>
             </div>
             <Button
               variant="ghost"
               size="icon"
               className="-me-2 -mt-1 size-8"
-              aria-label="Close checklist"
+              aria-label={tr("Close checklist")}
               onClick={() => setChecklistOpen(false)}
             >
               <X className="size-4" aria-hidden />
@@ -145,7 +147,7 @@ export function GuidanceDock() {
             <div className="mt-3 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3">
               <PartyPopper className="mt-0.5 size-4 text-primary" aria-hidden />
               <p className="text-xs">
-                You're set up. Everything else you need, Dalel can walk you through.
+                {tr("You're set up. Everything else you need, Dalel can walk you through.")}
               </p>
             </div>
           ) : null}
@@ -164,7 +166,7 @@ export function GuidanceDock() {
                       onClick={() => toggleTask(task.id)}
                       aria-pressed={isDone}
                       aria-label={
-                        isDone ? `Mark ${task.title} not done` : `Mark ${task.title} done`
+                        isDone ? `${tr("Mark")} ${task.title} ${tr("not done")}` : `${tr("Mark")} ${task.title} ${tr("done")}`
                       }
                       className={cn(
                         "focus-ring mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
@@ -182,9 +184,9 @@ export function GuidanceDock() {
                           isDone && "text-muted-foreground line-through",
                         )}
                       >
-                        {task.title}
+                        {tr(task.title)}
                       </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{task.body}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{tr(task.body)}</p>
                       <Button
                         asChild
                         variant="link"
@@ -192,7 +194,7 @@ export function GuidanceDock() {
                         className="mt-1 h-auto p-0 text-xs"
                         onClick={() => setChecklistOpen(false)}
                       >
-                        <Link to={task.to}>{task.cta}</Link>
+                        <Link to={task.to}>{tr(task.cta)}</Link>
                       </Button>
                     </div>
                   </div>
@@ -211,7 +213,7 @@ export function GuidanceDock() {
                 goToStop(0);
               }}
             >
-              Replay the tour
+              {tr("Replay the tour")}
             </Button>
           ) : null}
         </div>
@@ -227,7 +229,7 @@ export function GuidanceDock() {
         >
           <ListChecks className="size-4" aria-hidden />
           <span className="text-xs">
-            Getting started {done}/{tasks.length}
+            {tr("Getting started")}{" "}{done}/{tasks.length}
           </span>
         </Button>
       ) : null}

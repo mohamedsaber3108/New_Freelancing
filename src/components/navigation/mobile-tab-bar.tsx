@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { roleHome, type AppPath } from "@/navigation/nav-config";
 import { isLinkable } from "@/navigation/visibility";
 import type { Role } from "@/types";
+import { useTr } from "@/i18n/provider";
 
 type Tab = { id: string; to: AppPath; label: string; icon: typeof Compass };
 
@@ -19,6 +20,7 @@ const projectsFor: Partial<Record<Role, AppPath>> = {
 
 /** Thumb-reachable navigation for authenticated surfaces on small screens. */
 export function MobileTabBar() {
+  const tr = useTr();
   const pathname = useLocation({ select: (l) => l.pathname });
   const { isAuthenticated, user } = useSession();
   if (!isAuthenticated || !user) return null;
@@ -34,7 +36,7 @@ export function MobileTabBar() {
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={tr("Primary")}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
       <ul className="flex">
@@ -52,7 +54,7 @@ export function MobileTabBar() {
                 )}
               >
                 <Icon className="size-5 shrink-0" aria-hidden />
-                <span className="truncate">{tab.label}</span>
+                <span className="truncate">{tr(tab.label)}</span>
               </Link>
             </li>
           );

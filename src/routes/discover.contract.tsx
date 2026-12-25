@@ -4,6 +4,7 @@ import { meta } from "@/components/marketing/page-kit";
 import { ContractReview } from "@/features/engagement/contract-checkout";
 import { JourneyPage } from "@/features/engagement/journey-kit";
 import { journeyStep, useEngagementStore } from "@/stores/engagement-store";
+import { useTr } from "@/i18n/provider";
 
 export const Route = createFileRoute("/discover/contract")({
   head: () =>
@@ -15,14 +16,15 @@ export const Route = createFileRoute("/discover/contract")({
 });
 
 function ContractPage() {
+  const tr = useTr();
   const state = useEngagementStore();
 
   return (
     <JourneyPage
       step={Math.max(7, journeyStep(state))}
-      eyebrow="Contract"
-      title="Review before you sign"
-      description="Read every clause. Accepting the contract is an explicit step, and it still does not move any money."
+      eyebrow={tr("Contract")}
+      title={tr("Review before you sign")}
+      description={tr("Read every clause. Accepting the contract is an explicit step, and it still does not move any money.")}
     >
       <ContractReview />
     </JourneyPage>

@@ -160,7 +160,7 @@ export function DataTable<T>({
                     setHidden((prev) => (checked ? prev.filter((id) => id !== c.id) : [...prev, c.id]))
                   }
                 >
-                  {c.header}
+                  {tr(c.header)}
                 </DropdownMenuCheckboxItem>
               ))}
             </DropdownMenuContent>
@@ -227,7 +227,7 @@ export function DataTable<T>({
                           onClick={() => toggleSort(c.id)}
                           className="inline-flex items-center gap-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
-                          {c.header}
+                          {tr(c.header)}
                           {sort?.id === c.id ? (
                             sort.dir === "asc" ? (
                               <ArrowUp className="size-3.5" aria-hidden />
@@ -239,7 +239,7 @@ export function DataTable<T>({
                           )}
                         </button>
                       ) : (
-                        c.header
+                        tr(c.header)
                       )}
                     </th>
                   ))}
@@ -282,7 +282,7 @@ export function DataTable<T>({
                   <dl className="space-y-2">
                     {visible.map((c) => (
                       <div key={c.id} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-2 text-sm">
-                        <dt className="text-muted-foreground">{c.header}</dt>
+                        <dt className="text-muted-foreground">{tr(c.header)}</dt>
                         <dd className="min-w-0 break-words">{c.cell(row)}</dd>
                       </div>
                     ))}

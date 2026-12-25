@@ -33,14 +33,15 @@ import { useI18n } from "@/i18n/provider";
 import { useRegister, useServerErrors } from "@/hooks/use-auth";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Intent } from "@/types/auth";
+import { headText } from "@/i18n/locale";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Create your account — USAM" },
-      { name: "description", content: "Start by telling us what you're here to do: hire, freelance, or run delivery for a business or enterprise." },
-      { property: "og:title", content: "Create your account — USAM" },
-      { property: "og:description", content: "One account for hiring, freelancing and managed outcomes." },
+      { title: headText("Create your account — USAM") },
+      { name: "description", content: headText("Start by telling us what you're here to do: hire, freelance, or run delivery for a business or enterprise.") },
+      { property: "og:title", content: headText("Create your account — USAM") },
+      { property: "og:description", content: headText("One account for hiring, freelancing and managed outcomes.") },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -140,8 +141,8 @@ function RegisterPage() {
   if (!intent) {
     return (
       <AuthShell
-        title="What are you here to do?"
-        subtitle="This sets up your workspace, your matching and what you see first. You can add another workspace later."
+        title={tr("What are you here to do?")}
+        subtitle={tr("This sets up your workspace, your matching and what you see first. You can add another workspace later.")}
         width="lg"
         footer={
           <p>
@@ -180,7 +181,7 @@ function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create your account"
+      title={tr("Create your account")}
       subtitle={`${tr("Setting you up for")}: ${tr(chosen.title.replace("I ", "").replace("represent ", ""))}.`}
       footer={
         <p>
@@ -246,7 +247,7 @@ function RegisterPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="en">{tr("English")}</SelectItem>
                   <SelectItem value="ar">العربية</SelectItem>
                 </SelectContent>
               </Select>

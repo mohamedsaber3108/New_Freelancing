@@ -45,8 +45,8 @@ function EarningsPage() {
 
   return (
     <FreelancerShell
-      title="Earnings"
-      description="Where your money is, read from your own ledger."
+      title={tr("Earnings")}
+      description={tr("Where your money is, read from your own ledger.")}
       actions={
         <Button asChild size="sm" variant="outline">
           <Link to="/freelancer/invoices">{tr("Invoices")}</Link>

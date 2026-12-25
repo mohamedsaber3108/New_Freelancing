@@ -14,6 +14,7 @@ import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { ServiceOffering, ServicePackage } from "@/types/offering";
+import { useTr } from "@/i18n/provider";
 
 export type ServiceEstimate = {
   packageId: ServicePackage["id"];
@@ -80,8 +81,9 @@ export function PackagePicker({
   value: ServicePackage["id"];
   onChange: (id: ServicePackage["id"]) => void;
 }) {
+  const tr = useTr();
   return (
-    <div className="grid gap-4 md:grid-cols-3" role="radiogroup" aria-label="Service packages">
+    <div className="grid gap-4 md:grid-cols-3" role="radiogroup" aria-label={tr("Service packages")}>
       {offering.packages.map((pkg) => {
         const selected = pkg.id === value;
         return (
@@ -97,14 +99,14 @@ export function PackagePicker({
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{pkg.name}</span>
+              <span className="text-sm font-semibold">{tr(pkg.name)}</span>
               {selected ? <Check className="size-4 text-primary" aria-hidden /> : null}
             </div>
             <PriceDisplay price={pkg.price} />
             <p className="text-xs text-muted-foreground">{pkg.summary}</p>
             <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock className="size-3.5" aria-hidden />
-              {pkg.deliveryDays} days · {pkg.revisions} revisions
+              {pkg.deliveryDays}{" "}{tr("days")}{" · "}{pkg.revisions}{" "}{tr("revisions")}
             </p>
             <ul className="mt-auto space-y-1.5 text-xs">
               {pkg.deliverables.map((entry) => (
@@ -130,6 +132,7 @@ export function ServiceCustomizer({
   packageId: ServicePackage["id"];
   onPackageChange: (id: ServicePackage["id"]) => void;
 }) {
+  const tr = useTr();
   const [units, setUnits] = useState(1);
   const [addons, setAddons] = useState<string[]>([]);
   const [speed, setSpeed] = useState<ServiceEstimate["speed"]>("standard");
@@ -213,7 +216,7 @@ export function ServiceCustomizer({
       refundPolicy: "Unearned funds are refunded in full if the engagement ends before delivery.",
       fundingMethods: [
         { id: "card", label: "Card", detail: "Charged immediately into Payment Protection." },
-        { id: "transfer", label: "Bank transfer", detail: "Clears in 1–2 business days." },
+        { id: "transfer", label: tr("Bank transfer"), detail: "Clears in 1–2 business days." },
       ],
     });
     void navigate({ to: "/checkout" });
@@ -232,28 +235,28 @@ export function ServiceCustomizer({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-6">
         <div className="space-y-3">
-          <Text token="label">Scope</Text>
+          <Text token="label">{tr("Scope")}</Text>
           <PackagePicker offering={offering} value={packageId} onChange={onPackageChange} />
         </div>
 
         <Panel padding="lg" className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="units">
-              Quantity — {units} {offering.customization.unitLabel}
+              {tr("Quantity")}{" — "}{units} {offering.customization.unitLabel}
             </Label>
             <div className="flex items-center gap-3">
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                aria-label="Decrease quantity"
+                aria-label={tr("Decrease quantity")}
                 onClick={() => setUnits((value) => Math.max(1, value - 1))}
               >
                 <Minus className="size-4" aria-hidden />
               </Button>
               <Slider
                 id="units"
-                aria-label="Units"
+                aria-label={tr("Units")}
                 value={[units]}
                 min={1}
                 max={offering.customization.maxUnits}
@@ -265,20 +268,20 @@ export function ServiceCustomizer({
                 type="button"
                 size="icon"
                 variant="outline"
-                aria-label="Increase quantity"
+                aria-label={tr("Increase quantity")}
                 onClick={() => setUnits((value) => Math.min(offering.customization.maxUnits, value + 1))}
               >
                 <Plus className="size-4" aria-hidden />
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Each extra {offering.customization.unitLabel.replace(/s$/, "")} adds $
-              {offering.customization.unitPrice.amount.toLocaleString()} and about a day and a half.
+              {tr("Each extra")}{" "}{offering.customization.unitLabel.replace(/s$/, "")}{" "}{tr("adds $")}
+              {offering.customization.unitPrice.amount.toLocaleString()}{" "}{tr("and about a day and a half.")}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Text token="label">Timeline</Text>
+            <Text token="label">{tr("Timeline")}</Text>
             <div className="flex flex-wrap gap-2">
               {(["rush", "standard", "extended"] as const).map((option) => (
                 <Button
@@ -289,14 +292,14 @@ export function ServiceCustomizer({
                   aria-pressed={speed === option}
                   onClick={() => setSpeed(option)}
                 >
-                  {option === "rush" ? "Priority" : option === "standard" ? "Standard" : "Relaxed"}
+                  {option === "rush" ? tr("Priority") : option === "standard" ? tr("Standard") : tr("Relaxed")}
                 </Button>
               ))}
             </div>
           </div>
 
           <div className="space-y-2">
-            <Text token="label">Add-ons</Text>
+            <Text token="label">{tr("Add-ons")}</Text>
             <div className="grid gap-2 sm:grid-cols-2">
               {offering.addons.map((addon) => (
                 <label
@@ -306,11 +309,11 @@ export function ServiceCustomizer({
                   <Checkbox
                     checked={addons.includes(addon.id)}
                     onCheckedChange={() => toggleAddon(addon.id)}
-                    aria-label={addon.label}
+                    aria-label={tr(addon.label)}
                   />
                   <span className="space-y-0.5">
-                    <span className="block font-medium">{addon.label}</span>
-                    <span className="block text-xs text-muted-foreground">{addon.description}</span>
+                    <span className="block font-medium">{tr(addon.label)}</span>
+                    <span className="block text-xs text-muted-foreground">{tr(addon.description)}</span>
                     <span className="block text-xs">+${addon.price.amount.toLocaleString()}</span>
                   </span>
                 </label>
@@ -319,12 +322,12 @@ export function ServiceCustomizer({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="requirements">Requirements and context</Label>
+            <Label htmlFor="requirements">{tr("Requirements and context")}</Label>
             <Textarea
               id="requirements"
               value={requirements}
               onChange={(event) => setRequirements(event.target.value)}
-              placeholder="Anything that changes the scope: systems, constraints, deadlines, who signs off."
+              placeholder={tr("Anything that changes the scope: systems, constraints, deadlines, who signs off.")}
               rows={4}
             />
           </div>
@@ -332,18 +335,18 @@ export function ServiceCustomizer({
       </div>
 
       <Panel padding="lg" className="h-fit space-y-4 lg:sticky lg:top-32" aria-live="polite">
-        <Text token="label">Live estimate</Text>
+        <Text token="label">{tr("Live estimate")}</Text>
         <p className="text-3xl font-semibold tracking-[-0.02em]">
           ${estimate.total.toLocaleString()}
         </p>
         <Badge variant="secondary" className="text-[11px]">
           <Clock className="size-3.5" aria-hidden />
-          Delivered in ~{estimate.deliveryDays} days
+          {tr("Delivered in ~")}{estimate.deliveryDays}{" "}{tr("days")}
         </Badge>
         <ul className="space-y-1.5 border-t border-border pt-4 text-sm">
           {estimate.lines.map((line) => (
             <li key={line.label} className="flex justify-between gap-3">
-              <span className="text-muted-foreground">{line.label}</span>
+              <span className="text-muted-foreground">{tr(line.label)}</span>
               <span className={cn(line.amount < 0 && "text-success")}>
                 {line.amount < 0 ? "−" : ""}${Math.abs(line.amount).toLocaleString()}
               </span>
@@ -352,14 +355,14 @@ export function ServiceCustomizer({
         </ul>
         <div className="grid gap-2 pt-2">
           <Button type="button" size="lg" onClick={buyScope}>
-            Buy this scope
+            {tr("Buy this scope")}
           </Button>
           <Button type="button" variant="outline" onClick={sendCustomRequest}>
-            Send as a custom request
+            {tr("Send as a custom request")}
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Funds are held until the deliverable is accepted against the written criteria.
+          {tr("Funds are held until the deliverable is accepted against the written criteria.")}
         </p>
       </Panel>
     </div>

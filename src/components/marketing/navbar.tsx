@@ -11,6 +11,7 @@ import { useSession } from "@/hooks/use-session";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { roleHome } from "@/navigation/role-home";
+import { useTr } from "@/i18n/provider";
 
 export function BrandMark({ className, tone = "auto" }: { className?: string; tone?: LogoTone }) {
   const { t } = useI18n();
@@ -81,7 +82,7 @@ export function MarketingNavbar() {
             asChild
             variant="ghost"
             size="icon"
-            aria-label="Search"
+            aria-label={tr("Search")}
             className="hidden sm:inline-flex"
           >
             <Link to="/search">
@@ -127,12 +128,13 @@ export function MarketingNavbar() {
 
 /** The drawer's button. The drawer itself loads on the first tap and opens at once. */
 function MobileMenuButton() {
+  const tr = useTr();
   const [requested, setRequested] = useState(false);
   const button = (
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Open menu"
+      aria-label={tr("Open menu")}
       aria-haspopup="dialog"
       className="min-h-11 min-w-11 lg:hidden"
       onClick={() => setRequested(true)}

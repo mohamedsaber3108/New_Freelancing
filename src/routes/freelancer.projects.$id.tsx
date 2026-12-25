@@ -26,6 +26,7 @@ import {
 import { WorkspacePanel } from "@/features/workspace/workspace-panel";
 import { useFreelancerProject } from "@/hooks/use-freelancer";
 import { useI18n } from "@/i18n/provider";
+import { useWhen } from "@/i18n/use-when";
 import { wsFor } from "@/i18n/workspace";
 
 export const Route = createFileRoute("/freelancer/projects/$id")({
@@ -39,7 +40,8 @@ const UPDATE_STATES: StatusUpdate["state"][] = ["on_track", "at_risk", "blocked"
 function ProjectDetailPage() {
   const { id } = Route.useParams();
   const project = useFreelancerProject(id);
-  const { locale } = useI18n();
+  const { tr, locale } = useI18n();
+  const when = useWhen();
   const execution = useProjectExecutionStore((state) => state.byProject[id] ?? EMPTY_EXECUTION);
   const postUpdate = useProjectExecutionStore((state) => state.postUpdate);
   const [draft, setDraft] = useState("");
@@ -47,7 +49,7 @@ function ProjectDetailPage() {
 
 
   return (
-    <FreelancerShell title="Project" description="Everything the client sees, plus what only you should.">
+    <FreelancerShell title={tr("Project")} description={tr("Everything the client sees, plus what only you should.")}>
       <AsyncState query={project} skeleton={<GridSkeleton count={3} />}>
         {(data) => (
           <div className="space-y-8">
@@ -55,21 +57,21 @@ function ProjectDetailPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-semibold">{data.name}</h2>
                 <StatusPill status={data.state} />
-                <Badge variant="outline">{data.health.replace("_", " ")}</Badge>
-                <Badge variant="secondary">{data.engagementType}</Badge>
+                <Badge variant="outline">{tr(data.health.replace("_", " "))}</Badge>
+                <Badge variant="secondary">{tr(data.engagementType)}</Badge>
               </div>
               <p className="text-sm text-muted-foreground">{data.client}</p>
-              <MetricBar label="Progress" value={data.progress} />
+              <MetricBar label={tr("Progress")} value={data.progress} />
             </Panel>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Budget" value={<MoneyAmount amount={data.budget} currency="USD" maximumFractionDigits={0} />} />
-              <StatCard label="Paid" value={<MoneyAmount amount={data.paid} currency="USD" maximumFractionDigits={0} />} />
-              <StatCard label="Started" value={data.startedAt} />
-              <StatCard label="Due" value={data.dueAt} />
+              <StatCard label={tr("Budget")} value={<MoneyAmount amount={data.budget} currency="USD" maximumFractionDigits={0} />} />
+              <StatCard label={tr("Paid")} value={<MoneyAmount amount={data.paid} currency="USD" maximumFractionDigits={0} />} />
+              <StatCard label={tr("Started")} value={data.startedAt} />
+              <StatCard label={tr("Due")} value={data.dueAt} />
             </div>
 
-            <Section title="Milestones">
+            <Section title={tr("Milestones")}>
               <Panel>
                 <ul className="divide-y divide-border">
                   {data.milestones.map((milestone) => {
@@ -80,31 +82,31 @@ function ProjectDetailPage() {
                       <li key={milestone.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                         <div>
                           <p className="text-sm font-medium">{milestone.name}</p>
-                          <p className="text-xs text-muted-foreground">Due {milestone.due}</p>
+                          <p className="text-xs text-muted-foreground">{tr("Due")}{" "}{milestone.due}</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="text-sm font-medium"><MoneyAmount amount={milestone.amount} currency={"USD"} maximumFractionDigits={0} /></span>
                           <StatusPill status={submitted ? "in_review" : milestone.status} />
                           {submitted ? (
                             <span className="text-xs text-muted-foreground">
-                              Sent to {data.client} — waiting on acceptance.
+                              {tr("Sent to")}{" "}{data.client}{" — "}{tr("waiting on acceptance.")}
                             </span>
                           ) : (
                             <ConfirmAction
                               trigger={
                                 <Button size="sm" variant="outline">
-                                  Submit for review
+                                  {tr("Submit for review")}
                                 </Button>
                               }
-                              title="Submit this milestone"
-                              description="The client is notified and the review clock starts. Payment is released only after acceptance."
+                              title={tr("Submit this milestone")}
+                              description={tr("The client is notified and the review clock starts. Payment is released only after acceptance.")}
                               details={[
                                 { label: "Milestone", value: milestone.name },
                                 { label: "Amount", value: <MoneyAmount amount={milestone.amount} currency="USD" maximumFractionDigits={0} /> },
                                 { label: "Client", value: data.client },
                               ]}
-                              acknowledgement="I confirm the work for this milestone is complete and ready for client review."
-                              confirmLabel="Submit milestone"
+                              acknowledgement={tr("I confirm the work for this milestone is complete and ready for client review.")}
+                              confirmLabel={tr("Submit milestone")}
                               onConfirm={() =>
                                 postUpdate(
                                   id,
@@ -123,7 +125,7 @@ function ProjectDetailPage() {
             </Section>
 
             <div className="grid gap-6 lg:grid-cols-3">
-              <Section title="Deliverables">
+              <Section title={tr("Deliverables")}>
                 <Panel>
                   <ul className="space-y-2 text-sm">
                     {data.deliverables.map((item) => (
@@ -135,18 +137,18 @@ function ProjectDetailPage() {
                   </ul>
                 </Panel>
               </Section>
-              <Section title="Risks">
+              <Section title={tr("Risks")}>
                 <Panel>
                   <Bullets items={data.risks} />
                 </Panel>
               </Section>
-              <Section title="Outcome targets">
+              <Section title={tr("Outcome targets")}>
                 <Panel className="space-y-3">
                   {data.outcomeTargets.map((target) => (
                     <KeyValue
                       key={target.metric}
                       items={[
-                        { label: target.metric, value: `Target ${target.target}` },
+                        { label: target.metric, value: `${tr("Target")} ${target.target}` },
                         { label: "Now", value: target.current },
                       ]}
                     />
@@ -156,15 +158,15 @@ function ProjectDetailPage() {
             </div>
 
             <Section
-              title="Status updates"
-              description="Post progress to the client. Submissions and acceptances are logged here too."
+              title={tr("Status updates")}
+              description={tr("Post progress to the client. Submissions and acceptances are logged here too.")}
             >
               <Panel className="space-y-4">
                 <Textarea
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
-                  placeholder="What moved this week, what is next, and anything you need from the client."
-                  aria-label="Status update"
+                  placeholder={tr("What moved this week, what is next, and anything you need from the client.")}
+                  aria-label={tr("Status update")}
                   rows={3}
                 />
                 <div className="flex flex-wrap items-center gap-2">
@@ -176,7 +178,7 @@ function ProjectDetailPage() {
                       variant={updateState === state ? "default" : "outline"}
                       onClick={() => setUpdateState(state)}
                     >
-                      {state.replace("_", " ")}
+                      {tr(state.replace("_", " "))}
                     </Button>
                   ))}
                   <Button
@@ -189,12 +191,12 @@ function ProjectDetailPage() {
                       setDraft("");
                     }}
                   >
-                    Post update
+                    {tr("Post update")}
                   </Button>
                 </div>
                 {execution.updates.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No updates posted yet. Clients see this feed on their side of the project.
+                    {tr("No updates posted yet. Clients see this feed on their side of the project.")}
                   </p>
                 ) : (
                   <ol className="space-y-3 border-t border-border pt-4">
@@ -202,10 +204,10 @@ function ProjectDetailPage() {
                       <li key={update.id} className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <span className="font-medium text-foreground">{update.author}</span>
-                          <Badge variant="outline">{update.state.replace("_", " ")}</Badge>
-                          <span>{new Date(update.at).toLocaleString()}</span>
+                          <Badge variant="outline">{tr(update.state.replace("_", " "))}</Badge>
+                          <span>{when(update.at)}</span>
                         </div>
-                        <p className="text-sm">{update.body}</p>
+                        <p className="text-sm">{tr(update.body)}</p>
                       </li>
                     ))}
                   </ol>
@@ -213,12 +215,12 @@ function ProjectDetailPage() {
               </Panel>
             </Section>
 
-            <Section title="Activity">
+            <Section title={tr("Activity")}>
               <Panel>
                 <ol className="space-y-3">
                   {data.activity.map((entry) => (
                     <li key={`${entry.at}-${entry.text}`} className="flex gap-3 text-sm">
-                      <span className="w-24 shrink-0 text-xs text-muted-foreground">{entry.at}</span>
+                      <span className="w-24 shrink-0 text-xs text-muted-foreground">{when(entry.at)}</span>
                       <span>{entry.text}</span>
                     </li>
                   ))}

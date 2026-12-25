@@ -18,6 +18,7 @@ import { DiscoveryResultCard } from "./result-card";
 import { DiscoverySearchBar } from "./search-bar";
 import { ShowMore } from "./show-more";
 import { useDiscoveryStore } from "@/stores/discovery-store";
+import { useTr } from "@/i18n/provider";
 
 // Loaded only when shown (spec 14 task 7): the filter sidebar on wide screens, the filter drawer
 // when it is first opened, the compare tray once something is added to it. A phone that never
@@ -60,6 +61,7 @@ export function DiscoveryExperience({
   lockMode?: boolean;
   initialQuery?: string;
 }) {
+  const tr = useTr();
   const [filters, setFilters] = useState<DiscoveryFilters>({
     mode,
     query: initialQuery,
@@ -119,10 +121,10 @@ export function DiscoveryExperience({
           <div className="mb-6 max-w-2xl space-y-2">
             <Badge variant="secondary" className="gap-1">
               <Sparkles className="size-3" aria-hidden />
-              AI-ranked discovery
+              {tr("AI-ranked discovery")}
             </Badge>
-            <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{title}</h1>
-            <Text className="text-muted-foreground">{description}</Text>
+            <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{tr(title)}</h1>
+            <Text className="text-muted-foreground">{tr(description)}</Text>
           </div>
 
           <DiscoverySearchBar
@@ -187,12 +189,11 @@ export function DiscoveryExperience({
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm text-muted-foreground">
-                        {data.total} of {data.totalInMode} results
+                        {data.total}{" "}{tr("of")}{" "}{data.totalInMode}{" "}{tr("results")}
                       </p>
                       {data.relaxedFilters.length > 0 ? (
                         <p className="text-xs text-warning">
-                          No exact match — relaxed {data.relaxedFilters.join(", ")} to keep you
-                          moving.
+                          {tr("No exact match — relaxed")}{" "}{data.relaxedFilters.join(", ")}{" "}{tr("to keep you moving.")}
                         </p>
                       ) : null}
                     </div>
@@ -234,10 +235,10 @@ export function DiscoveryExperience({
                       <Panel className="space-y-4 p-5">
                         <div>
                           <p className="text-sm font-semibold">
-                            No exact match — here is the way forward
+                            {tr("No exact match — here is the way forward")}
                           </p>
                           <Text className="text-sm text-muted-foreground">
-                            Discovery never ends in a dead end. Pick a path and we re-run the match.
+                            {tr("Discovery never ends in a dead end. Pick a path and we re-run the match.")}
                           </Text>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
@@ -246,8 +247,8 @@ export function DiscoveryExperience({
                               key={fallback.id}
                               className="rounded-xl border border-border bg-card p-4"
                             >
-                              <p className="text-sm font-medium">{fallback.label}</p>
-                              <p className="mt-1 text-xs text-muted-foreground">{fallback.body}</p>
+                              <p className="text-sm font-medium">{tr(fallback.label)}</p>
+                              <p className="mt-1 text-xs text-muted-foreground">{tr(fallback.body)}</p>
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -267,7 +268,7 @@ export function DiscoveryExperience({
                                   else resetFilters();
                                 }}
                               >
-                                {fallback.kind === "sourcing" ? "Request sourcing" : "Apply"}
+                                {fallback.kind === "sourcing" ? tr("Request sourcing") : tr("Apply")}
                               </Button>
                             </div>
                           ))}
@@ -342,7 +343,7 @@ function QuickDeliveryFilter({
           aria-pressed={value === o.days}
           onClick={() => onChange(o.days)}
         >
-          {o.label}
+          {tr(o.label)}
         </Button>
       ))}
     </div>
