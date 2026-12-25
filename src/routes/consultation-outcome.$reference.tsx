@@ -75,7 +75,7 @@ function ConsultationOutcomePage() {
                   <Panel key={step.id} className="space-y-1.5">
                     <p className="font-medium">{tr(step.label)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {step.owner}{" · "}{tr("due")}{" "}{step.due}
+                      {tr(step.owner)}{" · "}{tr("due")}{" "}{step.due}
                     </p>
                   </Panel>
                 ))}

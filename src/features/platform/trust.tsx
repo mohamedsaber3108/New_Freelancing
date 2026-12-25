@@ -163,7 +163,7 @@ export function ReviewsView({ persona }: { persona?: SurfacePersona }) {
                   <Panel key={subject.id} className="space-y-2">
                     <p className="font-medium">{subject.project}</p>
                     <p className="text-sm text-muted-foreground">
-                      {subject.counterparty} · {subject.role}
+                      {subject.counterparty} · {tr(subject.role)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {tr("Completed")}{" "}{subject.completedAt} · {subject.outcome}

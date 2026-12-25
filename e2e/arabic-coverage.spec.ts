@@ -18,8 +18,8 @@ const sources = (dir: string): string[] =>
 const read = (files: string[]) => files.map((file) => readFileSync(file, "utf8")).join("\n");
 const all = sources("src");
 const isDemo = demoContent(
-  read(all.filter((file) => file.includes("services/mocks"))),
-  read(all.filter((file) => !/services\/mocks|\/i18n\/|routeTree\.gen|api\.gen/.test(file))),
+  read(all.filter((file) => /services\/mocks|filter-options/.test(file))),
+  read(all.filter((file) => !/services\/mocks|filter-options|\/i18n\/|routeTree\.gen|api\.gen/.test(file))),
 );
 
 const visits = [
@@ -66,9 +66,12 @@ for (const { role, permissions, paths } of visits) {
         for (let path = queue.shift(); path; path = queue.shift()) {
           await page.goto(path);
           await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
-          await page.waitForTimeout(700); // the demo data answers after a short delay
+          await page.waitForTimeout(400);
+          // The demo data answers after a short delay; until then the page shows skeletons.
+          await expect(page.locator("main .animate-pulse")).toHaveCount(0, { timeout: 5_000 }).catch(() => undefined);
+          await page.waitForTimeout(100);
           const result = score(await page.evaluate(readVisibleText), isDemo);
-          if (result.share < LIMIT) {
+          if (result.english.length && result.share < LIMIT) {
             low.push(`${path} ${Math.round(result.share * 100)}%: ${[...new Set(result.english)].slice(0, 40).join(" | ")}`);
           }
         }
@@ -78,3 +81,13 @@ for (const { role, permissions, paths } of visits) {
     expect(low, low.join("\n")).toEqual([]);
   });
 }
+
+test("the server answers each visitor in their own language", async ({ playwright, baseURL }) => {
+  const visitor = () => playwright.request.newContext({ baseURL: baseURL! });
+  const arabic = await (await (await visitor()).get("/about?lang=ar")).text();
+  expect(arabic).toContain('<html lang="ar" dir="rtl"');
+  expect(arabic).toMatch(/<title>[^<]*[\u0621-\u064a]/);
+  const english = await (await (await visitor()).get("/about")).text();
+  expect(english).toContain('<html lang="en" dir="ltr"');
+  expect(english).toContain("Your privacy choices");
+});

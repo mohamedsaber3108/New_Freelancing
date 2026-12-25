@@ -150,7 +150,7 @@ export function RequestDetail({ persona, id }: { persona: OrgPersona; id: string
                     </p>
                     <ul className="space-y-1 text-sm text-muted-foreground">
                       {quote.includes.map((line) => (
-                        <li key={line}>• {line}</li>
+                        <li key={line}>• {tr(line)}</li>
                       ))}
                     </ul>
                     <ConfirmAction
@@ -179,7 +179,7 @@ export function RequestDetail({ persona, id }: { persona: OrgPersona; id: string
                       <div>
                         <p className="font-medium">{match.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {match.type} · {match.rate}
+                          {tr(match.type)} · {match.rate}
                         </p>
                       </div>
                       <Badge variant="secondary">{match.score}{"% "}{tr("fit")}</Badge>
@@ -187,7 +187,7 @@ export function RequestDetail({ persona, id }: { persona: OrgPersona; id: string
                     <Progress value={match.score} />
                     <ul className="space-y-1 text-sm text-muted-foreground">
                       {match.why.map((line) => (
-                        <li key={line}>• {line}</li>
+                        <li key={line}>• {tr(line)}</li>
                       ))}
                     </ul>
                   </Panel>

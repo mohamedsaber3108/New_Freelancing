@@ -150,7 +150,7 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
         <div>
           <h3 className="text-base font-semibold">{tr(study.title)}</h3>
           <p className="text-sm text-muted-foreground">
-            {study.client} · {study.industry}
+            {study.client} · {tr(study.industry)}
           </p>
         </div>
         <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", verificationTone)}>
@@ -213,7 +213,7 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {tr("Verified by")}{" "}{study.verification.verifiedBy}{" "}{tr("on")}{" "}{study.verification.at}
+        {tr("Verified by")}{" "}{tr(study.verification.verifiedBy)}{" "}{tr("on")}{" "}{study.verification.at}
       </p>
     </Panel>
   );

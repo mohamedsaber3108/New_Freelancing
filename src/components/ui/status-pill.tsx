@@ -1,7 +1,7 @@
 import { AlertTriangle, Clock, EyeOff, type LucideIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { useTr } from "@/i18n/provider";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 import { TONE_CLASS, statusTone } from "./status-tone";
@@ -15,17 +15,21 @@ const MODERATION_PILLS: Record<string, { en: string; ar: string; tone: string; i
 
 /** The one status pill for every area. Other kits re-export it; do not copy it. */
 export function StatusPill({ status }: { status: string }) {
-  const tr = useTr();
+  const { locale, tr } = useI18n();
   const mod = MODERATION_PILLS[status];
   if (mod) {
     const Icon = mod.icon;
     return (
       <Badge variant="outline" className={cn("gap-1", mod.tone)}>
         <Icon className="size-3" aria-hidden />
-        <span lang="en" dir="ltr">
-          {mod.en}
-        </span>
-        <span aria-hidden>·</span>
+        {locale === "en" ? (
+          <>
+            <span lang="en" dir="ltr">
+              {mod.en}
+            </span>
+            <span aria-hidden>·</span>
+          </>
+        ) : null}
         <span lang="ar" dir="rtl">
           {mod.ar}
         </span>

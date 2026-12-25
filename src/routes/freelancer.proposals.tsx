@@ -86,7 +86,7 @@ function ProposalsPage() {
                           </>
                         ) : null}
                       </p>
-                      <p className="mt-1 text-xs">{proposalStatusText(locale, proposal.status)}</p>
+                      <p className="mt-1 text-xs">{tr(proposalStatusText(locale, proposal.status))}</p>
                     </button>
                   ))}
                 </div>

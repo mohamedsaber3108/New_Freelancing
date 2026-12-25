@@ -62,7 +62,7 @@ export function ContractsView({ persona }: { persona?: SurfacePersona }) {
                 <Panel key={contract.id} className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{contract.title}</p>
+                      <p className="font-medium" data-user-content>{contract.title}</p>
                       <StatusPill status={contract.status} />
                       <Badge variant="outline">{tr(contract.type)}</Badge>
                     </div>

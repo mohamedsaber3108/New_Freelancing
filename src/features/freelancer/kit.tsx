@@ -121,7 +121,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       {freelancerNav.map((group) => (
         <div key={group.group} className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-            {group.group}
+            {tr(group.group)}
           </p>
           {group.items.map((item) => {
             const Icon = item.icon;
@@ -296,7 +296,7 @@ export function RiskBadge({ risk }: { risk: "low" | "medium" | "high" }) {
       )}
     >
       {risk !== "low" ? <AlertTriangle className="size-3" aria-hidden /> : null}
-      {risk}{" "}{tr("risk")}
+      {tr("risk")}{": "}{tr(risk)}
     </Badge>
   );
 }

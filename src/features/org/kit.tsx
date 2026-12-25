@@ -221,7 +221,7 @@ function NavList({ persona, onNavigate }: { persona: OrgPersona; onNavigate?: ()
       {PERSONA[persona].nav.map((group) => (
         <div key={group.group} className="space-y-1">
           <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-            {group.group}
+            {tr(group.group)}
           </p>
           {group.items.map((item) => {
             const Icon = item.icon;

@@ -15,11 +15,11 @@ export const LOCALE_COOKIE = "usam_lang";
 
 const asLocale = (value: unknown): Locale | null => (value === "ar" || value === "en" ? value : null);
 
-/** Null when the request names no language, and always null in the browser. */
+/** English when the request names no language. Null outside a request and always in the browser. */
 export const requestLocale = createIsomorphicFn()
   .server((): Locale | null => {
     try {
-      return asLocale(getRequestUrl().searchParams.get("lang")) ?? asLocale(getCookie(LOCALE_COOKIE));
+      return asLocale(getRequestUrl().searchParams.get("lang")) ?? asLocale(getCookie(LOCALE_COOKIE)) ?? "en";
     } catch {
       return null; // rendered outside a request (tests, prerender)
     }

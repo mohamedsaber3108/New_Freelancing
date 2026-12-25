@@ -252,7 +252,7 @@ export function MessageBubble({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium">
           {message.author || tr("You")}{" "}
-          {message.authorRole ? <span className="text-muted-foreground">· {message.authorRole}</span> : null}
+          {message.authorRole ? <span className="text-muted-foreground">· {tr(message.authorRole)}</span> : null}
         </p>
         <span className="text-xs text-muted-foreground">{clock(message.at, locale)}</span>
       </div>
@@ -452,7 +452,7 @@ function ThreadPanel({
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              {data.conversation.participants.map((person) => `${person.name} (${person.role})`).join(" · ")}
+              {data.conversation.participants.map((person) => `${person.name} (${tr(person.role)})`).join(" · ")}
             </p>
             {data.conversation.project ? (
               <p className="text-xs text-muted-foreground">{tr("Linked to")}{" "}{data.conversation.project}</p>
@@ -518,7 +518,7 @@ function ThreadPanel({
               {data.suggestedReplies.map((reply) => (
                 <Button key={reply.id} variant="outline" size="sm" onClick={() => setDraft(reply.body)}>
                   <Sparkles className="size-3.5" aria-hidden />
-                  {reply.tone}
+                  {tr(reply.tone)}
                 </Button>
               ))}
             </div>

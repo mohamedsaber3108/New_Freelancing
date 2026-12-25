@@ -117,7 +117,7 @@ function TalentProfilePage() {
                           </span>
                         ),
                       },
-                      { label: "Projects", value: `${profile.completedProjects} completed` },
+                      { label: "Projects", value: `${profile.completedProjects} ${tr("completed")}` },
                       {
                         label: tr("Response time"),
                         value: (
@@ -185,7 +185,7 @@ function TalentProfilePage() {
                     <div key={skill.name} className="space-y-1.5">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium">{tr(skill.name)}</span>
-                        <span className="text-xs text-muted-foreground">{skill.verifiedBy}</span>
+                        <span className="text-xs text-muted-foreground">{tr(skill.verifiedBy)}</span>
                       </div>
                       <Progress value={skill.level} />
                     </div>
@@ -241,7 +241,7 @@ function TalentProfilePage() {
                     <div>
                       <p className="text-sm font-medium">{tr(entry.title)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {entry.client} · {entry.period} · {entry.engagement}
+                        {entry.client} · {entry.period} · {tr(entry.engagement)}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">

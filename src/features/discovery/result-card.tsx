@@ -97,7 +97,7 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
         <div className="flex flex-wrap gap-1.5">
           {item.service.packages.map((pkg) => (
             <Badge key={pkg.name} variant="secondary" className="text-[11px]">
-              {pkg.name} · {pkg.deliveryDays}d
+              {tr(pkg.name)} · {pkg.deliveryDays}d
             </Badge>
           ))}
         </div>
@@ -112,13 +112,13 @@ function KindDetail({ item }: { item: DiscoveryItem }) {
         <div className="flex flex-wrap gap-1.5">
           {item.solution.capabilities.slice(0, 4).map((cap) => (
             <Badge key={cap} variant="outline" className="text-[11px]">
-              {cap}
+              {tr(cap)}
             </Badge>
           ))}
         </div>
         <p>
           {item.solution.teamRoles.join(" · ")} · {item.solution.timelineWeeks}{" "}{tr("weeks")}{" ·"}{" "}
-          {item.solution.risk}{" "}{tr("risk")}
+          {tr("risk")}{": "}{tr(item.solution.risk)}
         </p>
       </div>
     );
@@ -244,7 +244,7 @@ export function DiscoveryResultCard({ item, view }: { item: DiscoveryItem; view:
           <PriceDisplay price={item.price} suffix={item.priceSuffix} />
         </div>
         <MatchExplanation reasons={item.matchReasons.slice(0, 3).map((r) => r.label)} />
-        <DetailLink item={item} label={ctaFor[item.kind]} />
+        <DetailLink item={item} label={tr(ctaFor[item.kind])} />
       </div>
     </article>
   );

@@ -26,7 +26,7 @@ export function score(lines, isUserContent = () => false) {
   let latin = 0;
   const english = [];
   for (const line of lines) {
-    if (isUserContent(line)) continue;
+    if (isUserContent(line) || /^[A-Z]{1,2}$/.test(line)) continue; // initials in an avatar
     const clean = line.replace(NOT_COPY, " ").replace(LATIN_NAMES, " ");
     const l = (clean.match(/[A-Za-z]/g) ?? []).length;
     arabic += (clean.match(/[\u0621-\u064a]/g) ?? []).length;

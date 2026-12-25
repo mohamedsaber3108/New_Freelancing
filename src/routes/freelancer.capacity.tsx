@@ -62,7 +62,7 @@ function CapacityPage() {
                     label={week.week}
                     value={week.committed}
                     max={week.capacity}
-                    hint={`${week.committed}${tr("h of")} ${week.capacity}h`}
+                    hint={`${week.committed}${tr("h of")} ${week.capacity}`}
                   />
                 ))}
               </Panel>

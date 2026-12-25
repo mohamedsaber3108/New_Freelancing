@@ -66,7 +66,7 @@ function ServiceDetailPage() {
                 {data.packages.map((pkg) => (
                   <Panel key={pkg.id} className="space-y-3">
                     <div className="flex items-baseline justify-between">
-                      <h3 className="font-semibold">{pkg.name}</h3>
+                      <h3 className="font-semibold" data-user-content>{pkg.name}</h3>
                       <span className="text-lg font-semibold text-primary"><MoneyAmount amount={pkg.price} currency={"USD"} maximumFractionDigits={0} /></span>
                     </div>
                     <KeyValue

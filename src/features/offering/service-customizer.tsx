@@ -99,7 +99,7 @@ export function PackagePicker({
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{pkg.name}</span>
+              <span className="text-sm font-semibold">{tr(pkg.name)}</span>
               {selected ? <Check className="size-4 text-primary" aria-hidden /> : null}
             </div>
             <PriceDisplay price={pkg.price} />
