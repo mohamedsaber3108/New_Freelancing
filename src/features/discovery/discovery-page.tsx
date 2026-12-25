@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Sparkles, Wand2 } from "lucide-react";
 
 import { Container, Section } from "@/components/marketing/page-kit";
@@ -73,6 +74,15 @@ export function DiscoveryExperience({
 
   const query = useDiscoverySearch(filters);
   const activeCount = useMemo(() => countActiveFilters(filters), [filters]);
+
+  // A suggestion to change a filter is only useful when the visitor set that filter.
+  const fallbacks = (query.data?.fallbacks ?? []).filter(({ kind }) => {
+    if (kind === "budget") return typeof filters.maxPrice === "number";
+    if (kind === "timeline") return Boolean(filters.deliverySpeed?.length);
+    if (kind === "location") return Boolean(filters.country?.length || filters.timezone?.length);
+    if (kind === "team") return typeof filters.maxTeamSize === "number";
+    return true;
+  });
 
   const toggleMulti = (key: MultiFilterKey, value: string) =>
     setFilters((prev) => {
@@ -218,7 +228,9 @@ export function DiscoveryExperience({
                       )}
                     />
 
-                    {data.fallbacks.length > 0 ? (
+                    {data.totalInMode === 0 ? (
+                      <OpeningMarket />
+                    ) : fallbacks.length > 0 ? (
                       <Panel className="space-y-4 p-5">
                         <div>
                           <p className="text-sm font-semibold">
@@ -229,7 +241,7 @@ export function DiscoveryExperience({
                           </Text>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
-                          {data.fallbacks.map((fallback) => (
+                          {fallbacks.map((fallback) => (
                             <div
                               key={fallback.id}
                               className="rounded-xl border border-border bg-card p-4"
@@ -275,6 +287,29 @@ export function DiscoveryExperience({
         </Suspense>
       ) : null}
     </>
+  );
+}
+
+/** A category with nobody in it yet: say so, and offer the two useful next steps. */
+function OpeningMarket() {
+  const { tr } = useI18n();
+  return (
+    <Panel className="space-y-4 p-6">
+      <div className="space-y-1">
+        <p className="text-base font-semibold">{tr("This category is opening now")}</p>
+        <Text className="text-sm text-muted-foreground">
+          {tr("Nobody is listed here yet. Describe what you need, or join as one of the first freelancers.")}
+        </Text>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild size="sm">
+          <Link to="/explore">{tr("Describe your need")}</Link>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <Link to="/for-freelancers">{tr("Join as a freelancer")}</Link>
+        </Button>
+      </div>
+    </Panel>
   );
 }
 

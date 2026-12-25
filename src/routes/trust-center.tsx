@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { GuestTrustPage } from "@/features/platform/guest-pages";
 import { TrustCenterView } from "@/features/platform/trust";
+import { useSessionReady } from "@/components/states/session-gate";
+import { useSession } from "@/hooks/use-session";
 
 export const Route = createFileRoute("/trust-center")({
   head: () => ({
@@ -13,5 +16,12 @@ export const Route = createFileRoute("/trust-center")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: TrustCenterView,
+  component: TrustCenterPage,
 });
+
+/** The server HTML is the public page. A signed-in visitor then gets their own trust record. */
+function TrustCenterPage() {
+  const ready = useSessionReady();
+  const { isAuthenticated } = useSession();
+  return ready && isAuthenticated ? <TrustCenterView /> : <GuestTrustPage />;
+}

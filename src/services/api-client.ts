@@ -6,6 +6,7 @@
  * Django REST API is a one-line change of `resolveRequest`.
  */
 import type { ApiEnvelope, ApiError, Paginated } from "@/types";
+import { errorMessage } from "./error-messages";
 
 export type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -45,7 +46,7 @@ export function toApiError(error: unknown): ApiError {
   return {
     status: 500,
     code: "server",
-    message: error instanceof Error ? error.message : "Unexpected error",
+    message: errorMessage("server"),
     fieldErrors: null,
   };
 }
@@ -57,7 +58,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const error: ApiError = {
       status: 400,
       code: "validation",
-      message: envelope.message,
+      message: errorMessage("validation", envelope.message),
       fieldErrors: envelope.errors,
     };
     throw error;

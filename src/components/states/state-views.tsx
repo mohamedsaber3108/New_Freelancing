@@ -77,9 +77,11 @@ export function EmptyState({
 export function ErrorState({
   onRetry,
   message,
+  reference,
 }: {
   onRetry?: (() => void) | undefined;
   message?: string | undefined;
+  reference?: string | undefined;
 }) {
   const { t } = useI18n();
   return (
@@ -89,12 +91,22 @@ export function ErrorState({
       title={t("state.error.title")}
       body={message ?? t("state.error.body")}
       action={
-        onRetry ? (
-          <Button variant="outline" size="sm" onClick={onRetry}>
-            <RefreshCw className="size-4" aria-hidden />
-            {t("common.retry")}
-          </Button>
-        ) : null
+        <>
+          {onRetry ? (
+            <Button variant="outline" size="sm" onClick={onRetry}>
+              <RefreshCw className="size-4" aria-hidden />
+              {t("common.retry")}
+            </Button>
+          ) : null}
+          {reference ? (
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">{t("state.error.details")}</summary>
+              <bdi dir="ltr" className="break-all">
+                {reference}
+              </bdi>
+            </details>
+          ) : null}
+        </>
       }
     />
   );
@@ -271,7 +283,7 @@ export function AsyncState<T>({ query, skeleton, isEmpty, empty, children }: Asy
     if (err?.code === "forbidden") return <ForbiddenState />;
     if (err?.code === "not_found") return <NotFoundState />;
     if (err?.code === "offline") return <OfflineState onRetry={query.refetch} />;
-    return <ErrorState onRetry={query.refetch} message={err?.message} />;
+    return <ErrorState onRetry={query.refetch} message={err?.message} reference={err?.requestId} />;
   }
 
   if (!query.data) return <>{empty ?? <EmptyState />}</>;

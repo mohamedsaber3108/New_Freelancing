@@ -511,8 +511,8 @@ export const phrasesAr: Record<string, string> = {
 
   // ── Cookie consent (CMP) ───────────────────────────────────────────────────
   "Your privacy choices": "خيارات الخصوصية",
-  "We use necessary technologies to operate and secure USAM. With your permission, we may also use optional analytics or marketing technologies. You can accept optional cookies, reject them, or choose your preferences.":
-    "نستخدم تقنيات ضرورية لتشغيل USAM وتأمينها. وبموافقتك، قد نستخدم أيضًا تقنيات اختيارية للتحليلات أو التسويق. يمكنك قبول الملفات الاختيارية أو رفضها أو تخصيص اختياراتك.",
+  "Necessary cookies keep USAM working and secure. Optional analytics and marketing cookies stay off unless you accept them.":
+    "ملفات تعريف الارتباط الضرورية تشغّل USAM وتحميها. أما ملفات التحليلات والتسويق الاختيارية فتبقى مغلقة ما لم توافق عليها.",
   "Accept optional cookies": "قبول الملفات الاختيارية",
   "Reject optional cookies": "رفض الملفات الاختيارية",
   "Manage preferences": "إدارة التفضيلات",
@@ -1358,4 +1358,17 @@ export const phrasesAr: Record<string, string> = {
   "verified": "موثق",
   "New client": "عميل جديد",
   "Unknown": "غير معروف",
+  "Trust": "الثقة",
+  "How we check people and protect money": "كيف نتحقق من الأشخاص ونحمي الأموال",
+  "Sign in to see your own verification and trust score.": "سجّل الدخول لعرض توثيقك ودرجة ثقتك.",
+  "How can we help?": "كيف نساعدك؟",
+  "Sign in to open a ticket and follow its answer.": "سجّل الدخول لفتح تذكرة ومتابعة الرد عليها.",
+  "Without an account": "بدون حساب",
+  "Read the answers our team has published.": "اقرأ الإجابات التي نشرها فريقنا.",
+  "Send a message without an account.": "أرسل رسالة بدون حساب.",
+  "See if a service has a problem now.": "اعرف إن كانت هناك خدمة بها مشكلة الآن.",
+  "This category is opening now": "هذا القسم يفتح الآن",
+  "Nobody is listed here yet. Describe what you need, or join as one of the first freelancers.": "لا يوجد أحد هنا بعد. اكتب ما تحتاجه، أو انضم كأحد أوائل المستقلين.",
+  "Describe your need": "اكتب ما تحتاجه",
+  "Join as a freelancer": "انضم كمستقل",
 };
