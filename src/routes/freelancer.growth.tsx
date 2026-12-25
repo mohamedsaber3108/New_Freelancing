@@ -54,14 +54,16 @@ function GrowthPage() {
             />
           ) : (
             <div className="space-y-8">
-              <Panel className="space-y-3">
-                <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">
-                  Current position
-                </p>
-                <p className="text-2xl font-semibold">{data.position.rank}</p>
-                <p className="text-sm text-muted-foreground">{data.position.category}</p>
-                <MetricBar label="Percentile in category" value={data.position.percentile} />
-              </Panel>
+              {data.position.rank && data.position.percentile !== null ? (
+                <Panel className="space-y-3">
+                  <p className="text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                    Current position
+                  </p>
+                  <p className="text-2xl font-semibold">{data.position.rank}</p>
+                  <p className="text-sm text-muted-foreground">{data.position.category}</p>
+                  <MetricBar label="Percentile in category" value={data.position.percentile} />
+                </Panel>
+              ) : null}
 
               <Section title="Skill gaps" description="What is holding back higher-value work.">
                 <div className="grid gap-3 md:grid-cols-2">

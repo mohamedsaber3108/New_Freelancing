@@ -68,9 +68,11 @@ export type Opportunity = {
   budget: { min: number; max: number; currency: string; model: string; text?: string };
   timeline: string;
   startsAt: string;
-  client: { name: string; type: string; country: string; verified: boolean; hires: number; rating: number };
-  clientRisk: ClientRisk;
-  clientRiskReasons: string[];
+  /** `verified`, `hires` and `rating` are absent for a client with no history. */
+  client: { name: string; type: string; country: string; verified?: boolean; hires?: number; rating?: number };
+  /** Only present when a rule produced it, always with its reasons. */
+  clientRisk?: ClientRisk | undefined;
+  clientRiskReasons?: string[] | undefined;
   similarPastWork: { title: string; outcome: string }[];
   availabilityFit: { fits: boolean; note: string; hoursPerWeek: number };
   status: "new" | "saved" | "accepted" | "ignored";
@@ -317,7 +319,8 @@ export type Reputation = {
 };
 
 export type GrowthPlan = {
-  position: { rank: string; percentile: number; category: string };
+  /** `rank` and `percentile` are null until a ranking is computed. */
+  position: { rank: string | null; percentile: number | null; category: string };
   skillGaps: { skill: string; gap: string; demand: number }[];
   marketDemand: { area: string; index: number; trend: Trend }[];
   recommendedSkills: string[];

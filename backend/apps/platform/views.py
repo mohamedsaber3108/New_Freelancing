@@ -9,7 +9,7 @@ from django.db.models import Count, Q
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers as drf
 from rest_framework.exceptions import APIException, NotFound, ValidationError
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -19,6 +19,7 @@ from apps.core import audit
 from . import freelancer_projections as fp
 from . import freelancer_settings, messaging
 from . import projections as pj
+from . import system_status
 from .freelancer_settings import FreelancerSettingsSerializer
 from .models import Conversation, PlatformNotification
 
@@ -304,10 +305,13 @@ class ForgetMemoryView(APIView):
 
 @extend_schema(tags=["platform"], responses={200: OpenApiResponse(description="SystemStatus")})
 class SystemStatusView(APIView):
-    permission_classes = [IsAuthenticated]
+    """Measured service status. Public: a visitor must see it without an account."""
+
+    authentication_classes: list = []
+    permission_classes = [AllowAny]
 
     def get(self, request):
-        return Response(pj.system_status())
+        return Response(system_status.current())
 
 
 # ── freelancer growth / CRM ─────────────────────────────────────────────────────

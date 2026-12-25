@@ -120,6 +120,9 @@ PUBLIC_VIEWS: dict[str, str] = {
     "apps.platform.notify_views.UnsubscribeView": (
         "unsubscribe link in an email, authenticated by its signed token; GET changes nothing"
     ),
+    "apps.platform.views.SystemStatusView": (
+        "status page for visitors: measured component states only, no user data; cached"
+    ),
     "drf_spectacular.views.SpectacularAPIView": ("OpenAPI schema"),
     "drf_spectacular.views.SpectacularRedocView": ("API docs page"),
     "drf_spectacular.views.SpectacularSwaggerView": ("API docs page"),

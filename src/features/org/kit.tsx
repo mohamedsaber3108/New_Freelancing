@@ -529,6 +529,8 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
       );
 
     case "actions":
+      // Without a handler that calls the server, a button here could only pretend to work.
+      if (!onAction) return null;
       return (
         <Section title={block.title} description={block.description}>
           <Panel className="flex flex-wrap gap-3">
@@ -541,7 +543,7 @@ export function BlockView({ block, onAction }: { block: Block; onAction?: (id: s
                 details={action.details}
                 acknowledgement={action.acknowledgement}
                 confirmLabel={action.confirmLabel}
-                onConfirm={() => onAction?.(action.id)}
+                onConfirm={() => onAction(action.id)}
               />
             ))}
           </Panel>

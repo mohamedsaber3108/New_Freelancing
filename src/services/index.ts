@@ -647,5 +647,5 @@ export const platformService = {
     apiRequest<AIMemorySettings>("/platform/ai-memory", { method: "POST", body: payload }),
   forgetMemory: (payload: { id: string }) =>
     apiRequest<AIMemorySettings>("/platform/memory-forget", { method: "POST", body: payload }),
-  systemStatus: () => apiRequest<SystemStatus>("/platform/system-status"),
+  systemStatus: () => apiRequest<SystemStatus>("/public/status"),
 };

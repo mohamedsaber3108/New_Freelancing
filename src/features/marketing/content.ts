@@ -488,12 +488,3 @@ export const helpTopics = [
     ],
   },
 ];
-
-export const statusServices = [
-  { name: "Web application", state: "operational" as const },
-  { name: "AI discovery", state: "operational" as const },
-  { name: "Payments & escrow", state: "operational" as const },
-  { name: "Notifications", state: "degraded" as const },
-  { name: "Documents & storage", state: "operational" as const },
-  { name: "Reporting & analytics", state: "operational" as const },
-];

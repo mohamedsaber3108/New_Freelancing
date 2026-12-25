@@ -498,22 +498,6 @@ def data_room(user) -> dict:
     }
 
 
-def system_status() -> dict:
-    from django.utils import timezone
-
-    services = ["API", "Discovery", "Payments", "Search", "Notifications"]
-    return {
-        "overall": "operational",
-        "updatedAt": timezone.now().isoformat(),
-        "services": [
-            {"id": s.lower(), "name": s, "state": "operational", "uptime": "99.9%"}
-            for s in services
-        ],
-        "incidents": [],
-        "maintenance": [],
-    }
-
-
 # ── match preferences ────────────────────────────────────────────────────────────
 def match_preferences(user) -> dict:
     p, _ = MatchPreferences.objects.get_or_create(user=user)
